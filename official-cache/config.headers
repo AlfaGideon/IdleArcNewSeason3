@@ -1,12 +1,12 @@
 HTTP/2 200 
-date: Sat, 19 Dec 2026 00:40:13 GMT
+date: Sat, 19 Dec 2026 07:06:39 GMT
 content-type: application/json
 content-length: 813539
 server: cloudflare
 nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
 cache-control: no-cache, private
 x-latest-build-android: 197
-x-latest-build-ios: 193
+x-latest-build-ios: 197
 x-season-version: 3
 x-ratelimit-limit: 5
 x-ratelimit-remaining: 4
@@ -18,8 +18,6 @@ strict-transport-security: max-age=31536000; includeSubDomains
 referrer-policy: strict-origin-when-cross-origin
 permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
 cf-cache-status: DYNAMIC
-report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=J%2FVNayi1eZ5BBY6TkPpJRjhpZStMxF4MWNcrKtU7mTnOBfOMIIbx%2FrQ%2F8zPSWMkZPLYWQoN4VnX9Hg4Jxgkn9g%2BKDjNitxPKNKV6KIc%2Bn5eI96hsBZ0xABjjMtDk"}]}
-cf-ray: a6c25acd4a79de83-IAD
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=N7qtzaE6jcjOkwFBOnzCDRN7qNN%2Fz2wmfUexhPI5Jsd1GalVv7ucMoatiEyRlwhD2Fy4wOfeQb0BCze9xbeObJGIgF%2FuFv2RaUVfHzvlnV99rQCIaiDrkjPYtZg7"}]}
+cf-ray: a6c490db184b4602-DFW
 
-# trigger test
-# trigger test 2
