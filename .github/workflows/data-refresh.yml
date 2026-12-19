@@ -114,6 +114,19 @@ jobs:
                       'crafting','experience','combat-stance','equip-item','season','user','friends',
                       'achievements','mail','shop','purchases','leaderboard','settings','push'):
                       segs.add(lit)
+          # Контексты динамических /character/{id}/... путей и тел со slot
+          ctx6, seen6 = [], set()
+          for pat in [r'.{0,200}"/character/"\+.{0,280}',
+                      r'.{0,240}A\.M\(\["slot".{0,240}',
+                      r'.{0,240}A\.M\(\["character_id".{0,240}']:
+              for m in re.finditer(pat, text):
+                  c = m.group(0)
+                  key = re.sub(r'\s+', ' ', c)[-130:]
+                  if key in seen6: continue
+                  seen6.add(key); ctx6.append(c)
+                  if len(ctx6) >= 120: break
+          open('official-cache/api-charid-contexts.txt', 'w').write('\n---\n'.join(ctx6))
+          print('charid ctx:', len(ctx6))
           # Ключи POST-тел (частоты) — как выглядят body переключения
           keys = re.findall(r'A\.M\(\["([a-z_]{2,30})"', text)
           from collections import Counter
@@ -197,7 +210,10 @@ jobs:
                     characters/swap characters/switch character/swap slots/switch slot/switch \
                     profile/switch profile/slot profile/select user/switch user/character \
                     user/characters user/slots switch select character/select set-character \
-                    season/join season/create seasonal park parked archive; do
+                    season/join season/create seasonal park parked archive \\
+                    character/1/switch character/1/swap character/1/activate character/1/park \\
+                    characters/1/switch characters/1/swap characters/1/set-active \\
+                    character-slot/switch slots/1/switch; do
             code=$(curl -sS -m 20 -A "$UA" -o /dev/null -w "%{http_code} -> %{redirect_url}" "https://idlearc.com/api/$ep" || echo "ERR")
             echo "/api/$ep : $code" >> official-cache/api-probe.txt
             sleep 1
@@ -213,7 +229,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f official-cache/config-game.json official-cache/config.headers \
                       official-cache/starmap-planner.json official-cache/classes-planner.json \
-                      official-cache/api-catalog.txt official-cache/api-character-hints.txt official-cache/api-probe.txt official-cache/api-base-contexts.txt official-cache/api-call-contexts.txt official-cache/api-segments.txt official-cache/api-paths.txt official-cache/api-ep-contexts.txt official-cache/api-segments2.txt official-cache/api-get-contexts.txt official-cache/api-helpers.txt official-cache/api-switch-contexts.txt official-cache/api-body-keys.txt official-cache/api-swap-usages.txt \
+                      official-cache/api-catalog.txt official-cache/api-character-hints.txt official-cache/api-probe.txt official-cache/api-base-contexts.txt official-cache/api-call-contexts.txt official-cache/api-segments.txt official-cache/api-paths.txt official-cache/api-ep-contexts.txt official-cache/api-segments2.txt official-cache/api-get-contexts.txt official-cache/api-helpers.txt official-cache/api-switch-contexts.txt official-cache/api-body-keys.txt official-cache/api-swap-usages.txt official-cache/api-charid-contexts.txt \
                       www/data
           if git diff --cached --quiet; then
             echo "No data changes."
