@@ -152,7 +152,7 @@ jobs:
                   if key in seen7: continue
                   seen7.add(key); ctx7.append(c)
                   if len(ctx7) >= 80: break
-          open('official-cache/api-realm-contexts.txt official-cache/api-realm2-contexts.txt', 'w').write('\n---\n'.join(ctx7))
+          open('official-cache/api-realm-contexts.txt', 'w').write('\n---\n'.join(ctx7))
           print('realm ctx:', len(ctx7))
           # Контексты динамических /character/{id}/... путей и тел со slot
           ctx6, seen6 = [], set()
