@@ -149,7 +149,7 @@ jobs:
                   if key in seen6: continue
                   seen6.add(key); ctx6.append(c)
                   if len(ctx6) >= 120: break
-          open('official-cache/api-charid-contexts.txt official-cache/api-all-paths.txt official-cache/api-realm-contexts.txt', 'w').write('\n---\n'.join(ctx6))
+          open('official-cache/api-charid-contexts.txt', 'w').write('\n---\n'.join(ctx6))
           print('charid ctx:', len(ctx6))
           # Ключи POST-тел (частоты) — как выглядят body переключения
           keys = re.findall(r'A\.M\(\["([a-z_]{2,30})"', text)
