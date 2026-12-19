@@ -91,29 +91,44 @@ jobs:
           hints = re.findall(r'.{100}(?:[Cc]haracter_?[Ss]lot|switch_?[Cc]haracter|active_?[Ss]lot|parked).{160}', text)
           open('official-cache/api-character-hints.txt', 'w').write('\n---\n'.join(hints[:80]))
           print('hints:', len(hints))
-          # Контексты вокруг /api — как строятся пути
+          # Контексты вокруг сборки путей (base+"/api"+сегмент)
           ctx, seen = [], set()
-          for m in re.finditer(r'.{0,140}/api.{0,180}', text):
-              c = m.group(0)
-              key = re.sub(r'\s+', ' ', c)[-160:]
-              if key in seen: continue
-              seen.add(key); ctx.append(c)
-              if len(ctx) >= 120: break
+          for pat in [r'.{0,220}"/api"\+.{0,300}', r'.{0,180}"/api/".{0,300}',
+                      r'.{0,180}iIq.{0,300}', r'.{0,180}a7r\+.{0,300}',
+                      r'.{0,200}Uri\.parse.{0,260}']:
+              for m in re.finditer(pat, text):
+                  c = m.group(0)
+                  key = re.sub(r'\s+', ' ', c)[-150:]
+                  if key in seen: continue
+                  seen.add(key); ctx.append(c)
+                  if len(ctx) >= 200: break
           open('official-cache/api-base-contexts.txt', 'w').write('\n---\n'.join(ctx))
           print('api contexts:', len(ctx))
-          # Контексты http-вызовов
+          # Литералы-сегменты рядом с /api (кандидаты имён эндпоинтов)
+          segs = set()
+          for m in re.finditer(r'.{0,500}"/api/?"?.{0,500}', text):
+              for lit in re.findall(r'"([a-z][a-z0-9_/-]{2,44})"', m.group(0)):
+                  if '/' in lit or lit in ('dashboard','profile','inventory','gems','dungeon','guild',
+                      'login','logout','config','character','characters','switch','slots','roster',
+                      'pets','runes','tower','biomes','materials','items','constellations','forge',
+                      'crafting','experience','combat-stance','equip-item','season','user','friends',
+                      'achievements','mail','shop','purchases','leaderboard','settings','push'):
+                      segs.add(lit)
+          open('official-cache/api-segments.txt', 'w').write('\n'.join(sorted(segs)) + '\n')
+          print('segments:', len(segs))
+          # http-вызовы
           lits = []
-          for m in re.finditer(r'.{0,120}(?:HttpClient|\.get\(|\.post\(|fetch\().{0,220}', text):
+          for m in re.finditer(r'.{0,140}(?:HttpClient|\.getUrl\(|\.postUrl\(|fetch\().{0,240}', text):
               lits.append(m.group(0))
               if len(lits) >= 80: break
           open('official-cache/api-call-contexts.txt', 'w').write('\n---\n'.join(lits))
-          print('call ctx:', len(lits))
-          PY
+          print('call ctx:', len(lits))          PY
           # Проба кандидат-эндпоинтов персонажей (анонимный GET: 302/401 = есть, 404 = нет)
           : > official-cache/api-probe.txt
-          for ep in profile profile/characters profile/slots roster slots swap swap-character \
-                    heroes hero season seasons current-character character-profile user users/me \
-                    dashboard config/game login; do
+          for ep in profile user dashboard login logout config/game \
+                    profile/switch profile/slot profile/select user/switch user/character \
+                    user/characters user/slots switch select character/select set-character \
+                    season/join season/create seasonal park parked archive; do
             code=$(curl -sS -m 20 -A "$UA" -o /dev/null -w "%{http_code} -> %{redirect_url}" "https://idlearc.com/api/$ep" || echo "ERR")
             echo "/api/$ep : $code" >> official-cache/api-probe.txt
             sleep 1
@@ -129,7 +144,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f official-cache/config-game.json official-cache/config.headers \
                       official-cache/starmap-planner.json official-cache/classes-planner.json \
-                      official-cache/api-catalog.txt official-cache/api-character-hints.txt official-cache/api-probe.txt official-cache/api-base-contexts.txt official-cache/api-call-contexts.txt \
+                      official-cache/api-catalog.txt official-cache/api-character-hints.txt official-cache/api-probe.txt official-cache/api-base-contexts.txt official-cache/api-call-contexts.txt official-cache/api-segments.txt \
                       www/data
           if git diff --cached --quiet; then
             echo "No data changes."
