@@ -4,9 +4,6 @@ on:
   schedule:
     - cron: "17 4 * * *"   # ежедневно 04:17 UTC
   workflow_dispatch:
-  push:                  # ВРЕМЕННО (удалить после теста)
-    paths:
-      - "official-cache/**"
 permissions:
   contents: write
 concurrency:

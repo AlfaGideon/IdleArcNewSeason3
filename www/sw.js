@@ -7,6 +7,8 @@ const STATIC = [
   './manifest.webmanifest', './icon.svg',
   './data/meta.json', './data/classes.json', './data/starmap.json',
   './data/gear.json', './data/forge.json', './data/systems.json',
+  './data/meta.js', './data/classes.js', './data/starmap.js',
+  './data/gear.js', './data/forge.js', './data/systems.js',
 ];
 
 self.addEventListener('install', (e) => {

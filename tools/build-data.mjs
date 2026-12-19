@@ -32,9 +32,13 @@ try {
 } catch {}
 
 mkdirSync(out, { recursive: true });
+// Пишем и .json (для fetch-фолбэка/PWA), и .js с глобалом window.IA3_DATA_* —
+// на file:// (APK WebView) fetch() для локальных файлов запрещён, а <script> работает.
 const write = (name, obj) => {
   const s = JSON.stringify(obj);
   writeFileSync(join(out, name), s);
+  const base = name.replace(/\.json$/, '');
+  writeFileSync(join(out, base + '.js'), `window.IA3_DATA_${base.toUpperCase()}=${s};\n`);
   console.log(name.padEnd(18), (s.length / 1024).toFixed(1).padStart(8) + ' KB');
 };
 

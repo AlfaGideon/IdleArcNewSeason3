@@ -36,7 +36,7 @@ tools/build-data.mjs     сборка www/data из снапшота
 
 ## CI/CD
 
-- **Данные**: `data-refresh` ежедневно (04:17 UTC) тянет `/api/config/game` и инлайн-данные планировщиков, собирает `www/data`, коммитит (`[skip ci]`). Вручную: Actions → data-refresh → Run.
+- **Данные**: `data-refresh` ежедневно (04:17 UTC) тянет `/api/config/game` и инлайн-данные планировщиков, собирает `www/data`, коммитит (без `[skip ci]` — Pages перезаливается). Вручную: Actions → data-refresh → Run.
 - **Сайт**: `pages` при изменении `www/**` деплоит на GitHub Pages. Если Pages выключен в репозитории — включите: **Settings → Pages → Source: GitHub Actions** (workflow тоже пробует включить его сам через `configure-pages: enablement: true`).
 - **APK**: `git tag v1.0.0 && git push origin v1.0.0` → сборка (aapt2 + ecj + d8 + apksigner, тулчейн ставится из npm/PyPI) → **GitHub Release** с `IdleArc-S3-<версия>.apk` и `ota-manifest.json`.
 - **OTA**: APK при запуске проверяет `https://github.com/AlfaGideon/IdleArcNewSeason3/releases/latest/download/ota-manifest.json` и предлагает обновление, если `versionCode` новее.
@@ -66,6 +66,9 @@ Workflow подхватит секреты автоматически (реко�
 | `GET /api/dungeon` | Данжи/боссы | синхронизация аккаунта |
 | `GET /api/guild` | Гильдия | синхронизация аккаунта |
 | `GET /api/constellations` | Состояние Карты звёзд аккаунта | синхронизация аккаунта |
+| `GET /api/realm/status` | Статус персонажей (сезонный/постоянный, слоты) | ростер в разделе «Данные» |
+| `GET /api/profile` | Профиль аккаунта | резервный источник ростера |
+| `POST /api/realm/switch` | `{character_id}` — переключение активного персонажа | кнопка «Переключить» (ваш аккаунт, read-write по вашему действию) |
 | `GET /planners/*` (HTML) | Официальные планировщики с инлайн-данными | data-refresh в CI |
 
 Токен хранится только в localStorage/PWA или WebView вашего устройства. Эндпоинты записи (например, `equip-item`, `combat/tick`) в приложении **не используются** — никакой автоматизации.

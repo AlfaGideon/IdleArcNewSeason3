@@ -56,6 +56,11 @@ window.IA = (function () {
       'ac.dashboard': 'Живые данные аккаунта', 'ac.not_linked': 'Аккаунт не подключён.',
       'ac.link_hint': 'Подключение читает ВАШИ данные через официальный API с вашими же правами. Без автоматизации.',
       'ac.sync': 'Синхронизировать', 'ac.err': 'Ошибка',
+      'ac.roster': 'Персонажи', 'ac.switch': 'Переключить', 'ac.active': 'Активен',
+      'ac.seasonal': 'Сезонный', 'ac.permanent': 'Постоянный',
+      'ac.switched': 'Персонаж переключён', 'ac.switch_fail': 'Не удалось переключить',
+      'ac.no_roster': 'Список персонажей не найден в ответе API — показаны ключи ответа.',
+      'ac.char_profile': 'Профиль (класс/уровень) переключается вместе с персонажем.',
       'st.offline': 'Офлайн-режим: используются встроенные данные.',
       'st.live_updated': 'Данные обновлены с сервера игры.',
       'st.no_change': 'Уже актуальная версия.', 'st.lang': 'Язык интерфейса',
@@ -114,6 +119,11 @@ window.IA = (function () {
       'ac.dashboard': 'Live account data', 'ac.not_linked': 'Account not linked.',
       'ac.link_hint': 'Linking reads YOUR data through the official API with your own credentials. No automation.',
       'ac.sync': 'Sync', 'ac.err': 'Error',
+      'ac.roster': 'Characters', 'ac.switch': 'Switch', 'ac.active': 'Active',
+      'ac.seasonal': 'Seasonal', 'ac.permanent': 'Permanent',
+      'ac.switched': 'Character switched', 'ac.switch_fail': 'Switch failed',
+      'ac.no_roster': 'Character list not found in API response — response keys shown.',
+      'ac.char_profile': 'Profile (class/level) switches together with the character.',
       'st.offline': 'Offline mode: using bundled data.',
       'st.live_updated': 'Data updated from the game server.',
       'st.no_change': 'Already up to date.', 'st.lang': 'Interface language',
@@ -218,9 +228,17 @@ window.IA = (function () {
   async function loadData() {
     const data = {};
     await Promise.all(DATA_FILES.map(async (name) => {
-      const r = await fetch(`data/${name}.json`, { cache: 'no-cache' });
-      if (!r.ok) throw new Error(`data/${name}.json: HTTP ${r.status}`);
-      data[name] = await r.json();
+      // 1) Глобал из <script src="data/X.js"> — работает на file:// (APK WebView).
+      const g = window['IA3_DATA_' + name.toUpperCase()];
+      if (g && typeof g === 'object') { data[name] = JSON.parse(JSON.stringify(g)); return; }
+      // 2) Фолбэк: fetch .json (http/https, PWA).
+      try {
+        const r = await fetch(`data/${name}.json`, { cache: 'no-cache' });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        data[name] = await r.json();
+      } catch (e) {
+        throw new Error(`data/${name}: нет data-файла (${e.message || e}). Переустановите APK/обновите страницу.`);
+      }
     }));
     // Живой конфиг из localStorage (кнопка «Обновить») поверх встроенного.
     const live = getJSON('ia3:live-config', null);
@@ -243,10 +261,21 @@ window.IA = (function () {
   }
 
   /* ============================== профиль ============================== */
+  // Профиль хранится по-персонажу (ia3:profile:<id>) после подключения аккаунта;
+  // до этого — общий ia3:profile.
+  const BASE_PROFILE = { cls: 1, ml: 1, goal: 'attack' };
   function profile() {
-    return getJSON('ia3:profile', { cls: 1, ml: 1, goal: 'attack' });
+    const aid = lsGet('ia3:active-char');
+    if (aid) {
+      const p = getJSON('ia3:profile:' + aid, null);
+      if (p) return p;
+    }
+    return getJSON('ia3:profile', BASE_PROFILE);
   }
-  function setProfile(p) { setJSON('ia3:profile', p); }
+  function setProfile(p) {
+    const aid = lsGet('ia3:active-char');
+    setJSON(aid ? 'ia3:profile:' + aid : 'ia3:profile', p);
+  }
 
   /* ============================== live fetch ============================== */
   async function fetchLiveConfig() {
