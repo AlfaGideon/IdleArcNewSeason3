@@ -334,8 +334,10 @@ window.IA = (function () {
     const meta = IA.data && IA.data.meta;
     const live = IA.data && IA.data.live;
     let s = '';
-    if (live) s = `${t('live')} · ${live.version || ''} · ${new Date(live.at).toLocaleString()}`;
-    else if (meta) s = `${t('snap')} · ${new Date(meta.builtAt).toLocaleString()}`;
+    if (live) {
+      const v = String(live.version || '');
+      s = `${t('live')} · ${v.length > 72 ? v.slice(0, 72) + '…' : v} · ${new Date(live.at).toLocaleString()}`;
+    } else if (meta) s = `${t('snap')} · ${new Date(meta.builtAt).toLocaleString()}`;
     document.getElementById('meta-snapshot').textContent = s;
   }
 

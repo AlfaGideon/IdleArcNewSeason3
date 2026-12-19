@@ -22,7 +22,7 @@
     const resetBtn = el('button', { class: 'btn', onclick: () => { IA.clearLiveConfig(); toast(IA.lang === 'ru' ? 'Возврат к встроенным данным' : 'Reverted to bundled data'); location.reload(); } },
       IA.lang === 'ru' ? 'К встроенным' : 'To bundled');
     dataCard.append(el('div', { class: 'row' }, fetchBtn, resetBtn));
-    if (live) dataCard.append(el('p', { class: 'small', html: `${t('st.live_updated')} · <code>${String(live.version || '').slice(0, 160)}</code> · ${new Date(live.at).toLocaleString()}` }));
+        if (live) dataCard.append(el('p', { class: 'small', html: `${t('st.live_updated')} · <code>${String(live.version || '').slice(0, 96)}</code> · ${new Date(live.at).toLocaleString()}` }));
     async function onFetch() {
       fetchBtn.disabled = true;
       try {
