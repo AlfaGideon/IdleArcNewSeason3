@@ -46,13 +46,14 @@ function firstLine(e) {
     });
     const page = await ctx.newPage();
     // Токен сессии (если есть в Secrets): официальный клиент хранит его
-    // в localStorage под ключом auth_token и сам подставляет в Authorization.
+    // в localStorage под ключом flutter.auth_token (префикс flutter. добавляет
+    // shared_preferences) и сам подставляет в Authorization.
     const token = process.env.IDLEARC_TOKEN || '';
     if (token) {
       await ctx.addInitScript(
         (t) => {
           try {
-            window.localStorage.setItem('auth_token', t);
+            window.localStorage.setItem('flutter.auth_token', t);
           } catch (e) {}
         },
         token
