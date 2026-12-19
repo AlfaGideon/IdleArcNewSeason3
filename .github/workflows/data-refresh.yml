@@ -46,6 +46,7 @@ jobs:
       - name: Collect official API catalog + probe character endpoints
         run: |
           set -euo pipefail
+          trap 'echo "::error::FAIL line=${LINENO} cmd=${BASH_COMMAND} rc=$?"' ERR
           UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
           mkdir -p /tmp/appjs
           curl -sS -m 60 -A "$UA" -o /tmp/app.html https://idlearc.com/app/ || true
