@@ -1,18 +1,23 @@
 /api/profile : 302 -> https://idlearc.com/login
-/api/profile/characters : 404 -> 
-/api/profile/slots : 404 -> 
-/api/roster : 404 -> 
-/api/slots : 404 -> 
-/api/swap : 404 -> 
-/api/swap-character : 404 -> 
-/api/heroes : 404 -> 
-/api/hero : 404 -> 
-/api/season : 404 -> 
-/api/seasons : 404 -> 
-/api/current-character : 404 -> 
-/api/character-profile : 404 -> 
 /api/user : 302 -> https://idlearc.com/login
-/api/users/me : 404 -> 
 /api/dashboard : 302 -> https://idlearc.com/login
-/api/config/game : 200 -> 
 /api/login : 405 -> 
+/api/logout : 405 -> 
+/api/config/game : 200 -> 
+/api/profile/switch : 404 -> 
+/api/profile/slot : 404 -> 
+/api/profile/select : 404 -> 
+/api/user/switch : 404 -> 
+/api/user/character : 404 -> 
+/api/user/characters : 404 -> 
+/api/user/slots : 404 -> 
+/api/switch : 404 -> 
+/api/select : 404 -> 
+/api/character/select : 404 -> 
+/api/set-character : 404 -> 
+/api/season/join : 404 -> 
+/api/season/create : 404 -> 
+/api/seasonal : 404 -> 
+/api/park : 404 -> 
+/api/parked : 404 -> 
+/api/archive : 404 -> 
