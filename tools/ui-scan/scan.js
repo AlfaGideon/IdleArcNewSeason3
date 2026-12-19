@@ -45,6 +45,19 @@ function firstLine(e) {
       deviceScaleFactor: 1,
     });
     const page = await ctx.newPage();
+    // Токен сессии (если есть в Secrets): официальный клиент хранит его
+    // в localStorage под ключом auth_token и сам подставляет в Authorization.
+    const token = process.env.IDLEARC_TOKEN || '';
+    if (token) {
+      await ctx.addInitScript(
+        (t) => {
+          try {
+            window.localStorage.setItem('auth_token', t);
+          } catch (e) {}
+        },
+        token
+      );
+    }
     const logs = [];
     const net = [];
     page.on('console', (m) => {
@@ -97,6 +110,7 @@ function firstLine(e) {
       finalUrl: page.url(),
       title: await page.title().catch(() => ''),
       loadErr,
+      authInjected: !!token,
       at: new Date().toISOString(),
     };
     fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify(meta, null, 2));
