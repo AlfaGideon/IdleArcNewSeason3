@@ -43,3 +43,9 @@
 /api/realm/seasonal/activate : 404 -> 
 /api/realm/activate : 404 -> 
 /api/realm/park : 404 -> 
+/api/realm/switch : 405 -> 
+/api/realm/status : 302 -> https://idlearc.com/login
+/api/realm/create-seasonal : 405 -> 
+/api/realm/transition : 405 -> 
+/api/realm/reset-seasonal : 405 -> 
+/api/character-slots/purchase : 405 -> 
