@@ -255,8 +255,8 @@ jobs:
                     characters/1/switch characters/1/swap characters/1/set-active \
                     character-slot/switch slots/1/switch \
                     realm/permanent/activate realm/permanent/park realm/seasonal/create \
-                    realm/seasonal/activate realm/activate realm/park \\
-                    realm/switch realm/status realm/create-seasonal realm/transition realm/reset-seasonal \\
+                    realm/seasonal/activate realm/activate realm/park \
+                    realm/switch realm/status realm/create-seasonal realm/transition realm/reset-seasonal \
                     character-slots/purchase; do
             code=$(curl -sS -m 20 -A "$UA" -o /dev/null -w "%{http_code} -> %{redirect_url}" "https://idlearc.com/api/$ep" || echo "ERR")
             echo "/api/$ep : $code" >> official-cache/api-probe.txt
