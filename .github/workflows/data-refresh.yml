@@ -193,7 +193,7 @@ jobs:
           PY
           # Проба кандидат-эндпоинтов персонажей (анонимный GET: 302/401 = есть, 404 = нет)
           : > official-cache/api-probe.txt
-          for ep in profile user dashboard login logout config/game switch swap-back \\
+          for ep in profile user dashboard login logout config/game switch swap-back \
                     characters/swap characters/switch character/swap slots/switch slot/switch \
                     profile/switch profile/slot profile/select user/switch user/character \
                     user/characters user/slots switch select character/select set-character \
