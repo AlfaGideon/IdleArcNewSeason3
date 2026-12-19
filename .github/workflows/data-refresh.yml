@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: "17 4 * * *"   # ежедневно 04:17 UTC
   workflow_dispatch:
+  push:                  # ВРЕМЕННО (удалить после теста)
+    paths:
+      - "official-cache/**"
 permissions:
   contents: write
 concurrency:
@@ -40,6 +43,47 @@ jobs:
           extract('/tmp/class-skills.html', 'official-cache/classes-planner.json')
           PY
 
+      - name: Collect official API catalog from /app/ client
+        run: |
+          set -euo pipefail
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+          curl -sS -m 60 -A "$UA" -o /tmp/app.html https://idlearc.com/app/ || true
+          mkdir -p /tmp/appjs
+          grep -oE 'src="[^"]+\.js[^"]*"' /tmp/app.html | sed -E 's/src="//; s/"$//' | sort -u > /tmp/jslist.txt || true
+          # Flutter грузит бандлы относительно /app/
+          while read -r u; do
+            case "$u" in
+              http*) url="$u" ;;
+              /*) url="https://idlearc.com$u" ;;
+              *) url="https://idlearc.com/app/$u" ;;
+            esac
+            f="/tmp/appjs/$(echo "$url" | md5sum | cut -c1-10).js"
+            curl -sS -m 120 -A "$UA" -o "$f" "$url" || true
+          done < /tmp/jslist.txt
+          # На случай если src не найдены — пробуем типовые имена Flutter
+          for n in main.dart.js flutter.js; do
+            [ -s "/tmp/appjs/$n" ] || curl -sS -m 120 -A "$UA" -o "/tmp/appjs/$n" "https://idlearc.com/app/$n" || true
+          done
+          python3 - <<'PY'
+          import re, glob, os, json
+          blob = b""
+          for f in glob.glob('/tmp/appjs/*') + ['/tmp/app.html']:
+              try: blob += open(f,'rb').read() + b"\n"
+              except Exception: pass
+          text = blob.decode('utf-8', 'ignore')
+          eps = sorted(set(re.findall(r'["\'`](/api/[A-Za-z0-9_/${}.-]*)', text)))
+          eps = [e for e in eps if '$' not in e]
+          os.makedirs('official-cache', exist_ok=True)
+          open('official-cache/api-catalog.txt','w').write(
+              f"# official endpoints found in idlearc.com/app/ client ({len(eps)})\n" + "\n".join(eps) + "\n")
+          print('endpoints:', len(eps))
+          # подсказки про персонажей
+          hints = re.findall(r'.{100}[Cc]haracter.{140}', text)
+          hints += re.findall(r'.{100}(?:seasonal|permanent|switch).{140}', text, flags=re.I)
+          open('official-cache/api-character-hints.txt','w').write("\n---\n".join(hints[:60]))
+          print('hints:', len(hints))
+          PY
+
       - name: Build app data
         run: node tools/build-data.mjs
 
@@ -49,6 +93,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f official-cache/config-game.json official-cache/config.headers \
                       official-cache/starmap-planner.json official-cache/classes-planner.json \
+                      official-cache/api-catalog.txt official-cache/api-character-hints.txt \
                       www/data
           if git diff --cached --quiet; then
             echo "No data changes."
