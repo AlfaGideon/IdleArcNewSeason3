@@ -1,0 +1,116 @@
+/* UI-скан idlearc.com (публичные страницы, без учётных данных).
+ * Каталог SCAN_OUT/<slug>/:
+ *   <slug>.png          — полный скриншот
+ *   <slug>-viewport.png — видимая область
+ *   dom.html            — отрендеренный DOM (до 5 МБ)
+ *   text.txt            — текст страницы
+ *   console.txt         — логи консоли JS
+ *   network.txt         — запросы (статус, метод, URL)
+ *   meta.json           — url/ошибки/время
+ */
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+
+const BASE = 'https://idlearc.com';
+const OUT = process.env.SCAN_OUT || 'out';
+const WAIT = Math.max(0, parseInt(process.env.SCAN_WAIT_MS || '8000', 10) || 8000);
+const PATHS = (process.env.SCAN_PATHS || '/')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+const GAP_MS = 15000; // пауза между экранами — уважаем лимит 5 req/min
+
+function slugOf(p) {
+  const s = p.replace(/^\/+|\/+$/g, '').replace(/[^\w-]+/g, '_');
+  return s || 'root';
+}
+
+function firstLine(e) {
+  return String((e && e.message) || e).split('\n')[0];
+}
+
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const browser = await chromium.launch({ headless: true });
+  const results = [];
+  for (let i = 0; i < PATHS.length; i++) {
+    const p = PATHS[i];
+    const slug = slugOf(p);
+    const dir = path.join(OUT, slug);
+    fs.mkdirSync(dir, { recursive: true });
+    const ctx = await browser.newContext({
+      viewport: { width: 1366, height: 900 },
+      locale: 'ru-RU',
+      deviceScaleFactor: 1,
+    });
+    const page = await ctx.newPage();
+    const logs = [];
+    const net = [];
+    page.on('console', (m) => {
+      if (logs.length < 600) logs.push(`[${m.type()}] ${m.text()}`);
+    });
+    page.on('pageerror', (e) => logs.push(`[pageerror] ${firstLine(e)}`));
+    page.on('response', (r) => {
+      if (net.length < 600) {
+        net.push(`${r.status()} ${r.request().method()} ${r.url()}`);
+      }
+    });
+
+    const url = BASE + (p.startsWith('/') ? p : '/' + p);
+    let loadErr = null;
+    try {
+      await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 });
+    } catch (e) {
+      loadErr = firstLine(e);
+      try {
+        await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      } catch (e2) {
+        loadErr += ' | ' + firstLine(e2);
+      }
+    }
+    // Ждём появления Flutter-приложения и даём время на рендер.
+    await page
+      .waitForSelector('canvas, flutter-view, #host, #app', { timeout: 20000 })
+      .catch(() => {});
+    await page.waitForTimeout(WAIT);
+
+    await page
+      .screenshot({ path: path.join(dir, `${slug}.png`), fullPage: true })
+      .catch(() => {});
+    await page
+      .screenshot({ path: path.join(dir, `${slug}-viewport.png`) })
+      .catch(() => {});
+
+    const html = await page.content().catch(() => '');
+    fs.writeFileSync(path.join(dir, 'dom.html'), html.slice(0, 5000000));
+    const text = await page
+      .evaluate(() => (document.body && document.body.innerText) || '')
+      .catch(() => '');
+    fs.writeFileSync(path.join(dir, 'text.txt'), String(text).slice(0, 300000));
+    fs.writeFileSync(path.join(dir, 'console.txt'), logs.join('\n'));
+    fs.writeFileSync(path.join(dir, 'network.txt'), net.join('\n'));
+
+    const meta = {
+      path: p,
+      url,
+      finalUrl: page.url(),
+      title: await page.title().catch(() => ''),
+      loadErr,
+      at: new Date().toISOString(),
+    };
+    fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify(meta, null, 2));
+    results.push(meta);
+    console.log(JSON.stringify(meta));
+    await ctx.close();
+    if (i < PATHS.length - 1) {
+      await new Promise((r) => setTimeout(r, GAP_MS));
+    }
+  }
+  await browser.close();
+  fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(results, null, 2));
+  console.log('DONE ' + JSON.stringify(results));
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
