@@ -1,0 +1,3 @@
+# official endpoints found in idlearc.com/app/ client (2)
+/api/arcstone-ascent/status
+/api/combat/tick

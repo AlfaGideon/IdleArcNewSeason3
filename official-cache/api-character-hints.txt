@@ -1,0 +1,119 @@
+y4="pet_storage",y5="pet_raeik",y6="goblin_invasion",y7="realms",y8="tower",y9="daily_missions",z0="character_slots",z1="stones_to_rare",z2="monster_material_exchange",z3="test_tower",z4="achievements",z5="friends",z6="definitions",z7="achievement_p
+---
+,f9,g0,g1,g2,g3,g4,g5,g6,g7,g8,g9,h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,i0,i1,i2,i3,i4,i5,i6,i7,i8=null,i9="characterId",j0="balance_updated_ms",j1="pendingPetHatch",j2="petShardsAmount",j3="account_arcstone_purchased_packs",j4="account_last_premium_ticket_
+---
+lot",l5="unlockedTreePresetSlots",l6="treePresetSlots",l7="treePresetSwitchCooldownRemainingMs",l8="characterClassId",l9="classChangeCooldownEnabled",m0="classChangeCooldownRemainingMs",m1="classChangeNextCooldownMs",m2="classChangeEnabled",m3="clas
+---
+utoSalvageSettings",m5="runeAutoSalvageSettings",m6="petAutoSellRules",m7="petBulkReforgeRules",m8="characterClasses",m9="availableMonsters",n0="nextUnlockableMonster",n1="nextMonsterInChain",n2="previousMonsterInChain",n3="monster",n4="characterEqu
+---
+",e="petLevel",d="petLevelUpCost",c="petLevelUpMaterials",b="petRubyProgress",a="petFavourites",a0="characterClassSkills",a1="petShardsAmount",a2="equippedPetBonuses",a3="petMasteryBonusFromAffixes",a4="effectivePetMasteryLevel",a5="petXpProgress",a
+---
+verified",a.gbhb(),"error.social_account_conflict",a.gbha(),"error.invalid_email",a.gxq(),"error.no_character",a.gY8(),"error.character_not_found",a.gb7C(),"error.season_hero_archived",a.gbgu(),"error.invalid_combat_stance",a.gbcR(),"success.combat_
+---
+error.inventory_already_max_level",a.gbd_(),"success.inventory_expansion_purchased",a.gbd0(),"error.character_slots_disabled",a.gb7G(),"error.character_slot_cap_reached",a.gb7D(),"error.character_slot_no_permanent",a.gb7E(),"error.no_free_slot",a.gb
+---
+",a.gbhT(),"error.swap_already_active",a.gbhS(),"error.swap_cooldown_active",a.gbhU(),"error.parked_character_not_found",a.gbe_(),"error.parked_delete_active",a.gbe0(),"error.seasonal_reset_cooldown",a.gbgX(),"error.raid_disabled",a.gbfh(),"error.ra
+---
+ror.admin_export_link_invalid",a.gb61(),"error.admin_dps_invalid_request",a.gb5Z(),"error.admin_dps_character_not_found",a.gb5X(),"error.admin_dps_failed",a.gb5Y(),"error.admin_gift_mail_invalid",a.gb67(),"error.admin_gift_mail_recipient_not_found",
+---
+b9y(),"success.push_preferences_updated",a.gps(),"success.push_prompt_dismissed",a.gbf6(),"seasonal_character_exists",a.gbgW(),"no_seasonal_character",a.gbdD(),"no_active_season",a.gbdz(),"character_missing",a.gY8(),"invalid_realm",a.geC(),"invalid_
+---
+n A.mN(A.fb(new A.aB(B.W,p,B.a_,B.i,A.a([B.cBB,A.c2(0,A.or(new A.aTa(o,q,new A.aD("pet-"+A.C(n.h(o,"character_pet_id")),t.X)),s,A.vQ(),p,B.aY,B.aY,A.vR()),p,0),A.aO(0,A.B(p,p,B.i,p,p,new A.A(m,p,A.N(B.wY,-1,B.n,1.5),p,p,p,p,B.an),p,9,p,p,p,p,p,9),p,
+---
+petitive ladder, world-first announcements, and a shot at the seasonal leaderboards. Your Permanent character keeps all its progress regardless \u2014 switch between them any time. Your guild stays with your Permanent character; on Seasonal you can 
+---
+er "+A.C(l),"Accept","application/json","Content-Type","application/json"],f,f),B.J.bO(A.M(["target_character_pet_id",a,"sacrifice_character_pet_ids",a0,"sacrifice_character_pet_id",J.fI(a0),"force",a1,"use_compound_progress",!0],f,t.K),null),null),
+---
+<n>(iF,l)","H(n)","a7<bA>()","av<bA>([bA?])","nB(n)","a5(fa,a5)","~(qQ?,G)","Ur()","e(K,+activeSlot,characterId,classId,level,stance,treePoints(l,l,l,l,n?,l),e?)","~(Iw)","e(K,nz?)","a5(hu)","cZ(@,eB)","~(hu,R,R)","a_Q(K)","av<~>(JR)","hu()","p(aL)"
+---
+,"e(K,z0?,e?)","Vo(@)","~(l,aix)","dk(e)","av<X<n,@>>(l,X<n,at?>,G)","~(a7<nu>)","Jy<bi,+activeSlot,characterId,classId,draftRevision,level,revision,treePoints,userId(l,l,l,l,l,l,l,l)>(K)","+activeSlot,characterId,classId,draftRevision,level,revisio
+---
+nkLifetime,total,totalLifetime,value,valueLifetime(G,l?,l?,l,l,l?,l?)(bi)","Ru(K)","ajg(K)","+badge,characterId,guildTag,hexedUntil,isPremium,nickDecoration,starTier(n?,l,n?,b5?,G,n?,l)(bi)","+amount,mode(l?,n)(bi)","+carryoverPct,maxTier,poolOverfl
+---
+e!l,pendingHatchId!l})","av<X<n,@>?>({choice!l,currency:n?,hatchSignature:n?,pendingHatchId!l,targetCharacterPetId!l})","JT(X<n,@>)","a01(X<n,@>)","qv?(@)","~(+json,path(X<n,@>,n))","Tt(jQ)","G(X<@,@>?)","n(cw{maxDecimals:l})","n(kv?)","~(lh)","e({c
+---
+s:a7<n>?})","cZ(~())","G(X<0^,1^>?,X<0^,1^>?)<at?,at?>","G(aj)","e(a7<e>)","av<PY?>()","+activeSlot,characterId,classId,level,stance,treePoints(l,l,l,l,n?,l)(K,bi)","av<X<n,@>?>(l,G)","at?(kX)","X<n,@>(kX)","G(Ku)"],interceptorsByTag:null,leafTags:n
+---
+ceof A.aUD&&a.b(c.a)&&b.b(c.b),"2;cells,height":(a,b)=>c=>c instanceof A.aUE&&a.b(c.a)&&b.b(c.b),"2;characterId,kind":(a,b)=>c=>c instanceof A.aUF&&a.b(c.a)&&b.b(c.b),"2;chestsToOpen,strikeReady":(a,b)=>c=>c instanceof A.ak1&&a.b(c.a)&&b.b(c.b),"2;c
+---
+0(a,b.a),"6;a11y,amounts,change,key,name,price":a=>b=>b instanceof A.akT&&A.e0(a,b.a),"6;activeSlot,characterId,classId,level,stance,treePoints":a=>b=>b instanceof A.aX7&&A.e0(a,b.a),"6;activeSlot,equipped,isSwitching,roster,slots,teamAffixes":a=>b=
+---
+ent,errorResponse,gold,goldMs,goldSpent,ranksGained":a=>b=>b instanceof A.a3k&&A.e0(a,b.a),"7;badge,characterId,guildTag,hexedUntil,isPremium,nickDecoration,starTier":a=>b=>b instanceof A.aXm&&A.e0(a,b.a),"7;contributionsPublic,rank,rankLifetime,tot
+---
+Gained,isDoubleGold,isFrenzyKill,materials,seq":a=>b=>b instanceof A.aXp&&A.e0(a,b.a),"8;activeSlot,characterId,classId,draftRevision,level,revision,treePoints,userId":a=>b=>b instanceof A.aXq&&A.e0(a,b.a),"8;alpha,box,contentH,drawnLeft,drawnTop,po
+---
+sin morir, hasta tu Nivel de Convergencia (NC), y baja ",h:" must not be greater than the number of characters in the file, ",vN:" oswoi\u0142 legendarnego zwierzaka ze wszystkimi umiej\u0119tno\u015bciami klas \u2014 ",zC:" par jour. Les tickets se
+---
+length.',pR:'"recorder" must not already be associated with another Canvas.',Ro:"$remainingCount na character ang natitira",tC:"% Extra Hit Chance. Your extra hits deal ",st:"% Zusatztrefferchance. Deine Zusatztreffer machen ",_Y:"% de chance de fra
+---
+ights are recorded as they happen; dungeon runs are read from the run log the night after, with the character's class at that time.",Qx:"D\xe9g\xe2ts au boss augment\xe9s (5% par niveau de comp\xe9tence)",W:"D\xe9g\xe2ts critiques augment\xe9s (10% 
+---
+teau d'\xc9pouvantail lumineux, d\xe9coration de nom \xab Lune de Sang \xbb, ",r:"Floor reached per character (p10 \xb7 p50 \xb7 p90)",NL:"Fogo-f\xe1tuo, Cabe\xe7a de Ab\xf3bora e Casaco de Espantalho brilhantes, decora\xe7\xe3o de nome \u201cLua de
+---
+(2% per skill level)",w1:"Increased pet damage (8% per skill level)",x:"Invalid DPS request: pass a character id, or a name and realm.",Mj:"Irrlicht, leuchtender K\xfcrbiskopf und Vogelscheuchenmantel, Namensdekoration \u201eBlutmond\u201c, ",oL:"Je
+---
+na Evcil Ustal\u0131\u011f\u0131nda 1 ekstra seviye kazan\u0131rs\u0131n\u0131z",H:"Share of active characters with a daily snapshot that day (the population the panel measures), per monster-level band.",o:"Si sblocca quando le Fosse Infernali sono 
+---
+isSwitching,roster,slots,teamAffixes(l,a7<X<n,@>>,G,a7<X<n,@>>?,a7<X<n,@>>,Fi?)"),C3:s("+activeSlot,characterId,classId,level,stance,treePoints(l,l,l,l,n?,l)"),p5:s("+arcstoneAmount,autoActivePetSupported,autoConvertFragmentsSupported,autoConvertMon
+---
+ssSlots,isSwitching,liveClassRanks,slots,unlocked(l,l,a7<uy>,G,X<l,l>?,a7<X<n,@>>,l)"),tG:s("+badge,characterId,guildTag,hexedUntil,isPremium,nickDecoration,starTier(n?,l,n?,b5?,G,n?,l)"),mH:s("+awakenedCount,coresSpent,errorResponse,gold,goldMs,gol
+---
+ked,damage,dodged,id,lifeOnHit,lifeOnKill,source,stop(G,cw?,G,l,cw?,cw?,TP,r5?)"),fa:s("+activeSlot,characterId,classId,draftRevision,level,revision,treePoints,userId(l,l,l,l,l,l,l,l)"),q2:s("+bonus,committed,level,pool,presets,refund,switching,tabs
+---
+(),p,"combat.death_line",new A.hdi(),new A.hdj()),A.Cj(p,p,"fight.too_hard",B.cy,new A.hcy(),p,"nav.character",new A.hcz(),new A.hcA()),A.Cj(p,p,"fight.lower_level",B.cy,new A.hcB(),p,q,new A.hcC(),new A.hcD()),A.Cj(p,p,"fight.life",B.b5,new A.hcE()
+---
+XPathNSResolver:J.au,XPathResult:J.au,XMLSerializer:J.au,XSLTProcessor:J.au,Bluetooth:J.au,BluetoothCharacteristicProperties:J.au,BluetoothRemoteGATTServer:J.au,BluetoothRemoteGATTService:J.au,BluetoothUUID:J.au,BudgetService:J.au,Cache:J.au,DOMFile
+---
+7y,HTMLAreaElement:A.b7H,Blob:A.M4,BroadcastChannel:A.b9Y,HTMLButtonElement:A.ba6,CDATASection:A.CU,CharacterData:A.CU,Comment:A.CU,ProcessingInstruction:A.CU,Text:A.CU,Client:A.a71,WindowClient:A.a71,PublicKeyCredential:A.U6,Credential:A.U6,Credent
+---
+port:A.es,WebSocket:A.es,Worker:A.es,WorkerPerformance:A.es,BluetoothDevice:A.es,BluetoothRemoteGATTCharacteristic:A.es,Clipboard:A.es,MojoInterfaceInterceptor:A.es,USB:A.es,IDBOpenDBRequest:A.es,IDBVersionChangeRequest:A.es,IDBRequest:A.es,IDBTrans
+---
+XPathNSResolver:true,XPathResult:true,XMLSerializer:true,XSLTProcessor:true,Bluetooth:true,BluetoothCharacteristicProperties:true,BluetoothRemoteGATTServer:true,BluetoothRemoteGATTService:true,BluetoothUUID:true,BudgetService:true,Cache:true,DOMFile
+---
+true,HTMLAreaElement:true,Blob:false,BroadcastChannel:true,HTMLButtonElement:true,CDATASection:true,CharacterData:true,Comment:true,ProcessingInstruction:true,Text:true,Client:true,WindowClient:true,PublicKeyCredential:true,Credential:false,Credenti
+---
+port:true,WebSocket:true,Worker:true,WorkerPerformance:true,BluetoothDevice:true,BluetoothRemoteGATTCharacteristic:true,Clipboard:true,MojoInterfaceInterceptor:true,USB:true,IDBOpenDBRequest:true,IDBVersionChangeRequest:true,IDBRequest:true,IDBTrans
+---
+erver(function(){v.forEach(function(e){return z(e)})}).observe(document,{attributes:!0,childList:!0,characterData:!0,subtree:!0}),C=!0),v.push(e))},M={small:{height:44,width:24,logoWidth:12,path:"M12.2337427,16.9879688 C12.8896607,16.9879688 13.7118
+---
+,c7,c8,c9=null,d0="reward_mult",d1=A.L_(e3.h(0,"monster")),d2=A.L_(e3.h(0,"drop_bonus")),d3=e3.h(0,"seasonal"),d4=A.L_(e3.h(0,"auto_tier")),d5=A.L_(e3.h(0,"level_curve")),d6=A.L_(e3.h(0,"sprint")),d7=A.L_(e3.h(0,"star_cost")),d8=A.L_(e3.h(0,"loadou
+---
+e,d,c,b,a,a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,b0,b1,b2,b3,b4,b5,b6="level_skip",b7="points_by_source",b8="seasonal",b9=null,c0="points_each",c1="available",c2="claimable_count",c3=t.f,c4=c3.b(d2.h(0,b6))?A.aa(c3.a(d2.h(0,b6)),t.N,t.z):B.aC,c5=c3.b(d2.h(0
+---
+Settings",l4="activeTreePresetSlot",l5="unlockedTreePresetSlots",l6="treePresetSlots",l7="treePresetSwitchCooldownRemainingMs",l8="characterClassId",l9="classChangeCooldownEnabled",m0="classChangeCooldownRemainingMs",m1="classChangeNextCooldownMs
+---
+e_preset_already_max",a.gbiW(),"error.tree_preset_invalid_unlock_count",a.gbiY(),"error.tree_preset_switch_cooldown",a.gbj_(),"error.tree_preset_illegal_state",a.gbiX(),"success.tree_preset_unlocked",a.gbj0(),"error.auto_presets_already_unlocked"
+---
+acter_slots_disabled",a.gb7G(),"error.character_slot_cap_reached",a.gb7D(),"error.character_slot_no_permanent",a.gb7E(),"error.no_free_slot",a.gbdB(),"success.character_slot_purchased",a.gb7F(),"error.swap_character_not_found",a.gbhT(),"error.swap_a
+---
+",a.gbhU(),"error.parked_character_not_found",a.gbe_(),"error.parked_delete_active",a.gbe0(),"error.seasonal_reset_cooldown",a.gbgX(),"error.raid_disabled",a.gbfh(),"error.raid_limit_reached",a.gbfn(),"error.raid_target_limit_reached",a.gbfC(),"err
+---
+star_needs_keystone",a.gb9n(),u.XZ,a.gb9k(),"error.season_pass_disabled",a.gYm(),"error.season_pass_seasonal_only",a.gYp(),"error.season_pass_not_claimable",a.gbgR(),"error.season_pass_already_claimed",a.gbgz(),"error.season_pass_premium_required",
+---
+ered",a.gb9y(),"success.push_preferences_updated",a.gps(),"success.push_prompt_dismissed",a.gbf6(),"seasonal_character_exists",a.gbgW(),"no_seasonal_character",a.gbdD(),"no_active_season",a.gbdz(),"character_missing",a.gY8(),"invalid_realm",a.geC()
+---
+ "+s.x.B(0),"alwaysUse24HourFormat: false","accessibleNavigation: "+s.z,"highContrast: "+s.as,"onOffSwitchLabels: "+s.at,"disableAnimations: "+s.ax,"invertColors: "+s.Q,"boldText: "+s.ay,"navigationMode: "+s.CW.b,"gestureSettings: "+s.cx.B(0),"di
+---
+xe4tze erstellen keine neuen Charaktere. Wenn eine Saison endet, w\xe4hlst du, welcher Charakter im Permanent-Reich bleibt, und der andere wird gel\xf6scht. Mit einem Lagerplatz kannst du \u201eBeide behalten\u201c w\xe4hlen: Einer spielt, der ander
+---
+ttkampfrangliste, Weltrekord-Ank\xfcndigungen und eine Chance auf die saisonalen Bestenlisten. Dein Permanent-Charakter beh\xe4lt alle seine Fortschritte \u2014 wechsle jederzeit zwischen ihnen. Deine Gilde bleibt bei deinem permanenten Charakter; i
+---
+base stat and affix scaling by "+a+"%. On top of that, one random affix position of the slot gets a permanent +"+b+"% bonus. Landing on the same position again stacks the bonus. Boosted positions are marked in a cyan color with a Roman-numeral badge
+---
+rage slots don't create new characters. When a season ends, you choose which character stays on the Permanent realm and the other one is deleted. With a storage slot you can Keep Both: one plays, the other is stored, and you can switch which one pla
+---
+{return"A new season means a fresh competitive ladder, world-first announcements, and a shot at the seasonal leaderboards. Your Permanent character keeps all its progress regardless \u2014 switch between them any time. Your guild stays with your Pe
+---
+los afijos en un "+a+" %. Adem\xe1s, una posici\xf3n de afijo aleatoria de la ranura recibe un bono permanente de +"+b+" %. Si cae en la misma posici\xf3n otra vez, el bono se acumula. Las posiciones potenciadas se marcan en color cian con una insig
+---
+crean personajes nuevos. Cuando termina una temporada, eliges qu\xe9 personaje se queda en el reino Permanente y el otro se elimina. Con un espacio de almacenamiento puedes elegir "Conservar ambos": uno juega, el otro queda guardado y m\xe1s adelant
+---
+mundiales y la oportunidad de aparecer en las tablas de clasificaci\xf3n estacionales. Tu personaje permanente conserva todo su progreso \u2014 cambia entre ellos en cualquier momento. Tu gremio permanece con tu personaje Permanente; en el reino de 
+---
+affixes de "+a+" %. De plus, une position d'affixe al\xe9atoire de l'emplacement re\xe7oit un bonus permanent de +"+b+" %. S'il retombe sur la m\xeame position, le bonus s'ajoute. Les positions renforc\xe9es sont affich\xe9es en cyan avec un badge e
+---
+de nouveaux personnages. \xc0 la fin d'une saison, tu choisis quel personnage reste dans le royaume Permanent et l'autre est supprim\xe9. Avec un emplacement de r\xe9serve, tu peux choisir \xab Garder les deux \xbb : l'un joue, l'autre est mis en r\
+---
+p\xe9titif, des annonces mondiales et une chance dans les classements saisonniers. Votre personnage permanent conserve tous ses progr\xe8s \u2014 basculez entre eux \xe0 tout moment. Ta guilde reste avec ton personnage Permanent ; dans le royaume Sa
+---
+licito e affissi del "+a+"%. In pi\xf9, una posizione di affisso casuale dello slot riceve un bonus permanente di +"+b+"%. Se il risveglio ricade sulla stessa posizione, il bonus si somma. Le posizioni potenziate sono evidenziate in ciano con un dis
