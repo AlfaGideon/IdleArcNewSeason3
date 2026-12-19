@@ -114,15 +114,23 @@ jobs:
                       'crafting','experience','combat-stance','equip-item','season','user','friends',
                       'achievements','mail','shop','purchases','leaderboard','settings','push'):
                       segs.add(lit)
-          open('official-cache/api-segments.txt', 'w').write('\n'.join(sorted(segs)) + '\n')
-          print('segments:', len(segs))
-          # http-вызовы
-          lits = []
-          for m in re.finditer(r'.{0,140}(?:HttpClient|\.getUrl\(|\.postUrl\(|fetch\().{0,240}', text):
-              lits.append(m.group(0))
-              if len(lits) >= 80: break
-          open('official-cache/api-call-contexts.txt', 'w').write('\n---\n'.join(lits))
-          print('call ctx:', len(lits))
+          # Все path-литералы бандла
+          paths = sorted(set(re.findall(r'"(/(?:api/)?[a-z][a-z0-9_/-]{1,60})"', text)))
+          open('official-cache/api-paths.txt', 'w').write('\n'.join(paths) + '\n')
+          print('paths:', len(paths))
+          # Контексты вокруг известных эндпоинтов (как строятся URL)
+          ctx2, seen2 = [], set()
+          for ep in ['"/dashboard"', '"/inventory"', '"/profile"', '"/gems"', '"/pets"',
+                     '"/runes"', '"/tower"', '"/biomes"', '"/guild"', '"/constellations"',
+                     '"/character', '"/season', '"/slot', '"/switch"', '"/roster"']:
+              for m in re.finditer(r'.{0,160}' + re.escape(ep) + r'.{0,260}', text):
+                  c = m.group(0)
+                  key = re.sub(r'\s+', ' ', c)[-120:]
+                  if key in seen2: continue
+                  seen2.add(key); ctx2.append(c)
+                  if len(ctx2) >= 150: break
+          open('official-cache/api-ep-contexts.txt', 'w').write('\n---\n'.join(ctx2))
+          print('ep contexts:', len(ctx2))
           PY
           # Проба кандидат-эндпоинтов персонажей (анонимный GET: 302/401 = есть, 404 = нет)
           : > official-cache/api-probe.txt
@@ -145,7 +153,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f official-cache/config-game.json official-cache/config.headers \
                       official-cache/starmap-planner.json official-cache/classes-planner.json \
-                      official-cache/api-catalog.txt official-cache/api-character-hints.txt official-cache/api-probe.txt official-cache/api-base-contexts.txt official-cache/api-call-contexts.txt official-cache/api-segments.txt \
+                      official-cache/api-catalog.txt official-cache/api-character-hints.txt official-cache/api-probe.txt official-cache/api-base-contexts.txt official-cache/api-call-contexts.txt official-cache/api-segments.txt official-cache/api-paths.txt official-cache/api-ep-contexts.txt \
                       www/data
           if git diff --cached --quiet; then
             echo "No data changes."
