@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Class skill planner · IdleArc</title>
+    <meta name="description" content="Build every IdleArc class, try Ultimates, check skill limits and share your build.">
+    <link rel="canonical" href="https://idlearc.com/planners/class-skills">
+    <meta name="theme-color" content="#080b16">
+    <meta property="og:title" content="Class skill planner · IdleArc">
+    <meta property="og:description" content="Build every IdleArc class, try Ultimates, check skill limits and share your build.">
+    <meta property="og:image" content="https://idlearc.com/static/images/og-image.png">
+    <meta property="og:url" content="https://idlearc.com/planners/class-skills">
+    <link rel="icon" href="/favicon.ico">
+    <style>
+        @font-face {font-family:Figtree;font-weight:400;font-display:swap;src:url('/static/fonts/figtree-latin-400-normal.woff2') format('woff2')}
+@font-face {font-family:Figtree;font-weight:700;font-display:swap;src:url('/static/fonts/figtree-latin-700-normal.woff2') format('woff2')}
+@font-face {font-family:Barlow;font-style:italic;font-weight:800;font-display:swap;src:url('/static/fonts/barlow-condensed-latin-800-italic.woff2') format('woff2')}
+        :root {color-scheme:dark;--ink:#080b16;--muted:#bbc2da;--violet:#c7afff;--gold:#ffda8b;--line:#373856;--accent:#a9efff}
+        * {box-sizing:border-box}
+        body {margin:0;co
