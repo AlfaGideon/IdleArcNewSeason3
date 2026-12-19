@@ -91,13 +91,29 @@ jobs:
           hints = re.findall(r'.{100}(?:[Cc]haracter_?[Ss]lot|switch_?[Cc]haracter|active_?[Ss]lot|parked).{160}', text)
           open('official-cache/api-character-hints.txt', 'w').write('\n---\n'.join(hints[:80]))
           print('hints:', len(hints))
+          # Контексты вокруг /api — как строятся пути
+          ctx, seen = [], set()
+          for m in re.finditer(r'.{0,140}/api.{0,180}', text):
+              c = m.group(0)
+              key = re.sub(r'\s+', ' ', c)[-160:]
+              if key in seen: continue
+              seen.add(key); ctx.append(c)
+              if len(ctx) >= 120: break
+          open('official-cache/api-base-contexts.txt', 'w').write('\n---\n'.join(ctx))
+          print('api contexts:', len(ctx))
+          # Контексты http-вызовов
+          lits = []
+          for m in re.finditer(r'.{0,120}(?:HttpClient|\.get\(|\.post\(|fetch\().{0,220}', text):
+              lits.append(m.group(0))
+              if len(lits) >= 80: break
+          open('official-cache/api-call-contexts.txt', 'w').write('\n---\n'.join(lits))
+          print('call ctx:', len(lits))
           PY
           # Проба кандидат-эндпоинтов персонажей (анонимный GET: 302/401 = есть, 404 = нет)
           : > official-cache/api-probe.txt
-          for ep in characters character characters/slots character-slots character/slots \
-                    characters/select characters/switch switch-character character/switch \
-                    active-character profile me account account/characters season/characters \
-                    characters/list dashboard config/game; do
+          for ep in profile profile/characters profile/slots roster slots swap swap-character \
+                    heroes hero season seasons current-character character-profile user users/me \
+                    dashboard config/game login; do
             code=$(curl -sS -m 20 -A "$UA" -o /dev/null -w "%{http_code} -> %{redirect_url}" "https://idlearc.com/api/$ep" || echo "ERR")
             echo "/api/$ep : $code" >> official-cache/api-probe.txt
             sleep 1
@@ -113,7 +129,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f official-cache/config-game.json official-cache/config.headers \
                       official-cache/starmap-planner.json official-cache/classes-planner.json \
-                      official-cache/api-catalog.txt official-cache/api-character-hints.txt official-cache/api-probe.txt \
+                      official-cache/api-catalog.txt official-cache/api-character-hints.txt official-cache/api-probe.txt official-cache/api-base-contexts.txt official-cache/api-call-contexts.txt \
                       www/data
           if git diff --cached --quiet; then
             echo "No data changes."
