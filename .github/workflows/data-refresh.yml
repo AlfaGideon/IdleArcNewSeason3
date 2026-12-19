@@ -115,6 +115,22 @@ jobs:
                       'crafting','experience','combat-stance','equip-item','season','user','friends',
                       'achievements','mail','shop','purchases','leaderboard','settings','push'):
                       segs.add(lit)
+          # Контексты realm/switch, realm/status и полей ростера
+          ctx8, seen8 = [], set()
+          for pat in [r'.{0,280}realm/switch.{0,340}',
+                      r'.{0,200}realm/status.{0,280}',
+                      r'.{0,200}realm/create-seasonal.{0,280}',
+                      r'.{0,200}seasonal_characters_current.{0,280}',
+                      r'.{0,200}seasonal_characters_archived.{0,280}',
+                      r'.{0,240}"roster",.{0,260}']:
+              for m in re.finditer(pat, text):
+                  c = m.group(0)
+                  key = re.sub(r'\s+', ' ', c)[-130:]
+                  if key in seen8: continue
+                  seen8.add(key); ctx8.append(c)
+                  if len(ctx8) >= 90: break
+          open('official-cache/api-realm2-contexts.txt', 'w').write('\n---\n'.join(ctx8))
+          print('realm2 ctx:', len(ctx8))
           # Все аргументы HTTP-хелперов (eF/cOW/CH/zb/oq/pK/aZ/cPt) — полный список путей
           allp = set()
           for h in ['eF', 'cOW', 'CH', 'zb', 'oq', 'pK', 'cPt', 'aZ', 'cR', 'd2', 'jx', 'kD']:
@@ -136,7 +152,7 @@ jobs:
                   if key in seen7: continue
                   seen7.add(key); ctx7.append(c)
                   if len(ctx7) >= 80: break
-          open('official-cache/api-realm-contexts.txt', 'w').write('\n---\n'.join(ctx7))
+          open('official-cache/api-realm-contexts.txt official-cache/api-realm2-contexts.txt', 'w').write('\n---\n'.join(ctx7))
           print('realm ctx:', len(ctx7))
           # Контексты динамических /character/{id}/... путей и тел со slot
           ctx6, seen6 = [], set()
@@ -239,7 +255,9 @@ jobs:
                     characters/1/switch characters/1/swap characters/1/set-active \
                     character-slot/switch slots/1/switch \
                     realm/permanent/activate realm/permanent/park realm/seasonal/create \
-                    realm/seasonal/activate realm/activate realm/park; do
+                    realm/seasonal/activate realm/activate realm/park \\
+                    realm/switch realm/status realm/create-seasonal realm/transition realm/reset-seasonal \\
+                    character-slots/purchase; do
             code=$(curl -sS -m 20 -A "$UA" -o /dev/null -w "%{http_code} -> %{redirect_url}" "https://idlearc.com/api/$ep" || echo "ERR")
             echo "/api/$ep : $code" >> official-cache/api-probe.txt
             sleep 1
