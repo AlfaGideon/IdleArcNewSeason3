@@ -95,8 +95,16 @@
       dashBox.replaceChildren(el('p', { class: 'muted small' }, '…'));
       try {
         const dash = await apiGet('/api/dashboard', acc2.token);
-        const inv = await apiGet('/api/inventory?page=1', acc2.token).catch(() => null);
-        drawDash(dash, inv);
+        // Остальные официальные read-эндпоинты — параллельно, каждый независимо:
+        // сбой одного не ломает синхронизацию.
+        const [inv, gems, dungeon, guild, constell] = await Promise.all([
+          apiGet('/api/inventory?page=1', acc2.token).catch(() => null),
+          apiGet('/api/gems', acc2.token).catch(() => null),
+          apiGet('/api/dungeon', acc2.token).catch(() => null),
+          apiGet('/api/guild', acc2.token).catch(() => null),
+          apiGet('/api/constellations', acc2.token).catch(() => null),
+        ]);
+        drawDash(dash, { inv, gems, dungeon, guild, constell });
         if (!silent) toast(IA.lang === 'ru' ? 'Данные обновлены' : 'Data synced');
       } catch (e) {
         dashBox.replaceChildren(el('div', { class: 'note bad' },
@@ -112,7 +120,8 @@
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     }
-    function drawDash(d, inv) {
+    function drawDash(d, extra) {
+      const { inv, gems, dungeon, guild, constell } = extra || {};
       const tiles = el('div', { class: 'stat-tiles' });
       const tile = (lbl, val) => el('div', { class: 'stat-tile' }, el('div', { class: 'lbl', text: lbl }), el('div', { class: 'val', text: String(val) }));
       const num = (v) => (v == null ? '—' : IA.fmtNum(+v));
@@ -144,7 +153,12 @@
         el('h4', { text: t('ac.dashboard') }),
         tiles, tiles2, tiles3,
         inv ? el('p', { class: 'small muted', text: (IA.lang === 'ru' ? 'Инвентарь: ' : 'Inventory: ') + (inv.total_count ?? inv.items?.length ?? '?') + (IA.lang === 'ru' ? ' предметов (стр.1)' : ' items (page 1)') }) : null,
-        el('p', { class: 'small muted' }, 'Источник: официальный /api/dashboard с Bearer-токеном.'));
+        el('div', { class: 'row' },
+          el('span', { class: 'chip ' + (gems ? 'good' : 'plain'), text: '/api/gems' + (gems ? ' ✓' : ' —') }),
+          el('span', { class: 'chip ' + (dungeon ? 'good' : 'plain'), text: '/api/dungeon' + (dungeon ? ' ✓' : ' —') }),
+          el('span', { class: 'chip ' + (guild ? 'good' : 'plain'), text: '/api/guild' + (guild ? ' ✓' : ' —') }),
+          el('span', { class: 'chip ' + (constell ? 'good' : 'plain'), text: '/api/constellations' + (constell ? ' ✓' : ' —') })),
+        el('p', { class: 'small muted' }, 'Источник: официальные /api/* с Bearer-токеном (только чтение ваших данных).'));
     }
 
     /* ---------- OTA / APK ---------- */
