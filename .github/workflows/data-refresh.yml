@@ -114,6 +114,24 @@ jobs:
                       'crafting','experience','combat-stance','equip-item','season','user','friends',
                       'achievements','mail','shop','purchases','leaderboard','settings','push'):
                       segs.add(lit)
+          # Аргументы HTTP-хелперов cR/d2/jx
+          helps = sorted(set(re.findall(r'\.(?:cR|d2|jx)\("([a-z][a-z0-9_/-]{1,60})"', text)))
+          open('official-cache/api-helpers.txt', 'w').write('\n'.join(helps) + '\n')
+          print('helpers:', len(helps))
+          # Контексты switch/swap-back (тело запроса, параметры)
+          ctx4, seen4 = [], set()
+          for pat in [r'.{0,260}\.(?:cR|d2|jx)\("switch".{0,340}',
+                      r'.{0,260}"swap-back".{0,340}',
+                      r'.{0,200}character_slots.{0,300}',
+                      r'.{0,200}activeSlot.{0,300}']:
+              for m in re.finditer(pat, text):
+                  c = m.group(0)
+                  key = re.sub(r'\s+', ' ', c)[-130:]
+                  if key in seen4: continue
+                  seen4.add(key); ctx4.append(c)
+                  if len(ctx4) >= 120: break
+          open('official-cache/api-switch-contexts.txt', 'w').write('\n---\n'.join(ctx4))
+          print('switch ctx:', len(ctx4))
           # Сегменты после bK() и аргументы хелпера jx()
           segs = sorted(set(re.findall(r'bK\(\)\+"([^"]*)"', text)) |
                         set(re.findall(r'\.jx\("([^"]{1,70})"', text)) |
@@ -153,7 +171,7 @@ jobs:
           PY
           # Проба кандидат-эндпоинтов персонажей (анонимный GET: 302/401 = есть, 404 = нет)
           : > official-cache/api-probe.txt
-          for ep in profile user dashboard login logout config/game \
+          for ep in profile user dashboard login logout config/game switch swap-back \
                     profile/switch profile/slot profile/select user/switch user/character \
                     user/characters user/slots switch select character/select set-character \
                     season/join season/create seasonal park parked archive; do
@@ -172,7 +190,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f official-cache/config-game.json official-cache/config.headers \
                       official-cache/starmap-planner.json official-cache/classes-planner.json \
-                      official-cache/api-catalog.txt official-cache/api-character-hints.txt official-cache/api-probe.txt official-cache/api-base-contexts.txt official-cache/api-call-contexts.txt official-cache/api-segments.txt official-cache/api-paths.txt official-cache/api-ep-contexts.txt official-cache/api-segments2.txt official-cache/api-get-contexts.txt \
+                      official-cache/api-catalog.txt official-cache/api-character-hints.txt official-cache/api-probe.txt official-cache/api-base-contexts.txt official-cache/api-call-contexts.txt official-cache/api-segments.txt official-cache/api-paths.txt official-cache/api-ep-contexts.txt official-cache/api-segments2.txt official-cache/api-get-contexts.txt official-cache/api-helpers.txt official-cache/api-switch-contexts.txt \
                       www/data
           if git diff --cached --quiet; then
             echo "No data changes."
