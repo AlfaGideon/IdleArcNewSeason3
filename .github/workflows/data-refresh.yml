@@ -114,6 +114,28 @@ jobs:
                       'crafting','experience','combat-stance','equip-item','season','user','friends',
                       'achievements','mail','shop','purchases','leaderboard','settings','push'):
                       segs.add(lit)
+          # Ключи POST-тел (частоты) — как выглядят body переключения
+          keys = re.findall(r'A\.M\(\["([a-z_]{2,30})"', text)
+          from collections import Counter
+          kc = Counter(keys)
+          open('official-cache/api-body-keys.txt', 'w').write(
+              '\n'.join(f'{k} {v}' for k, v in kc.most_common(120)) + '\n')
+          print('body keys:', len(kc))
+          # Контексты использования swap-ошибок и roster
+          ctx5, seen5 = [], set()
+          for pat in [r'.{0,300}swap_character_not_found.{0,300}',
+                      r'.{0,300}parked_character_not_found.{0,300}',
+                      r'.{0,300}swap_already_active.{0,300}',
+                      r'.{0,240}"roster".{0,300}']:
+              for m in re.finditer(pat, text):
+                  c = m.group(0)
+                  if 'recipient_already' in c: continue
+                  key = re.sub(r'\s+', ' ', c)[-130:]
+                  if key in seen5: continue
+                  seen5.add(key); ctx5.append(c)
+                  if len(ctx5) >= 100: break
+          open('official-cache/api-swap-usages.txt', 'w').write('\n---\n'.join(ctx5))
+          print('swap usages:', len(ctx5))
           # Аргументы HTTP-хелперов cR/d2/jx
           helps = sorted(set(re.findall(r'\.(?:cR|d2|jx)\("([a-z][a-z0-9_/-]{1,60})"', text)))
           open('official-cache/api-helpers.txt', 'w').write('\n'.join(helps) + '\n')
@@ -171,7 +193,8 @@ jobs:
           PY
           # Проба кандидат-эндпоинтов персонажей (анонимный GET: 302/401 = есть, 404 = нет)
           : > official-cache/api-probe.txt
-          for ep in profile user dashboard login logout config/game switch swap-back \
+          for ep in profile user dashboard login logout config/game switch swap-back \\
+                    characters/swap characters/switch character/swap slots/switch slot/switch \
                     profile/switch profile/slot profile/select user/switch user/character \
                     user/characters user/slots switch select character/select set-character \
                     season/join season/create seasonal park parked archive; do
@@ -190,7 +213,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f official-cache/config-game.json official-cache/config.headers \
                       official-cache/starmap-planner.json official-cache/classes-planner.json \
-                      official-cache/api-catalog.txt official-cache/api-character-hints.txt official-cache/api-probe.txt official-cache/api-base-contexts.txt official-cache/api-call-contexts.txt official-cache/api-segments.txt official-cache/api-paths.txt official-cache/api-ep-contexts.txt official-cache/api-segments2.txt official-cache/api-get-contexts.txt official-cache/api-helpers.txt official-cache/api-switch-contexts.txt \
+                      official-cache/api-catalog.txt official-cache/api-character-hints.txt official-cache/api-probe.txt official-cache/api-base-contexts.txt official-cache/api-call-contexts.txt official-cache/api-segments.txt official-cache/api-paths.txt official-cache/api-ep-contexts.txt official-cache/api-segments2.txt official-cache/api-get-contexts.txt official-cache/api-helpers.txt official-cache/api-switch-contexts.txt official-cache/api-body-keys.txt official-cache/api-swap-usages.txt \
                       www/data
           if git diff --cached --quiet; then
             echo "No data changes."
