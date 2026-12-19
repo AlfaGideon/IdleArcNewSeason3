@@ -210,9 +210,9 @@ jobs:
                     characters/swap characters/switch character/swap slots/switch slot/switch \
                     profile/switch profile/slot profile/select user/switch user/character \
                     user/characters user/slots switch select character/select set-character \
-                    season/join season/create seasonal park parked archive \\
-                    character/1/switch character/1/swap character/1/activate character/1/park \\
-                    characters/1/switch characters/1/swap characters/1/set-active \\
+                    season/join season/create seasonal park parked archive \
+                    character/1/switch character/1/swap character/1/activate character/1/park \
+                    characters/1/switch characters/1/swap characters/1/set-active \
                     character-slot/switch slots/1/switch; do
             code=$(curl -sS -m 20 -A "$UA" -o /dev/null -w "%{http_code} -> %{redirect_url}" "https://idlearc.com/api/$ep" || echo "ERR")
             echo "/api/$ep : $code" >> official-cache/api-probe.txt
