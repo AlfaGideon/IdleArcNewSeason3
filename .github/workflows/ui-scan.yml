@@ -2,7 +2,10 @@ name: ui-scan
 # «Минибраузер с логами»: headless Chromium открывает idlearc.com (публичные
 # страницы, без токена/пароля), снимает скриншоты, DOM, console- и сетевые логи
 # и публикует их в ветку ui-scan (последний запуск перезаписывает ветку).
-# Только ручной запуск (workflow_dispatch) — без расписания и автотриггеров.
+# Запуск: (1) правка и push файла tools/ui-scan/RUN.json — «кнопка пуска»
+# (workflow_dispatch недоступен из рабочей ветки: GitHub регистрирует его только
+# с ветки по умолчанию); (2) workflow_dispatch — если файл появится на main.
+# Без расписания и автотриггеров по другим путям.
 # Ограничения: не чаще нескольких запусков в день, паузы внутри скрипта
 # (лимит игры 5 req/min), никаких учётных данных в workflow.
 on:
@@ -16,6 +19,10 @@ on:
         description: "Доп. ожидание рендера Flutter на экран (мс)"
         required: false
         default: "8000"
+  push:
+    branches: ["**"]
+    paths:
+      - "tools/ui-scan/RUN.json"
 
 permissions:
   contents: write
@@ -52,6 +59,14 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/uiscan"
+          # push-запуск (inputs пусты): параметры скана берём из RUN.json
+          if [ -z "${SCAN_PATHS:-}" ]; then
+            RUNJSON="$GITHUB_WORKSPACE/tools/ui-scan/RUN.json"
+            SCAN_PATHS=$(node -p "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).paths || '/'" "$RUNJSON")
+            SCAN_WAIT_MS=$(node -p "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).wait_ms || '8000'" "$RUNJSON")
+            export SCAN_PATHS SCAN_WAIT_MS
+          fi
+          echo "scan paths=$SCAN_PATHS wait_ms=$SCAN_WAIT_MS"
           cp "$GITHUB_WORKSPACE/tools/ui-scan/scan.js" .
           node scan.js
 
