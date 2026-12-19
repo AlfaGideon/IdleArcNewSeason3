@@ -67,8 +67,11 @@ jobs:
           "$J/java" -Xmx1g -cp "$T/d8.jar" com.android.tools.r8.D8 --debug --min-api 24 \
               --lib "$T/android.jar" --output "$B/dex" $(find "$B/classes" -name '*.class')
           (cd "$B/dex" && zip -q ../base.apk classes.dex)
-          mkdir -p "$B/pkg/www" && cp -r ../www/. "$B/pkg/www/"
-          (cd "$B/pkg" && zip -q -r "$B/base.apk" www)
+          # Важно: веб-контент обязан лежать в assets/ (file:///android_asset/www/...)
+          mkdir -p "$B/pkg/assets/www" && cp -r ../www/. "$B/pkg/assets/www/"
+          (cd "$B/pkg" && zip -q -r "$B/base.apk" assets)
+          unzip -l "$B/base.apk" | grep -q "assets/www/index.html" || { echo "FAIL: assets/www/index.html missing"; exit 1; }
+          unzip -l "$B/base.apk" | grep -q "classes.dex" || { echo "FAIL: classes.dex missing"; exit 1; }
           # Подпись: секрет APK_KEYSTORE_B64 (base64 .jks), иначе ключ из репозитория.
           if [ -n "${{ secrets.APK_KEYSTORE_B64 }}" ]; then
             echo "${{ secrets.APK_KEYSTORE_B64 }}" | base64 -d > "$B/ks.jks"
