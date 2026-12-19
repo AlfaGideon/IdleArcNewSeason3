@@ -141,13 +141,14 @@
       const cls = first(s.class_id, s.classId, s.character_class_id, s.characterClassId, s.cls, x.class_id);
       const clsName = first(s.class_name, s.characterClassName, x.class_name);
       const level = first(s.level, s.character_level, s.characterLevel, x.level);
+      const ml = first(s.monster_level, s.monsterLevel, x.monster_level);
       if (id == null && name == null && cls == null) return null;
       let kind = null;
       if (s.seasonal === true || s.type === 'seasonal' || s.realm === 'seasonal') kind = 'seasonal';
       else if (s.permanent === true || s.type === 'permanent' || s.realm === 'permanent') kind = 'permanent';
       const active = s.active ?? s.is_active ?? s.isActive
         ?? (activeId != null && id != null && String(id) === String(activeId));
-      return { id, name, cls, clsName, level: level ?? null, active: !!active, kind };
+      return { id, name, cls, clsName, level: level ?? null, monster_level: ml ?? null, active: !!active, kind };
     }
     function rosterOf(dash, realm) {
       const aid = activeCharId(dash, realm);
@@ -238,21 +239,36 @@
       }
       const box = el('div', { style: 'margin:8px 0' },
         el('div', { class: 'small muted', text: t('ac.roster') + ' · ' + t('ac.char_profile') }));
+      const grid = el('div', { class: 'roster-cards' });
+      const mlActive = d.monster_level || d.monsterLevel || null;
       for (const c of list) {
-        const label = (c.active ? '★ ' : '')
-          + (c.name || (c.id != null ? '#' + c.id : '?'))
-          + ' · ' + (c.clsName || IA.clsName(c.cls || 1))
-          + (c.level ? ' · ' + t('common.level') + ' ' + c.level : '')
-          + (c.kind === 'seasonal' ? ' · ' + t('ac.seasonal') : '')
-          + (c.kind === 'permanent' ? ' · ' + t('ac.permanent') : '');
-        const row = el('div', { class: 'row', style: 'margin:3px 0' },
-          el('span', { class: 'chip ' + (c.active ? 'good' : 'plain'), text: label }));
-        if (!c.active && c.id != null) {
-          row.append(el('button', { class: 'btn small', onclick: (ev) => onSwitch(c.id, ev.currentTarget) },
-            '⇄ ' + t('ac.switch')));
+        const kind = c.kind === 'seasonal' || c.kind === 'permanent' ? c.kind : null;
+        const card = el('div', { class: 'char-card' + (kind ? ' ' + kind : '') + (c.active ? ' active' : '') });
+        if (kind) {
+          card.append(el('span', { class: 'char-badge ' + kind,
+            text: (kind === 'seasonal' ? '🔥 ' + t('ac.seasonal') : '⚙ ' + t('ac.permanent')) }));
         }
-        box.append(row);
+        card.append(
+          el('div', { class: 'char-cls', text: c.clsName || IA.clsName(c.cls || 1) }),
+          c.name ? el('div', { class: 'char-sub', text: c.name }) : null,
+          el('div', { class: 'char-lvl-label', text: t('common.level') }),
+          el('div', { class: 'char-lvl', text: c.level != null ? String(c.level) : '—' }),
+          (c.monster_level || (c.active && mlActive))
+            ? el('div', { class: 'char-ml', text: t('ac.ml') + ' ' + (c.monster_level || mlActive) }) : null,
+        );
+        const btns = el('div', { class: 'char-btns' });
+        if (c.active) {
+          btns.append(el('span', { class: 'btn', style: 'cursor:default;color:#ffd493;border-color:rgba(240,165,60,.55)',
+            text: '✓ ' + t('ac.playing') }));
+        } else if (c.id != null) {
+          const b = el('button', { class: 'btn primary', onclick: (ev) => onSwitch(c.id, ev.currentTarget) },
+            '▶ ' + t('ac.play'));
+          btns.append(b);
+        }
+        card.append(btns);
+        grid.append(card);
       }
+      box.append(grid);
       return box;
     }
 
