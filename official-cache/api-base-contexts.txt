@@ -1,0 +1,7 @@
+ a Builder to get a context that is "under" the Scaffold. For an example of this, please see the documentation for Scaffold.of():\n  https://api.flutter.dev/flutter/material/Scaffold/of.html'),A.aup("A more efficient solution is to split your build function into several widgets. This introduces a new context from which you
+---
+a="live"}$.iIq=s+"/api"
+---
+if((B.r.t(s,"/api/combat/tick")||B.r.t(s,"/api/arcstone-ascent/status"))&&a.d===B.qX)return r
+---
+r($,"iIq","bK",()=>$.a7r+"/api")
