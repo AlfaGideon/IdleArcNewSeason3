@@ -1,0 +1,18 @@
+/api/characters : 404 -> 
+/api/character : 404 -> 
+/api/characters/slots : 404 -> 
+/api/character-slots : 404 -> 
+/api/character/slots : 404 -> 
+/api/characters/select : 404 -> 
+/api/characters/switch : 404 -> 
+/api/switch-character : 404 -> 
+/api/character/switch : 404 -> 
+/api/active-character : 404 -> 
+/api/profile : 302 -> https://idlearc.com/login
+/api/me : 404 -> 
+/api/account : 404 -> 
+/api/account/characters : 404 -> 
+/api/season/characters : 404 -> 
+/api/characters/list : 404 -> 
+/api/dashboard : 302 -> https://idlearc.com/login
+/api/config/game : 200 -> 
