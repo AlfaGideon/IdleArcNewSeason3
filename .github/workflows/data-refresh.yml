@@ -43,46 +43,66 @@ jobs:
           extract('/tmp/class-skills.html', 'official-cache/classes-planner.json')
           PY
 
-      - name: Collect official API catalog from /app/ client
+      - name: Collect official API catalog + probe character endpoints
         run: |
           set -euo pipefail
           UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
-          curl -sS -m 60 -A "$UA" -o /tmp/app.html https://idlearc.com/app/ || true
           mkdir -p /tmp/appjs
-          grep -oE 'src="[^"]+\.js[^"]*"' /tmp/app.html | sed -E 's/src="//; s/"$//' | sort -u > /tmp/jslist.txt || true
-          # Flutter грузит бандлы относительно /app/
+          curl -sS -m 60 -A "$UA" -o /tmp/app.html https://idlearc.com/app/ || true
+          echo "app.html bytes: $(wc -c < /tmp/app.html 2>/dev/null || echo 0)"
+          # Все script src + entrypoint из flutter_bootstrap
+          grep -oE '(src|href)="[^"]+\.(js|mjs)[^"]*"' /tmp/app.html | sed -E 's/^(src|href)="//; s/"$//' | sort -u > /tmp/jslist.txt || true
+          grep -oE 'entrypoint[^,}]*' /tmp/app.html | head -3 || true
+          cat /tmp/jslist.txt || true
+          fetch_js() {
+            local url="$1" name="$2"
+            curl -sS -m 180 -A "$UA" -o "/tmp/appjs/$name" "$url" 2>/dev/null || true
+            echo "$name $(wc -c < /tmp/appjs/$name 2>/dev/null || echo 0) $url"
+          }
           while read -r u; do
             case "$u" in
-              http*) url="$u" ;;
-              /*) url="https://idlearc.com$u" ;;
-              *) url="https://idlearc.com/app/$u" ;;
+              http*) fetch_js "$u" "$(echo "$u" | md5sum | cut -c1-10).js" ;;
+              /*)    fetch_js "https://idlearc.com$u" "$(basename "$u" | cut -c1-40)" ;;
+              *)     fetch_js "https://idlearc.com/app/$u" "$(basename "$u" | cut -c1-40)" ;;
             esac
-            f="/tmp/appjs/$(echo "$url" | md5sum | cut -c1-10).js"
-            curl -sS -m 120 -A "$UA" -o "$f" "$url" || true
           done < /tmp/jslist.txt
-          # На случай если src не найдены — пробуем типовые имена Flutter
-          for n in main.dart.js flutter.js; do
-            [ -s "/tmp/appjs/$n" ] || curl -sS -m 120 -A "$UA" -o "/tmp/appjs/$n" "https://idlearc.com/app/$n" || true
-          done
+          fetch_js "https://idlearc.com/app/main.dart.js" "main.dart.js"
+          fetch_js "https://idlearc.com/app/flutter_bootstrap.js" "flutter_bootstrap.js"
+          fetch_js "https://idlearc.com/app/flutter.js" "flutter.js"
           python3 - <<'PY'
-          import re, glob, os, json
+          import re, glob, os
           blob = b""
-          for f in glob.glob('/tmp/appjs/*') + ['/tmp/app.html']:
-              try: blob += open(f,'rb').read() + b"\n"
+          sizes = []
+          for f in sorted(glob.glob('/tmp/appjs/*')) + ['/tmp/app.html']:
+              try:
+                  b = open(f, 'rb').read()
+                  sizes.append(f'{os.path.basename(f)}={len(b)}')
+                  blob += b + b"\n"
               except Exception: pass
           text = blob.decode('utf-8', 'ignore')
-          eps = sorted(set(re.findall(r'["\'`](/api/[A-Za-z0-9_/${}.-]*)', text)))
-          eps = [e for e in eps if '$' not in e]
+          eps = set(re.findall(r'["\'`](/?api/[A-Za-z0-9_/${}.-]*)', text))
+          eps |= set(re.findall(r'idlearc\.com(/api/[A-Za-z0-9_/${}.-]+)', text))
+          eps = sorted(e if e.startswith('/api') else '/' + e for e in eps if '$' not in e and '}' not in e)
           os.makedirs('official-cache', exist_ok=True)
-          open('official-cache/api-catalog.txt','w').write(
-              f"# official endpoints found in idlearc.com/app/ client ({len(eps)})\n" + "\n".join(eps) + "\n")
-          print('endpoints:', len(eps))
-          # подсказки про персонажей
-          hints = re.findall(r'.{100}[Cc]haracter.{140}', text)
-          hints += re.findall(r'.{100}(?:seasonal|permanent|switch).{140}', text, flags=re.I)
-          open('official-cache/api-character-hints.txt','w').write("\n---\n".join(hints[:60]))
+          with open('official-cache/api-catalog.txt', 'w') as out:
+              out.write(f"# official endpoints from idlearc.com/app/ client\n# files: {' '.join(sizes)}\n")
+              out.write('\n'.join(eps) + '\n')
+          print('endpoints:', len(eps), '| sizes:', ' '.join(sizes))
+          hints = re.findall(r'.{100}(?:[Cc]haracter_?[Ss]lot|switch_?[Cc]haracter|active_?[Ss]lot|parked).{160}', text)
+          open('official-cache/api-character-hints.txt', 'w').write('\n---\n'.join(hints[:80]))
           print('hints:', len(hints))
           PY
+          # Проба кандидат-эндпоинтов персонажей (анонимный GET: 302/401 = есть, 404 = нет)
+          : > official-cache/api-probe.txt
+          for ep in characters character characters/slots character-slots character/slots \
+                    characters/select characters/switch switch-character character/switch \
+                    active-character profile me account account/characters season/characters \
+                    characters/list dashboard config/game; do
+            code=$(curl -sS -m 20 -A "$UA" -o /dev/null -w "%{http_code} -> %{redirect_url}" "https://idlearc.com/api/$ep" || echo "ERR")
+            echo "/api/$ep : $code" >> official-cache/api-probe.txt
+            sleep 1
+          done
+          cat official-cache/api-probe.txt
 
       - name: Build app data
         run: node tools/build-data.mjs
@@ -93,7 +113,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f official-cache/config-game.json official-cache/config.headers \
                       official-cache/starmap-planner.json official-cache/classes-planner.json \
-                      official-cache/api-catalog.txt official-cache/api-character-hints.txt \
+                      official-cache/api-catalog.txt official-cache/api-character-hints.txt official-cache/api-probe.txt \
                       www/data
           if git diff --cached --quiet; then
             echo "No data changes."
