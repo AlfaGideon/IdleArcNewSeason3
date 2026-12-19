@@ -122,7 +122,8 @@ jobs:
               lits.append(m.group(0))
               if len(lits) >= 80: break
           open('official-cache/api-call-contexts.txt', 'w').write('\n---\n'.join(lits))
-          print('call ctx:', len(lits))          PY
+          print('call ctx:', len(lits))
+          PY
           # Проба кандидат-эндпоинтов персонажей (анонимный GET: 302/401 = есть, 404 = нет)
           : > official-cache/api-probe.txt
           for ep in profile user dashboard login logout config/game \
