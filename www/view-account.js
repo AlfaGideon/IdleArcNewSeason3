@@ -1,0 +1,190 @@
+/* Данные: обновление с сервера игры, подключение аккаунта (собственный токен), о приложении. */
+(function () {
+  'use strict';
+  const { el, clear, t, toast, getJSON, setJSON } = IA;
+
+  const AKEY = 'ia3:account:v1';
+
+  async function render(root) {
+    const meta = IA.data.meta || {};
+    const live = IA.data.live || null;
+
+    /* ---------- снапшот / live ---------- */
+    const dataCard = el('div', { class: 'card' }, el('h3', {}, t('ac.data')));
+    const status = el('div', { class: 'row' },
+      el('span', { class: 'chip ' + (live ? 'good' : 'plain'), text: (live ? t('live') : t('snap')) + ' · ' + (live ? (live.version || '').slice(0, 40) : new Date(meta.builtAt || Date.now()).toLocaleString()) }),
+      meta.seasonVersion ? el('span', { class: 'chip violet', text: 'S' + meta.seasonVersion + ' · android build ' + (meta.androidBuild || '?') }) : null,
+      el('span', { class: 'chip plain', text: 'стар map rev ' + (meta.starmapRevision || '?') }),
+      el('span', { class: 'chip plain', text: 'skills rev ' + (meta.classesRevision || '?') }));
+    dataCard.append(status);
+    dataCard.append(el('p', { class: 'small muted', text: t('ac.fetch_hint') }));
+    const fetchBtn = el('button', { class: 'btn primary', onclick: onFetch }, '⟳ ' + t('ac.fetch'));
+    const resetBtn = el('button', { class: 'btn', onclick: () => { IA.clearLiveConfig(); toast(IA.lang === 'ru' ? 'Возврат к встроенным данным' : 'Reverted to bundled data'); location.reload(); } },
+      IA.lang === 'ru' ? 'К встроенным' : 'To bundled');
+    dataCard.append(el('div', { class: 'row' }, fetchBtn, resetBtn));
+    if (live) dataCard.append(el('p', { class: 'small', html: `${t('st.live_updated')} · <code>${String(live.version || '').slice(0, 160)}</code> · ${new Date(live.at).toLocaleString()}` }));
+    async function onFetch() {
+      fetchBtn.disabled = true;
+      try {
+        const payload = await IA.fetchLiveConfig();
+        await IA.loadData();
+        IA.updateSnapshotLine();
+        toast(t('st.live_updated') + ' · ' + String(payload.version || '').slice(0, 60));
+        clear(root); render(root);
+      } catch (e) {
+        toast((IA.lang === 'ru' ? 'Не удалось: ' : 'Failed: ') + e.message, 4500);
+      } finally { fetchBtn.disabled = false; }
+    }
+
+    /* ---------- аккаунт ---------- */
+    const accCard = el('div', { class: 'card' }, el('h3', {}, t('ac.account')));
+    accCard.append(el('p', { class: 'small muted', text: t('ac.link_hint') }));
+    const acc = getJSON(AKEY, null);
+    const dashBox = el('div', {});
+    if (!acc || !acc.token) {
+      const inpEmail = el('input', { type: 'email', placeholder: 'you@mail.com', style: 'width:200px' });
+      const inpPass = el('input', { type: 'password', placeholder: '••••••••', style: 'width:170px' });
+      const inpToken = el('input', { type: 'text', placeholder: 'token…', style: 'flex:1;min-width:200px' });
+      const loginBtn = el('button', { class: 'btn primary', onclick: onLogin }, t('ac.login'));
+      const tokenBtn = el('button', { class: 'btn', onclick: () => {
+        const v = inpToken.value.trim();
+        if (!v) return;
+        setJSON(AKEY, { token: v, at: Date.now() });
+        toast(IA.lang === 'ru' ? 'Токен сохранён на устройстве' : 'Token stored on device');
+        clear(root); render(root);
+      } }, IA.lang === 'ru' ? 'Сохранить токен' : 'Save token');
+      accCard.append(el('div', { class: 'grid c2' },
+        el('div', { class: 'row' },
+          el('label', { class: 'field' }, t('ac.email'), inpEmail),
+          el('label', { class: 'field' }, t('ac.password'), inpPass),
+          loginBtn),
+        el('div', { class: 'row' },
+          el('label', { class: 'field', style: 'flex:1' }, t('ac.token'), inpToken),
+          tokenBtn)));
+      accCard.append(el('p', { class: 'small muted', text: t('ac.token_hint') }));
+      async function onLogin() {
+        loginBtn.disabled = true;
+        try {
+          const r = await fetch('https://idlearc.com/api/login', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ email: inpEmail.value.trim(), password: inpPass.value, device_name: 'IdleArc Advisor PWA' }),
+          });
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          const j = await r.json();
+          const token = j.token || j.access_token;
+          if (!token) throw new Error('no token in response');
+          setJSON(AKEY, { token, email: inpEmail.value.trim(), at: Date.now() });
+          toast(IA.lang === 'ru' ? 'Аккаунт подключён' : 'Account linked');
+          clear(root); render(root);
+        } catch (e) {
+          toast((IA.lang === 'ru' ? 'Ошибка входа: ' : 'Login failed: ') + e.message + (e.message.includes('Failed to fetch') ? ' (CORS/сеть — попробуйте APK)' : ''), 5000);
+        } finally { loginBtn.disabled = false; }
+      }
+    } else {
+      accCard.append(el('div', { class: 'row' },
+        el('span', { class: 'chip good', text: '✓ ' + (acc.email || 'token') }),
+        el('button', { class: 'btn small', onclick: onSync }, '⟳ ' + t('ac.sync')),
+        el('button', { class: 'btn small', onclick: () => { try { localStorage.removeItem(AKEY); } catch {} clear(root); render(root); } }, t('ac.logout'))));
+      accCard.append(dashBox);
+      await onSync(true);
+    }
+
+    async function onSync(silent) {
+      const acc2 = getJSON(AKEY, null);
+      if (!acc2 || !acc2.token) return;
+      dashBox.replaceChildren(el('p', { class: 'muted small' }, '…'));
+      try {
+        const dash = await apiGet('/api/dashboard', acc2.token);
+        const inv = await apiGet('/api/inventory?page=1', acc2.token).catch(() => null);
+        drawDash(dash, inv);
+        if (!silent) toast(IA.lang === 'ru' ? 'Данные обновлены' : 'Data synced');
+      } catch (e) {
+        dashBox.replaceChildren(el('div', { class: 'note bad' },
+          (IA.lang === 'ru' ? 'Не удалось прочитать аккаунт: ' : 'Failed to read account: ') + e.message,
+          el('div', { class: 'small' }, IA.lang === 'ru'
+            ? 'Если браузер блокирует запрос (CORS) — откройте APK: там WebView не ограничивает официальный API.'
+            : 'If the browser blocks the request (CORS) — open the APK: WebView does not restrict the official API.')));
+      }
+    }
+    async function apiGet(path, token) {
+      const r = await fetch('https://idlearc.com' + path, { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' } });
+      if (r.status === 401) throw new Error('401 — токен истёк');
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }
+    function drawDash(d, inv) {
+      const tiles = el('div', { class: 'stat-tiles' });
+      const tile = (lbl, val) => el('div', { class: 'stat-tile' }, el('div', { class: 'lbl', text: lbl }), el('div', { class: 'val', text: String(val) }));
+      const num = (v) => (v == null ? '—' : IA.fmtNum(+v));
+      tiles.append(
+        tile('Class', (d.characterClassName || IA.clsName(d.characterClassId || 1)) + (d.characterClassId ? ' (' + d.characterClassId + ')' : '')),
+        tile(t('common.level'), num(d.level)),
+        tile('Gear score', num(d.gear_score)),
+        tile('ML', num(d.monster_level || d.monsterLevel)),
+        tile('Max HP', num(d.maxHealth)),
+        tile('Attack', d.attackDamage ? num(d.attackDamage.min) + '–' + num(d.attackDamage.max) : '—'),
+        tile('DR %', num(d.damageReduction)),
+        tile('Crit %', num(d.criticalStrikeChance)),
+      );
+      const bs = d.bonusStats || {};
+      const tiles2 = el('div', { class: 'stat-tiles', style: 'margin-top:8px' },
+        tile('Crit dmg', num(bs.criticalDamage ?? d.criticalDamage)),
+        tile('Double hit %', num(d.doubleHitChance)),
+        tile('Double dmg %', num(d.doubleDamageChance)),
+        tile('Gold %', num(bs.goldGainPercent)),
+        tile('Exp %', num(bs.expGainPercent)),
+        tile('Item drop %', num(bs.totalItemDropChance)),
+        tile('Life on hit', num(bs.lifeOnHit)),
+        tile('Life on kill', num(bs.lifeOnKill)));
+      const prim = bs.primaryStats || {};
+      const tiles3 = el('div', { class: 'stat-tiles', style: 'margin-top:8px' },
+        tile('Str', num(prim.strength?.value)), tile('Dex', num(prim.dexterity?.value)), tile('Int', num(prim.intelligence?.value)),
+        tile('Dodge %', num(prim.dexterity?.dodge_chance)));
+      dashBox.replaceChildren(
+        el('h4', { text: t('ac.dashboard') }),
+        tiles, tiles2, tiles3,
+        inv ? el('p', { class: 'small muted', text: (IA.lang === 'ru' ? 'Инвентарь: ' : 'Inventory: ') + (inv.total_count ?? inv.items?.length ?? '?') + (IA.lang === 'ru' ? ' предметов (стр.1)' : ' items (page 1)') }) : null,
+        el('p', { class: 'small muted' }, 'Источник: официальный /api/dashboard с Bearer-токеном.'));
+    }
+
+    /* ---------- OTA / APK ---------- */
+    const otaCard = el('div', { class: 'card' }, el('h3', {}, 'APK / OTA'));
+    otaCard.append(el('p', { class: 'small muted' }, IA.lang === 'ru'
+      ? 'APK собирается GitHub Actions и публикуется в Releases. Манифест обновления: releases/ota-manifest.json (ссылка внутри APK проверяется при запуске).'
+      : 'The APK is built by GitHub Actions and published to Releases. Update manifest: releases/ota-manifest.json (checked by the APK on start).'));
+    const otaBox = el('div', {});
+    otaCard.append(otaBox);
+    otaBox.append(el('p', { class: 'muted small' }, '…'));
+    (async () => {
+      try {
+        const r = await fetch('https://github.com/AlfaGideon/IdleArcNewSeason3/releases/latest/download/ota-manifest.json', { cache: 'no-store' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const m = await r.json();
+        otaBox.replaceChildren(el('div', { class: 'kv' },
+          el('span', { class: 'k', text: 'versionName' }), el('span', { text: m.versionName || '—' }),
+          el('span', { class: 'k', text: 'versionCode' }), el('span', { text: String(m.versionCode ?? '—') }),
+          el('span', { class: 'k', text: 'url' }), el('span', {}, el('a', { href: m.url, target: '_blank', rel: 'noopener', text: m.url || '—' })),
+          el('span', { class: 'k', text: 'sha256' }), el('span', { class: 'small', text: (m.sha256 || '—').slice(0, 24) + '…' })));
+      } catch (e) {
+        otaBox.replaceChildren(el('p', { class: 'muted small' }, (IA.lang === 'ru' ? 'Манифест пока недоступен: ' : 'Manifest not available yet: ') + e.message));
+      }
+    })();
+
+    /* ---------- о приложении ---------- */
+    const about = el('div', { class: 'card' }, el('h3', {}, t('st.about')));
+    about.append(el('ul', { class: 'plain small' },
+      el('li', { text: IA.lang === 'ru' ? 'Источники: официальный /api/config/game, официальные планировщики idlearc.com/planners/*, официальные патч-ноты Season 3.' : 'Sources: official /api/config/game, official idlearc.com/planners/*, official Season 3 patch notes.' }),
+      el('li', { text: IA.lang === 'ru' ? 'Никаких фанатских вики и неофициальных данных. Формулы — только из официального конфига.' : 'No fan wikis or unofficial data. Formulas come from the official config only.' }),
+      el('li', { text: IA.lang === 'ru' ? 'Подключение аккаунта читает только ваши данные через официальный API с вашим токеном. Никакой автоматизации.' : 'Account linking only reads YOUR data via the official API with your token. No automation.' }),
+      el('li', { text: IA.lang === 'ru' ? 'Неофициальное приложение-помощник. IdleArc — товарный знак Mikhael Studio.' : 'Unofficial helper app. IdleArc is a trademark of Mikhael Studio.' })));
+    const langRow = el('div', { class: 'row' },
+      el('span', { class: 'muted small', text: t('st.lang') + ':' }),
+      el('button', { class: 'btn small' + (IA.lang === 'ru' ? ' primary' : ''), onclick: () => IA.setLang('ru') }, 'RU'),
+      el('button', { class: 'btn small' + (IA.lang === 'en' ? ' primary' : ''), onclick: () => IA.setLang('en') }, 'EN'));
+    about.append(langRow);
+
+    root.append(dataCard, accCard, otaCard, about);
+  }
+
+  IA.registerView('account', render);
+})();

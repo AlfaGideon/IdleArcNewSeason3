@@ -1,0 +1,123 @@
+name: apk-release
+# Сборка APK (WebView-обёртка) + GitHub Release + OTA-манифест.
+# Тулчейн: @drxiaozhi/minapk (aapt2? нет — aaptjs3) + ecj + d8 + apksigner + jdk4py.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Метка релиза (напр. v1.0.1); пусто = только сборка-артефакт"
+        required: false
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Determine version
+        id: ver
+        run: |
+          TAG="${{ github.event.inputs.tag }}"
+          if [ -z "$TAG" ]; then TAG="${GITHUB_REF_NAME}"; fi
+          NAME="$(printf '%s' "$TAG" | sed 's/^v//' | tr -c 'A-Za-z0-9.-' '-')"
+          if [ -z "$NAME" ] || [ "$NAME" = "-" ]; then NAME="0.0.${GITHUB_RUN_NUMBER}"; fi
+          case "$TAG" in v*|*[!A-Za-z0-9.-]*) TAG="v$NAME" ;; esac
+          CODE=$((1000 + GITHUB_RUN_NUMBER))
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+
+      - name: Stamp version into MainActivity
+        run: |
+          sed -i "s/VERSION_CODE = [0-9]*;/VERSION_CODE = ${{ steps.ver.outputs.code }};/" \
+               android/src/com/idlearc/advisor/MainActivity.java
+          sed -i "s/VERSION_NAME = \"[^\"]*\";/VERSION_NAME = \"${{ steps.ver.outputs.name }}\";/" \
+               android/src/com/idlearc/advisor/MainActivity.java
+          grep -n "VERSION_" android/src/com/idlearc/advisor/MainActivity.java | head -3
+
+      - name: Install toolchain (npm + PyPI)
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/toolchain" && cd "$HOME/toolchain"
+          npm pack @drxiaozhi/minapk --silent
+          npm pack aaptjs3 --silent
+          pip download jdk4py --no-deps -q -d .
+          mkdir -p minapk aapt jdk
+          tar xzf drxiaozhi-minapk-*.tgz -C minapk
+          tar xzf aaptjs3-*.tgz -C aapt
+          cd jdk && unzip -qo ../*.whl && cd ..
+          chmod +x aapt/package/bin/x64/linux/aapt2
+
+      - name: Build APK
+        run: |
+          set -euo pipefail
+          TC="$HOME/toolchain"
+          J="$TC/jdk/jdk4py/java-runtime/bin"
+          T="$TC/minapk/package/tools"
+          A="$TC/aapt/package/bin/x64/linux/aapt2"
+          B="$HOME/apkbuild"
+          rm -rf "$B" && mkdir -p "$B/classes" "$B/dex"
+          cd android
+          "$A" compile --dir res -o "$B/res.zip"
+          "$A" link -o "$B/base.apk" -I "$T/android.jar" --manifest AndroidManifest.xml "$B/res.zip"
+          "$J/java" -jar "$T/ecj-3.45.0.jar" -1.8 -nowarn -cp "$T/android.jar" -d "$B/classes" $(find src -name '*.java')
+          "$J/java" -Xmx1g -cp "$T/d8.jar" com.android.tools.r8.D8 --debug --min-api 24 \
+              --lib "$T/android.jar" --output "$B/dex" $(find "$B/classes" -name '*.class')
+          (cd "$B/dex" && zip -q ../base.apk classes.dex)
+          mkdir -p "$B/pkg/www" && cp -r ../www/. "$B/pkg/www/"
+          (cd "$B/pkg" && zip -q -r "$B/base.apk" www)
+          # Подпись: секрет APK_KEYSTORE_B64 (base64 .jks), иначе ключ из репозитория.
+          if [ -n "${{ secrets.APK_KEYSTORE_B64 }}" ]; then
+            echo "${{ secrets.APK_KEYSTORE_B64 }}" | base64 -d > "$B/ks.jks"
+            KSPASS="${{ secrets.APK_KEYSTORE_PASS }}"
+          else
+            cp ../android/keystore.jks "$B/ks.jks"
+            KSPASS="idlearc-s3"
+          fi
+          "$J/java" -jar "$T/apksigner.jar" sign --ks "$B/ks.jks" \
+              --ks-pass "pass:$KSPASS" --key-pass "pass:$KSPASS" \
+              --v1-signing-enabled true --v2-signing-enabled true \
+              --out "$B/app-release.apk" "$B/base.apk"
+          "$J/java" -jar "$T/apksigner.jar" verify "$B/app-release.apk"
+          cp "$B/app-release.apk" "$GITHUB_WORKSPACE/IdleArc-S3-${{ steps.ver.outputs.name }}.apk"
+          echo "SHA256=$(sha256sum "$GITHUB_WORKSPACE/IdleArc-S3-${{ steps.ver.outputs.name }}.apk" | cut -d' ' -f1)" >> "$GITHUB_ENV"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: IdleArc-S3-*.apk
+
+      - name: Create release + OTA manifest
+        if: startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && github.event.inputs.tag != '')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VER_CODE: ${{ steps.ver.outputs.code }}
+          VER_NAME: ${{ steps.ver.outputs.name }}
+          VER_TAG: ${{ steps.ver.outputs.tag }}
+        run: |
+          set -euo pipefail
+          APK="IdleArc-S3-$VER_NAME.apk"
+          export APK
+          python3 - <<'PY'
+          import json, os, datetime
+          tag, name, apk = os.environ["VER_TAG"], os.environ["VER_NAME"], os.environ["APK"]
+          manifest = {
+              "versionCode": int(os.environ["VER_CODE"]),
+              "versionName": name,
+              "tag": tag,
+              "url": f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/{tag}/{apk}",
+              "sha256": os.environ["SHA256"],
+              "notes": f"IdleArc S3 Advisor {name}",
+              "builtAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+          }
+          with open("ota-manifest.json", "w") as f:
+              json.dump(manifest, f, ensure_ascii=False, indent=2)
+          print(json.dumps(manifest, indent=2))
+          PY
+          gh release create "$VER_TAG" "$APK" ota-manifest.json \
+              --title "IdleArc S3 Advisor $VER_NAME" \
+              --notes "Веб-версия: GitHub Pages. OTA: манифест ota-manifest.json прикреплён к релизу."

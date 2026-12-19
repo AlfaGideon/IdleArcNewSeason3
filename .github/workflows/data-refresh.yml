@@ -1,0 +1,58 @@
+name: data-refresh
+# Официальные данные: /api/config/game + инлайн-данные планировщиков → снапшот + www/data.
+on:
+  schedule:
+    - cron: "17 4 * * *"   # ежедневно 04:17 UTC
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: data-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch official config + planner data
+        run: |
+          set -euo pipefail
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+          curl -sS -m 60 -A "$UA" -D official-cache/config.headers \
+            -o official-cache/config-game.json https://idlearc.com/api/config/game
+          python3 -c "import json;json.load(open('official-cache/config-game.json'));print('config ok', len(open('official-cache/config-game.json').read()))"
+          # Инлайн-данные официальных планировщиков (const data = {...} в первом <script>)
+          for page in star-map class-skills; do
+            curl -sS -m 60 -A "$UA" -o "/tmp/$page.html" "https://idlearc.com/planners/$page"
+          done
+          python3 - <<'PY'
+          import re, json
+          def extract(path, out):
+              s = open(path, encoding='utf-8').read()
+              m = re.search(r'const\s+data\s*=\s*(\{.*?\});\s*\n', s, flags=re.S)
+              if not m:
+                  raise SystemExit(f'no inline data in {path}')
+              data = json.loads(m.group(1))
+              json.dump(data, open(out, 'w'), ensure_ascii=False)
+              print(out, len(json.dumps(data)), 'revision', data.get('revision'))
+          extract('/tmp/star-map.html', 'official-cache/starmap-planner.json')
+          extract('/tmp/class-skills.html', 'official-cache/classes-planner.json')
+          PY
+
+      - name: Build app data
+        run: node tools/build-data.mjs
+
+      - name: Commit snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f official-cache/config-game.json official-cache/config.headers \
+                      official-cache/starmap-planner.json official-cache/classes-planner.json \
+                      www/data
+          if git diff --cached --quiet; then
+            echo "No data changes."
+          else
+            git commit -m "chore(data): refresh official snapshot [skip ci]"
+            git push
+          fi

@@ -1,0 +1,14 @@
+{
+  "name": "IdleArc S3 Советник",
+  "short_name": "IdleArc S3",
+  "description": "Официальные данные IdleArc Season 3: сборки, Карта звёзд, экипировка, кузница. Офлайн.",
+  "lang": "ru",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

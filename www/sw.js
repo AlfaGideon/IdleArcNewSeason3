@@ -1,0 +1,38 @@
+/* Офлайн-кэш PWA: статика + данные (данные кэшируются отдельно, обновляются fetch'ем). */
+const VERSION = 'ia3-v1';
+const STATIC = [
+  './', './index.html', './styles.css', './core.js',
+  './view-advice.js', './view-skills.js', './view-starmap.js',
+  './view-gear.js', './view-forge.js', './view-progress.js', './view-account.js',
+  './manifest.webmanifest', './icon.svg',
+  './data/meta.json', './data/classes.json', './data/starmap.json',
+  './data/gear.json', './data/forge.json', './data/systems.json',
+];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(VERSION + ':static').then((c) => c.addAll(STATIC)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((keys) => Promise.all(
+    keys.filter((k) => !k.startsWith(VERSION)).map((k) => caches.delete(k)),
+  )).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', (e) => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  // Данные: network-first (свежие), статика: cache-first.
+  const isData = url.pathname.includes('/data/');
+  if (isData) {
+    e.respondWith(fetch(e.request).then((r) => {
+      const copy = r.clone();
+      caches.open(VERSION + ':data').then((c) => c.put(e.request, copy));
+      return r;
+    }).catch(() => caches.match(e.request)));
+  } else {
+    e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request).then((r) => {
+      const copy = r.clone();
+      caches.open(VERSION + ':static').then((c) => c.put(e.request, copy));
+      return r;
+    })));
+  }
+});
