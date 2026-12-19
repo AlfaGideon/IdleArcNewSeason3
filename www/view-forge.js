@@ -87,7 +87,7 @@
       const est = Math.min(uf.max_failure_chance ?? 0.85, base + above * (uf.per_level_increase ?? 0.025));
       next.append(el('p', { class: 'small' },
         el('span', { class: 'chip bad' }, `${t('fo.failure')}: ~${Math.round(est * 100)}%`),
-        ' ', el('span', { class: 'muted small' }, `base ${Math.round(base * 100)}% · порог ур. ${thr} · +${Math.round((uf.per_level_increase ?? 0.025) * 100)}%/ур. · макс ${Math.round((uf.max_failure_chance ?? 0.85) * 100)}% · питьи ×${uf.pity_acceleration_multiplier ?? 1.5} при 50% · возврат ${Math.round((uf.fail_refund_pct ?? 0.3) * 100)}%`)));
+        ' ', el('span', { class: 'muted small' }, `base ${+(base * 100).toFixed(1)}% · порог ур. ${thr} · +${+((uf.per_level_increase ?? 0.025) * 100).toFixed(1)}%/ур. · макс ${Math.round((uf.max_failure_chance ?? 0.85) * 100)}% · питьи ×${uf.pity_acceleration_multiplier ?? 1.5} при 50% · возврат ${Math.round((uf.fail_refund_pct ?? 0.3) * 100)}%`)));
       const tuf = it.tier_upgrade_failure?.[String(tier)];
       if (tuf != null) next.append(el('p', { class: 'small muted' }, `Tier upgrade failure T${tier}: ${Math.round(tuf * 100)}%`));
       body.append(next);

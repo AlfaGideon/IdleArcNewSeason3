@@ -86,8 +86,12 @@
     const selCls = el('select', { onchange: (e) => { IA.setProfile({ ...IA.profile(), cls: +e.target.value }); draw(); } },
       [1, 2, 3, 4, 5].map((id) => el('option', { value: id, selected: id === p.cls }, IA.clsName(id))));
     const inpML = el('input', { type: 'number', min: 1, max: 9843, value: p.ml || 1, style: 'width:90px', onchange: (e) => { IA.setProfile({ ...IA.profile(), ml: +e.target.value || 1 }); draw(); } });
+    const GOAL_LABEL = { attack: ['Урон (атака)', 'Attack'], pet: ['Питомец', 'Pet'], retaliation: ['Ответный удар', 'Retaliation'], economy: ['Экономика', 'Economy'], sustain: ['Выживание', 'Sustain'], hybrid: ['Гибрид', 'Hybrid'] };
     const selGoal = el('select', { onchange: (e) => { IA.setProfile({ ...IA.profile(), goal: e.target.value }); draw(); } },
-      ['attack', 'pet', 'retaliation', 'economy', 'sustain', 'hybrid'].map((g) => el('option', { value: g, selected: g === p.goal }, g)));
+      ['attack', 'pet', 'retaliation', 'economy', 'sustain', 'hybrid'].map((g) => {
+        const l = GOAL_LABEL[g];
+        return el('option', { value: g, selected: g === p.goal }, IA.lang === 'ru' ? l[0] : l[1]);
+      }));
 
     root.append(el('div', { class: 'card' },
       el('div', { class: 'row' },

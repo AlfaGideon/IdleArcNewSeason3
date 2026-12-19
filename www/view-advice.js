@@ -182,7 +182,14 @@
         card.append(div);
       }
       card.append(el('div', { class: 'row', style: 'margin-top:8px' },
-        el('button', { class: 'btn', onclick: () => { location.hash = 'skills'; IA.activate('skills'); } }, t('adv.open_planner'))));
+        el('button', { class: 'btn', onclick: () => {
+          const KEY = 'ia3:skills:v1';
+          const st = IA.getJSON(KEY, null) || { cls: 1, level: 100, bonus: 0, ranks: {} };
+          const map = { 1: 'warrior', 2: 'archer', 3: 'mage', 4: 'rogue', 5: 'druid' };
+          st.clsKey = map[IA.profile().cls] || 'warrior';
+          IA.setJSON(KEY, st);
+          location.hash = 'skills'; IA.activate('skills');
+        } }, t('adv.open_planner'))));
       return card;
     }
 
