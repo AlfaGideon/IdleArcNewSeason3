@@ -1,19 +1,14 @@
-/* Живой релей-кадр: игра в GitHub Actions → frame.jpg + status.json
- * пушатся каждые ~2 с в ветку live-relay (один коммит, amend+force).
- * Песочница забирает ветку и показывает кадры онлайн на странице-наблюдателе.
- *
- * Скрипт: загрузка игры (токен из секрета), цикл кликов по вкладкам
- * с красной меткой, постоянные кадры. Останавливается по LIVE_SECONDS.
+/* Живой релей-кадр: игра в GitHub Actions пишет frame.jpg + status.json
+ * в RELAY_REPO каждые ~2 с; пуш в ветку live-relay делает отдельный
+ * шелловый цикл в workflow (механика ui-scan, проверена).
+ * Песочница забирает ветку и показывает кадры онлайн.
  */
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
 const { chromium } = require('playwright');
 
 const REPO = process.env.RELAY_REPO || process.cwd();
 const SECONDS = parseInt(process.env.LIVE_SECONDS || '300', 10);
-const PUSH_URL = process.env.RELAY_PUSH_URL || '';
-const BRANCH = 'live-relay';
 
 const CLICKS = [
   ['закрыть приветствие', 11, 50],
@@ -43,43 +38,22 @@ function loadLogin() {
 let action = 'Запуск…';
 let frameId = 0;
 
-function initRepo() {
+function writeStatus() {
   fs.mkdirSync(REPO, { recursive: true });
-  try {
-    execSync('git init -q -b main', { cwd: REPO });
-    execSync('git config user.email "relay@local" && git config user.name "live-relay"', {
-      cwd: REPO,
-    });
-  } catch (e) {}
-  fs.writeFileSync(path.join(REPO, '.keep'), '');
-  try {
-    execSync('git add -A && git commit -q -m init --allow-empty', { cwd: REPO });
-  } catch (e) {}
-}
-
-function pushFrame(buf) {
-  if (buf) fs.writeFileSync(path.join(REPO, 'frame.jpg'), buf);
   fs.writeFileSync(
     path.join(REPO, 'status.json'),
     JSON.stringify({ action, frameId, at: Date.now() })
   );
-  if (!PUSH_URL) return;
-  try {
-    execSync('git add -A && git commit -q --amend --no-edit --allow-empty', {
-      cwd: REPO,
-      stdio: 'ignore',
-    });
-    execSync(`git push -q -f "${PUSH_URL}" HEAD:${BRANCH}`, {
-      cwd: REPO,
-      stdio: 'ignore',
-    });
-  } catch (e) {
-    console.log('push failed: ' + e.message.slice(0, 120));
-  }
+}
+
+function writeFrame(buf) {
+  frameId++;
+  writeStatus();
+  if (buf) fs.writeFileSync(path.join(REPO, 'frame.jpg'), buf);
 }
 
 (async () => {
-  initRepo();
+  writeStatus();
   const creds = loadLogin();
   const browser = await chromium.launch({ headless: true });
   const ctx = await browser.newContext({
@@ -115,7 +89,7 @@ function pushFrame(buf) {
     .catch(() => {});
 
   action = 'Открываю idlearc.com/app/…';
-  pushFrame(null);
+  writeStatus();
   await page
     .goto('https://idlearc.com/app/', {
       waitUntil: 'domcontentloaded',
@@ -126,9 +100,8 @@ function pushFrame(buf) {
   const loadTill = Date.now() + 15000;
   while (Date.now() < loadTill) {
     await page.waitForTimeout(2000);
-    frameId++;
     try {
-      pushFrame(await page.screenshot({ type: 'jpeg', quality: 60 }));
+      writeFrame(await page.screenshot({ type: 'jpeg', quality: 60 }));
     } catch (e) {}
   }
 
@@ -157,9 +130,8 @@ function pushFrame(buf) {
   };
 
   const shot = async () => {
-    frameId++;
     try {
-      pushFrame(await page.screenshot({ type: 'jpeg', quality: 60 }));
+      writeFrame(await page.screenshot({ type: 'jpeg', quality: 60 }));
     } catch (e) {}
   };
 
@@ -186,7 +158,7 @@ function pushFrame(buf) {
   }
 
   action = 'Сессия завершена (запустите новый прогон для продолжения)';
-  pushFrame(null);
+  writeStatus();
   await ctx.close().catch(() => {});
   await browser.close().catch(() => {});
   console.log('DONE frames=' + frameId);

@@ -48,5 +48,25 @@ jobs:
           cd "$RUNNER_TEMP/relay"
           cp "$GITHUB_WORKSPACE/tools/live-relay/live-relay.js" .
           export RELAY_REPO="$RUNNER_TEMP/relayrepo"
-          export RELAY_PUSH_URL="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          node live-relay.js
+          mkdir -p "$RELAY_REPO"
+          # инициализация репозитория кадров
+          ( cd "$RELAY_REPO" && git init -q -b main && \
+            git config user.email "relay@local" && git config user.name "live-relay" && \
+            touch .keep && git add -A && git commit -qm init ) &
+          INITPID=$!
+          # запись кадров (игра + клики)
+          node live-relay.js &
+          NODEPID=$!
+          wait $INITPID
+          # пуш каждые2 с — та же механика, что в ui-scan (проверена)
+          PUSH_URL="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          while kill -0 $NODEPID 2>/dev/null; do
+            ( cd "$RELAY_REPO" && \
+              git add -A && (git commit -q --amend --no-edit --allow-empty || true) && \
+              git push -qf "$PUSH_URL" HEAD:live-relay || true )
+            sleep 2
+          done
+          wait $NODEPID
+          # финальный пуш статуса
+          ( cd "$RELAY_REPO" && git add -A && git commit -q --amend --no-edit --allow-empty || true )
+          ( cd "$RELAY_REPO" && git push -qf "$PUSH_URL" HEAD:live-relay || true )
