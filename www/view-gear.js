@@ -76,7 +76,7 @@
     const p = IA.profile();
     let tab = 'slots';
 
-    const tabsRow = el('div', { class: 'row', style: 'margin-bottom:12px' });
+    const tabsRow = el('div', { class: 'row seg', style: 'margin-bottom:12px' });
     const body = el('div', {});
     const TABS = [['slots', 'Слоты / Slots'], ['affixes', 'Аффиксы / Affixes'], ['gems', 'Гемы / Gems'], ['trinkets', 'Тринкеты / Trinkets'], ['pets', 'Питомцы / Pets']];
     for (const [k, label] of TABS) {
