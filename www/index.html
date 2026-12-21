@@ -3,20 +3,23 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#000000" />
+<meta name="theme-color" content="#0a090e" />
 <title>IdleArc Season 3 · Советник</title>
 <meta name="description" content="Официальные данные IdleArc Season 3: сборки классов, Карта звёзд, экипировка, кузница. Работает офлайн." />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+<div id="app-wrap">
+
 <header class="top">
-  <div class="brand">
-    <div class="logo" aria-hidden="true">⚔</div>
-    <div>
-      <h1 id="app-title">IdleArc · Советник S3</h1>
-      <p class="sub"><span id="meta-version">Season 3</span> · <span id="meta-snapshot">…</span></p>
-    </div>
+  <div class="avatar" aria-hidden="true">
+    <div class="ava-in">⚔</div>
+    <span class="ava-badge">S3</span>
+  </div>
+  <div class="id-block">
+    <div class="pname" id="app-title">IdleArc · Советник <span class="star">★</span></div>
+    <div class="psub"><span id="meta-version">Season 3</span> · <span id="meta-snapshot">…</span></div>
   </div>
   <div class="top-actions">
     <div class="lang-switch" role="group" aria-label="Language">
@@ -27,8 +30,15 @@
   </div>
 </header>
 
+<div class="res-row" aria-label="Статус данных">
+  <span class="res gold">🟡 <b>S3</b></span>
+  <span class="res">📦 <b id="res-src">config/game</b></span>
+  <span class="res teal" id="res-state">✓ <b>оффлайн-данные</b></span>
+  <span class="res violet">🔄 <b id="res-upd">S3 · 2026</b></span>
+</div>
+
 <nav class="tabs" id="tabs">
-  <button data-view="advice" data-icon="💡" class="active">Советы</button>
+  <button data-view="advice" data-icon="💡">Советы</button>
   <button data-view="skills" data-icon="⚔">Навыки</button>
   <button data-view="starmap" data-icon="✨">Карта звёзд</button>
   <button data-view="gear" data-icon="🛡">Экипировка</button>
@@ -42,6 +52,8 @@
 <footer class="foot">
   <p id="foot-text">Данные: официальный конфиг игры <code>idlearc.com/api/config/game</code> и официальные планировщики. Неофициальное приложение-помощник.</p>
 </footer>
+
+</div><!-- /app-wrap -->
 
 <div id="toast" class="toast" hidden></div>
 

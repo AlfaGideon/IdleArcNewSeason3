@@ -4,3 +4,5 @@
 12:42:22Z — сессия релея d запущена; отдана публичная ссылка https://8090-ilr64xde8e3ui4ql91y6h.e2b.app
 12:51:53Z — собрана публичная страница www/relay.html (GitHub Pages + raw-эфир)
 12:58:00Z — фикс cache-buster; страница https://alfagideon.github.io/IdleArcNewSeason3/relay.html
+13:09:59Z — кнопки на странице: Новая сессия (Run workflow), Обновить кадр; journal ref → ветка dac4ab09
+19:07:42Z — РЕДИЗАЙН1:1: styles.css переписан под игру (панели/янтарь/красный/нижняя навигация), шапка-аватар, Nunito, res-row; jsdom ALL OK

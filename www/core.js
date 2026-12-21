@@ -318,7 +318,7 @@ window.IA = (function () {
   /* ============================== lang ============================== */
   function applyLang() {
     document.documentElement.lang = IA.lang;
-    document.getElementById('app-title').textContent = t('app.title');
+    document.getElementById('app-title').innerHTML = t('app.title') + ' <span class="star">★</span>';
     document.querySelectorAll('#tabs button').forEach((b) => {
       b.textContent = t('tab.' + b.dataset.view);
     });

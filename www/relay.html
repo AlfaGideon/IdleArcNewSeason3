@@ -41,9 +41,17 @@
 </div>
 
 <div>
-  <a class="btn hot" href="https://github.com/AlfaGideon/IdleArcNewSeason3/actions/workflows/live-relay.yml" target="_blank">Сессии в Actions</a>
-  <a class="btn" href="https://alfagideon.github.io/IdleArcNewSeason3/" target="_blank">Приложение-советник</a>
-  <a class="btn" href="https://github.com/AlfaGideon/IdleArcNewSeason3/actions/workflows/ui-scan.yml" target="_blank">Прогоны скана</a>
+  <a class="btn hot" href="https://github.com/AlfaGideon/IdleArcNewSeason3/actions/workflows/live-relay.yml" target="_blank">▶️ Новая сессия</a>
+  <a class="btn" href="#" id="refresh-btn">🔄 Обновить кадр</a>
+  <a class="btn" href="https://alfagideon.github.io/IdleArcNewSeason3/" target="_blank">🎮 Приложение-советник</a>
+  <a class="btn" href="https://github.com/AlfaGideon/IdleArcNewSeason3/actions/workflows/ui-scan.yml" target="_blank">🔍 Прогон скана</a>
+</div>
+
+<div class="card">
+  <b>Кнопки:</b> «Новая сессия» открывает страницу запуска на GitHub — там нажми
+  <b>Run workflow</b> (ты уже вошёл в GitHub, больше ничего не нужно). «Прогон скана» — так же.
+  <b>Команды боту</b> (новые функции, правки, отчёты) — пиши в чат Arena: бот живёт там,
+  а страница лишь показывает его работу в прямом эфире.
 </div>
 
 <script>
@@ -74,12 +82,17 @@ async function poll() {
     document.getElementById('live-status').textContent = '⏳ Обновление канала…';
   }
   try {
-    const j = await fetch(RAW + 'arena/75e93cc3-idlearcnewseason3/watch/journal.txt?' + bust())
+    const j = await fetch(RAW + 'arena/dac4ab09-idlearcnewseason3/watch/journal.txt?' + bust())
       .then(r => r.text());
     document.getElementById('journal').textContent =
       j.split('\n').filter(Boolean).slice(-20).reverse().join('\n');
   } catch (e) {}
 }
+document.getElementById('refresh-btn').addEventListener('click', function (e) {
+  e.preventDefault();
+  lastFid = -1;
+  poll();
+});
 setInterval(poll, 2500);
 poll();
 </script>
