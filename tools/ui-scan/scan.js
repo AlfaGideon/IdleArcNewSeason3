@@ -58,14 +58,19 @@ function firstLine(e) {
     });
     const page = await ctx.newPage();
     // Токен сессии (если есть в Secrets): официальный клиент хранит его
-    // в localStorage под ключом flutter.auth_token (префикс flutter. добавляет
-    // shared_preferences) и сам подставляет в Authorization.
-    const token = process.env.IDLEARC_TOKEN || '';
+    // в localStorage под ключом flutter.auth_token в JSON-формате
+    // (значение кодируется при записи и декодируется при чтении —
+    // подтверждено ошибкой каста при «голой» строке), и сам подставляет
+    // в Authorization.
+    const token = (process.env.IDLEARC_TOKEN || '').trim();
     if (token) {
       await ctx.addInitScript(
         (t) => {
           try {
-            window.localStorage.setItem('flutter.auth_token', t);
+            window.localStorage.setItem(
+              'flutter.auth_token',
+              JSON.stringify(t)
+            );
           } catch (e) {}
         },
         token
@@ -131,6 +136,18 @@ function firstLine(e) {
     fs.writeFileSync(path.join(dir, 'console.txt'), logs.join('\n'));
     fs.writeFileSync(path.join(dir, 'network.txt'), net.join('\n'));
 
+    // Диагностика формата (без значений): как выглядит секрет и что
+    // реально лежит в localStorage после загрузки.
+    const storedTok = await page
+      .evaluate(() => {
+        try {
+          return window.localStorage.getItem('flutter.auth_token') || '';
+        } catch (e) {
+          return '';
+        }
+      })
+      .catch(() => '');
+    const sec = token;
     const meta = {
       path: p,
       url,
@@ -138,6 +155,13 @@ function firstLine(e) {
       title: await page.title().catch(() => ''),
       loadErr,
       authInjected: !!token,
+      secretInfo: {
+        len: sec.length,
+        head3: sec.slice(0, 3),
+        quoted: sec.startsWith('"'),
+        braces: sec.startsWith('{') || sec.startsWith('['),
+      },
+      storedInfo: { len: storedTok.length, quoted: storedTok.startsWith('"') },
       viewport: `${VPW}x${VPH}`,
       clicks: CLICKS.length,
       at: new Date().toISOString(),
