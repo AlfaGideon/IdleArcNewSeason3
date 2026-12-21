@@ -49,11 +49,11 @@
 <script>
 const RAW = 'https://raw.githubusercontent.com/AlfaGideon/IdleArcNewSeason3/';
 let lastFid = -1;
-function bust() { return '&cb=' + Date.now() + '_' + Math.random().toString(36).slice(2, 7); }
+function bust() { return 'cb=' + Date.now() + '_' + Math.random().toString(36).slice(2, 7); }
 
 async function poll() {
   try {
-    const s = await fetch(RAW + 'live-relay/status.json?cb=1' + bust()).then(r => r.json());
+    const s = await fetch(RAW + 'live-relay/status.json?' + bust()).then(r => r.json());
     const box = document.getElementById('live-status');
     const age = (Date.now() - (s.at || 0)) / 1000;
     if (age > 20) {
@@ -74,7 +74,7 @@ async function poll() {
     document.getElementById('live-status').textContent = '⏳ Обновление канала…';
   }
   try {
-    const j = await fetch(RAW + 'arena/75e93cc3-idlearcnewseason3/watch/journal.txt?cb=1' + bust())
+    const j = await fetch(RAW + 'arena/75e93cc3-idlearcnewseason3/watch/journal.txt?' + bust())
       .then(r => r.text());
     document.getElementById('journal').textContent =
       j.split('\n').filter(Boolean).slice(-20).reverse().join('\n');
