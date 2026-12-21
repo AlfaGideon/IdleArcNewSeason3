@@ -35,6 +35,9 @@ function loadLogin() {
   return { token: raw };
 }
 
+// Игра на 1366×900 — колонка 600×840 по центру; в эфир идёт только она.
+const SHOT = { type: 'jpeg', quality: 75, clip: { x: 383, y: 30, width: 600, height: 840 } };
+
 let action = 'Запуск…';
 let frameId = 0;
 
@@ -101,7 +104,7 @@ function writeFrame(buf) {
   while (Date.now() < loadTill) {
     await page.waitForTimeout(2000);
     try {
-      writeFrame(await page.screenshot({ type: 'jpeg', quality: 60 }));
+      writeFrame(await page.screenshot(SHOT));
     } catch (e) {}
   }
 
@@ -131,7 +134,7 @@ function writeFrame(buf) {
 
   const shot = async () => {
     try {
-      writeFrame(await page.screenshot({ type: 'jpeg', quality: 60 }));
+      writeFrame(await page.screenshot(SHOT));
     } catch (e) {}
   };
 

@@ -14,7 +14,7 @@
     const status = el('div', { class: 'row' },
       el('span', { class: 'chip ' + (live ? 'good' : 'plain'), text: (live ? t('live') : t('snap')) + ' · ' + (live ? (live.version || '').slice(0, 40) : new Date(meta.builtAt || Date.now()).toLocaleString()) }),
       meta.seasonVersion ? el('span', { class: 'chip violet', text: 'S' + meta.seasonVersion + ' · android build ' + (meta.androidBuild || '?') }) : null,
-      el('span', { class: 'chip plain', text: 'стар map rev ' + (meta.starmapRevision || '?') }),
+      el('span', { class: 'chip plain', text: 'star map rev ' + (meta.starmapRevision || '?') }),
       el('span', { class: 'chip plain', text: 'skills rev ' + (meta.classesRevision || '?') }));
     dataCard.append(status);
     dataCard.append(el('p', { class: 'small muted', text: t('ac.fetch_hint') }));
@@ -58,6 +58,8 @@
       } catch (e) { /* не JSON — считаем голым токеном */ }
       return v;
     }
+    // объявлено до первого onSync: иначе TDZ «Cannot access 'first' before initialization»
+    const first = (...vals) => vals.find((v) => v != null && v !== '');
     const accCard = el('div', { class: 'card' }, el('h3', {}, t('ac.account')));
     accCard.append(el('p', { class: 'small muted', text: t('ac.link_hint') }));
     const acc = getJSON(AKEY, null);
@@ -106,7 +108,7 @@
       accCard.append(el('div', { class: 'row' },
         el('span', { class: 'chip good', text: '✓ ' + (acc.email || 'token') }),
         el('button', { class: 'btn small', onclick: onSync }, '⟳ ' + t('ac.sync')),
-        el('button', { class: 'btn small', onclick: () => { try { localStorage.removeItem(AKEY); } catch {} clear(root); render(root); } }, t('ac.logout'))));
+        el('button', { class: 'btn small', onclick: () => { try { localStorage.removeItem(AKEY); localStorage.removeItem('ia3:hero'); localStorage.removeItem('ia3:active-char'); } catch {} IA.updateHero(); clear(root); render(root); } }, t('ac.logout'))));
       accCard.append(dashBox);
       await onSync(true);
     }
@@ -128,6 +130,7 @@
           apiGet('/api/realm/status', acc2.token).catch(() => null),
         ]);
         applyActiveProfile(dash, realm);
+        saveHero(dash);
         drawDash(dash, { inv, gems, dungeon, guild, constell, realm });
         if (!silent) toast(IA.lang === 'ru' ? 'Данные обновлены' : 'Data synced');
       } catch (e) {
@@ -145,7 +148,19 @@
       return r.json();
     }
     /* ---------- персонажи (сезонный + постоянный) ---------- */
-    const first = (...vals) => vals.find((v) => v != null && v !== '');
+    // Данные для игровой шапки: берём только то, что реально пришло в dashboard.
+    function saveHero(d) {
+      setJSON('ia3:hero', {
+        name: first(d.character_name, d.characterName, d.name),
+        cls: first(d.characterClassId, d.class_id),
+        level: d.level, ml: first(d.monster_level, d.monsterLevel),
+        gold: d.gold, rubies: first(d.rubies, d.ruby), eggs: first(d.pet_eggs, d.petEggs),
+        arcstone: first(d.arcstone, d.account_arcstone),
+        xp: first(d.experience, d.exp, d.xp),
+        xpNext: first(d.experienceToNextLevel, d.experience_to_next_level, d.expToNextLevel, d.xpToNextLevel),
+      });
+      IA.updateHero();
+    }
     function activeCharId(dash, realm) {
       return first(dash && (dash.character_id ?? dash.characterId ?? dash.active_character_id),
         realm && (realm.active_character_id ?? realm.character_id ?? realm.active_character?.id ?? realm.active?.id));

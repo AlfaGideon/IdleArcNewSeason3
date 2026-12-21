@@ -8,7 +8,7 @@ window.IA = (function () {
       'app.title': 'IdleArc · Советник S3',
       'tab.advice': 'Советы', 'tab.skills': 'Навыки', 'tab.starmap': 'Карта звёзд',
       'tab.gear': 'Экипировка', 'tab.forge': 'Кузница', 'tab.progress': 'Прогресс',
-      'tab.account': 'Данные',
+      'tab.account': 'Данные', 'nav.hero': 'Персонаж', 'nav.stats': 'Характеристики',
       'foot': 'Данные: официальный конфиг игры idlearc.com/api/config/game и официальные планировщики. Неофициальное приложение-помощник.',
       'snap': 'снапшот', 'live': 'сервер игры',
       'common.level': 'Уровень', 'common.ml': 'Монстр-уровень (ML)',
@@ -72,7 +72,7 @@ window.IA = (function () {
       'app.title': 'IdleArc · S3 Advisor',
       'tab.advice': 'Advice', 'tab.skills': 'Skills', 'tab.starmap': 'Star Map',
       'tab.gear': 'Gear', 'tab.forge': 'Forge', 'tab.progress': 'Progress',
-      'tab.account': 'Data',
+      'tab.account': 'Data', 'nav.hero': 'Character', 'nav.stats': 'Stats',
       'foot': 'Data: official game config idlearc.com/api/config/game and official planners. Unofficial helper app.',
       'snap': 'snapshot', 'live': 'game server',
       'common.level': 'Level', 'common.ml': 'Monster Level (ML)',
@@ -189,7 +189,8 @@ window.IA = (function () {
   function el(tag, attrs, ...children) {
     const node = document.createElement(tag);
     if (attrs) for (const [k, v] of Object.entries(attrs)) {
-      if (v == null) continue;
+      // false тоже пропускаем: setAttribute('selected'|'checked'|'disabled', 'false') включает атрибут
+      if (v == null || v === false) continue;
       if (k === 'class') node.className = v;
       else if (k === 'html') node.innerHTML = v;
       else if (k === 'text') node.textContent = v;
@@ -293,38 +294,100 @@ window.IA = (function () {
   const views = {};
   function registerView(name, render) { views[name] = render; }
   let current = null;
+  let heroTab = 'gear'; // последняя вкладка раздела «Персонаж»
   async function activate(name) {
     if (!views[name]) name = 'advice';
     current = name;
+    const sub = document.getElementById('subtabs');
+    const inHero = [...sub.children].some((b) => b.dataset.view === name);
+    if (inHero) heroTab = name;
+    sub.hidden = !inHero;
+    for (const btn of sub.children) btn.classList.toggle('active', btn.dataset.view === name);
     for (const btn of document.querySelectorAll('#tabs button')) {
-      btn.classList.toggle('active', btn.dataset.view === name);
+      const group = (btn.dataset.group || btn.dataset.view).split(' ');
+      btn.classList.toggle('active', group.includes(name));
     }
+    updateHero();
+    // Каждый экран рисуется в свой контейнер: поздно ответивший async-view
+    // не допишет карточки в уже открытый другой раздел.
     const root = document.getElementById('view');
     clear(root);
-    root.append(el('div', { class: 'boot' }, el('span', { class: 'spin' }, '⏳'), ' …'));
+    const boot = el('div', { class: 'boot' }, el('span', { class: 'spin' }, '⏳'), ' …');
+    const page = el('div', { class: 'page' });
+    root.append(boot, page);
+    if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
+    window.scrollTo({ top: 0 });
     try {
-      await views[name](root);
+      await views[name](page);
     } catch (err) {
-      clear(root);
-      root.append(el('div', { class: 'card' },
+      clear(page);
+      page.append(el('div', { class: 'card' },
         el('h3', { text: '⚠ ' + (IA.t('ac.err') || 'Error') }),
         el('p', { class: 'muted', text: String(err && err.message || err) })));
       console.error(err);
     }
-    if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
-    window.scrollTo({ top: 0 });
+    boot.remove();
+  }
+
+  /* ============================== шапка персонажа ============================== */
+  const CLASS_ICON = {
+    1: '<path d="M19 3h2v2l-9.500 9.500 1.500 1.500-1.500 1.500-2-2-3.500 3.500-2-2L7.500 13.500l-2-2L7 10l1.500 1.500z"/>',
+    2: '<path d="M4 3c9 1 16 8 17 17l-2 .500C18.500 13 11 5.500 3.500 5zM3 21l1-5 1.500 1.500 9-9-2-.500L18 5.500 16.500 11 16 9l-9 9 1.500 1.500z"/>',
+    3: '<path d="M12 2l1.800 5.200L19 9l-5.200 1.800L12 16l-1.800-5.200L5 9l5.200-1.800zM18 15l.900 2.100 2.100.900-2.100.900L18 21l-.900-2.100L15 18l2.100-.900z"/>',
+    4: '<path d="M20 3l-1 5-8 8-3-3 8-9zM6 13l5 5-1.500 1.500-1.800-1.800L5 20.500 3.500 19l2.800-2.700L4.500 14.500z"/>',
+    5: '<path d="M14 2a10 10 0 1 0 8 14A8 8 0 0 1 14 2zm4.500 3 .900 2.100 2.100.900-2.100.900L18.500 11l-.900-2.100L15.500 8l2.100-.900z"/>',
+  };
+  const RES_ICON = {
+    gold: '<ellipse cx="12" cy="13" rx="10" ry="8" fill="#8a6a2c"/><ellipse cx="12" cy="11" rx="10" ry="8" fill="#d8ac55"/><ellipse cx="12" cy="11" rx="5.500" ry="4" fill="#a67c30"/>',
+    ruby: '<path d="M6 4h12l4 6-10 11L2 10z" fill="#d8182c"/><path d="M6 4h12l-3 6H9z" fill="#ff5a66"/>',
+    egg: '<path d="M12 2c4 0 7 8 7 12a7 7 0 0 1-14 0c0-4 3-12 7-12z" fill="#7a63ff"/><ellipse cx="9.500" cy="9" rx="2" ry="3.500" fill="#b7a8ff"/>',
+    arc: '<path d="M12 2l9 5v10l-9 5-9-5V7z" fill="#1c93ab"/><path d="M12 6l5 3v6l-5 3-5-3V9z" fill="#63e0ee"/>',
+  };
+  function icon(path, cls) {
+    const s = document.createElement('span');
+    s.className = cls || 'ico-svg';
+    s.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
+    return s;
+  }
+  // Шапка повторяет игровую. Числа персонажа — только из ответа вашего аккаунта
+  // (ia3:hero пишет view-account), без аккаунта вместо них статус данных.
+  function updateHero() {
+    const hero = getJSON('ia3:hero', null) || {};
+    const p = profile();
+    const cls = hero.cls || p.cls || 1;
+    document.getElementById('ava-icon').replaceChildren(icon(CLASS_ICON[cls] || CLASS_ICON[1]));
+    document.getElementById('ava-badge').textContent = String(hero.ml || p.ml || 1);
+    const title = document.getElementById('app-title');
+    title.replaceChildren(document.createTextNode(hero.name || t('app.title')), el('span', { class: 'star', text: ' ★' }));
+    document.getElementById('lvl-chip').textContent = hero.level ? (IA.lang === 'ru' ? '⚙ Ур. ' : '⚙ Lv. ') + hero.level : 'S3';
+    const hasXp = hero.xp != null && hero.xpNext > 0;
+    document.getElementById('xp-fill').style.width = hasXp ? Math.min(100, (hero.xp / hero.xpNext) * 100) + '%' : '0';
+    updateSnapshotLine();
+    const row = document.getElementById('res-row');
+    clear(row);
+    const res = (kind, val) => el('span', { class: 'res res-' + kind }, icon(RES_ICON[kind]), val == null ? '—' : fmtShort(val));
+    row.append(res('gold', hero.gold), res('ruby', hero.rubies), res('egg', hero.eggs), el('span', { class: 'spacer' }), res('arc', hero.arcstone));
+  }
+  function fmtShort(n) {
+    n = +n;
+    if (isNaN(n)) return '—';
+    for (const [v, s] of [[1e9, 'B'], [1e6, 'M'], [1e3, IA.lang === 'ru' ? 'К' : 'K']]) {
+      if (Math.abs(n) >= v * (s === 'B' || s === 'M' ? 1 : 10)) return (n / v).toLocaleString(IA.lang === 'ru' ? 'ru-RU' : 'en-US', { maximumFractionDigits: 2 }) + s;
+    }
+    return String(n);
   }
 
   /* ============================== lang ============================== */
   function applyLang() {
     document.documentElement.lang = IA.lang;
-    document.getElementById('app-title').innerHTML = t('app.title') + ' <span class="star">★</span>';
     document.querySelectorAll('#tabs button').forEach((b) => {
-      b.textContent = t('tab.' + b.dataset.view);
+      b.querySelector('.lbl').textContent = b.dataset.group ? t('nav.hero') : t('tab.' + b.dataset.view);
     });
+    document.querySelectorAll('#subtabs button').forEach((b) => { b.textContent = t('tab.' + b.dataset.view); });
+    document.getElementById('btn-stats').textContent = t('nav.stats');
+    document.getElementById('lang-toggle').textContent = IA.lang.toUpperCase();
     document.getElementById('foot-text').textContent = t('foot');
-    document.querySelectorAll('.lang-btn').forEach((b) => b.classList.toggle('on', b.dataset.lang === IA.lang));
-    updateSnapshotLine();
+    if (IA.data && IA.data.meta) updateHero();
   }
   function setLang(lang) {
     IA.lang = lang === 'en' ? 'en' : 'ru';
@@ -335,22 +398,29 @@ window.IA = (function () {
   function updateSnapshotLine() {
     const meta = IA.data && IA.data.meta;
     const live = IA.data && IA.data.live;
-    let s = '';
-    if (live) {
-      const v = String(live.version || '');
-      s = `${t('live')} · ${v.length > 72 ? v.slice(0, 72) + '…' : v} · ${new Date(live.at).toLocaleString()}`;
-    } else if (meta) s = `${t('snap')} · ${new Date(meta.builtAt).toLocaleString()}`;
-    document.getElementById('meta-snapshot').textContent = s;
+    const hero = getJSON('ia3:hero', null);
+    const date = (d) => new Date(d).toLocaleDateString(IA.lang === 'ru' ? 'ru-RU' : 'en-GB');
+    let text = '';
+    if (hero && hero.xp != null && hero.xpNext > 0) text = fmtShort(hero.xp) + '/' + fmtShort(hero.xpNext);
+    else if (live) text = `${t('live')} · ${date(live.at)}`;
+    else if (meta) text = `${t('snap')} · ${date(meta.builtAt)}`;
+    document.getElementById('meta-snapshot').textContent = text;
   }
 
   /* ============================== boot ============================== */
   async function start() {
     IA.lang = lsGet('ia3:lang') || 'ru';
     applyLang();
-    document.querySelectorAll('.lang-btn').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
-    document.getElementById('tabs').addEventListener('click', (e) => {
+    document.getElementById('lang-toggle').addEventListener('click', () => setLang(IA.lang === 'ru' ? 'en' : 'ru'));
+    document.getElementById('btn-settings').addEventListener('click', () => activate('account'));
+    document.getElementById('btn-stats').addEventListener('click', () => activate('account'));
+    document.getElementById('subtabs').addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-view]');
       if (btn) activate(btn.dataset.view);
+    });
+    document.getElementById('tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-view]');
+      if (btn) activate(btn.dataset.group ? heroTab : btn.dataset.view);
     });
     document.getElementById('btn-refresh-top').addEventListener('click', async () => {
       try {
@@ -390,6 +460,6 @@ window.IA = (function () {
     lang: 'ru', data: {}, t, clsName, statName, titleCase,
     el, clear, toast, fmtNum, fmtPct, lsGet, lsSet, getJSON, setJSON,
     profile, setProfile, loadData, fetchLiveConfig, clearLiveConfig,
-    registerView, activate, start, applyLang, updateSnapshotLine, setLang,
+    registerView, activate, updateHero, start, applyLang, updateSnapshotLine, setLang,
   };
 })();
