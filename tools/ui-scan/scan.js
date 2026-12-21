@@ -181,9 +181,10 @@ const EX = SECRET ? extractToken(SECRET) : null;
       }
     });
     page.on('requestfailed', (r) => {
+      // событие requestfailed отдаёт сам Request (без .request())
       if (net.length < 600) {
         net.push(
-          `FAILED ${r.request().method()} ${r.url()} :: ${
+          `FAILED ${r.method()} ${r.url()} :: ${
             (r.failure() && r.failure().errorText) || 'unknown'
           }`
         );
