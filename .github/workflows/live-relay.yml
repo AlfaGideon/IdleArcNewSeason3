@@ -1,0 +1,52 @@
+name: live-relay
+# Живой релей визуализации: игра в этом job → frame.jpg/status.json
+# пушатся каждые ~2 с в ветку live-relay (один коммит, amend+force),
+# страница-наблюдатель в песочнице забирает ветку и показывает кадры
+# онлайн. Запуск: push файла tools/live-relay/RUN.json (смена nonce).
+# Ограничения: ручной запуск, сессия LIVE_SECONDS (по умолчанию 5 мин).
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "tools/live-relay/RUN.json"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live-relay
+  cancel-in-progress: false
+
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Playwright + Chromium
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/relay"
+          cd "$RUNNER_TEMP/relay"
+          npm init -y >/dev/null
+          npm install playwright --silent
+          npx playwright install --with-deps chromium
+
+      - name: Run live relay
+        env:
+          IDLEARC_TOKEN: ${{ secrets.IDLEARC_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          LIVE_SECONDS: "300"
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/relay"
+          cp "$GITHUB_WORKSPACE/tools/live-relay/live-relay.js" .
+          export RELAY_REPO="$RUNNER_TEMP/relayrepo"
+          export RELAY_PUSH_URL="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          node live-relay.js
