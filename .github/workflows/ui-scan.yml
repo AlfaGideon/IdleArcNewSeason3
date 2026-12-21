@@ -67,9 +67,12 @@ jobs:
             RUNJSON="$GITHUB_WORKSPACE/tools/ui-scan/RUN.json"
             SCAN_PATHS=$(node -p "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).paths || '/'" "$RUNJSON")
             SCAN_WAIT_MS=$(node -p "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).wait_ms || '8000'" "$RUNJSON")
-            export SCAN_PATHS SCAN_WAIT_MS
+            SCAN_VIEWPORT=$(node -p "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).viewport || '1366x900'" "$RUNJSON")
+            SCAN_CLICKS=$(node -p "JSON.stringify(JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).clicks || [])" "$RUNJSON")
+            SCAN_CLICK_WAIT_MS=$(node -p "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).click_wait_ms || '5000'" "$RUNJSON")
+            export SCAN_PATHS SCAN_WAIT_MS SCAN_VIEWPORT SCAN_CLICKS SCAN_CLICK_WAIT_MS
           fi
-          echo "scan paths=$SCAN_PATHS wait_ms=$SCAN_WAIT_MS"
+          echo "scan paths=$SCAN_PATHS wait_ms=$SCAN_WAIT_MS viewport=${SCAN_VIEWPORT:-default}"
           cp "$GITHUB_WORKSPACE/tools/ui-scan/scan.js" .
           node scan.js
 

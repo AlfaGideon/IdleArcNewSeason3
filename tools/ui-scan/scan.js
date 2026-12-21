@@ -20,6 +20,18 @@ const PATHS = (process.env.SCAN_PATHS || '/')
   .map((s) => s.trim())
   .filter(Boolean);
 const GAP_MS = 15000; // пауза между экранами — уважаем лимит 5 req/min
+// Мобильный вьюпорт (например 412x915) — под раскладку игрового UI.
+const VP = (process.env.SCAN_VIEWPORT || '1366x900').split('x');
+const VPW = parseInt(VP[0], 10) || 1366;
+const VPH = parseInt(VP[1], 10) || 900;
+// Клики по экрану после загрузки (для вкладок игры): [{name,x,y}] x/y в %.
+let CLICKS = [];
+try {
+  CLICKS = JSON.parse(process.env.SCAN_CLICKS || '[]');
+} catch (e) {
+  CLICKS = [];
+}
+const CLICK_WAIT = Math.max(500, parseInt(process.env.SCAN_CLICK_WAIT_MS || '5000', 10) || 5000);
 
 function slugOf(p) {
   const s = p.replace(/^\/+|\/+$/g, '').replace(/[^\w-]+/g, '_');
@@ -40,7 +52,7 @@ function firstLine(e) {
     const dir = path.join(OUT, slug);
     fs.mkdirSync(dir, { recursive: true });
     const ctx = await browser.newContext({
-      viewport: { width: 1366, height: 900 },
+      viewport: { width: VPW, height: VPH },
       locale: 'ru-RU',
       deviceScaleFactor: 1,
     });
@@ -96,6 +108,20 @@ function firstLine(e) {
       .screenshot({ path: path.join(dir, `${slug}-viewport.png`) })
       .catch(() => {});
 
+    // Серия кликов (вкладки игры) — после каждого клика свой скриншот.
+    for (const c of CLICKS) {
+      const x = Math.round((VPW * (Number(c.x) || 0)) / 100);
+      const y = Math.round((VPH * (Number(c.y) || 0)) / 100);
+      await page.mouse.click(x, y).catch(() => {});
+      await page.waitForTimeout(CLICK_WAIT);
+      await page
+        .screenshot({
+          path: path.join(dir, `${slug}-${c.name || 'click'}.png`),
+        })
+        .catch(() => {});
+      console.log(`clicked ${c.name} at ${x},${y}`);
+    }
+
     const html = await page.content().catch(() => '');
     fs.writeFileSync(path.join(dir, 'dom.html'), html.slice(0, 5000000));
     const text = await page
@@ -112,6 +138,8 @@ function firstLine(e) {
       title: await page.title().catch(() => ''),
       loadErr,
       authInjected: !!token,
+      viewport: `${VPW}x${VPH}`,
+      clicks: CLICKS.length,
       at: new Date().toISOString(),
     };
     fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify(meta, null, 2));
