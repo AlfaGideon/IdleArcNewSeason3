@@ -55,6 +55,9 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/uiscan/out"
           curl -sS --max-time 60 https://idlearc.com/app/main.dart.js -o "$RUNNER_TEMP/main.dart.js"
+          # minified-код разбит по строкам — контекстные greps обрезаются
+          # на переносах: склеиваем в одну строку для широких контекстов.
+          tr '\n' ' ' < "$RUNNER_TEMP/main.dart.js" > "$RUNNER_TEMP/flat.js"
           {
             echo "== flutter.* prefs literals =="
             grep -oE '"flutter\.[A-Za-z0-9_]+"' "$RUNNER_TEMP/main.dart.js" | sort -u || true
@@ -86,6 +89,16 @@ jobs:
             grep -aoE '.{0,240}d_o\(B\.xE\).{0,80}' "$RUNNER_TEMP/main.dart.js" | head -8 || true
             echo "== session/auth English identifiers =="
             grep -aoE '"(sessionExpired|session_expired|hasSession|isLoggedIn|restoreSession|tryRestore|autoLogin|silentLogin|bootSession)"' "$RUNNER_TEMP/main.dart.js" | sort -u | head || true
+            echo "== FLAT auth_token load context =="
+            grep -aoE '.{0,80}J\.h\(m\.a,"auth_token"\).{0,500}' "$RUNNER_TEMP/flat.js" | head -4 || true
+            echo "== FLAT user-pref parse context =="
+            grep -aoE '.{0,120}gcEm\(\)\.h\(0,"user"\).{0,500}' "$RUNNER_TEMP/flat.js" | head -4 || true
+            echo "== FLAT navigate-to-enter =="
+            grep -aoE '.{0,350}d_o\(B\.xE\).{0,150}' "$RUNNER_TEMP/flat.js" | head -6 || true
+            echo "== FLAT onboarding step ternary =="
+            grep -aoE '.{0,250}email_verified_at\)==null\?18:20.{0,350}' "$RUNNER_TEMP/flat.js" | head -3 || true
+            echo "== FLAT aPH router with enter fallback =="
+            grep -aoE '.{0,250}new A\.aPH\(.{0,350}' "$RUNNER_TEMP/flat.js" | head -4 || true
           } > "$RUNNER_TEMP/uiscan/out/bundle-prefs.txt"
           wc -l "$RUNNER_TEMP/uiscan/out/bundle-prefs.txt"
 
