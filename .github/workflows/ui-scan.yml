@@ -44,7 +44,24 @@ jobs:
       - name: Token API check
         env:
           IDLEARC_TOKEN: ${{ secrets.IDLEARC_TOKEN }}
+          SCAN_OUT: ${{ runner.temp }}/uiscan/out
         run: python3 tools/ui-scan/token-check.py || true
+
+      # Все ключи shared_preferences, которые использует бандл игры
+      # (ищем литералы "flutter.*"): по ним видно, какие prefs нужны
+      # для автовосстановления сессии в скане.
+      - name: Extract bundle prefs keys
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/uiscan/out"
+          curl -sS --max-time 60 https://idlearc.com/app/main.dart.js -o "$RUNNER_TEMP/main.dart.js"
+          {
+            echo "== flutter.* prefs literals =="
+            grep -oE '"flutter\.[A-Za-z0-9_]+"' "$RUNNER_TEMP/main.dart.js" | sort -u || true
+            echo "== remember/auth literals =="
+            grep -oE '"[a-z_]*(remember|auth_token|auth_user|session)[a-z_]*"' "$RUNNER_TEMP/main.dart.js" | sort -u || true
+          } > "$RUNNER_TEMP/uiscan/out/bundle-prefs.txt"
+          wc -l "$RUNNER_TEMP/uiscan/out/bundle-prefs.txt"
 
       - uses: actions/setup-node@v4
         with:
@@ -79,9 +96,10 @@ jobs:
             SCAN_VIEWPORT=$(node -p "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).viewport || '1366x900'" "$RUNJSON")
             SCAN_CLICKS=$(node -p "JSON.stringify(JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).clicks || [])" "$RUNJSON")
             SCAN_CLICK_WAIT_MS=$(node -p "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).click_wait_ms || '5000'" "$RUNJSON")
-            export SCAN_PATHS SCAN_WAIT_MS SCAN_VIEWPORT SCAN_CLICKS SCAN_CLICK_WAIT_MS
+            SCAN_RESIZE=$(node -p "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).resize || ''" "$RUNJSON")
+            export SCAN_PATHS SCAN_WAIT_MS SCAN_VIEWPORT SCAN_CLICKS SCAN_CLICK_WAIT_MS SCAN_RESIZE
           fi
-          echo "scan paths=$SCAN_PATHS wait_ms=$SCAN_WAIT_MS viewport=${SCAN_VIEWPORT:-default}"
+          echo "scan paths=$SCAN_PATHS wait_ms=$SCAN_WAIT_MS viewport=${SCAN_VIEWPORT:-default} resize=${SCAN_RESIZE:-none}"
           cp "$GITHUB_WORKSPACE/tools/ui-scan/scan.js" .
           node scan.js
 

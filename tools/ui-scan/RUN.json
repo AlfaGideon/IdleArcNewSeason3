@@ -1,8 +1,9 @@
 {
-  "nonce": "2026-12-21-c",
+  "nonce": "2026-12-21-d",
   "paths": "/app/",
   "wait_ms": "10000",
   "viewport": "412x915",
+  "resize": "1366x900",
   "click_wait_ms": "6000",
   "clicks": [
     { "name": "tab-person", "x": 30, "y": 95 },

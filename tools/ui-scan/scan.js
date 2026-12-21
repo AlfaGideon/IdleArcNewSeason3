@@ -112,6 +112,13 @@ const EX = SECRET ? extractToken(SECRET) : null;
               'flutter.auth_token',
               JSON.stringify(t)
             );
+            // Автовосстановление сессии в официальном клиенте включается
+            // только при remember_me=true — без него приложение может
+            // остаться на чёрном экране ожидания.
+            window.localStorage.setItem(
+              'flutter.remember_me',
+              JSON.stringify(true)
+            );
           } catch (e) {}
         },
         EX.token
@@ -156,12 +163,12 @@ const EX = SECRET ? extractToken(SECRET) : null;
       .catch(() => {});
     await page.waitForTimeout(WAIT);
 
-    await page
-      .screenshot({ path: path.join(dir, `${slug}.png`), fullPage: true })
-      .catch(() => {});
-    await page
-      .screenshot({ path: path.join(dir, `${slug}-viewport.png`) })
-      .catch(() => {});
+      await page
+        .screenshot({ path: path.join(dir, `${slug}.png`), fullPage: true })
+        .catch(() => {});
+      await page
+        .screenshot({ path: path.join(dir, `${slug}-viewport.png`) })
+        .catch(() => {});
 
     // Серия кликов (вкладки игры) — после каждого клика свой скриншот.
     for (const c of CLICKS) {
@@ -175,6 +182,23 @@ const EX = SECRET ? extractToken(SECRET) : null;
         })
         .catch(() => {});
       console.log(`clicked ${c.name} at ${x},${y}`);
+    }
+
+    // Тест вьюпорта: если SCAN_RESIZE задан — расширяем страницу ПОСЛЕ
+    // кликов (координаты кликов считаются от исходного вьюпорта) и делаем
+    // дополнительный скриншот (диагностика «чёрного экрана на узком
+    // вьюпорте»).
+    if (process.env.SCAN_RESIZE) {
+      const RW = parseInt(process.env.SCAN_RESIZE.split('x')[0], 10);
+      const RH = parseInt(process.env.SCAN_RESIZE.split('x')[1], 10);
+      if (RW && RH) {
+        await page.setViewportSize({ width: RW, height: RH }).catch(() => {});
+        await page.waitForTimeout(WAIT);
+        await page
+          .screenshot({ path: path.join(dir, `${slug}-wide.png`), fullPage: true })
+          .catch(() => {});
+        console.log(`resized to ${RW}x${RH}`);
+      }
     }
 
     const html = await page.content().catch(() => '');

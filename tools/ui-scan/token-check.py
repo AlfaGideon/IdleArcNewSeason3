@@ -11,9 +11,24 @@ import sys
 import urllib.error
 import urllib.request
 
+# Результат кладём и в stdout, и в артефакты (логи GitHub недоступны
+# через API не сразу — файл в ветке ui-scan надёжнее).
+OUT_DIR = os.environ.get("SCAN_OUT", "")
+lines = []
+
+
+def say(msg):
+    print(msg)
+    lines.append(msg)
+
+
 raw = (os.environ.get("IDLEARC_TOKEN") or "").strip()
 if not raw:
-    print("IDLEARC_TOKEN: not set — skip")
+    say("IDLEARC_TOKEN: not set — skip")
+    if OUT_DIR:
+        os.makedirs(OUT_DIR, exist_ok=True)
+        with open(os.path.join(OUT_DIR, "token-check.txt"), "w") as f:
+            f.write("\n".join(lines) + "\n")
     sys.exit(0)
 
 picked = raw
@@ -46,10 +61,10 @@ try:
         if k:
             picked, how = v, k
 except Exception as e:
-    print(f"secret: not JSON ({type(e).__name__}) — using raw")
+    say(f"secret: not JSON ({type(e).__name__}) — using raw")
 
-print(f"secret: len={len(raw)} json_keys={keys}")
-print(f"picked: how={how} len={len(picked)} head3={picked[:3]}")
+say(f"secret: len={len(raw)} json_keys={keys}")
+say(f"picked: how={how} len={len(picked)} head3={picked[:3]}")
 
 
 def probe(path):
@@ -80,4 +95,9 @@ for p in ("/api/dashboard", "/api/profile", "/api/characters", "/api/config/game
         except Exception:
             txt = body.decode("utf-8", "replace").replace("\n", " ")
             extra = " " + txt[:100]
-    print(f"{p} -> {st}{extra}")
+    say(f"{p} -> {st}{extra}")
+
+if OUT_DIR:
+    os.makedirs(OUT_DIR, exist_ok=True)
+    with open(os.path.join(OUT_DIR, "token-check.txt"), "w") as f:
+        f.write("\n".join(lines) + "\n")
