@@ -47,22 +47,27 @@ function firstLine(e) {
 // только ИМЕНА ключей и метаданные, никогда — значения.
 function extractToken(raw) {
   const info = { secretKeys: null, pickedKey: null };
+  const extras = {};
   try {
     const o = JSON.parse(raw);
     if (o && typeof o === 'object' && !Array.isArray(o)) {
       info.secretKeys = Object.keys(o);
+      // Поля ответа логина, которые приложение может сохранять в prefs
+      // (user/user_id) — пробуем восстановить и их.
+      if ('user' in o) extras.user = o.user;
+      if ('user_id' in o) extras.user_id = o.user_id;
       const cand = ['token', 'auth_token', 'access_token', 'jwt', 'api_token'];
       for (const k of cand) {
         if (typeof o[k] === 'string' && o[k].length > 20) {
           info.pickedKey = k;
-          return { token: o[k], info };
+          return { token: o[k], extras, info };
         }
       }
       if (o.data && typeof o.data === 'object') {
         for (const k of cand) {
           if (typeof o.data[k] === 'string' && o.data[k].length > 20) {
             info.pickedKey = 'data.' + k;
-            return { token: o.data[k], info };
+            return { token: o.data[k], extras, info };
           }
         }
       }
@@ -70,15 +75,15 @@ function extractToken(raw) {
         const s = o[k];
         if (typeof s === 'string' && s.length > 40 && !/\s/.test(s)) {
           info.pickedKey = k + ' (strval)';
-          return { token: s, info };
+          return { token: s, extras, info };
         }
       }
-      return { token: raw, info }; // JSON без подходящего поля — оставляем как есть
+      return { token: raw, extras, info }; // JSON без подходящего поля
     }
   } catch (e) {
     /* не JSON — голый токен */
   }
-  return { token: raw, info };
+  return { token: raw, extras, info };
 }
 
 const SECRET = (process.env.IDLEARC_TOKEN || '').trim();
@@ -106,22 +111,33 @@ const EX = SECRET ? extractToken(SECRET) : null;
     // в Authorization.
     if (EX) {
       await ctx.addInitScript(
-        (t) => {
+        (data) => {
           try {
             window.localStorage.setItem(
               'flutter.auth_token',
-              JSON.stringify(t)
+              JSON.stringify(data.token)
             );
-            // Автовосстановление сессии в официальном клиенте включается
-            // только при remember_me=true — без него приложение может
-            // остаться на чёрном экране ожидания.
+            // Поля из ответа логина — приложение может ждать их в prefs
+            // для автовосстановления сессии (user/user_id).
+            if (data.extras && data.extras.user !== undefined) {
+              window.localStorage.setItem(
+                'flutter.user',
+                JSON.stringify(data.extras.user)
+              );
+            }
+            if (data.extras && data.extras.user_id !== undefined) {
+              window.localStorage.setItem(
+                'flutter.user_id',
+                JSON.stringify(data.extras.user_id)
+              );
+            }
             window.localStorage.setItem(
               'flutter.remember_me',
               JSON.stringify(true)
             );
           } catch (e) {}
         },
-        EX.token
+        { token: EX.token, extras: EX.extras }
       );
     }
     const logs = [];

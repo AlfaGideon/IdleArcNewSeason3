@@ -60,6 +60,10 @@ jobs:
             grep -oE '"flutter\.[A-Za-z0-9_]+"' "$RUNNER_TEMP/main.dart.js" | sort -u || true
             echo "== remember/auth literals =="
             grep -oE '"[a-z_]*(remember|auth_token|auth_user|session)[a-z_]*"' "$RUNNER_TEMP/main.dart.js" | sort -u || true
+            echo "== context around auth_token (neighboring pref keys) =="
+            grep -oE '.{160}"auth_token".{260}' "$RUNNER_TEMP/main.dart.js" | head -6 || true
+            echo "== context around user_id =="
+            grep -oE '.{120}"user_id".{200}' "$RUNNER_TEMP/main.dart.js" | head -6 || true
           } > "$RUNNER_TEMP/uiscan/out/bundle-prefs.txt"
           wc -l "$RUNNER_TEMP/uiscan/out/bundle-prefs.txt"
 

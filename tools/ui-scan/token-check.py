@@ -67,10 +67,23 @@ say(f"secret: len={len(raw)} json_keys={keys}")
 say(f"picked: how={how} len={len(picked)} head3={picked[:3]}")
 
 
+BROWSER_UA = (
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+)
+
+
 def probe(path):
+    # Без браузерного User-Agent Cloudflare отвечает 403 даже публичным
+    # эндпоинтам (проверено: python-urllib → cloudflare_error).
     req = urllib.request.Request(
         "https://idlearc.com" + path,
-        headers={"Authorization": "Bearer " + picked, "Accept": "application/json"},
+        headers={
+            "Authorization": "Bearer " + picked,
+            "Accept": "application/json",
+            "User-Agent": BROWSER_UA,
+            "Accept-Language": "ru-RU,ru;q=0.9",
+        },
     )
     try:
         with urllib.request.urlopen(req, timeout=25) as r:
