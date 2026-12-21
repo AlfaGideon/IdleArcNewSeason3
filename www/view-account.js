@@ -222,7 +222,8 @@
       if (aid == null) return;
       IA.lsSet('ia3:active-char', String(aid));
       const cls = first(dash && (dash.characterClassId ?? dash.class_id));
-      const lvl = first(dash && dash.level);
+      // ML — уровень монстров; уровень персонажа берём, только если ML не пришёл
+      const lvl = first(dash && (dash.monster_level ?? dash.monsterLevel), dash && dash.level);
       const np = { ...IA.profile() };
       if (cls) np.cls = cls;
       if (lvl) np.ml = lvl;
