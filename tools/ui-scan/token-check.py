@@ -67,8 +67,21 @@ say(f"secret: len={len(raw)} json_keys={keys}")
 say(f"picked: how={how} len={len(picked)} head3={picked[:3]}")
 try:
     _o = json.loads(raw)
-    if isinstance(_o.get("user"), dict):
-        say(f"user keys: {sorted(_o['user'].keys())}")
+    _u = _o.get("user")
+    if isinstance(_u, dict):
+        say(f"user keys: {sorted(_u.keys())}")
+        # Только булевы «есть/нет» — по ним видно, какие гейты
+        # (верификация почты, онбординг, бан) держат роутинг.
+        for fk in (
+            "email_verified_at",
+            "terms_accepted_at",
+            "code_of_conduct_accepted_at",
+            "active_character_id",
+            "banned_at",
+            "season_transition_pending",
+            "chat_rules_accepted_at",
+        ):
+            say(f"user.{fk} set: {_u.get(fk) is not None}")
 except Exception:
     pass
 
@@ -101,14 +114,14 @@ def probe(path):
         return "ERR", str(e).encode()
 
 
-for p in ("/api/dashboard", "/api/profile", "/api/characters", "/api/config/game"):
+for p in ("/api/dashboard", "/api/profile", "/api/config/game"):
     st, body = probe(p)
     extra = ""
     if isinstance(body, bytes):
         try:
             j = json.loads(body)
             if isinstance(j, dict):
-                extra = " keys=" + ",".join(sorted(j.keys())[:14])
+                extra = " keys=" + ",".join(sorted(j.keys())[:40])
             elif isinstance(j, list):
                 extra = f" list[{len(j)}]"
         except Exception:

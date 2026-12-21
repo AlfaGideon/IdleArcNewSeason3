@@ -273,6 +273,26 @@ const EX = SECRET ? extractToken(SECRET) : null;
         head3: storedTok.slice(1, 4),
       },
       localStorageKeys: lsKeys,
+      // Значения только безопасных мета-ключей (не токен/не user/не конфиг).
+      safeValues: await page
+        .evaluate(() => {
+          const allow = [
+            'flutter.environment',
+            'flutter.seasonVersion',
+            'flutter.remember_me',
+            'flutter.app_locale_last_synced',
+            'flutter.native_image_decode_hints',
+          ];
+          const out = {};
+          for (const k of allow) {
+            try {
+              const v = localStorage.getItem(k);
+              if (v !== null) out[k] = v;
+            } catch (e) {}
+          }
+          return out;
+        })
+        .catch(() => ({})),
       viewport: `${VPW}x${VPH}`,
       clicks: CLICKS.length,
       at: new Date().toISOString(),
