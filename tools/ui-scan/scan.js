@@ -147,6 +147,13 @@ const EX = SECRET ? extractToken(SECRET) : null;
                 JSON.stringify(data.extras.user_id)
               );
             }
+            // Бандл логина пишет ровно три отметки: "String" auth_token,
+            // "Int" user_id, "Bool" email_verified — без последней
+            // приложение остаётся на enter-экране (анализ cxK).
+            window.localStorage.setItem(
+              'flutter.email_verified',
+              JSON.stringify(true)
+            );
             window.localStorage.setItem(
               'flutter.remember_me',
               JSON.stringify(true)
