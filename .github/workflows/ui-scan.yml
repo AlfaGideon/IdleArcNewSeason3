@@ -133,9 +133,12 @@ jobs:
           fi
           echo "scan paths=$SCAN_PATHS wait_ms=$SCAN_WAIT_MS viewport=${SCAN_VIEWPORT:-default} resize=${SCAN_RESIZE:-none} reload=${SCAN_RELOAD:-no}"
           cp "$GITHUB_WORKSPACE/tools/ui-scan/scan.js" .
-          node scan.js
+          # текст ошибки — в артефакты (логи Actions извне недоступны)
+          mkdir -p "$SCAN_OUT"
+          node scan.js 2>&1 | tee "$SCAN_OUT/scan-out.txt"
 
       - name: Publish artifacts to ui-scan branch
+        if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
