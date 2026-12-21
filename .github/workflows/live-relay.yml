@@ -42,7 +42,7 @@ jobs:
           IDLEARC_TOKEN: ${{ secrets.IDLEARC_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          LIVE_SECONDS: "300"
+          LIVE_SECONDS: "600"
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/relay"
