@@ -67,9 +67,11 @@ jobs:
             echo "== reads of pref \\\"user\\\" =="
             grep -aoE '.{0,70}h\([a-z]+\.a,"user"\).{0,110}' "$RUNNER_TEMP/main.dart.js" | head -8 || true
             echo "== route enum constructions =="
-            grep -aoE 'new [A-Za-z0-9_$]+\([0-9],"(enter|login|register|socialOnly|home|game|splash)"\)' "$RUNNER_TEMP/main.dart.js" | sort -u | head -20 || true
+            grep -aoE 'new [A-Za-z0-9_$]+\([0-9],"(enter|login|register|socialOnly|home|game|splash|main)"\)' "$RUNNER_TEMP/main.dart.js" | sort -u | head -20 || true
             echo "== enter-route context =="
             grep -aoE '.{0,90}"enter".{0,140}' "$RUNNER_TEMP/main.dart.js" | head -6 || true
+            echo "== route enum class (a9_) constructions =="
+            grep -aoE 'new [A-Za-z0-9_$]+\([0-9]+,"[a-z][a-z_]{1,20}"\)' "$RUNNER_TEMP/main.dart.js" | sort -u | head -60 || true
           } > "$RUNNER_TEMP/uiscan/out/bundle-prefs.txt"
           wc -l "$RUNNER_TEMP/uiscan/out/bundle-prefs.txt"
 

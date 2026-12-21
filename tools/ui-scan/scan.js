@@ -104,6 +104,22 @@ const EX = SECRET ? extractToken(SECRET) : null;
       deviceScaleFactor: 1,
     });
     const page = await ctx.newPage();
+    // Cloudflare блокирует POST /broadcasting/auth (Pusher-авторизация
+    // чата) для headless →403, и приложение может выкидывать на экран
+    // логина. Мокаем успешный ответ (реалтайм-чат для скана не нужен).
+    let broadcastMocked = 0;
+    await page
+      .route(/\/broadcasting\/auth/, (route) => {
+        broadcastMocked++;
+        route
+          .fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: '{"auth":"scan-mock"}',
+          })
+          .catch(() => {});
+      })
+      .catch(() => {});
     // Токен сессии (если есть в Secrets): официальный клиент хранит его
     // в localStorage под ключом flutter.auth_token в JSON-формате
     // (значение кодируется при записи и декодируется при чтении —
@@ -295,6 +311,7 @@ const EX = SECRET ? extractToken(SECRET) : null;
         .catch(() => ({})),
       viewport: `${VPW}x${VPH}`,
       clicks: CLICKS.length,
+      broadcastMocked,
       at: new Date().toISOString(),
     };
     fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify(meta, null, 2));
