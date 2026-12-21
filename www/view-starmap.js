@@ -25,6 +25,35 @@
     const chapters = D.chapters;
     const shapeOf = (c) => D.shapes[chapters[c].shape];
     const empty = () => ({ stars: [], beacons: [], power: '' });
+
+    const SVG_ICONS = {
+      attack: '<g transform="rotate(45 8 8)"><rect x="7" y="1" width="2" height="10.5" rx="1"/><rect x="4.2" y="10.8" width="7.6" height="1.8" rx="1"/><rect x="6.6" y="12.6" width="2.8" height="2.6" rx="1"/></g>',
+      pet: '<circle cx="4.4" cy="5.6" r="1.75"/><circle cx="8" cy="4.3" r="1.75"/><circle cx="11.6" cy="5.6" r="1.75"/><ellipse cx="8" cy="10.6" rx="4.1" ry="3.3"/>',
+      defense: '<path d="M81.5l5.52v4.4c03.2-2.25.4-5.56.2C4.78.42.55.5 1.5V3.5z"/>',
+      life: '<path d="M813.6l-5.1-5C1.310.10.943.4 8 3.4s6.73.65.15.2z"/>',
+      crit: '<path d="M81l2.23.94.66 1.54 1.66.16-1.241.1.381.6-1.44.86L812l-1.621.2.38-1.6-1.24-1.11.66-1.54z"/>',
+      double: '<polygon points="9.6,1 4,9 7.6,9 6.4,15 12,6.8 8.4,6.8"/>',
+      attr: '<polygon points="8,1.4 14.6,6 8,14.6 1.4,6"/>',
+      gold: '<path fill-rule="evenodd" d="M82a66 0 10.01 12-1a66 0 10-.01-12zM85a33 0 10.01 6-1a33 0 10-.01-6z"/>',
+      exp: '<path d="M84.6C6.43.43.43 4.4 8 4.6v7.8C6.411.44 4 11 8 10.6c1.6.43.611 1.61.4 7.8C812.4 9.611.4 9.64 4.6z"/>',
+      drop: '<rect x="2.5" y="6.2" width="11" height="7.3" rx="1.2"/><rect x="1.6" y="4" width="12.8" height="3" rx="1"/><rect x="7" y="4" width="2" height="9.5"/>',
+      area: '<circle cx="8" cy="8" r="5.8" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="8" cy="8" r="2.5"/>',
+      default: '<path d="M81.5l1.93.51.31.62.62.1.2.66.42.52-.05.64.3.58-.4.47-.2.61-.6.26-.53.4-.16.63-.63.06-.55.36-.38.52-.66-.13-.52.4-.62-.27-.35-.54-.63-.06-.44-.48-.13-.64-.53-.4-.06-.64-.42-.5.05-.64-.3-.58.4-.47.2-.61.6-.26.53-.4.16-.63.63-.06.55-.36.38-.52.66.13.52-.4z"/>',
+    };
+    function nodeType(key) {
+      if (/^attack/.test(key)) return 'attack';
+      if (/pet/.test(key)) return 'pet';
+      if (/defense/.test(key)) return 'defense';
+      if (/max_hp|life/.test(key)) return 'life';
+      if (/crit/.test(key)) return 'crit';
+      if (/double/.test(key)) return 'double';
+      if (/strength|dexterity|intelligence/.test(key)) return 'attr';
+      if (/gold/.test(key)) return 'gold';
+      if (/exp/.test(key)) return 'exp';
+      if (/drop/.test(key)) return 'drop';
+      if (/area|focus/.test(key)) return 'area';
+      return 'default';
+    }
     const startCell = (c) => shapeOf(c).start[0];
     const initial = () => ({
       level: D.chapter_levels, pack: 1, c: 0, face: D.faces[0],
@@ -271,13 +300,60 @@
       drawTotals();
     }
 
-    /* ---------------- доска ---------------- */
+    /* ---------------- доска (визуал как в игре) ---------------- */
     function drawBoard() {
       clear(board);
       const c = s.c, p = s.plan[c], g = shapeOf(c);
       const isOpen = open(s, c);
-      const grid = el('div', { class: 'sm-grid', style: 'width:378px;height:360px' });
-      if (!isOpen) grid.append(el('div', { class: 'note', style: 'position:absolute;inset:20px;display:grid;place-items:center;text-align:center', text: t('sm.need_power') }));
+      const ru = IA.lang === 'ru';
+
+      /* строка главы — как верхний бар карты в игре */
+      const cp = cost(p), need = D.chapter_min_points;
+      const pctW = Math.min(100, Math.round((cp / need) * 100));
+      board.append(el('div', { class: 'chapter-bar' },
+        el('button', { class: 'nav-btn', title: ru ? 'Назад' : 'Back', onclick: () => gotoChapter(c - 1) }, '‹'),
+        el('span', { class: 'ch-name' }, (ru ? 'Глава ' : 'Chapter ') + (c + 1)),
+        el('span', { class: 'ch-prog' },
+          el('span', { class: 'bar' }, el('i', { style: `width:${pctW}%` })),
+          `${cp}/${need}`),
+        el('button', { class: 'nav-btn', title: ru ? 'Вперёд' : 'Forward', onclick: () => gotoChapter(c + 1) }, '›'),
+        el('span', { class: 'spacer' }),
+        el('span', { class: 'chip gold', text: chapters[c].kind }),
+        el('span', { class: 'chip plain', text: '⚡ ' + s.level })));
+
+      /* размеры сетки по данным */
+      const maxRow = Math.max(...g.cells.map((rc) => rc[0]));
+      const maxCol = Math.max(...g.cells.map((rc) => rc[1]));
+      const W = 24 + maxCol * 34 + 17 + 30 + 6;
+      const H = 22 + (maxRow - 1) * 30 + 30 + 6;
+      const grid = el('div', { class: 'sm-grid', style: `width:${W}px;height:${H}px` });
+      if (!isOpen) grid.append(el('div', { class: 'note', style: 'position:absolute;inset:20px;display:grid;place-items:center;text-align:center;z-index:5', text: t('sm.need_power') }));
+
+      /* связи: золотой путь по освещённым рёбрам, тусклые — остальные */
+      const pos = (i) => {
+        const [row, col] = g.cells[i];
+        return [24 + col * 34 + (row % 2 ? 17 : 0) + 15, 22 + (row - 1) * 30 + 15];
+      };
+      const NS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('class', 'sm-edges');
+      svg.setAttribute('width', W); svg.setAttribute('height', H);
+      const seenEdge = new Set();
+      Object.keys(g.neighbours).forEach((a) => {
+        for (const b of g.neighbours[a]) {
+          const k = Math.min(a, b) + '-' + Math.max(a, b);
+          if (seenEdge.has(k)) continue;
+          seenEdge.add(k);
+          const [x1, y1] = pos(+a), [x2, y2] = pos(b);
+          const ln = document.createElementNS(NS, 'line');
+          ln.setAttribute('x1', x1); ln.setAttribute('y1', y1);
+          ln.setAttribute('x2', x2); ln.setAttribute('y2', y2);
+          if (on(p, c, +a) && on(p, c, b)) ln.setAttribute('class', 'on');
+          svg.append(ln);
+        }
+      });
+      grid.append(svg);
+
       const earnedN = earned(s.level, c);
       g.cells.forEach((rc, i) => {
         const [row, col] = rc;
@@ -285,28 +361,29 @@
         const y = 22 + (row - 1) * 30;
         const lit = on(p, c, i), isB = beacon(p, c, i);
         const isStart = g.start.includes(i), isEnd = g.end.includes(i);
-        const cls = ['sm-cell'];
+        const key = D.keys[chapters[c].stars[s.pack][i]];
+        const type = nodeType(key);
+        const cls = ['sm-cell', 't-' + type];
         if (lit) cls.push('lit');
         if (isB) cls.push('beacon');
         if (lit && !isB && doubled(p, c, i)) cls.push('doubled');
         if (isStart) cls.push('start');
         if (isEnd) cls.push('end');
         if (sel && sel.c === c && sel.i === i) cls.push('sel');
-        const key = D.keys[chapters[c].stars[s.pack][i]];
-        const label = isB ? '★' : (isStart || isEnd ? '◆' : (lit ? '•' : (sel && sel.c === c && sel.i === i ? '?' : '')));
         const cellEl = el('div', {
           class: cls.join(' '), style: `left:${x}px;top:${y}px`,
           title: `${IA.statName(key)} · ${key}${lit ? ' · ' + showStat(key, starVal(c, i, p).value) : ''}`,
           onclick: () => clickCell(i),
-        }, el('span', { class: 'key', text: label }));
+        });
+        cellEl.innerHTML = `<span class="key"><svg viewBox="0 0 16 16" aria-hidden="true">${SVG_ICONS[type] || SVG_ICONS.default}</svg></span>`;
         grid.append(cellEl);
       });
       board.append(grid,
         el('div', { class: 'sm-legend' },
-          el('span', { html: '<i style="background:#2f7fd6"></i>' + (IA.lang === 'ru' ? 'освещено' : 'lit') }),
-          el('span', { html: '<i style="background:#ffb84d"></i>' + (IA.lang === 'ru' ? 'маяк (×2)' : 'beacon (×2)') }),
-          el('span', { html: '<i style="background:#131c36;border:1.5px solid #263357"></i>' + (IA.lang === 'ru' ? 'пусто' : 'empty') }),
-          el('span', { html: '◆ ' + (IA.lang === 'ru' ? 'старт/пересечение' : 'start/crossing') }),
+          el('span', { html: '<i style="background:radial-gradient(circle at 35% 30%,#fff,#5ad07a)"></i>' + (ru ? 'освещено' : 'lit') }),
+          el('span', { html: '<i style="background:#ffd873"></i>' + (ru ? 'маяк (×2)' : 'beacon (×2)') }),
+          el('span', { html: '<i style="background:#14121d;border:1.5px solid #2b2840"></i>' + (ru ? 'пусто' : 'empty') }),
+          el('span', { html: '◆ ' + (ru ? 'старт/пересечение' : 'start/crossing') }),
           el('span', { class: 'muted' }, `${t('sm.beacons')}: ${count(p, c)}/${earnedN}`)));
     }
 
