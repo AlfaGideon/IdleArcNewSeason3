@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Проверка токена из Secret IDLEARC_TOKEN против официального API.
+
+Secret может содержать либо голый токен, либо весь JSON ответа логина —
+извлекаем внутренний токен и дёргаем read-эндпоинты. Печатает только
+статусы и ИМЕНА ключей ответа (без значений — в логи не попадают PII).
+"""
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+
+raw = (os.environ.get("IDLEARC_TOKEN") or "").strip()
+if not raw:
+    print("IDLEARC_TOKEN: not set — skip")
+    sys.exit(0)
+
+picked = raw
+keys = None
+how = "raw"
+try:
+    o = json.loads(raw)
+    if isinstance(o, dict):
+        keys = list(o.keys())
+
+        def pick(d, prefix=""):
+            for k in ("token", "auth_token", "access_token", "jwt", "api_token"):
+                v = d.get(k)
+                if isinstance(v, str) and len(v) > 20:
+                    return prefix + k, v
+            return None, None
+
+        k, v = pick(o)
+        if not k and isinstance(o.get("data"), dict):
+            k2, v2 = pick(o["data"], "data.")
+            if k2:
+                k, v = k2, v2
+        if not k:
+            for kk, vv in o.items():
+                if isinstance(vv, str) and len(vv) > 40 and not any(
+                    c.isspace() for c in vv
+                ):
+                    k, v = kk + " (strval)", vv
+                    break
+        if k:
+            picked, how = v, k
+except Exception as e:
+    print(f"secret: not JSON ({type(e).__name__}) — using raw")
+
+print(f"secret: len={len(raw)} json_keys={keys}")
+print(f"picked: how={how} len={len(picked)} head3={picked[:3]}")
+
+
+def probe(path):
+    req = urllib.request.Request(
+        "https://idlearc.com" + path,
+        headers={"Authorization": "Bearer " + picked, "Accept": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=25) as r:
+            body = r.read(2000)
+            return r.status, body
+    except urllib.error.HTTPError as e:
+        return e.code, e.read(2000)
+    except Exception as e:
+        return "ERR", str(e).encode()
+
+
+for p in ("/api/dashboard", "/api/profile", "/api/characters", "/api/config/game"):
+    st, body = probe(p)
+    extra = ""
+    if isinstance(body, bytes):
+        try:
+            j = json.loads(body)
+            if isinstance(j, dict):
+                extra = " keys=" + ",".join(sorted(j.keys())[:14])
+            elif isinstance(j, list):
+                extra = f" list[{len(j)}]"
+        except Exception:
+            txt = body.decode("utf-8", "replace").replace("\n", " ")
+            extra = " " + txt[:100]
+    print(f"{p} -> {st}{extra}")

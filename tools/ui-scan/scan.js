@@ -42,6 +42,48 @@ function firstLine(e) {
   return String((e && e.message) || e).split('\n')[0];
 }
 
+// Secret может содержать либо голый токен, либо ВЕСЬ JSON ответа логина
+// ({"token": ..., ...}) — извлекаем внутренний токен. В meta попадают
+// только ИМЕНА ключей и метаданные, никогда — значения.
+function extractToken(raw) {
+  const info = { secretKeys: null, pickedKey: null };
+  try {
+    const o = JSON.parse(raw);
+    if (o && typeof o === 'object' && !Array.isArray(o)) {
+      info.secretKeys = Object.keys(o);
+      const cand = ['token', 'auth_token', 'access_token', 'jwt', 'api_token'];
+      for (const k of cand) {
+        if (typeof o[k] === 'string' && o[k].length > 20) {
+          info.pickedKey = k;
+          return { token: o[k], info };
+        }
+      }
+      if (o.data && typeof o.data === 'object') {
+        for (const k of cand) {
+          if (typeof o.data[k] === 'string' && o.data[k].length > 20) {
+            info.pickedKey = 'data.' + k;
+            return { token: o.data[k], info };
+          }
+        }
+      }
+      for (const k of Object.keys(o)) {
+        const s = o[k];
+        if (typeof s === 'string' && s.length > 40 && !/\s/.test(s)) {
+          info.pickedKey = k + ' (strval)';
+          return { token: s, info };
+        }
+      }
+      return { token: raw, info }; // JSON без подходящего поля — оставляем как есть
+    }
+  } catch (e) {
+    /* не JSON — голый токен */
+  }
+  return { token: raw, info };
+}
+
+const SECRET = (process.env.IDLEARC_TOKEN || '').trim();
+const EX = SECRET ? extractToken(SECRET) : null;
+
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch({ headless: true });
@@ -62,8 +104,7 @@ function firstLine(e) {
     // (значение кодируется при записи и декодируется при чтении —
     // подтверждено ошибкой каста при «голой» строке), и сам подставляет
     // в Authorization.
-    const token = (process.env.IDLEARC_TOKEN || '').trim();
-    if (token) {
+    if (EX) {
       await ctx.addInitScript(
         (t) => {
           try {
@@ -73,7 +114,7 @@ function firstLine(e) {
             );
           } catch (e) {}
         },
-        token
+        EX.token
       );
     }
     const logs = [];
@@ -85,6 +126,15 @@ function firstLine(e) {
     page.on('response', (r) => {
       if (net.length < 600) {
         net.push(`${r.status()} ${r.request().method()} ${r.url()}`);
+      }
+    });
+    page.on('requestfailed', (r) => {
+      if (net.length < 600) {
+        net.push(
+          `FAILED ${r.request().method()} ${r.url()} :: ${
+            (r.failure() && r.failure().errorText) || 'unknown'
+          }`
+        );
       }
     });
 
@@ -147,21 +197,25 @@ function firstLine(e) {
         }
       })
       .catch(() => '');
-    const sec = token;
+    const sec = SECRET;
     const meta = {
       path: p,
       url,
       finalUrl: page.url(),
       title: await page.title().catch(() => ''),
       loadErr,
-      authInjected: !!token,
-      secretInfo: {
-        len: sec.length,
-        head3: sec.slice(0, 3),
-        quoted: sec.startsWith('"'),
-        braces: sec.startsWith('{') || sec.startsWith('['),
+      authInjected: !!EX,
+      secretKeys: EX && EX.info.secretKeys,
+      pickedKey: EX && EX.info.pickedKey,
+      secretLen: sec.length,
+      secretHead3: sec.slice(0, 3),
+      tokenLen: EX ? EX.token.length : null,
+      tokenHead3: EX ? EX.token.slice(0, 3) : null,
+      storedInfo: {
+        len: storedTok.length,
+        quoted: storedTok.startsWith('"'),
+        head3: storedTok.slice(1, 4),
       },
-      storedInfo: { len: storedTok.length, quoted: storedTok.startsWith('"') },
       viewport: `${VPW}x${VPH}`,
       clicks: CLICKS.length,
       at: new Date().toISOString(),

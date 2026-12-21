@@ -38,6 +38,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Явная проверка токена против официального API ДО скана: печатает
+      # статусы /api/dashboard и др. (только коды и имена ключей — без PII).
+      # Помогает отличить «токен невалиден» от «приложение не рисуется».
+      - name: Token API check
+        env:
+          IDLEARC_TOKEN: ${{ secrets.IDLEARC_TOKEN }}
+        run: python3 tools/ui-scan/token-check.py || true
+
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
@@ -56,8 +64,9 @@ jobs:
           SCAN_PATHS: ${{ inputs.paths }}
           SCAN_WAIT_MS: ${{ inputs.wait_ms }}
           SCAN_OUT: ${{ runner.temp }}/uiscan/out
-          # Опционально: токен сессии из Secrets → localStorage['auth_token']
-          # (ключ из анализа бандла). Без секрета скан публичный, как раньше.
+          # Опционально: токен сессии из Secrets → localStorage['flutter.auth_token']
+          # (JSON-кодированное значение; сам токен извлекается из JSON-блоба
+          # в scan.js/token-check.py). Без секрета скан публичный, как раньше.
           IDLEARC_TOKEN: ${{ secrets.IDLEARC_TOKEN }}
         run: |
           set -euo pipefail

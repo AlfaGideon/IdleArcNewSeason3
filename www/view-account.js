@@ -37,6 +37,27 @@
     }
 
     /* ---------- аккаунт ---------- */
+    // Пользователь может вставить либо голый токен, либо весь JSON ответа
+    // логина ({"token":...}) — приводим к голому токену.
+    function normalizeToken(raw) {
+      const v = String(raw || '').trim();
+      if (!v) return '';
+      try {
+        const o = JSON.parse(v);
+        if (o && typeof o === 'object' && !Array.isArray(o)) {
+          const keys = ['token', 'auth_token', 'access_token', 'jwt', 'api_token'];
+          for (const k of keys) if (typeof o[k] === 'string' && o[k].length > 20) return o[k];
+          if (o.data && typeof o.data === 'object') {
+            for (const k of keys) if (typeof o.data[k] === 'string' && o.data[k].length > 20) return o.data[k];
+          }
+          for (const k of Object.keys(o)) {
+            const s = o[k];
+            if (typeof s === 'string' && s.length > 40 && !/\s/.test(s)) return s;
+          }
+        }
+      } catch (e) { /* не JSON — считаем голым токеном */ }
+      return v;
+    }
     const accCard = el('div', { class: 'card' }, el('h3', {}, t('ac.account')));
     accCard.append(el('p', { class: 'small muted', text: t('ac.link_hint') }));
     const acc = getJSON(AKEY, null);
@@ -47,7 +68,7 @@
       const inpToken = el('input', { type: 'text', placeholder: 'token…', style: 'flex:1;min-width:200px' });
       const loginBtn = el('button', { class: 'btn primary', onclick: onLogin }, t('ac.login'));
       const tokenBtn = el('button', { class: 'btn', onclick: () => {
-        const v = inpToken.value.trim();
+        const v = normalizeToken(inpToken.value);
         if (!v) return;
         setJSON(AKEY, { token: v, at: Date.now() });
         toast(IA.lang === 'ru' ? 'Токен сохранён на устройстве' : 'Token stored on device');
@@ -71,7 +92,8 @@
           });
           if (!r.ok) throw new Error('HTTP ' + r.status);
           const j = await r.json();
-          const token = j.token || j.access_token;
+          const token = j.token || j.access_token || j.auth_token ||
+            (j.data && (j.data.token || j.data.auth_token || j.data.access_token));
           if (!token) throw new Error('no token in response');
           setJSON(AKEY, { token, email: inpEmail.value.trim(), at: Date.now() });
           toast(IA.lang === 'ru' ? 'Аккаунт подключён' : 'Account linked');
