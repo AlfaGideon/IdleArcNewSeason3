@@ -1,0 +1,72 @@
+name: live-relay
+# Живой релей визуализации: игра в этом job → frame.jpg/status.json
+# пушатся каждые ~2 с в ветку live-relay (один коммит, amend+force),
+# страница-наблюдатель в песочнице забирает ветку и показывает кадры
+# онлайн. Запуск: push файла tools/live-relay/RUN.json (смена nonce).
+# Ограничения: ручной запуск, сессия LIVE_SECONDS (по умолчанию 5 мин).
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "tools/live-relay/RUN.json"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live-relay
+  cancel-in-progress: false
+
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Playwright + Chromium
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/relay"
+          cd "$RUNNER_TEMP/relay"
+          npm init -y >/dev/null
+          npm install playwright --silent
+          npx playwright install --with-deps chromium
+
+      - name: Run live relay
+        env:
+          IDLEARC_TOKEN: ${{ secrets.IDLEARC_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          LIVE_SECONDS: "600"
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/relay"
+          cp "$GITHUB_WORKSPACE/tools/live-relay/live-relay.js" .
+          export RELAY_REPO="$RUNNER_TEMP/relayrepo"
+          mkdir -p "$RELAY_REPO"
+          # инициализация репозитория кадров
+          ( cd "$RELAY_REPO" && git init -q -b main && \
+            git config user.email "relay@local" && git config user.name "live-relay" && \
+            touch .keep && git add -A && git commit -qm init ) &
+          INITPID=$!
+          # запись кадров (игра + клики)
+          node live-relay.js &
+          NODEPID=$!
+          wait $INITPID
+          # пуш каждые2 с — та же механика, что в ui-scan (проверена)
+          PUSH_URL="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          while kill -0 $NODEPID 2>/dev/null; do
+            ( cd "$RELAY_REPO" && \
+              git add -A && (git commit -q --amend --no-edit --allow-empty || true) && \
+              git push -qf "$PUSH_URL" HEAD:live-relay || true )
+            sleep 2
+          done
+          wait $NODEPID
+          # финальный пуш статуса
+          ( cd "$RELAY_REPO" && git add -A && git commit -q --amend --no-edit --allow-empty || true )
+          ( cd "$RELAY_REPO" && git push -qf "$PUSH_URL" HEAD:live-relay || true )

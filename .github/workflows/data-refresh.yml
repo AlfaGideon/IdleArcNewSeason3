@@ -1,0 +1,280 @@
+name: data-refresh
+# Официальные данные: /api/config/game + инлайн-данные планировщиков → снапшот + www/data.
+on:
+  schedule:
+    - cron: "17 4 * * *"   # ежедневно 04:17 UTC
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: data-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch official config + planner data
+        run: |
+          set -euo pipefail
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+          curl -sS -m 60 -A "$UA" -D official-cache/config.headers \
+            -o official-cache/config-game.json https://idlearc.com/api/config/game
+          python3 -c "import json;json.load(open('official-cache/config-game.json'));print('config ok', len(open('official-cache/config-game.json').read()))"
+          # Инлайн-данные официальных планировщиков (const data = {...} в первом <script>)
+          for page in star-map class-skills; do
+            curl -sS -m 60 -A "$UA" -o "/tmp/$page.html" "https://idlearc.com/planners/$page"
+          done
+          python3 - <<'PY'
+          import re, json
+          def extract(path, out):
+              s = open(path, encoding='utf-8').read()
+              m = re.search(r'const\s+data\s*=\s*(\{.*?\});\s*\n', s, flags=re.S)
+              if not m:
+                  raise SystemExit(f'no inline data in {path}')
+              data = json.loads(m.group(1))
+              json.dump(data, open(out, 'w'), ensure_ascii=False)
+              print(out, len(json.dumps(data)), 'revision', data.get('revision'))
+          extract('/tmp/star-map.html', 'official-cache/starmap-planner.json')
+          extract('/tmp/class-skills.html', 'official-cache/classes-planner.json')
+          PY
+
+      - name: Collect official API catalog + probe character endpoints
+        run: |
+          set -euo pipefail
+          trap 'echo "::error::FAIL line=${LINENO} cmd=${BASH_COMMAND} rc=$?"' ERR
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+          mkdir -p /tmp/appjs
+          curl -sS -m 60 -A "$UA" -o /tmp/app.html https://idlearc.com/app/ || true
+          echo "app.html bytes: $(wc -c < /tmp/app.html 2>/dev/null || echo 0)"
+          # Все script src + entrypoint из flutter_bootstrap
+          grep -oE '(src|href)="[^"]+\.(js|mjs)[^"]*"' /tmp/app.html | sed -E 's/^(src|href)="//; s/"$//' | sort -u > /tmp/jslist.txt || true
+          grep -oE 'entrypoint[^,}]*' /tmp/app.html | head -3 || true
+          cat /tmp/jslist.txt || true
+          fetch_js() {
+            local url="$1" name="$2"
+            curl -sS -m 180 -A "$UA" -o "/tmp/appjs/$name" "$url" 2>/dev/null || true
+            echo "$name $(wc -c < /tmp/appjs/$name 2>/dev/null || echo 0) $url"
+          }
+          while read -r u; do
+            case "$u" in
+              http*) fetch_js "$u" "$(echo "$u" | md5sum | cut -c1-10).js" ;;
+              /*)    fetch_js "https://idlearc.com$u" "$(basename "$u" | cut -c1-40)" ;;
+              *)     fetch_js "https://idlearc.com/app/$u" "$(basename "$u" | cut -c1-40)" ;;
+            esac
+          done < /tmp/jslist.txt
+          fetch_js "https://idlearc.com/app/main.dart.js" "main.dart.js"
+          fetch_js "https://idlearc.com/app/flutter_bootstrap.js" "flutter_bootstrap.js"
+          fetch_js "https://idlearc.com/app/flutter.js" "flutter.js"
+          python3 - <<'PY'
+          import re, glob, os
+          blob = b""
+          sizes = []
+          for f in sorted(glob.glob('/tmp/appjs/*')) + ['/tmp/app.html']:
+              try:
+                  b = open(f, 'rb').read()
+                  sizes.append(f'{os.path.basename(f)}={len(b)}')
+                  blob += b + b"\n"
+              except Exception: pass
+          text = blob.decode('utf-8', 'ignore')
+          eps = set(re.findall(r'["\'`](/?api/[A-Za-z0-9_/${}.-]*)', text))
+          eps |= set(re.findall(r'idlearc\.com(/api/[A-Za-z0-9_/${}.-]+)', text))
+          eps = sorted(e if e.startswith('/api') else '/' + e for e in eps if '$' not in e and '}' not in e)
+          os.makedirs('official-cache', exist_ok=True)
+          with open('official-cache/api-catalog.txt', 'w') as out:
+              out.write(f"# official endpoints from idlearc.com/app/ client\n# files: {' '.join(sizes)}\n")
+              out.write('\n'.join(eps) + '\n')
+          print('endpoints:', len(eps), '| sizes:', ' '.join(sizes))
+          hints = re.findall(r'.{100}(?:[Cc]haracter_?[Ss]lot|switch_?[Cc]haracter|active_?[Ss]lot|parked).{160}', text)
+          open('official-cache/api-character-hints.txt', 'w').write('\n---\n'.join(hints[:80]))
+          print('hints:', len(hints))
+          # Контексты вокруг сборки путей (base+"/api"+сегмент)
+          ctx, seen = [], set()
+          for pat in [r'.{0,220}"/api"\+.{0,300}', r'.{0,180}"/api/".{0,300}',
+                      r'.{0,180}iIq.{0,300}', r'.{0,180}a7r\+.{0,300}',
+                      r'.{0,200}Uri\.parse.{0,260}']:
+              for m in re.finditer(pat, text):
+                  c = m.group(0)
+                  key = re.sub(r'\s+', ' ', c)[-150:]
+                  if key in seen: continue
+                  seen.add(key); ctx.append(c)
+                  if len(ctx) >= 200: break
+          open('official-cache/api-base-contexts.txt', 'w').write('\n---\n'.join(ctx))
+          print('api contexts:', len(ctx))
+          # Литералы-сегменты рядом с /api (кандидаты имён эндпоинтов)
+          segs = set()
+          for m in re.finditer(r'.{0,500}"/api/?"?.{0,500}', text):
+              for lit in re.findall(r'"([a-z][a-z0-9_/-]{2,44})"', m.group(0)):
+                  if '/' in lit or lit in ('dashboard','profile','inventory','gems','dungeon','guild',
+                      'login','logout','config','character','characters','switch','slots','roster',
+                      'pets','runes','tower','biomes','materials','items','constellations','forge',
+                      'crafting','experience','combat-stance','equip-item','season','user','friends',
+                      'achievements','mail','shop','purchases','leaderboard','settings','push'):
+                      segs.add(lit)
+          # Контексты realm/switch, realm/status и полей ростера
+          ctx8, seen8 = [], set()
+          for pat in [r'.{0,280}realm/switch.{0,340}',
+                      r'.{0,200}realm/status.{0,280}',
+                      r'.{0,200}realm/create-seasonal.{0,280}',
+                      r'.{0,200}seasonal_characters_current.{0,280}',
+                      r'.{0,200}seasonal_characters_archived.{0,280}',
+                      r'.{0,240}"roster",.{0,260}']:
+              for m in re.finditer(pat, text):
+                  c = m.group(0)
+                  key = re.sub(r'\s+', ' ', c)[-130:]
+                  if key in seen8: continue
+                  seen8.add(key); ctx8.append(c)
+                  if len(ctx8) >= 90: break
+          open('official-cache/api-realm2-contexts.txt', 'w').write('\n---\n'.join(ctx8))
+          print('realm2 ctx:', len(ctx8))
+          # Все аргументы HTTP-хелперов (eF/cOW/CH/zb/oq/pK/aZ/cPt) — полный список путей
+          allp = set()
+          for h in ['eF', 'cOW', 'CH', 'zb', 'oq', 'pK', 'cPt', 'aZ', 'cR', 'd2', 'jx', 'kD']:
+              allp |= set(re.findall(r'\.' + h + r'\("([^"]{1,70})"', text))
+          allp |= set(re.findall(r'\("(?:GET|POST)","([^"]{1,70})"', text))
+          allp |= set(re.findall(r'"(realm/[^"]{1,60})"', text))
+          allp |= set(re.findall(r'"(season[^"]{0,50})"', text))
+          allp |= set(re.findall(r'"(character[^"]{0,60})"', text))
+          open('official-cache/api-all-paths.txt', 'w').write('\n'.join(sorted(allp)) + '\n')
+          print('all paths:', len(allp))
+          # Контексты вокруг realm/permanent и activate
+          ctx7, seen7 = [], set()
+          for pat in [r'.{0,240}realm/permanent.{0,300}',
+                      r'.{0,240}"realm/activate".{0,260}',
+                      r'.{0,240}swap_cooldown_active.{0,300}']:
+              for m in re.finditer(pat, text):
+                  c = m.group(0)
+                  key = re.sub(r'\s+', ' ', c)[-130:]
+                  if key in seen7: continue
+                  seen7.add(key); ctx7.append(c)
+                  if len(ctx7) >= 80: break
+          open('official-cache/api-realm-contexts.txt', 'w').write('\n---\n'.join(ctx7))
+          print('realm ctx:', len(ctx7))
+          # Контексты динамических /character/{id}/... путей и тел со slot
+          ctx6, seen6 = [], set()
+          for pat in [r'.{0,200}"/character/"\+.{0,280}',
+                      r'.{0,240}A\.M\(\["slot".{0,240}',
+                      r'.{0,240}A\.M\(\["character_id".{0,240}']:
+              for m in re.finditer(pat, text):
+                  c = m.group(0)
+                  key = re.sub(r'\s+', ' ', c)[-130:]
+                  if key in seen6: continue
+                  seen6.add(key); ctx6.append(c)
+                  if len(ctx6) >= 120: break
+          open('official-cache/api-charid-contexts.txt', 'w').write('\n---\n'.join(ctx6))
+          print('charid ctx:', len(ctx6))
+          # Ключи POST-тел (частоты) — как выглядят body переключения
+          keys = re.findall(r'A\.M\(\["([a-z_]{2,30})"', text)
+          from collections import Counter
+          kc = Counter(keys)
+          open('official-cache/api-body-keys.txt', 'w').write(
+              '\n'.join(f'{k} {v}' for k, v in kc.most_common(120)) + '\n')
+          print('body keys:', len(kc))
+          # Контексты использования swap-ошибок и roster
+          ctx5, seen5 = [], set()
+          for pat in [r'.{0,300}swap_character_not_found.{0,300}',
+                      r'.{0,300}parked_character_not_found.{0,300}',
+                      r'.{0,300}swap_already_active.{0,300}',
+                      r'.{0,240}"roster".{0,300}']:
+              for m in re.finditer(pat, text):
+                  c = m.group(0)
+                  if 'recipient_already' in c: continue
+                  key = re.sub(r'\s+', ' ', c)[-130:]
+                  if key in seen5: continue
+                  seen5.add(key); ctx5.append(c)
+                  if len(ctx5) >= 100: break
+          open('official-cache/api-swap-usages.txt', 'w').write('\n---\n'.join(ctx5))
+          print('swap usages:', len(ctx5))
+          # Аргументы HTTP-хелперов cR/d2/jx
+          helps = sorted(set(re.findall(r'\.(?:cR|d2|jx)\("([a-z][a-z0-9_/-]{1,60})"', text)))
+          open('official-cache/api-helpers.txt', 'w').write('\n'.join(helps) + '\n')
+          print('helpers:', len(helps))
+          # Контексты switch/swap-back (тело запроса, параметры)
+          ctx4, seen4 = [], set()
+          for pat in [r'.{0,260}\.(?:cR|d2|jx)\("switch".{0,340}',
+                      r'.{0,260}"swap-back".{0,340}',
+                      r'.{0,200}character_slots.{0,300}',
+                      r'.{0,200}activeSlot.{0,300}']:
+              for m in re.finditer(pat, text):
+                  c = m.group(0)
+                  key = re.sub(r'\s+', ' ', c)[-130:]
+                  if key in seen4: continue
+                  seen4.add(key); ctx4.append(c)
+                  if len(ctx4) >= 120: break
+          open('official-cache/api-switch-contexts.txt', 'w').write('\n---\n'.join(ctx4))
+          print('switch ctx:', len(ctx4))
+          # Сегменты после bK() и аргументы хелпера jx()
+          segs = sorted(set(re.findall(r'bK\(\)\+"([^"]*)"', text)) |
+                        set(re.findall(r'\.jx\("([^"]{1,70})"', text)) |
+                        set(re.findall(r'\.bG\("([^"]{1,70})"', text)))
+          open('official-cache/api-segments2.txt', 'w').write('\n'.join(segs) + '\n')
+          print('segs2:', len(segs))
+          # Контексты вызовов jx/bf с известными GET-именами
+          ctx3, seen3 = [], set()
+          for ep in ['"dashboard"', '"inventory"', '"gems"', '"pets"', '"runes"', '"tower"',
+                     '"biomes"', '"dungeon"', '"guild"', '"profile"', '"switch"', '"swap-back"',
+                     '"monsters"', '"settings"', '"equipped-items"']:
+              for m in re.finditer(r'.{0,120}' + re.escape(ep) + r'.{0,220}', text):
+                  c = m.group(0)
+                  key = re.sub(r'\s+', ' ', c)[-100:]
+                  if key in seen3: continue
+                  seen3.add(key); ctx3.append(c)
+                  if len(ctx3) >= 160: break
+          open('official-cache/api-get-contexts.txt', 'w').write('\n---\n'.join(ctx3))
+          print('get ctx:', len(ctx3))
+          # Все path-литералы бандла
+          paths = sorted(set(re.findall(r'"(/(?:api/)?[a-z][a-z0-9_/-]{1,60})"', text)))
+          open('official-cache/api-paths.txt', 'w').write('\n'.join(paths) + '\n')
+          print('paths:', len(paths))
+          # Контексты вокруг известных эндпоинтов (как строятся URL)
+          ctx2, seen2 = [], set()
+          for ep in ['"/dashboard"', '"/inventory"', '"/profile"', '"/gems"', '"/pets"',
+                     '"/runes"', '"/tower"', '"/biomes"', '"/guild"', '"/constellations"',
+                     '"/character', '"/season', '"/slot', '"/switch"', '"/roster"']:
+              for m in re.finditer(r'.{0,160}' + re.escape(ep) + r'.{0,260}', text):
+                  c = m.group(0)
+                  key = re.sub(r'\s+', ' ', c)[-120:]
+                  if key in seen2: continue
+                  seen2.add(key); ctx2.append(c)
+                  if len(ctx2) >= 150: break
+          open('official-cache/api-ep-contexts.txt', 'w').write('\n---\n'.join(ctx2))
+          print('ep contexts:', len(ctx2))
+          PY
+          # Проба кандидат-эндпоинтов персонажей (анонимный GET: 302/401 = есть, 404 = нет)
+          : > official-cache/api-probe.txt
+          for ep in profile user dashboard login logout config/game switch swap-back \
+                    characters/swap characters/switch character/swap slots/switch slot/switch \
+                    profile/switch profile/slot profile/select user/switch user/character \
+                    user/characters user/slots switch select character/select set-character \
+                    season/join season/create seasonal park parked archive \
+                    character/1/switch character/1/swap character/1/activate character/1/park \
+                    characters/1/switch characters/1/swap characters/1/set-active \
+                    character-slot/switch slots/1/switch \
+                    realm/permanent/activate realm/permanent/park realm/seasonal/create \
+                    realm/seasonal/activate realm/activate realm/park \
+                    realm/switch realm/status realm/create-seasonal realm/transition realm/reset-seasonal \
+                    character-slots/purchase; do
+            code=$(curl -sS -m 20 -A "$UA" -o /dev/null -w "%{http_code} -> %{redirect_url}" "https://idlearc.com/api/$ep" || echo "ERR")
+            echo "/api/$ep : $code" >> official-cache/api-probe.txt
+            sleep 1
+          done
+          cat official-cache/api-probe.txt
+
+      - name: Build app data
+        run: node tools/build-data.mjs
+
+      - name: Commit snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f official-cache/config-game.json official-cache/config.headers \
+                      official-cache/starmap-planner.json official-cache/classes-planner.json \
+                      official-cache/api-catalog.txt official-cache/api-character-hints.txt official-cache/api-probe.txt official-cache/api-base-contexts.txt official-cache/api-call-contexts.txt official-cache/api-segments.txt official-cache/api-paths.txt official-cache/api-ep-contexts.txt official-cache/api-segments2.txt official-cache/api-get-contexts.txt official-cache/api-helpers.txt official-cache/api-switch-contexts.txt official-cache/api-body-keys.txt official-cache/api-swap-usages.txt official-cache/api-charid-contexts.txt official-cache/api-all-paths.txt official-cache/api-realm-contexts.txt \
+                      www/data
+          if git diff --cached --quiet; then
+            echo "No data changes."
+          else
+            git commit -m "chore(data): refresh official snapshot"
+            git push
+          fi

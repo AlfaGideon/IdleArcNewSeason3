@@ -1,0 +1,17 @@
+{
+  "nonce": "2026-12-21-s",
+  "paths": "/app/",
+  "wait_ms": "10000",
+  "viewport": "1366x900",
+  "reload": true,
+  "click_wait_ms": "6000",
+  "clicks": [
+    { "name": "dismiss", "x": 11, "y": 50 },
+    { "name": "tab-battle", "x": 32, "y": 93 },
+    { "name": "tab-person", "x": 41, "y": 93 },
+    { "name": "tab-guild", "x": 50, "y": 93 },
+    { "name": "tab-pets", "x": 59, "y": 93 },
+    { "name": "tab-activities", "x": 68, "y": 93 },
+    { "name": "stats-modal", "x": 39, "y": 10 }
+  ]
+}

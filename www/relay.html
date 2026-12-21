@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IdleArc — живая трансляция</title>
+<style>
+  body { background:#0a0a0c; color:#e8e6ee; font:15px/1.5 system-ui,sans-serif; margin:0; padding:16px; }
+  h1 { font-size:19px; color:#f0a53c; margin:0 0 4px; }
+  .muted { color:#9a97a8; font-size:13px; }
+  #live-status { background:#16161c; border:1px solid #f0a53c; border-radius:10px;
+                 padding:10px 14px; margin:8px 0; font-size:14px; }
+  #live-status.paused { border-color:#3a3648; color:#9a97a8; }
+  #live-frame { width:100%; max-width:1366px; border:1px solid #2b2b34; border-radius:10px;
+                background:#000; display:block; min-height:180px; }
+  h2 { font-size:14px; color:#8b7bff; margin:20px 0 8px; }
+  #journal { background:#101015; border:1px solid #2b2b34; padding:10px 12px; border-radius:8px;
+             font:12px/1.7 ui-monospace,monospace; white-space:pre-wrap; color:#9fe8a0;
+             max-height:240px; overflow:auto; }
+  .card { background:#16161c; border:1px solid #2b2b34; border-radius:12px; padding:12px 14px; margin:10px 0; font-size:13px; }
+  .btn { display:inline-block; background:#2a2733; border:1px solid #3a3648; color:#e8e6ee;
+         padding:7px 12px; border-radius:10px; text-decoration:none; margin:4px 6px 4px 0; font-size:13px; }
+  .btn.hot { background:#f0a53c; color:#14121a; border-color:#f0a53c; font-weight:600; }
+  a { color:#8b7bff; }
+</style>
+</head>
+<body>
+<h1>🔴 IdleArc — живая трансляция игры</h1>
+<div class="muted">Кадр каждые ~2 секунды, прямо из GitHub Actions. Красное кольцо — точка клика.</div>
+
+<div id="live-status">Подключение к эфиру…</div>
+<img id="live-frame" src="https://raw.githubusercontent.com/AlfaGideon/IdleArcNewSeason3/live-relay/frame.jpg?cb=boot" alt="живой кадр игры">
+
+<h2>Журнал действий агента</h2>
+<div id="journal">…</div>
+
+<div class="card">
+  <b>Как это работает:</b> игра крутится в GitHub Actions → кадр + подпись действия пушатся каждые
+  ~2 с в ветку <code>live-relay</code> → страница забирает их из GitHub в реальном времени.
+  Сессия живёт 10 минут; между сессиями — пауза (следующую запускает агент по команде).
+</div>
+
+<div>
+  <a class="btn hot" href="https://github.com/AlfaGideon/IdleArcNewSeason3/actions/workflows/live-relay.yml" target="_blank">Сессии в Actions</a>
+  <a class="btn" href="https://alfagideon.github.io/IdleArcNewSeason3/" target="_blank">Приложение-советник</a>
+  <a class="btn" href="https://github.com/AlfaGideon/IdleArcNewSeason3/actions/workflows/ui-scan.yml" target="_blank">Прогоны скана</a>
+</div>
+
+<script>
+const RAW = 'https://raw.githubusercontent.com/AlfaGideon/IdleArcNewSeason3/';
+let lastFid = -1;
+function bust() { return '&cb=' + Date.now() + '_' + Math.random().toString(36).slice(2, 7); }
+
+async function poll() {
+  try {
+    const s = await fetch(RAW + 'live-relay/status.json?cb=1' + bust()).then(r => r.json());
+    const box = document.getElementById('live-status');
+    const age = (Date.now() - (s.at || 0)) / 1000;
+    if (age > 20) {
+      box.className = 'paused';
+      box.innerHTML = '⏸ <b>Пауза между сессиями.</b> Последний кадр: «' + s.action + '». ' +
+        'Новая сессия стартует по команде — обнови страницу чуть позже.';
+    } else {
+      box.className = '';
+      box.innerHTML = '🔴 <b>В эфире:</b> ' + s.action +
+        ' <span class="muted">(кадр #' + s.frameId + ', ' + Math.round(age) + ' с назад)</span>';
+    }
+    if (s.frameId !== lastFid && s.frameId > 0) {
+      lastFid = s.frameId;
+      document.getElementById('live-frame').src = RAW + 'live-relay/frame.jpg?cb=' + s.frameId;
+    }
+  } catch (e) {
+    document.getElementById('live-status').className = 'paused';
+    document.getElementById('live-status').textContent = '⏳ Обновление канала…';
+  }
+  try {
+    const j = await fetch(RAW + 'arena/75e93cc3-idlearcnewseason3/watch/journal.txt?cb=1' + bust())
+      .then(r => r.text());
+    document.getElementById('journal').textContent =
+      j.split('\n').filter(Boolean).slice(-20).reverse().join('\n');
+  } catch (e) {}
+}
+setInterval(poll, 2500);
+poll();
+</script>
+</body>
+</html>

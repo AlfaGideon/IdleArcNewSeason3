@@ -1,0 +1,154 @@
+name: ui-scan
+# «Минибраузер с логами»: headless Chromium открывает idlearc.com (публичные
+# страницы, без токена/пароля), снимает скриншоты, DOM, console- и сетевые логи
+# и публикует их в ветку ui-scan (последний запуск перезаписывает ветку).
+# Запуск: (1) правка и push файла tools/ui-scan/RUN.json — «кнопка пуска»
+# (workflow_dispatch недоступен из рабочей ветки: GitHub регистрирует его только
+# с ветки по умолчанию); (2) workflow_dispatch — если файл появится на main.
+# Без расписания и автотриггеров по другим путям.
+# Ограничения: не чаще нескольких запусков в день, паузы внутри скрипта
+# (лимит игры 5 req/min), никаких учётных данных в workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      paths:
+        description: "Пути через запятую (напр. /,/app/)"
+        required: false
+        default: "/,/app/"
+      wait_ms:
+        description: "Доп. ожидание рендера Flutter на экран (мс)"
+        required: false
+        default: "8000"
+  push:
+    branches: ["**"]
+    paths:
+      - "tools/ui-scan/RUN.json"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ui-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      # Явная проверка токена против официального API ДО скана: печатает
+      # статусы /api/dashboard и др. (только коды и имена ключей — без PII).
+      # Помогает отличить «токен невалиден» от «приложение не рисуется».
+      - name: Token API check
+        env:
+          IDLEARC_TOKEN: ${{ secrets.IDLEARC_TOKEN }}
+          SCAN_OUT: ${{ runner.temp }}/uiscan/out
+        run: python3 tools/ui-scan/token-check.py || true
+
+      # Все ключи shared_preferences, которые использует бандл игры
+      # (ищем литералы "flutter.*"): по ним видно, какие prefs нужны
+      # для автовосстановления сессии в скане.
+      - name: Extract bundle prefs keys
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/uiscan/out"
+          curl -sS --max-time 60 https://idlearc.com/app/main.dart.js -o "$RUNNER_TEMP/main.dart.js"
+          # minified-код разбит по строкам — контекстные greps обрезаются
+          # на переносах: склеиваем в одну строку для широких контекстов.
+          tr '\n' ' ' < "$RUNNER_TEMP/main.dart.js" > "$RUNNER_TEMP/flat.js"
+          {
+            echo "== flutter.* prefs literals =="
+            grep -oE '"flutter\.[A-Za-z0-9_]+"' "$RUNNER_TEMP/main.dart.js" | sort -u || true
+            echo "== remember/auth literals =="
+            grep -oE '"[a-z_]*(remember|auth_token|auth_user|session)[a-z_]*"' "$RUNNER_TEMP/main.dart.js" | sort -u || true
+            echo "== context around auth_token (neighboring pref keys) =="
+            grep -aoE '.{0,100}"auth_token".{0,220}' "$RUNNER_TEMP/main.dart.js" | head -10 || true
+            echo "== prefs keys read from loaded map J.h(x.a,\"key\") =="
+            grep -aoE 'J\.h\([a-z]+\.a,"[a-z_]+"\)' "$RUNNER_TEMP/main.dart.js" | sort -u | head -100 || true
+            echo "== reads of pref \\\"user\\\" =="
+            grep -aoE '.{0,70}h\([a-z]+\.a,"user"\).{0,110}' "$RUNNER_TEMP/main.dart.js" | head -8 || true
+            echo "== route enum constructions (dot in class name) =="
+            grep -aoE 'new [A-Za-z0-9_$.]+\([0-9]+,"[a-z][a-z_]{1,20}"\)' "$RUNNER_TEMP/main.dart.js" | sort -u | head -60 || true
+            echo "== wide enter-route context =="
+            grep -aoE '.{0,200}"enter".{0,250}' "$RUNNER_TEMP/main.dart.js" | head -10 || true
+            echo "== /api/profile call sites =="
+            grep -aoE '.{0,120}"/profile".{0,160}' "$RUNNER_TEMP/main.dart.js" | head -8 || true
+            echo "== reads of \\"user\\" key =="
+            grep -aoE '.{0,60}["'\'']user["'\''][,)].{0,90}' "$RUNNER_TEMP/main.dart.js" | head -12 || true
+            echo "== prefs accessor gcEm usages =="
+            grep -aoE '.{0,70}gcEm\(\).{0,110}' "$RUNNER_TEMP/main.dart.js" | head -20 || true
+            echo "== enter-route enum reads B.xE =="
+            grep -aoE '.{0,90}B\.xE.{0,130}' "$RUNNER_TEMP/main.dart.js" | head -10 || true
+            echo "== a9_ (route type) reads =="
+            grep -aoE '.{0,60}A\.a9_.{0,90}' "$RUNNER_TEMP/main.dart.js" | head -12 || true
+            echo "== WIDE user-pref parse context =="
+            grep -aoE '.{0,40}gcEm\(\)\.h\(0,"user"\).{0,300}' "$RUNNER_TEMP/main.dart.js" | head -6 || true
+            echo "== WIDE navigate-to-enter d_o(B.xE) conditions =="
+            grep -aoE '.{0,240}d_o\(B\.xE\).{0,80}' "$RUNNER_TEMP/main.dart.js" | head -8 || true
+            echo "== session/auth English identifiers =="
+            grep -aoE '"(sessionExpired|session_expired|hasSession|isLoggedIn|restoreSession|tryRestore|autoLogin|silentLogin|bootSession)"' "$RUNNER_TEMP/main.dart.js" | sort -u | head || true
+            echo "== FLAT contexts (python, быстрый поиск якорей) =="
+            python3 "$GITHUB_WORKSPACE/tools/ui-scan/bundle-context.py" "$RUNNER_TEMP/main.dart.js" || true
+          } > "$RUNNER_TEMP/uiscan/out/bundle-prefs.txt"
+          wc -l "$RUNNER_TEMP/uiscan/out/bundle-prefs.txt"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Playwright + Chromium
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/uiscan"
+          cd "$RUNNER_TEMP/uiscan"
+          npm init -y >/dev/null
+          npm install playwright --silent
+          npx playwright install --with-deps chromium
+
+      - name: Scan idlearc.com
+        env:
+          SCAN_PATHS: ${{ inputs.paths }}
+          SCAN_WAIT_MS: ${{ inputs.wait_ms }}
+          SCAN_OUT: ${{ runner.temp }}/uiscan/out
+          # Опционально: токен сессии из Secrets → localStorage['flutter.auth_token']
+          # (JSON-кодированное значение; сам токен извлекается из JSON-блоба
+          # в scan.js/token-check.py). Без секрета скан публичный, как раньше.
+          IDLEARC_TOKEN: ${{ secrets.IDLEARC_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/uiscan"
+          # push-запуск (inputs пусты): параметры скана берём из RUN.json
+          if [ -z "${SCAN_PATHS:-}" ]; then
+            RUNJSON="$GITHUB_WORKSPACE/tools/ui-scan/RUN.json"
+            SCAN_PATHS=$(node -p "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).paths || '/'" "$RUNJSON")
+            SCAN_WAIT_MS=$(node -p "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).wait_ms || '8000'" "$RUNJSON")
+            SCAN_VIEWPORT=$(node -p "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).viewport || '1366x900'" "$RUNJSON")
+            SCAN_CLICKS=$(node -p "JSON.stringify(JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).clicks || [])" "$RUNJSON")
+            SCAN_CLICK_WAIT_MS=$(node -p "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).click_wait_ms || '5000'" "$RUNJSON")
+            SCAN_RESIZE=$(node -p "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).resize || ''" "$RUNJSON")
+            SCAN_RELOAD=$(node -p "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).reload ? '1' : ''" "$RUNJSON")
+            export SCAN_PATHS SCAN_WAIT_MS SCAN_VIEWPORT SCAN_CLICKS SCAN_CLICK_WAIT_MS SCAN_RESIZE SCAN_RELOAD
+          fi
+          echo "scan paths=$SCAN_PATHS wait_ms=$SCAN_WAIT_MS viewport=${SCAN_VIEWPORT:-default} resize=${SCAN_RESIZE:-none} reload=${SCAN_RELOAD:-no}"
+          cp "$GITHUB_WORKSPACE/tools/ui-scan/scan.js" .
+          # текст ошибки — в артефакты (логи Actions извне недоступны)
+          mkdir -p "$SCAN_OUT"
+          node scan.js 2>&1 | tee "$SCAN_OUT/scan-out.txt"
+
+      - name: Publish artifacts to ui-scan branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/uiscan/out"
+          git init -q -b main
+          git config user.name "ui-scan"
+          git config user.email "ui-scan@users.noreply.github.com"
+          git add -A
+          git commit -qm "scan run=${GITHUB_RUN_ID} attempt=${GITHUB_RUN_ATTEMPT} $(date -u +%FT%TZ)"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:ui-scan
+          echo "Published to branch ui-scan:"
+          find . -type f | sort

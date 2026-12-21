@@ -1,0 +1,80 @@
+name: auth-probe
+# Одноразовый разведывательный прогон: официальный бандл /app/main.dart.js
+# → подсказки о механизме сессии: где хранится токен (localStorage/cookie/
+# secure storage), как выглядит login/refresh/expiry. Результат — в ветку
+# auth-hints. Запуск: push, меняющий этот файл. Читаю только официальный
+# клиентский код; никаких учётных данных не используется.
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - ".github/workflows/auth-probe.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download bundle and extract auth hints
+        run: |
+          set -euo pipefail
+          UA="Mozilla/5.0 (X11; Linux x86_64) IdleArc-AuthProbe/1.0"
+          curl -fsSL -A "$UA" https://idlearc.com/app/main.dart.js -o main.dart.js
+          echo "bundle bytes: $(wc -c < main.dart.js)"
+          python3 - <<'PY'
+          import re
+          src = open('main.dart.js', encoding='utf-8', errors='replace').read()
+          out = ['# auth hints from main.dart.js (%d bytes)' % len(src)]
+          def grab(title, pattern, limit=12, ctx=280):
+              out.append('')
+              out.append('## ' + title)
+              n = 0
+              for m in re.finditer(pattern, src):
+                  n += 1
+                  if n > limit:
+                      out.append('... (> %d matches, stopped)' % limit)
+                      break
+                  a = max(0, m.start() - ctx)
+                  b = min(len(src), m.end() + ctx)
+                  chunk = src[a:b].replace('\n', ' ')
+                  out.append('@%d: ...%s...' % (m.start(), chunk))
+              if n == 0:
+                  out.append('(no matches)')
+          grab('localStorage.setItem', r'localStorage\.setItem')
+          grab('localStorage.getItem', r'localStorage\.getItem')
+          grab('sessionStorage', r'sessionStorage\.\w+')
+          grab('document.cookie', r'document\.cookie')
+          grab('secure storage', r'[Ss]ecureStorage|secure_storage')
+          grab('shared_preferences usage', r'shared_preferences|SharedPreferences', limit=8, ctx=200)
+          grab('string literals containing login', r'["\'][^"\']*login[^"\']*["\']', limit=14)
+          grab('string literals containing logout', r'["\'][^"\']*logout[^"\']*["\']', limit=8)
+          grab('string literals containing refresh', r'["\'][^"\']*refresh[^"\']*["\']', limit=8)
+          grab('token field names', r'["\'](access_token|refresh_token|expires_in|expires_at|token_type|remember_token|api_token)["\']', limit=14)
+          grab('expires naming', r'expiresIn|expires_in|tokenExpires|sessionExpir|jwtExp', limit=10, ctx=220)
+          grab('Bearer assembly', r'Bearer ?["\']?\s*\+', limit=8, ctx=320)
+          grab('email/password literals', r'["\'](email|password|device_name)["\']', limit=12, ctx=220)
+          grab('accessToken naming', r'accessToken|authToken|auth_token|setToken|getToken', limit=12, ctx=220)
+          open('auth-hints.txt', 'w', encoding='utf-8').write('\n'.join(out))
+          print('wrote auth-hints.txt, lines:', len(out))
+          PY
+
+      - name: Publish to auth-hints branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          cp auth-hints.txt out/
+          cd out
+          git init -q -b main
+          git config user.name "auth-probe"
+          git config user.email "auth-probe@users.noreply.github.com"
+          git add -A
+          git commit -qm "auth hints run=${GITHUB_RUN_ID}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:auth-hints
+          echo published

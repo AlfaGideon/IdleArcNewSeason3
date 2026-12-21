@@ -1,0 +1,6 @@
+# Локальные артефакты UI-скана (лежат в ветке ui-scan, не в рабочей ветке)
+ui-scan-latest/
+# Живая трансляция: зависимости и данные входа — только локально
+tools/live-view/node_modules/
+tools/live-view/.env.token
+watch/latest/

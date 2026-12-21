@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#000000" />
+<title>IdleArc Season 3 · Советник</title>
+<meta name="description" content="Официальные данные IdleArc Season 3: сборки классов, Карта звёзд, экипировка, кузница. Работает офлайн." />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">⚔</div>
+    <div>
+      <h1 id="app-title">IdleArc · Советник S3</h1>
+      <p class="sub"><span id="meta-version">Season 3</span> · <span id="meta-snapshot">…</span></p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button data-lang="ru" class="lang-btn">RU</button>
+      <button data-lang="en" class="lang-btn">EN</button>
+    </div>
+    <button id="btn-refresh-top" class="btn ghost" title="Обновить данные с сервера игры">⟳</button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-view="advice" data-icon="💡" class="active">Советы</button>
+  <button data-view="skills" data-icon="⚔">Навыки</button>
+  <button data-view="starmap" data-icon="✨">Карта звёзд</button>
+  <button data-view="gear" data-icon="🛡">Экипировка</button>
+  <button data-view="forge" data-icon="🔥">Кузница</button>
+  <button data-view="progress" data-icon="📈">Прогресс</button>
+  <button data-view="account" data-icon="💾">Данные</button>
+</nav>
+
+<main id="view" tabindex="-1"></main>
+
+<footer class="foot">
+  <p id="foot-text">Данные: официальный конфиг игры <code>idlearc.com/api/config/game</code> и официальные планировщики. Неофициальное приложение-помощник.</p>
+</footer>
+
+<div id="toast" class="toast" hidden></div>
+
+<!-- Данные как <script>-глобалы: работает на file:// (APK), без fetch(). -->
+<script src="data/meta.js"></script>
+<script src="data/classes.js"></script>
+<script src="data/starmap.js"></script>
+<script src="data/gear.js"></script>
+<script src="data/forge.js"></script>
+<script src="data/systems.js"></script>
+<script src="core.js"></script>
+<script src="view-advice.js"></script>
+<script src="view-skills.js"></script>
+<script src="view-starmap.js"></script>
+<script src="view-gear.js"></script>
+<script src="view-forge.js"></script>
+<script src="view-progress.js"></script>
+<script src="view-account.js"></script>
+<script>IA.start();</script>
+</body>
+</html>
