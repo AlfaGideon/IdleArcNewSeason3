@@ -195,6 +195,20 @@ const EX = SECRET ? extractToken(SECRET) : null;
       .catch(() => {});
     await page.waitForTimeout(WAIT);
 
+    // Вторая загрузка: приложение успевает записать свои prefs (кэш
+    // конфига, launch_last_hero и т.п.) — рестарт как на устройстве.
+    if (process.env.SCAN_RELOAD) {
+      await page
+        .reload({ waitUntil: 'networkidle', timeout: 60000 })
+        .catch(() => {});
+      await page
+        .waitForSelector('canvas, flutter-view, #host, #app', {
+          timeout: 20000,
+        })
+        .catch(() => {});
+      await page.waitForTimeout(WAIT);
+    }
+
       await page
         .screenshot({ path: path.join(dir, `${slug}.png`), fullPage: true })
         .catch(() => {});

@@ -74,6 +74,12 @@ jobs:
             grep -aoE '.{0,120}"/profile".{0,160}' "$RUNNER_TEMP/main.dart.js" | head -8 || true
             echo "== reads of \\"user\\" key =="
             grep -aoE '.{0,60}["'\'']user["'\''][,)].{0,90}' "$RUNNER_TEMP/main.dart.js" | head -12 || true
+            echo "== prefs accessor gcEm usages =="
+            grep -aoE '.{0,70}gcEm\(\).{0,110}' "$RUNNER_TEMP/main.dart.js" | head -20 || true
+            echo "== enter-route enum reads B.xE =="
+            grep -aoE '.{0,90}B\.xE.{0,130}' "$RUNNER_TEMP/main.dart.js" | head -10 || true
+            echo "== a9_ (route type) reads =="
+            grep -aoE '.{0,60}A\.a9_.{0,90}' "$RUNNER_TEMP/main.dart.js" | head -12 || true
           } > "$RUNNER_TEMP/uiscan/out/bundle-prefs.txt"
           wc -l "$RUNNER_TEMP/uiscan/out/bundle-prefs.txt"
 
@@ -111,9 +117,10 @@ jobs:
             SCAN_CLICKS=$(node -p "JSON.stringify(JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).clicks || [])" "$RUNJSON")
             SCAN_CLICK_WAIT_MS=$(node -p "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).click_wait_ms || '5000'" "$RUNJSON")
             SCAN_RESIZE=$(node -p "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).resize || ''" "$RUNJSON")
-            export SCAN_PATHS SCAN_WAIT_MS SCAN_VIEWPORT SCAN_CLICKS SCAN_CLICK_WAIT_MS SCAN_RESIZE
+            SCAN_RELOAD=$(node -p "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).reload ? '1' : ''" "$RUNJSON")
+            export SCAN_PATHS SCAN_WAIT_MS SCAN_VIEWPORT SCAN_CLICKS SCAN_CLICK_WAIT_MS SCAN_RESIZE SCAN_RELOAD
           fi
-          echo "scan paths=$SCAN_PATHS wait_ms=$SCAN_WAIT_MS viewport=${SCAN_VIEWPORT:-default} resize=${SCAN_RESIZE:-none}"
+          echo "scan paths=$SCAN_PATHS wait_ms=$SCAN_WAIT_MS viewport=${SCAN_VIEWPORT:-default} resize=${SCAN_RESIZE:-none} reload=${SCAN_RELOAD:-no}"
           cp "$GITHUB_WORKSPACE/tools/ui-scan/scan.js" .
           node scan.js
 

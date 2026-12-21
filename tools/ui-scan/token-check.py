@@ -106,10 +106,9 @@ def probe(path):
     )
     try:
         with urllib.request.urlopen(req, timeout=25) as r:
-            body = r.read(2000)
-            return r.status, body
+            return r.status, r.read()
     except urllib.error.HTTPError as e:
-        return e.code, e.read(2000)
+        return e.code, e.read()
     except Exception as e:
         return "ERR", str(e).encode()
 
