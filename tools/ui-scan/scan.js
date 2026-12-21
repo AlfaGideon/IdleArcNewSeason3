@@ -102,6 +102,12 @@ const EX = SECRET ? extractToken(SECRET) : null;
       viewport: { width: VPW, height: VPH },
       locale: 'ru-RU',
       deviceScaleFactor: 1,
+      // Видео всего прогона — зритель видит каждый клик по игре
+      // (метка курсора + реакция экрана).
+      recordVideo: {
+        dir: path.join(dir, 'video-tmp'),
+        size: { width: VPW, height: VPH },
+      },
     });
     const page = await ctx.newPage();
     // Cloudflare блокирует POST /broadcasting/auth (Pusher-авторизация
@@ -224,9 +230,34 @@ const EX = SECRET ? extractToken(SECRET) : null;
         .catch(() => {});
 
     // Серия кликов (вкладки игры) — после каждого клика свой скриншот.
+    // Красная метка ровно в точке клика: в видео видно, куда жмём.
+    const mark = async (x, y) => {
+      await page
+        .evaluate(
+          ({ x, y }) => {
+            let d = document.getElementById('scan-dot');
+            if (!d) {
+              d = document.createElement('div');
+              d.id = 'scan-dot';
+              d.style.cssText =
+                'position:fixed;z-index:2147483647;width:38px;height:38px;' +
+                'border:4px solid #ff3b30;border-radius:50%;' +
+                'background:rgba(255,59,48,.3);pointer-events:none;' +
+                'transform:translate(-50%,-50%);box-shadow:0 0 14px #ff3b30;';
+              document.documentElement.appendChild(d);
+            }
+            d.style.left = x + 'px';
+            d.style.top = y + 'px';
+          },
+          { x, y }
+        )
+        .catch(() => {});
+      await page.waitForTimeout(600);
+    };
     for (const c of CLICKS) {
       const x = Math.round((VPW * (Number(c.x) || 0)) / 100);
       const y = Math.round((VPH * (Number(c.y) || 0)) / 100);
+      await mark(x, y);
       await page.mouse.click(x, y).catch(() => {});
       await page.waitForTimeout(CLICK_WAIT);
       await page
@@ -236,6 +267,13 @@ const EX = SECRET ? extractToken(SECRET) : null;
         .catch(() => {});
       console.log(`clicked ${c.name} at ${x},${y}`);
     }
+    // метку убираем, чтобы не осталась в прочих артефактах
+    await page
+      .evaluate(() => {
+        const d = document.getElementById('scan-dot');
+        if (d) d.remove();
+      })
+      .catch(() => {});
 
     // Тест вьюпорта: если SCAN_RESIZE задан — расширяем страницу ПОСЛЕ
     // кликов (координаты кликов считаются от исходного вьюпорта) и делаем
@@ -339,6 +377,20 @@ const EX = SECRET ? extractToken(SECRET) : null;
     results.push(meta);
     console.log(JSON.stringify(meta));
     await ctx.close();
+    // Видео прогона (с метками кликов) — в артефакты под именем слага.
+    try {
+      const vdir = path.join(dir, 'video-tmp');
+      const vids = fs.existsSync(vdir)
+        ? fs.readdirSync(vdir).filter((f) => f.endsWith('.webm'))
+        : [];
+      if (vids.length) {
+        fs.renameSync(path.join(vdir, vids[0]), path.join(dir, `${slug}.webm`));
+        fs.rmSync(vdir, { recursive: true, force: true });
+        console.log(`video: ${slug}.webm`);
+      }
+    } catch (e) {
+      console.log('video move failed: ' + e.message);
+    }
     if (i < PATHS.length - 1) {
       await new Promise((r) => setTimeout(r, GAP_MS));
     }
