@@ -62,8 +62,10 @@ jobs:
             grep -oE '"[a-z_]*(remember|auth_token|auth_user|session)[a-z_]*"' "$RUNNER_TEMP/main.dart.js" | sort -u || true
             echo "== context around auth_token (neighboring pref keys) =="
             grep -aoE '.{0,100}"auth_token".{0,220}' "$RUNNER_TEMP/main.dart.js" | head -10 || true
-            echo "== prefs key list patterns =="
-            grep -aoE '"[a-z_]{3,30}","[a-z_]{3,30}","[a-z_]{3,30}"' "$RUNNER_TEMP/main.dart.js" | sort -u | head -30 || true
+            echo "== prefs keys read from loaded map J.h(x.a,\"key\") =="
+            grep -aoE 'J\.h\([a-z]+\.a,"[a-z_]+"\)' "$RUNNER_TEMP/main.dart.js" | sort -u | head -40 || true
+            echo "== route flag hLr reads =="
+            grep -aoE '.{0,90}\$\.hLr.{0,130}' "$RUNNER_TEMP/main.dart.js" | head -8 || true
           } > "$RUNNER_TEMP/uiscan/out/bundle-prefs.txt"
           wc -l "$RUNNER_TEMP/uiscan/out/bundle-prefs.txt"
 

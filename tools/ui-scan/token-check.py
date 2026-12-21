@@ -65,6 +65,12 @@ except Exception as e:
 
 say(f"secret: len={len(raw)} json_keys={keys}")
 say(f"picked: how={how} len={len(picked)} head3={picked[:3]}")
+try:
+    _o = json.loads(raw)
+    if isinstance(_o.get("user"), dict):
+        say(f"user keys: {sorted(_o['user'].keys())}")
+except Exception:
+    pass
 
 
 BROWSER_UA = (

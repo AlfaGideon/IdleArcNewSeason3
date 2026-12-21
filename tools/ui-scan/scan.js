@@ -110,22 +110,34 @@ const EX = SECRET ? extractToken(SECRET) : null;
     // подтверждено ошибкой каста при «голой» строке), и сам подставляет
     // в Authorization.
     if (EX) {
-      // Только токен: проверка гипотезы, что user/user_id в prefs ломают
-      // роутинг (прогон e: токен+user → логин-экран при живой сессии).
+      // Восстановление сессии включается только при наличии user/user_id
+      // (прогон f: без них — ноль API-вызовов; с ними — сессия живая).
       await ctx.addInitScript(
-        (t) => {
+        (data) => {
           try {
             window.localStorage.setItem(
               'flutter.auth_token',
-              JSON.stringify(t)
+              JSON.stringify(data.token)
             );
+            if (data.extras && data.extras.user !== undefined) {
+              window.localStorage.setItem(
+                'flutter.user',
+                JSON.stringify(data.extras.user)
+              );
+            }
+            if (data.extras && data.extras.user_id !== undefined) {
+              window.localStorage.setItem(
+                'flutter.user_id',
+                JSON.stringify(data.extras.user_id)
+              );
+            }
             window.localStorage.setItem(
               'flutter.remember_me',
               JSON.stringify(true)
             );
           } catch (e) {}
         },
-        EX.token
+        { token: EX.token, extras: EX.extras }
       );
     }
     const logs = [];
