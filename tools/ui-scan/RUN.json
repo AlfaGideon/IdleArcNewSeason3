@@ -1,83 +1,9 @@
 {
- "nonce": "2026-12-21-z",
- "paths": "/app/,/terms,/code-of-conduct",
- "wait_ms": "9000",
+ "nonce": "2026-12-21-aa",
+ "paths": "/app/",
+ "wait_ms": "2000",
  "viewport": "1366x900",
  "reload": false,
  "click_wait_ms": "3500",
- "clicks": [
-  {
-   "name": "wake",
-   "x": 41.36,
-   "y": 93.11
-  },
-  {
-   "name": "person",
-   "x": 41.36,
-   "y": 93.11
-  },
-  {
-   "name": "runes",
-   "x": 45.68,
-   "y": 20.44
-  },
-  {
-   "name": "runes-scroll",
-   "x": 50,
-   "y": 60,
-   "wheel": 600
-  },
-  {
-   "name": "storage",
-   "x": 55.34,
-   "y": 20.44
-  },
-  {
-   "name": "gems",
-   "x": 49.93,
-   "y": 25.11
-  },
-  {
-   "name": "materials",
-   "x": 64.49,
-   "y": 25.11
-  },
-  {
-   "name": "skills",
-   "x": 65.08,
-   "y": 20.44
-  },
-  {
-   "name": "class",
-   "x": 43.41,
-   "y": 25.11
-  },
-  {
-   "name": "class-scroll",
-   "x": 50,
-   "y": 60,
-   "wheel": 600
-  },
-  {
-   "name": "mastery",
-   "x": 53.22,
-   "y": 25.11
-  },
-  {
-   "name": "mastery-scroll",
-   "x": 50,
-   "y": 60,
-   "wheel": 600
-  },
-  {
-   "name": "starmap-tab",
-   "x": 34.77,
-   "y": 25.11
-  },
-  {
-   "name": "starmap",
-   "x": 50.95,
-   "y": 61.89
-  }
- ]
+ "clicks": []
 }

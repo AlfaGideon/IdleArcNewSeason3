@@ -21,6 +21,15 @@ def req(url, method="GET", headers=None):
         return getattr(e, "code", type(e).__name__), getattr(e, "headers", {}) or {}, ""
 
 
+print("== extra ==")
+for anchor in (".coV(", '"30min"', "feed", '"/quests"', "/quests", "growth/", '/pets/"', "combat/tick", "packs="):
+    hits = [m.start() for m in re.finditer(re.escape(anchor), flat)]
+    print("#####", anchor, len(hits))
+    for i in hits[:14]:
+        if anchor == "feed":
+            print("  ", flat[max(0, i - 60):i + 90])
+        else:
+            print("  ", flat[max(0, i - 220):i + 260])
 print("== links ==")
 for u in sorted(set(re.findall(r'"(https?://[^"]{0,80}(?:terms|conduct|privacy|rules)[^"]{0,40}|/(?:terms|conduct|code-of-conduct|community-rules)[^"]{0,40})"', flat))):
     print(u)
