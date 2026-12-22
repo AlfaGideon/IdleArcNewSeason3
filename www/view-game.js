@@ -118,6 +118,8 @@
   const reopen = (name) => () => IA.activate(name);
   const actBtn = (label, onclick, disabled) => el('button', { class: 'btn primary', disabled: !!disabled, onclick }, label);
 
+  IA.ui = { needAccount, liveView, card, line, tag, bar, art, num, tx, cap, confirmAct, modal: (...a) => modal(...a), elem: (w) => elem(w) };
+
   /* ------------------------------ Бой ------------------------------ */
   const ELEMENTS = { fire: 'Огонь', water: 'Вода', air: 'Воздух', earth: 'Земля', poison: 'Яд', nature: 'Природа', physical: 'Физический', arcane: 'Тайна' };
   const elem = (w) => (ru() && ELEMENTS[w]) || cap(w);

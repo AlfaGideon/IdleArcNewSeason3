@@ -1,7 +1,7 @@
 /* Офлайн-кэш PWA: статика + данные (данные кэшируются отдельно, обновляются fetch'ем). */
-const VERSION = 'ia3-v5';
+const VERSION = 'ia3-v8';
 const STATIC = [
-  './', './index.html', './styles.css', './core.js', './live.js', './view-game.js',
+  './', './index.html', './styles.css', './core.js', './live.js', './view-game.js', './view-hero.js', './view-storage.js', './view-harmony.js',
   './view-advice.js', './view-skills.js', './view-starmap.js',
   './view-gear.js', './view-forge.js', './view-progress.js', './view-account.js',
   './manifest.webmanifest', './icon.svg',

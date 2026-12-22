@@ -6,7 +6,7 @@ window.IA = (function () {
   const STR = {
     ru: {
       'app.title': 'IdleArc · Советник S3',
-      'tab.advice': 'Советы', 'tab.skills': 'Навыки', 'tab.starmap': 'Карта звёзд',
+      'tab.advice': 'Советы', 'tab.runes': 'Руны', 'tab.gems': 'Самоцветы', 'tab.materials': 'Материалы', 'tab.items': 'Предметы', 'tab.talents': 'Навыки', 'tab.talents1': 'Звёздная карта', 'tab.classes': 'Класс', 'tab.mastery': 'Мастерство', 'tab.plans': 'Планы', 'tab.skills': 'Навыки', 'tab.starmap': 'Карта звёзд',
       'tab.gear': 'Справочник', 'tab.forge': 'Кузница', 'tab.progress': 'Прогресс',
       'tab.account': 'Данные', 'nav.hero': 'Персонаж', 'nav.battle': 'Бой', 'nav.guild': 'Гильдия', 'nav.pets': 'Питомцы', 'nav.acts': 'Активности', 'tab.battle': 'Бой', 'tab.equip': 'Снаряжение', 'tab.storage': 'Хранилище', 'tab.guild': 'Гильдия', 'tab.pets': 'Питомцы', 'tab.acts': 'Обзор', 'nav.stats': 'Характеристики',
       'foot': 'Данные: официальный конфиг игры idlearc.com/api/config/game и официальные планировщики. Неофициальное приложение-помощник.',
@@ -70,7 +70,7 @@ window.IA = (function () {
     },
     en: {
       'app.title': 'IdleArc · S3 Advisor',
-      'tab.advice': 'Advice', 'tab.skills': 'Skills', 'tab.starmap': 'Star Map',
+      'tab.advice': 'Advice', 'tab.runes': 'Runes', 'tab.gems': 'Gems', 'tab.materials': 'Materials', 'tab.items': 'Items', 'tab.talents': 'Skills', 'tab.talents1': 'Star Map', 'tab.classes': 'Class', 'tab.mastery': 'Mastery', 'tab.plans': 'Planners', 'tab.skills': 'Skills', 'tab.starmap': 'Star Map',
       'tab.gear': 'Catalog', 'tab.forge': 'Forge', 'tab.progress': 'Progress',
       'tab.account': 'Data', 'nav.hero': 'Character', 'nav.battle': 'Battle', 'nav.guild': 'Guild', 'nav.pets': 'Pets', 'nav.acts': 'Activities', 'tab.battle': 'Battle', 'tab.equip': 'Equipment', 'tab.storage': 'Storage', 'tab.guild': 'Guild', 'tab.pets': 'Pets', 'tab.acts': 'Overview', 'nav.stats': 'Stats',
       'foot': 'Data: official game config idlearc.com/api/config/game and official planners. Unofficial helper app.',
@@ -297,7 +297,10 @@ window.IA = (function () {
   // разделы нижней панели — как в игре; функции приложения разложены по ним
   const SECTIONS = [
     { id: 'battle', views: ['battle', 'advice'] },
-    { id: 'hero', views: ['equip', 'storage', 'skills', 'starmap', 'forge', 'gear'] },
+    // как в игре: 4 вкладки, у «Хранилища» и «Навыков» — второй ряд;
+    // наши планировщики — отдельной вкладкой
+    { id: 'hero', views: ['equip', 'runes', 'storage', 'gems', 'materials', 'talents', 'classes', 'mastery', 'skills', 'starmap', 'forge', 'gear'],
+      tabs: ['equip', 'runes', 'storage', 'talents', 'skills'], groups: [['storage', 'gems', 'materials'], ['talents', 'classes', 'mastery'], ['skills', 'starmap', 'forge', 'gear']] },
     { id: 'guild', views: ['guild'] },
     { id: 'pets', views: ['pets'] },
     { id: 'acts', views: ['acts', 'progress'] },
@@ -309,10 +312,18 @@ window.IA = (function () {
     const sec = SECTIONS.find((s) => s.views.includes(name));
     if (sec) sectionTab[sec.id] = name;
     const sub = document.getElementById('subtabs');
-    sub.hidden = !sec || sec.views.length < 2;
-    sub.replaceChildren(...(sub.hidden ? [] : sec.views.map((v) =>
-      el('button', { 'data-view': v, class: v === name ? 'active' : null, text: t('tab.' + v) }))));
+    const tabs = (sec && (sec.tabs || sec.views)) || [];
+    const group = sec && sec.groups && sec.groups.find((g) => g.includes(name));
+    const tabBtn = (v, on, label) => el('button', { 'data-view': v, class: on ? 'active' : null, text: label });
+    sub.hidden = tabs.length < 2;
+    sub.replaceChildren(...(sub.hidden ? [] : tabs.map((v) => tabBtn(v, v === name || !!(group && group[0] === v),
+      sec.id === 'hero' && v === 'skills' ? t('tab.plans') : t('tab.' + v)))));
     sub.querySelector('.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const sub2 = document.getElementById('subtabs2');
+    sub2.hidden = !group;
+    // первая вкладка группы «Навыки» в игре называется «Звёздная карта»
+    sub2.replaceChildren(...(group || []).map((v) => tabBtn(v, v === name,
+      v === 'talents' ? t('tab.talents1') : v === 'storage' ? t('tab.items') : t('tab.' + v))));
     for (const btn of document.querySelectorAll('#tabs button')) btn.classList.toggle('active', !!sec && btn.dataset.section === sec.id);
     updateHero();
     // Каждый экран рисуется в свой контейнер: поздно ответивший async-view
@@ -422,7 +433,7 @@ window.IA = (function () {
     document.getElementById('lang-toggle').addEventListener('click', () => setLang(IA.lang === 'ru' ? 'en' : 'ru'));
     document.getElementById('btn-settings').addEventListener('click', () => activate('account'));
     document.getElementById('btn-stats').addEventListener('click', () => IA.showStats());
-    document.getElementById('subtabs').addEventListener('click', (e) => {
+    for (const id of ['subtabs', 'subtabs2']) document.getElementById(id).addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-view]');
       if (btn) activate(btn.dataset.view);
     });
