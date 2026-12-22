@@ -32,6 +32,11 @@ for m in re.finditer(r'new A\.kn\("([\w-]+)",([^,]+),(![01]),(![01]),(\d+),[^,]+
 for pat in [r"\.d\[\w\*6", r"\*6\b.{0,60}\.d\b", r"\.length/6|B\.c\.c6\([\w.]+,6\)|,6\)\)", r"FlipbookMotes\.", r"FlipbookTurn\.", r"\bUDARS|\\u0423\\u0414\\u0410\\u0420|УДАРОВ", r"A\.zh\?\"assets/images/combat/pet-strike"]:
     for m in list(re.finditer(pat, src))[:5]:
         print("=== " + pat + "   " + src[max(0, m.start() - 900):m.start() + 1100])
+print("##### names")
+def esc(t): return "".join("\\u%04x" % ord(c) if ord(c) > 127 else c for c in t)
+for key in [esc("Ядовитая жаба"), esc("Пустынный скорпион"), "Ядовитая жаба", "\"Poison Toad\"", "Desert Scorpion"]:
+    for m in list(re.finditer(re.escape(key), src))[:3]:
+        print("=== " + key + "   " + src[max(0, m.start() - 1500):m.start() + 1500])
 for url in ["https://idlearc.com/app/assets/AssetManifest.bin.json", "https://idlearc.com/app/assets/AssetManifest.json"]:
     try:
         raw = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=30).read()
