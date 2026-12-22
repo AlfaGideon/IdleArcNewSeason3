@@ -712,7 +712,7 @@ button.mat { font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .bt-hp { background: linear-gradient(#0d0b10, #0d0b10) center / 92% 50% no-repeat; }
 .bt-fill { background: linear-gradient(#c5303f, #84141f); transition: width .12s; }
 .bt-trail { background: #ff8a6a; transition: width .5s .25s ease-out; }
-.bt-trail.now { transition: none; }
+.bt-trail.now, .bt-fill.now { transition: none; }
 .bt-hp span { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 800; text-shadow: 0 1px 2px #000; }
 .bt-stage { position: relative; height: clamp(300px, calc(100vh - 510px), 460px); overflow: hidden; border-radius: 14px; border: 1px solid var(--line); background: radial-gradient(ellipse at 50% 60%, #27303f, #121119 75%); }
 .bt-bg { position: absolute; inset: 0; background: center / cover no-repeat; }
@@ -722,7 +722,7 @@ button.mat { font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .bt-mons.pack { width: 84%; justify-content: space-between; }
 .bt-mons.pack .bt-mon { width: 46%; }
 .bt-mons.pack .bt-mon:nth-child(2) { top: 16px; }
-.bt-monimg { width: 100%; aspect-ratio: 1; object-fit: contain; object-position: bottom; animation: bt-breathe 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.bt-monimg { margin-top: -12px; width: 100%; aspect-ratio: 1; object-fit: contain; object-position: bottom; animation: bt-breathe 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
 .bt-mon.hit { animation: bt-hit .28s; }
 .bt-mon.dead { animation: bt-dead .38s forwards; }
 .bt-mon.gone { visibility: hidden; }

@@ -41,6 +41,13 @@ const path = require('path');
   await p.waitForTimeout(2500);
   for (let i = 0; i < 40; i++) { await p.screenshot({ path: `${out}/b${String(i).padStart(2, '0')}.png` }); await p.waitForTimeout(90); }
   await p.screenshot({ path: out + '/full.png', fullPage: true });
+  await p.click('.bt-session button');
+  await p.waitForTimeout(600);
+  await p.screenshot({ path: out + '/modal.png' });
+  await p.reload(); await p.evaluate(() => localStorage.setItem('ia3:fight', '0'));
+  await p.addInitScript(() => localStorage.setItem('ia3:fight', '0'));
+  await p.reload(); await p.waitForTimeout(3000);
+  await p.screenshot({ path: out + '/off.png' });
   console.log('ticks served', n, 'scrollWidth', await p.evaluate(() => document.documentElement.scrollWidth));
   await b.close();
 })();

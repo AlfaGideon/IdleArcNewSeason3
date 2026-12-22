@@ -72,6 +72,7 @@
     function setHp(value, max, instant) {
       const pct = max > 0 ? Math.max(0, Math.min(100, value / max * 100)) : 0;
       hpTrail.classList.toggle('now', !!instant);
+      hpFill.classList.toggle('now', !!instant);
       hpFill.style.width = hpTrail.style.width = pct + '%';
       hpText.textContent = num(Math.max(0, Math.round(value))) + '/' + num(max);
     }
@@ -135,6 +136,10 @@
         petBox.dataset.src = src;
         petBox.replaceChildren(...(p ? [img(src, 'bt-petimg', p.custom_name || p.name)] : []));
       }
+      // кнопки не пересоздаются на каждом тике — иначе портреты мигают
+      const ids = pets.map((x) => x.character_pet_id).join();
+      if (petsRow.dataset.ids === ids) return pets.forEach((x, i) => petsRow.children[i].classList.toggle('on', x === p));
+      petsRow.dataset.ids = ids;
       petsRow.replaceChildren(...pets.map((x) => el('button', { class: 'bt-petbtn' + (x === p ? ' on' : ''), onclick: () => IA.ui.modal(x.custom_name || name(x.name),
         line(tx('Стихия', 'Element'), elem(x.type)),
         line(tx('Урон', 'Damage'), x.damage ? num(x.damage.min) + ' – ' + num(x.damage.max) : '—'),
