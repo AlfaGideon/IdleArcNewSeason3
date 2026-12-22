@@ -171,6 +171,14 @@ const EX = SECRET ? extractToken(SECRET) : null;
     }
     const logs = [];
     const net = [];
+    // Только чтение: любые изменяющие запросы к игре обрываются,
+    // поэтому ни одно нажатие не может продать, разобрать или надеть предмет.
+    await page.route(/idlearc\.com\/api\//, (route) => {
+      const m = route.request().method();
+      if (m === 'GET' || m === 'OPTIONS') return route.continue().catch(() => {});
+      net.push(`BLOCKED ${m} ${route.request().url()}`);
+      return route.abort().catch(() => {});
+    });
     page.on('console', (m) => {
       if (logs.length < 600) logs.push(`[${m.type()}] ${m.text()}`);
     });
@@ -273,7 +281,13 @@ const EX = SECRET ? extractToken(SECRET) : null;
         continue;
       }
       await mark(x, y);
-      await page.mouse.click(x, y).catch(() => {});
+      // {hold:ms} — долгое нажатие (режим выбора предметов)
+      if (c.hold) {
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.waitForTimeout(Number(c.hold));
+        await page.mouse.up();
+      } else await page.mouse.click(x, y).catch(() => {});
       await page.waitForTimeout(CLICK_WAIT);
       await page
         .screenshot({
