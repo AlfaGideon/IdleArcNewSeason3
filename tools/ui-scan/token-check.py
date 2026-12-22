@@ -170,6 +170,15 @@ try:
 except Exception as e:
     say(f"schema failed: {type(e).__name__}")
 
+# Только структура (имена полей и типы) остальных read-эндпоинтов игры.
+for p in ("guild", "pets", "boss-fight/status", "tower/status", "dungeon", "season-pass", "guide", "inventory?page=1"):
+    st, body = probe("/api/" + p)
+    say(f"== schema {p} ({st}) ==")
+    try:
+        schema(json.loads(body), "", 0)
+    except Exception as e:
+        say(f"schema failed: {type(e).__name__}")
+
 if OUT_DIR:
     os.makedirs(OUT_DIR, exist_ok=True)
     with open(os.path.join(OUT_DIR, "token-check.txt"), "w") as f:
