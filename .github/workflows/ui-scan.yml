@@ -139,6 +139,17 @@ jobs:
           mkdir -p "$SCAN_OUT"
           node scan.js 2>&1 | tee "$SCAN_OUT/scan-out.txt"
 
+      # Снимки нашего приложения с настоящими картинками игры (ответы API подменяются).
+      - name: Preview app
+        if: always()
+        env:
+          SCAN_OUT: ${{ runner.temp }}/uiscan/out
+        run: |
+          if [ -f tools/ui-scan/preview.js ]; then
+            cp tools/ui-scan/preview.js "$RUNNER_TEMP/uiscan/"
+            cd "$RUNNER_TEMP/uiscan" && timeout 300 node preview.js 2>&1 | tee "$SCAN_OUT/preview-log.txt" || true
+          fi
+
       - name: Publish artifacts to ui-scan branch
         if: always()
         env:
