@@ -206,7 +206,7 @@ def deep(v, path, depth=0):
         say(f"  {path}: {type(v).__name__}")
 
 
-for p in ("runes", "skills", "trinkets", "items-page/1"):
+for p in ("gems", "mastery", "masteries", "gems/inventory", "characters/skills"):
     st, body = probe("/api/" + p)
     say(f"== deep {p} ({st}) ==")
     try:
