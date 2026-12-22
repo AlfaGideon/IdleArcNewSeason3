@@ -177,7 +177,8 @@ const EX = SECRET ? extractToken(SECRET) : null;
       const m = route.request().method();
       if (m === 'GET' || m === 'OPTIONS') return route.continue().catch(() => {});
       net.push(`BLOCKED ${m} ${route.request().url()}`);
-      return route.abort().catch(() => {});
+      // пустой ответ без отправки на сервер, чтобы не всплывала ошибка
+      return route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }).catch(() => {});
     });
     page.on('console', (m) => {
       if (logs.length < 600) logs.push(`[${m.type()}] ${m.text()}`);
