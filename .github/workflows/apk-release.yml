@@ -4,6 +4,8 @@ name: apk-release
 on:
   push:
     tags: ["v*"]
+    branches: [main]
+    paths: ["android/VERSION"]
   workflow_dispatch:
     inputs:
       tag:
@@ -22,6 +24,7 @@ jobs:
         run: |
           TAG="${{ github.event.inputs.tag }}"
           if [ -z "$TAG" ]; then TAG="${GITHUB_REF_NAME}"; fi
+          if [ "${GITHUB_REF}" = "refs/heads/main" ] && [ -z "${{ github.event.inputs.tag }}" ] && [ "${{ github.event_name }}" = "push" ]; then TAG="v$(cat android/VERSION)"; fi
           NAME="$(printf '%s' "$TAG" | sed 's/^v//' | tr -c 'A-Za-z0-9.-' '-')"
           if [ -z "$NAME" ] || [ "$NAME" = "-" ]; then NAME="0.0.${GITHUB_RUN_NUMBER}"; fi
           case "$TAG" in v*|*[!A-Za-z0-9.-]*) TAG="v$NAME" ;; esac
@@ -95,7 +98,7 @@ jobs:
           path: IdleArc-S3-*.apk
 
       - name: Create release + OTA manifest
-        if: startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && github.event.inputs.tag != '')
+        if: startsWith(github.ref, 'refs/tags/') || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.event.inputs.tag != '')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VER_CODE: ${{ steps.ver.outputs.code }}
@@ -121,6 +124,6 @@ jobs:
               json.dump(manifest, f, ensure_ascii=False, indent=2)
           print(json.dumps(manifest, indent=2))
           PY
-          gh release create "$VER_TAG" "$APK" ota-manifest.json \
+          gh release create "$VER_TAG" "$APK" ota-manifest.json --target "$GITHUB_SHA" \
               --title "IdleArc S3 Advisor $VER_NAME" \
               --notes "Веб-версия: GitHub Pages. OTA: манифест ota-manifest.json прикреплён к релизу."

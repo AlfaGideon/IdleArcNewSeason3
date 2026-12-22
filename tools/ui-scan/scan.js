@@ -264,6 +264,14 @@ const EX = SECRET ? extractToken(SECRET) : null;
       }
       const x = Math.round((VPW * (Number(c.x) || 0)) / 100);
       const y = Math.round((VPH * (Number(c.y) || 0)) / 100);
+      // {wheel:dy} — прокрутка в точке x/y вместо клика
+      if (c.wheel) {
+        await page.mouse.move(x, y);
+        await page.mouse.wheel(0, Number(c.wheel));
+        await page.waitForTimeout(1500);
+        await page.screenshot({ path: path.join(dir, `${slug}-${c.name || 'wheel'}.png`) }).catch(() => {});
+        continue;
+      }
       await mark(x, y);
       await page.mouse.click(x, y).catch(() => {});
       await page.waitForTimeout(CLICK_WAIT);

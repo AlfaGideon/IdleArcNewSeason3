@@ -1,5 +1,5 @@
 /* Офлайн-кэш PWA: статика + данные (данные кэшируются отдельно, обновляются fetch'ем). */
-const VERSION = 'ia3-v4';
+const VERSION = 'ia3-v5';
 const STATIC = [
   './', './index.html', './styles.css', './core.js', './live.js', './view-game.js',
   './view-advice.js', './view-skills.js', './view-starmap.js',
