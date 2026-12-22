@@ -187,6 +187,49 @@ try:
 except Exception as e:
     say(f"extra check failed: {type(e).__name__}")
 
+# Глубокая структура (только имена полей и типы) для рун, самоцветов, навыков.
+def deep(v, path, depth=0):
+    if isinstance(v, dict):
+        keys = sorted(v)
+        if len(keys) > 3 and all(k.isdigit() for k in keys):
+            keys = keys[:1]
+        for k in keys:
+            if depth > 4:
+                say(f"  {path}: object")
+                return
+            deep(v[k], f"{path}.{k}" if path else k, depth + 1)
+    elif isinstance(v, list):
+        say(f"  {path}: list[{len(v)}]")
+        if v:
+            deep(v[0], path + "[0]", depth + 1)
+    else:
+        say(f"  {path}: {type(v).__name__}")
+
+
+for p in ("runes", "skills", "trinkets", "items-page/1"):
+    st, body = probe("/api/" + p)
+    say(f"== deep {p} ({st}) ==")
+    try:
+        deep(json.loads(body), "")
+    except Exception as e:
+        say(f"deep failed: {type(e).__name__}")
+try:
+    d = json.loads(probe("/api/dashboard")[1])
+    say("== deep dashboard-part ==")
+    say("all keys: " + ",".join(sorted(d)))
+    for k in sorted(d):
+        if re.search(r"gem|master|skill|class|constell|starmap|material|fragment|essence", k, re.I) and not k.startswith("classChange"):
+            deep(d[k], k, 1)
+    # игровой конфиг публичный — пишем нужные ветки целиком
+    c = json.loads(probe("/api/config/game")[1])
+    keep = {k: v for k, v in c.items() if re.search(r"rune|gem|master|class|skill|material|essence|fragment|forge|code_of_conduct", k, re.I)}
+    if OUT_DIR:
+        os.makedirs(OUT_DIR, exist_ok=True)
+        with open(os.path.join(OUT_DIR, "config-part.json"), "w") as f:
+            json.dump(keep, f, ensure_ascii=False, separators=(",", ":"))
+except Exception as e:
+    say(f"part failed: {type(e).__name__}")
+
 if OUT_DIR:
     os.makedirs(OUT_DIR, exist_ok=True)
     with open(os.path.join(OUT_DIR, "token-check.txt"), "w") as f:
