@@ -154,19 +154,6 @@ st, body = probe("/api/dashboard")
 say(f"== dashboard schema ({st}) ==")
 try:
     schema(json.loads(body), "", 0)
-    # Игровая выборка для проверки интерфейса: только предметы, питомцы и статы
-    # (без userId, почты, токена, имён других игроков).
-    d = json.loads(body)
-    keys = """characterClassId characterClassName level levelProgress monsterLevel monsterLevelProgress
-      goldAmount rubyAmount petEggsAmount petShardsAmount arcstone gear_score characterName
-      characterEquippedItems characterPets activeTimeBoosts attackDamage attackPower areaDamage bossDamage
-      luckyChance blockChance thornsDamage maxHealth currentHealth currentBiome currentMonsterInstance bonusStats
-      criticalStrikeChance doubleHitChance doubleDamageChance damageReduction dodgeChance defense""".split()
-    out = {k: v for k, v in d.items() if k in keys or re.search(r"crit|double|dodge|defen|reduction|focus|lifeOn|health", k, re.I)}
-    if OUT_DIR:
-        os.makedirs(OUT_DIR, exist_ok=True)
-        with open(os.path.join(OUT_DIR, "sample.json"), "w") as fh:
-            json.dump(out, fh, ensure_ascii=False)
 except Exception as e:
     say(f"schema failed: {type(e).__name__}")
 
@@ -178,6 +165,27 @@ for p in ("guild", "pets", "boss-fight/status", "tower/status", "dungeon", "seas
         schema(json.loads(body), "", 0)
     except Exception as e:
         say(f"schema failed: {type(e).__name__}")
+
+# Форма записи инвентаря и доступность картинок (адреса, которые строит приложение).
+try:
+    st, body = probe("/api/inventory?page=1")
+    first = json.loads(body)["characterItemsPaginated"]["data"][0]
+    say("inventory row keys: " + ",".join(sorted(first)))
+    st, body = probe("/api/dashboard")
+    d = json.loads(body)
+    paths = [d["characterEquippedItems"][0]["image"], d["characterPets"][0]["image"],
+             d["currentMonsterInstance"]["monster"]["image"]]
+    st, body = probe("/api/tower/status")
+    paths.append(json.loads(body)["boss"]["image"])
+    for p in paths:
+        url = "https://idlearc.com/app/assets/assets/images/" + re.sub(r"^/?(static/)?images/", "", p)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=25) as r:
+                say(f"img {p} -> {r.status} {r.headers.get('content-type')}")
+        except Exception as e:
+            say(f"img {p} -> {type(e).__name__} {getattr(e, 'code', '')}")
+except Exception as e:
+    say(f"extra check failed: {type(e).__name__}")
 
 if OUT_DIR:
     os.makedirs(OUT_DIR, exist_ok=True)

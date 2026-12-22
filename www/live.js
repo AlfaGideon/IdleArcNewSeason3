@@ -1,0 +1,69 @@
+/* Живые данные аккаунта: только чтение официальных /api/* с вашим токеном. */
+(function () {
+  'use strict';
+  const { getJSON, setJSON } = IA;
+  const BASE = 'https://idlearc.com';
+  const mem = new Map(); // path -> { at, data }
+  const token = () => (getJSON('ia3:account:v1', null) || {}).token || '';
+  let owner = token();
+
+  // Смена/выход из аккаунта — старые данные не показываем.
+  function checkOwner() {
+    const now = token();
+    if (now === owner) return;
+    owner = now; mem.clear();
+  }
+
+  async function get(path, maxAge = 20000) {
+    checkOwner();
+    const tk = token();
+    if (!tk) throw new Error('no-token');
+    const hit = mem.get(path);
+    if (hit && Date.now() - hit.at < maxAge) return hit.data;
+    const r = await fetch(BASE + path, { headers: { Authorization: 'Bearer ' + tk, Accept: 'application/json' } });
+    if (r.status === 401) throw new Error(IA.lang === 'ru' ? '401 — токен истёк, подключите аккаунт заново' : '401 — token expired, link the account again');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const data = await r.json();
+    if (tk === token()) mem.set(path, { at: Date.now(), data });
+    return data;
+  }
+
+  // Поля — по фактическому ответу /api/dashboard.
+  function ingest(d) {
+    if (!d) return;
+    const kp = d.monsterLevelProgress || {};
+    setJSON('ia3:hero', {
+      name: d.characterName, tag: d.guild && d.guild.tag, cls: d.characterClassId,
+      level: d.level, levelProgress: d.levelProgress, ml: d.monsterLevel,
+      gold: d.goldAmount, rubies: d.rubyAmount, eggs: d.petEggsAmount,
+      arcstone: d.arcstone ?? d.account_arcstone,
+      kills: kp.kills, killsReq: kp.kills_required,
+    });
+    applyProfile(d);
+    IA.updateHero();
+  }
+  // класс и ML для «Советов» и планировщиков — из аккаунта; ручной выбор
+  // сохраняется, пока значение в игре не изменилось
+  function applyProfile(d) {
+    if (d.characterId != null) IA.lsSet('ia3:active-char', String(d.characterId));
+    const p = { ...IA.profile() };
+    const mark = d.characterClassId + ':' + d.monsterLevel;
+    if (p.synced === mark) return;
+    if (d.characterClassId && p.cls !== d.characterClassId) { p.cls = d.characterClassId; p.goal = null; }
+    if (d.monsterLevel) p.ml = d.monsterLevel;
+    p.synced = mark;
+    IA.setProfile(p);
+  }
+
+  async function dashboard(maxAge) {
+    const tk = token();
+    const d = await get('/api/dashboard', maxAge);
+    if (tk === token()) ingest(d);
+    return d;
+  }
+
+  // "static/images/items/x.webp" -> адрес картинки веб-клиента игры
+  const img = (p) => (p ? BASE + '/app/assets/assets/images/' + String(p).replace(/^\/?(static\/)?images\//, '') : '');
+
+  IA.live = { get, dashboard, ingest, img, hasToken: () => !!token(), reset: () => mem.clear() };
+})();
