@@ -321,6 +321,7 @@ window.IA = (function () {
     sub.querySelector('.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     const sub2 = document.getElementById('subtabs2');
     sub2.hidden = !group;
+    sub2.classList.toggle('lined', !!group && group[0] === 'storage');
     // первая вкладка группы «Навыки» в игре называется «Звёздная карта»
     sub2.replaceChildren(...(group || []).map((v) => tabBtn(v, v === name,
       v === 'talents' ? t('tab.talents1') : v === 'storage' ? t('tab.items') : t('tab.' + v))));

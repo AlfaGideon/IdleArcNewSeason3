@@ -20,26 +20,14 @@
     return fields;
   }
 
+  let srcPref = 'live';
+
   async function render(root) {
     const D = IA.data.starmap;
     const chapters = D.chapters;
     const shapeOf = (c) => D.shapes[chapters[c].shape];
     const empty = () => ({ stars: [], beacons: [], power: '' });
 
-    const SVG_ICONS = {
-      attack: '<g transform="rotate(45 8 8)"><rect x="7" y="1" width="2" height="10.5" rx="1"/><rect x="4.2" y="10.8" width="7.6" height="1.8" rx="1"/><rect x="6.6" y="12.6" width="2.8" height="2.6" rx="1"/></g>',
-      pet: '<circle cx="4.4" cy="5.6" r="1.75"/><circle cx="8" cy="4.3" r="1.75"/><circle cx="11.6" cy="5.6" r="1.75"/><ellipse cx="8" cy="10.6" rx="4.1" ry="3.3"/>',
-      defense: '<path d="M8 1.5 L13.5 3.5 V8 C13.5 11.2 11.2 13.5 8 14.8 C4.8 13.5 2.5 11.2 2.5 8 V3.5 Z"/>',
-      life: '<path d="M8 13.8 L3 8.8 C1.3 7.1 1.3 4.6 2.9 3.4 C4.4 2.2 6.6 2.6 8 4.4 C9.4 2.6 11.6 2.2 13.1 3.4 C14.7 4.6 14.7 7.1 13 8.8 Z"/>',
-      crit: '<path d="M8 1 L9.8 5.6 L14.8 6 L11 9.2 L12.2 14 L8 11.4 L3.8 14 L5 9.2 L1.2 6 L6.2 5.6 Z"/>',
-      double: '<polygon points="9.6,1 4,9 7.6,9 6.4,15 12,6.8 8.4,6.8"/>',
-      attr: '<polygon points="8,1.4 14.6,6 8,14.6 1.4,6"/>',
-      gold: '<path fill-rule="evenodd" d="M8 2 A6 6 0 1 0 8.01 2 Z M8 5 A3 3 0 1 0 8.01 5 Z"/>',
-      exp: '<path d="M8 4.6 C6.4 3.4 4.4 3 1.6 3.4 V11.8 C4.4 11.4 6.4 11.8 8 13 C9.6 11.8 11.6 11.4 14.4 11.8 V3.4 C11.6 3 9.6 3.4 8 4.6 Z"/>',
-      drop: '<rect x="2.5" y="6.2" width="11" height="7.3" rx="1.2"/><rect x="1.6" y="4" width="12.8" height="3" rx="1"/><rect x="7" y="4" width="2" height="9.5"/>',
-      area: '<circle cx="8" cy="8" r="5.8" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="8" cy="8" r="2.5"/>',
-      default: '<circle cx="8" cy="8" r="4.5"/>',
-    };
     function nodeType(key) {
       if (/^attack/.test(key)) return 'attack';
       if (/pet/.test(key)) return 'pet';
@@ -65,7 +53,8 @@
     if (!s || !Array.isArray(s.plan) || s.plan.length !== chapters.length) s = initial();
     s.pack = 1; // S3: pack fights включены (как в официальном миграционном коде)
     const hist = [];
-    let mode = 'star'; // star | beacon
+    let plan = s; // черновик планировщика
+    let source = 'plan', game = null, liveState = null, loadError = '';
     let sel = null; // {c,i} выбранная ячейка
 
     /* ---------- правила (официальные) ---------- */
@@ -233,273 +222,375 @@
       hist.push(JSON.parse(JSON.stringify(s)));
       if (hist.length > 40) hist.shift();
       s = next;
+      plan = s;
       setJSON(SKEY, s);
       renderAll();
       if (msg) toast(msg);
       return true;
     }
 
-    /* ================= UI ================= */
-    const inpLevel = el('input', { type: 'number', min: 1, max: D.max_level || 9843, value: s.level, style: 'width:110px', onchange: (e) => { const v = Math.max(1, +e.target.value || 1); commit({ ...s, level: v }); } });
-    const chapterLabel = el('span', { class: 'chip violet' });
-    const prevBtn = el('button', { class: 'btn small', onclick: () => gotoChapter(s.c - 1) }, '◀');
-    const nextBtn = el('button', { class: 'btn small', onclick: () => gotoChapter(s.c + 1) }, '▶');
-    const selFace = el('select', { onchange: (e) => commit({ ...s, face: e.target.value }) },
-      D.faces.map((f) => el('option', { value: f, selected: f === s.face }, IA.titleCase(f))));
-    const modeStar = el('button', { class: 'btn small' }, '⭐ ' + (IA.lang === 'ru' ? 'звёзды' : 'stars'));
-    const modeBeacon = el('button', { class: 'btn small' }, '🔶 ' + (IA.lang === 'ru' ? 'маяки' : 'beacons'));
-    modeStar.addEventListener('click', () => { mode = 'star'; syncMode(); });
-    modeBeacon.addEventListener('click', () => { mode = 'beacon'; syncMode(); });
-    function syncMode() {
-      modeStar.classList.toggle('good', mode === 'star');
-      modeBeacon.classList.toggle('good', mode === 'beacon');
+    /* ---------- билд из игры: только чтение /api/constellations ---------- */
+    function fromGame(d) {
+      const st = { ...initial(), level: d.level, plan: chapters.map(empty) };
+      st.pack = d.map.pack ? 1 : 0;
+      st.c = Math.min(chapters.length - 1, d.map.current || 0);
+      for (const row of d.map.chapters) {
+        const p = st.plan[row.c];
+        if (!p) continue;
+        const hex = String(row.stars || '0');
+        // маска звёзд: hex-строка, младший бит — ячейка 0
+        for (let i = 0; i < hex.length * 4; i++) if ((parseInt(hex[hex.length - 1 - (i >> 2)], 16) >> (i % 4)) & 1) p.stars.push(i);
+        p.beacons = [...(row.beacons || [])];
+        p.power = row.power || '';
+        if (p.power.startsWith('steady.')) st.face = p.power.slice(7);
+      }
+      return st;
     }
-    const autoBtn = el('button', { class: 'btn primary small', onclick: () => fillTo(s, s.c) }, '⚡ ' + t('sm.auto'));
-    const autoAllBtn = el('button', { class: 'btn small', onclick: () => { let last = 0; while (last + 1 < chapters.length && open(s, last + 1)) last++; fillTo(s, Math.min(last, Math.floor((s.level - 1) / D.chapter_levels))); } }, IA.lang === 'ru' ? '⚡ до уровня' : '⚡ to level');
-    const undoBtn = el('button', { class: 'btn small', disabled: true, onclick: () => { if (hist.length) { s = hist.pop(); setJSON(SKEY, s); renderAll(); } } }, t('common.undo'));
-    const resetBtn = el('button', { class: 'btn small', onclick: () => commit({ ...s, plan: chapters.map(empty) }, IA.lang === 'ru' ? 'Сборка сброшена' : 'Build cleared') }, t('common.reset'));
-    const linkInput = el('input', { type: 'text', placeholder: 'm2~…', style: 'flex:1;min-width:240px' });
-    const importBtn = el('button', { class: 'btn small', onclick: () => { try { const ns = decode(linkInput.value.trim()); const err = validate(ns); if (err) throw new Error(err); commit(ns, IA.lang === 'ru' ? 'Сборка импортирована' : 'Build imported'); } catch (e) { toast((IA.lang === 'ru' ? 'Ссылка не подошла: ' : 'Bad link: ') + e.message, 4200); } } }, '↓');
-    const copyBtn = el('button', { class: 'btn small', onclick: async () => { const link = encode(s); linkInput.value = link; try { await navigator.clipboard.writeText(link); toast(IA.lang === 'ru' ? 'Ссылка скопирована' : 'Link copied'); } catch {} } }, t('common.copy'));
 
-    const budgetChip = el('span', { class: 'chip gold' });
-    const board = el('div', { class: 'sm-board' });
-    const inspector = el('div', {});
-    const totalsBox = el('div', {});
+    /* ================= UI: как в игре ================= */
+    const ru = IA.lang === 'ru';
+    const tx = (a, b) => (ru ? a : b);
+    const NS = 'http://www.w3.org/2000/svg';
+    const img = (path) => (IA.live && IA.live.img(path)) || '';
+    const statIcon = (key) => img('images/icons/stats/' + (D.art[key] || 'attack') + '.webp');
+    const powerArt = (id) => img('images/constellations/' + D.powers[id].art + '.webp');
+    const POWER_RU = {
+      'steady.attack': 'Верный клинок', 'steady.pet': 'Родство', 'steady.retaliation': 'Железный бастион', 'steady.harmony': 'Боевая связь',
+      glory: 'Слава', zeal: 'Рвение', reckless_fury: 'Безрассудная ярость', scorched: 'Выжженная земля', blood_oath: 'Клятва крови',
+      heavy_hand: 'Тяжёлая рука', cold_blood: 'Хладнокровие', barren_oath: 'Бесплодная клятва', crowd_call: 'Зов толпы', marked_prey: 'Меченая добыча',
+      lone_trail: 'Одинокая тропа', sweeping_blows: 'Размашистые удары', trophy_sense: 'Чутьё на трофеи', big_game: 'Крупная дичь',
+      lucky_star: 'Счастливая звезда', scholar: 'Учёный', second_heart: 'Второе сердце', treasure: 'Сокровище', ruby_vein: 'Рубиновая жила',
+      plunderers_oath: 'Клятва мародёра', brood_call: 'Зов выводка', scholars_oath: 'Клятва учёного', ruby_oath: 'Рубиновая клятва',
+    };
+    const powerName = (id) => (ru && (POWER_RU[id] || POWER_RU[id.split('.')[0]])) || D.powers[id].name;
+    const EFFECT_RU = {
+      pt_attack: 'Урон атаки', pt_pet: 'Урон питомца', pt_retaliation: 'Возмездие', pt_crit_damage: 'Крит. урон', pt_double: 'Двойные удары',
+      pt_gold: 'Золото', pt_xp: 'Опыт', pt_drops: 'Выпадение добычи', pt_rubies: 'Выпадение рубинов', pt_eggs: 'Выпадение яиц', pt_max_hp: 'Макс. здоровье',
+      pt_life: 'Лечение', pt_focus: 'Фокусный урон', pt_area: 'Урон по области', pt_pack_extra: 'Монстров в группе', pt_pack_rarity: 'Магические и редкие монстры',
+    };
+    const STAR_RU = {
+      attack_damage_flat: 'Урон атаки', attack_damage_percent: 'Урон атаки', pet_damage_flat: 'Урон питомца', pet_damage_percent: 'Урон питомца',
+      defense: 'Защита', defense_percent: 'Защита', crit_chance: 'Шанс крита', crit_damage: 'Крит. урон', double_hit_chance: 'Шанс доп. удара',
+      double_damage_chance: 'Шанс двойного урона', max_hp_flat: 'Макс. здоровье', max_hp_percent: 'Макс. здоровье', life_on_hit: 'Здоровье за удар',
+      life_on_kill: 'Здоровье за убийство', gold_gain: 'Золото', exp_gain: 'Опыт', item_drop_chance: 'Выпадение предметов',
+      material_drop_chance: 'Выпадение материалов', strength: 'Сила', dexterity: 'Ловкость', intelligence: 'Интеллект', area_damage_pct: 'Урон по области',
+    };
+    const statLabel = (key) => (ru && (STAR_RU[key] || EFFECT_RU[key])) || IA.statName(key.replace(/^pt_/, ''));
+    const PLAN_RU = { warrior_blade: 'Клинок', warrior_thorns: 'Шипы', archer_beast: 'Повелитель зверей', mage_arcane: 'Чародей', mage_fortune: 'Искатель удачи', rogue_shadow: 'Тень', rogue_thief: 'Вор', druid_pack: 'Вожак стаи', druid_warden: 'Страж', harmony: 'Гармония' };
+    const HEX = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg>';
+    const hexIcon = (cls) => el('span', { class: 'sm-hex ' + (cls || ''), html: HEX });
+    const pic = (src, cls) => el('img', { class: cls || null, src, alt: '', onerror: (e) => { e.target.style.visibility = 'hidden'; } });
+    const btn = (cls, onclick, ...kids) => el('button', { class: cls, type: 'button', onclick }, ...kids);
+    const sheet = (title, ...kids) => IA.ui.modal(title, ...kids.flat().filter(Boolean));
+    const closeSheet = () => document.querySelectorAll('.gmodal').forEach((m) => m.remove());
 
-    root.append(
-      el('div', { class: 'card' },
-        el('div', { class: 'row' },
-          el('label', { class: 'field' }, t('sm.level'), inpLevel),
-          el('div', { class: 'row' }, prevBtn, chapterLabel, nextBtn),
-          el('label', { class: 'field' }, t('sm.face'), selFace),
-          modeStar, modeBeacon, budgetChip,
-          el('span', { class: 'spacer' }),
-          autoBtn, autoAllBtn, undoBtn, resetBtn)),
-      el('div', { class: 'grid sm-layout', style: 'margin-top:12px' },
-        el('div', {}, board, el('div', { class: 'row', style: 'margin-top:10px' }, linkInput, importBtn, copyBtn)),
-        el('div', {}, inspector, totalsBox)));
+    const card = el('div', { class: 'sm-card' });
+    const full = el('div', { class: 'sm-full', hidden: true });
+    root.append(card, full);
 
-    syncMode();
-    renderAll();
-
+    function setSource(next) {
+      if (next === 'live' && !liveState) return;
+      source = next; srcPref = next; sel = null; hist.length = 0;
+      s = next === 'live' ? JSON.parse(JSON.stringify(liveState)) : plan;
+      renderAll();
+    }
     function gotoChapter(c) {
       if (c < 0 || c >= chapters.length) return;
-      commit({ ...s, c, cell: startCell(c) });
+      sel = null;
+      s = { ...s, c, cell: startCell(c) };
+      if (source === 'plan') { plan = s; setJSON(SKEY, s); }
+      renderAll();
     }
+    const openMap = (c) => { full.hidden = false; if (c != null) gotoChapter(c); else renderAll(); };
+    const closeMap = () => { full.hidden = true; sel = null; renderAll(); };
 
     function renderAll() {
-      undoBtn.disabled = !hist.length;
-      inpLevel.value = s.level;
-      selFace.value = s.face;
+      drawCard();
+      if (!full.hidden) drawMap();
+    }
+
+    /* ---------------- сводная карточка ---------------- */
+    function buildChips() {
+      const stats = bucket(s), groups = new Map();
+      const famOf = (k) => k.replace(/_(flat|percent)$/, '');
+      s.plan.forEach((p, c) => p.stars.forEach((i) => {
+        if (beacon(p, c, i)) return;
+        const f = famOf(D.keys[chapters[c].stars[s.pack][i]]);
+        groups.set(f, (groups.get(f) || 0) + (doubled(p, c, i) ? 2 : 1));
+      }));
+      return [...groups].sort((a, b) => b[1] - a[1] || b[0].localeCompare(a[0])).slice(0, 4).map(([f]) => {
+        const keys = Object.keys(stats).filter((k) => famOf(k) === f).sort((a) => (a.endsWith('_percent') ? -1 : 1));
+        if (!keys.length) return null;
+        const val = keys.map((k) => signed(stats[k]).replace('.', ru ? ',' : '.') + (D.flat_stats.includes(k) ? '' : '%')).join(' · ');
+        return el('span', { class: 'sm-stat' }, pic(statIcon(keys[0])), statLabel(keys[0]), el('b', { text: val }));
+      }).filter(Boolean);
+    }
+    function powerGroups() {
+      const map = new Map();
+      s.plan.forEach((p, c) => { if (p.power) map.set(p.power, [...(map.get(p.power) || []), c]); });
+      return [...map];
+    }
+    const effects = (id, share) => Object.entries(D.powers[id].effects).map(([k, v]) => {
+      const val = v * share * D.power_scale;
+      return el('div', { class: 'sm-fx' + (val < 0 ? ' neg' : '') }, pic(statIcon(k)), el('span', {}, el('b', { text: signed(val) + (D.point_keys.includes(k) ? '' : '%') }), el('small', { text: statLabel(k) })));
+    });
+    function powerSheet(id, list) {
+      sheet(powerName(id),
+        el('div', { class: 'row' }, pic(powerArt(id), 'sm-bigart'),
+          el('div', {}, el('span', { class: 'gtag gold', text: '×' + list.length }), el('div', { class: 'small', text: '♛ ' + tx('Выбрана в главах ', 'Chosen in chapters ') + list.map((c) => c + 1).join(', ') }))),
+        effects(id, list.reduce((a, c) => a + chapters[c].share, 0)),
+        btn('sm-gold', () => { closeSheet(); openMap(list[0]); }, tx('⚘ Показать на карте', 'Show on map')));
+    }
+    function drawCard() {
+      clear(card);
       const c = s.c, p = s.plan[c];
-      chapterLabel.textContent = `${t('sm.chapter')} ${c + 1}/80 · ${chapters[c].kind} · gate ${chapters[c].gate}`;
-      budgetChip.textContent = `${spent(s)}/${s.level} ${t('common.points')}`;
-      drawBoard();
-      drawInspector();
-      drawTotals();
+      const free = Math.max(0, s.level - spent(s));
+      const ready = Math.max(0, earned(s.level, c) - count(p, c));
+      const plname = game && game.plan && game.plan.plan && game.plan.plan.recommended;
+      card.append(...[
+        el('div', { class: 'sm-head' },
+          el('span', { class: 'sm-ico', text: '⚘' }),
+          el('div', {}, el('h3', { text: tx('Звёздная карта', 'Star Map') }),
+            el('small', { text: tx(`Глава ${c + 1} · Уровни с ${c * D.chapter_levels + 1} по ${(c + 1) * D.chapter_levels}`, `Chapter ${c + 1} · Levels ${c * D.chapter_levels + 1}–${(c + 1) * D.chapter_levels}`) })),
+          el('span', { class: 'sm-slot', text: source === 'live' ? '🔖 ' + (game.slot || 1) : tx('План', 'Plan') })),
+        liveState ? el('div', { class: 'sm-src' },
+          btn(source === 'live' ? 'on' : '', () => setSource('live'), tx('Мой билд в игре', 'My game build')),
+          btn(source === 'plan' ? 'on' : '', () => setSource('plan'), tx('Планировщик', 'Planner'))) : null,
+        loadError ? el('div', { class: 'note bad', text: loadError }) : null,
+        el('div', { class: 'sm-boxes' },
+          el('div', {}, el('b', { text: '✪ ' + free }), el('small', { text: free ? tx('Свободные очки', 'Free points') : tx('Сейчас очков нет', 'No points right now') })),
+          el('div', {}, el('b', { text: '⬡ ' + ready }), el('small', { text: tx(`${ready} готовы · Маяков поставлено: ${count(p, c)} из ${D.beacons_per_chapter}`, `${ready} ready · Beacons placed: ${count(p, c)} of ${D.beacons_per_chapter}`) }))),
+      ].filter(Boolean));
+      const chips = buildChips();
+      if (chips.length) card.append(el('div', { class: 'sm-label', text: tx('Твой билд', 'Your build') }), el('div', { class: 'sm-chips' }, chips));
+      const powers = powerGroups();
+      if (powers.length) card.append(el('div', { class: 'sm-label', text: tx('Силы', 'Powers') }), el('div', { class: 'sm-chips' }, powers.map(([id, list]) =>
+        btn('sm-power', () => powerSheet(id, list), pic(powerArt(id)), el('span', { text: powerName(id) }), list.length > 1 ? el('b', { text: '×' + list.length }) : null, el('i', { text: '›' })))));
+      card.append(btn('sm-gold', () => openMap(), '⚘ ' + tx('Открыть звёздную карту', 'Open the Star Map')));
+      if (source === 'live' && plname) card.append(el('div', { class: 'sm-auto' },
+        el('div', {}, el('b', { text: tx('Автораспределение · ', 'Auto-spend · ') + ((ru && PLAN_RU[plname]) || IA.titleCase(plname)) }),
+          el('small', { text: tx('Переключается только в игре.', 'Switch it in the game.') })),
+        el('span', { class: 'sm-switch' + (game.plan.auto_spend ? ' on' : '') })));
     }
 
-    /* ---------------- доска (визуал как в игре) ---------------- */
-    function drawBoard() {
-      clear(board);
-      const c = s.c, p = s.plan[c], g = shapeOf(c);
-      const isOpen = open(s, c);
-      const ru = IA.lang === 'ru';
+    /* ---------------- полноэкранная карта ---------------- */
+    const COLORS = { attack: '#efa962', pet: '#a6e6ab', defense: '#97b8f5', life: '#f59ac0', crit: '#ffa08c', double: '#ffa08c', attr: '#92dcff', area: '#92dcff', gold: '#ffdd7a', exp: '#ffdd7a', drop: '#ffdd7a', default: '#cfcbe0' };
+    const X = (col) => 32 + col * 35;
+    const Y = (row) => 548 - (row - 1) * 46.3;
+    const sv = (tag, attrs, ...kids) => {
+      const n = document.createElementNS(NS, tag);
+      for (const k in attrs) if (attrs[k] != null) { if (k === 'onclick') n.addEventListener('click', attrs[k]); else n.setAttribute(k, attrs[k]); }
+      n.append(...kids.filter(Boolean));
+      return n;
+    };
+    const svImg = (href, x, y, size, attrs) => sv('image', { href, x: x - size / 2, y: y - size / 2, width: size, height: size, ...attrs });
+    const svText = (x, y, text, attrs) => { const n = sv('text', { x, y, ...attrs }); n.textContent = text; return n; };
+    const hexShape = (x, y, r, color) => sv('g', { fill: 'none', stroke: color, 'stroke-width': 2.4, 'pointer-events': 'none' },
+      sv('path', { d: `M${x} ${y - r}l${r * 0.87} ${r / 2}v${r}l${-r * 0.87} ${r / 2}l${-r * 0.87} ${-r / 2}v${-r}z` }),
+      sv('circle', { cx: x, cy: y, r: r * 0.3, fill: color }));
 
-      /* строка главы — как верхний бар карты в игре */
-      const cp = cost(p), need = D.chapter_min_points;
-      const pctW = Math.min(100, Math.round((cp / need) * 100));
-      board.append(el('div', { class: 'chapter-bar' },
-        el('button', { class: 'nav-btn', title: ru ? 'Назад' : 'Back', onclick: () => gotoChapter(c - 1) }, '‹'),
-        el('span', { class: 'ch-name' }, (ru ? 'Глава ' : 'Chapter ') + (c + 1)),
-        el('span', { class: 'ch-prog' },
-          el('span', { class: 'bar' }, el('i', { style: `width:${pctW}%` })),
-          `${cp}/${need}`),
-        el('button', { class: 'nav-btn', title: ru ? 'Вперёд' : 'Forward', onclick: () => gotoChapter(c + 1) }, '›'),
-        el('span', { class: 'spacer' }),
-        el('span', { class: 'chip gold', text: chapters[c].kind }),
-        el('span', { class: 'chip plain', text: '⚡ ' + s.level })));
+    function drawBoard(c) {
+      const p = s.plan[c], g = shapeOf(c);
+      const at = (i) => [X(g.cells[i][1]), Y(g.cells[i][0])];
+      const svg = sv('svg', { viewBox: '0 0 414 622', preserveAspectRatio: 'xMidYMin meet', class: 'sm-svg' });
+      svg.append(sv('defs', {}, sv('radialGradient', { id: 'smGlow' }, sv('stop', { offset: '0', 'stop-color': '#fdf0c4', 'stop-opacity': '.34' }), sv('stop', { offset: '1', 'stop-color': '#fdf0c4', 'stop-opacity': '0' }))));
+      for (const i of p.beacons.concat(c === 0 ? [D.starter] : [])) { const [x, y] = at(i); svg.append(sv('circle', { cx: x, cy: y, r: 52, fill: 'url(#smGlow)' })); }
+      const line = (x1, y1, x2, y2, lit) => svg.append(sv('line', { x1, y1, x2, y2, class: lit ? 'sm-e on' : 'sm-e' }));
+      const edges = [];
+      g.cells.forEach((_, a) => g.neighbours[a].forEach((b) => { if (a < b) edges.push([a, b, on(p, c, a) && on(p, c, b)]); }));
+      edges.sort((a, b) => a[2] - b[2]).forEach(([a, b, lit]) => line(...at(a), ...at(b), lit));
 
-      /* размеры сетки по данным */
-      const maxRow = Math.max(...g.cells.map((rc) => rc[0]));
-      const maxCol = Math.max(...g.cells.map((rc) => rc[1]));
-      const W = 24 + maxCol * 34 + 17 + 30 + 6;
-      const H = 22 + (maxRow - 1) * 30 + 30 + 6;
-      const grid = el('div', { class: 'sm-grid', style: `width:${W}px;height:${H}px` });
-      if (!isOpen) grid.append(el('div', { class: 'note', style: 'position:absolute;inset:20px;display:grid;place-items:center;text-align:center;z-index:5', text: t('sm.need_power') }));
-
-      /* связи: золотой путь по освещённым рёбрам, тусклые — остальные */
-      const pos = (i) => {
-        const [row, col] = g.cells[i];
-        return [24 + col * 34 + (row % 2 ? 17 : 0) + 15, 22 + (row - 1) * 30 + 15];
-      };
-      const NS = 'http://www.w3.org/2000/svg';
-      const svg = document.createElementNS(NS, 'svg');
-      svg.setAttribute('class', 'sm-edges');
-      svg.setAttribute('width', W); svg.setAttribute('height', H);
-      const seenEdge = new Set();
-      Object.keys(g.neighbours).forEach((a) => {
-        for (const b of g.neighbours[a]) {
-          const k = Math.min(a, b) + '-' + Math.max(a, b);
-          if (seenEdge.has(k)) continue;
-          seenEdge.add(k);
-          const [x1, y1] = pos(+a), [x2, y2] = pos(b);
-          const ln = document.createElementNS(NS, 'line');
-          ln.setAttribute('x1', x1); ln.setAttribute('y1', y1);
-          ln.setAttribute('x2', x2); ln.setAttribute('y2', y2);
-          if (on(p, c, +a) && on(p, c, b)) ln.setAttribute('class', 'on');
-          svg.append(ln);
-        }
-      });
-      grid.append(svg);
-
-      const earnedN = earned(s.level, c);
-      g.cells.forEach((rc, i) => {
-        const [row, col] = rc;
-        const x = 24 + col * 34 + (row % 2 ? 17 : 0);
-        const y = 22 + (row - 1) * 30;
-        const lit = on(p, c, i), isB = beacon(p, c, i);
-        const isStart = g.start.includes(i), isEnd = g.end.includes(i);
-        const key = D.keys[chapters[c].stars[s.pack][i]];
-        const type = nodeType(key);
-        const cls = ['sm-cell', 't-' + type];
-        if (lit) cls.push('lit');
-        if (isB) cls.push('beacon');
-        if (lit && !isB && doubled(p, c, i)) cls.push('doubled');
-        if (isStart) cls.push('start');
-        if (isEnd) cls.push('end');
-        if (sel && sel.c === c && sel.i === i) cls.push('sel');
-        const cellEl = el('div', {
-          class: cls.join(' '), style: `left:${x}px;top:${y}px`,
-          title: `${IA.statName(key)} · ${key}${lit ? ' · ' + showStat(key, starVal(c, i, p).value) : ''}`,
-          onclick: () => clickCell(i),
-        });
-        cellEl.innerHTML = `<span class="key"><svg viewBox="0 0 16 16" aria-hidden="true">${SVG_ICONS[type] || SVG_ICONS.default}</svg></span>`;
-        grid.append(cellEl);
-      });
-      board.append(grid,
-        el('div', { class: 'sm-legend' },
-          el('span', { html: '<i style="background:radial-gradient(circle at 35% 30%,#fff,#5ad07a)"></i>' + (ru ? 'освещено' : 'lit') }),
-          el('span', { html: '<i style="background:#ffd873"></i>' + (ru ? 'маяк (×2)' : 'beacon (×2)') }),
-          el('span', { html: '<i style="background:#14121d;border:1.5px solid #2b2840"></i>' + (ru ? 'пусто' : 'empty') }),
-          el('span', { html: '◆ ' + (ru ? 'старт/пересечение' : 'start/crossing') }),
-          el('span', { class: 'muted' }, `${t('sm.beacons')}: ${count(p, c)}/${earnedN}`)));
-    }
-
-    function clickCell(i) {
-      const c = s.c;
-      const p = s.plan[c];
-      const g = shapeOf(c);
-      if (!open(s, c)) { toast(t('sm.need_power')); return; }
-      sel = { c, i };
-      if (mode === 'star') {
-        if (c === 0 && i === D.starter) { renderAll(); return; } // стартовая звезда включена всегда
-        const ns = JSON.parse(JSON.stringify(s));
-        const np = ns.plan[c];
-        if (np.stars.includes(i)) {
-          if (i === D.starter && c === 0) { renderAll(); return; }
-          np.stars = np.stars.filter((x) => x !== i);
-          np.beacons = np.beacons.filter((x) => x !== i);
-        } else {
-          if (!g.cells[i]) return;
-          np.stars.push(i);
-        }
-        commit(ns);
-      } else {
-        // маяк: только на освещённой звезде, не соседствующий с другим маяком
-        if (!p.stars.includes(i)) { toast(IA.lang === 'ru' ? 'Сначала освети звезду.' : 'Light the star first.'); renderAll(); return; }
-        const ns = JSON.parse(JSON.stringify(s));
-        const np = ns.plan[c];
-        if (np.beacons.includes(i)) np.beacons = np.beacons.filter((x) => x !== i);
-        else np.beacons.push(i);
-        commit(ns);
-      }
-    }
-
-    /* ---------------- инспектор ---------------- */
-    function drawInspector() {
-      clear(inspector);
-      const c = s.c, p = s.plan[c];
-      const card = el('div', { class: 'card' });
-      card.append(el('h3', {}, `${t('sm.plan')} ${c + 1}`,
-        el('span', { class: 'chip plain', text: chapters[c].kind })));
-      card.append(el('div', { class: 'row small' },
-        el('span', { class: 'chip ' + (open(s, c) ? 'good' : 'bad'), text: open(s, c) ? t('sm.open') : t('sm.locked') }),
-        el('span', { class: 'chip plain', text: `${cost(p)}/${D.chapter_min_points}+ ${t('common.points')}` }),
-        el('span', { class: 'chip plain', text: `${count(p, c)}/${earned(s.level, c)} ${t('sm.beacons')}` })));
-
-      /* силы пересечений */
-      card.append(el('h4', { text: t('sm.powers') }));
+      /* вершина главы: силы колоды, корона, уровень открытия */
+      g.end.forEach((i) => line(...at(i), 207, 38, !!p.power && on(p, c, i)));
+      const pick = () => crownSheet(c);
       const opts = offered(c, s.pack, s.face);
-      for (const id of opts) {
-        const pw = D.powers[id];
-        const fx = Object.entries(pw.effects).map(([k, v]) => (D.point_keys.includes(k) ? signed(v) + 'п.' : signed(v) + '%') + ' ' + k.replace(/^pt_/, '')).join(', ');
-        const reached = reaches(p, c);
-        const canTake = open(s, c) && reached && s.level >= chapters[c].gate;
-        const row = el('div', { class: 'power-card' + (p.power === id ? ' on' : ''), onclick: () => {
-          const ns = JSON.parse(JSON.stringify(s));
-          ns.plan[c].power = ns.plan[c].power === id ? '' : id;
-          commit(ns);
-        } },
-          el('div', { class: 'row between' }, el('b', { text: pw.name }), p.power === id ? el('span', { class: 'chip good', text: '✓' }) : null),
-          el('div', { class: 'fx', text: fx }),
-          !canTake ? el('div', { class: 'fx', style: 'color:var(--warn)', text: !reached ? (IA.lang === 'ru' ? 'нужен путь к пересечению' : 'reach the crossing') : (s.level < chapters[c].gate ? (IA.lang === 'ru' ? 'нужен уровень ' : 'needs level ') + chapters[c].gate : '') }) : null);
-        card.append(row);
+      opts.forEach((id, n) => {
+        const x = 110 + n * 28;
+        svg.append(sv('g', { class: 'sm-tap', onclick: pick },
+          sv('circle', { cx: x, cy: 38, r: 12, fill: '#17141f', stroke: p.power === id ? '#ffd873' : '#454055', 'stroke-width': 1.5 }),
+          svImg(powerArt(id), x, 38, 22, { opacity: p.power === id ? 1 : 0.55 })));
+      });
+      svg.append(svText(86, 43, '➶', { class: 'sm-dim' }));
+      svg.append(sv('g', { class: 'sm-tap', onclick: pick },
+        sv('circle', { cx: 207, cy: 38, r: 22, fill: '#17141f', stroke: p.power ? '#ffd873' : '#5a546c', 'stroke-width': 1.5 }),
+        p.power ? svImg(powerArt(p.power), 207, 38, 40) : svText(207, 47, '♛', { class: 'sm-crown' })));
+      const gate = chapters[c].gate;
+      const badge = p.power ? powerName(p.power) : s.level < gate ? tx('Уровень ', 'Level ') + gate : tx('Выбери силу', 'Pick a power');
+      const bw = Math.min(170, badge.length * 6.8 + 16);
+      svg.append(sv('rect', { x: 236, y: 28, width: bw, height: 20, rx: 6, class: 'sm-badge' }), svText(236 + bw / 2, 42, badge, { class: 'sm-badge-t' }));
+
+      /* низ: сила прошлой главы — вход в эту */
+      if (c > 0) {
+        const prev = s.plan[c - 1].power;
+        g.start.forEach((i) => line(207, 596, ...at(i), on(p, c, i)));
+        svg.append(sv('g', { class: 'sm-tap', onclick: () => gotoChapter(c - 1) },
+          sv('circle', { cx: 207, cy: 596, r: 19, fill: '#17141f', stroke: '#e8a13c', 'stroke-width': 2 }),
+          prev ? svImg(powerArt(prev), 207, 596, 36) : svText(207, 602, '♛', { class: 'sm-dim' })));
       }
 
-      /* детали выбранной ячейки */
-      if (sel && sel.c === c) {
-        const i = sel.i;
+      g.cells.forEach((_, i) => {
+        const [x, y] = at(i);
+        const lit = on(p, c, i), isB = beacon(p, c, i);
         const key = D.keys[chapters[c].stars[s.pack][i]];
-        const v = starVal(c, i, p);
-        card.append(el('h4', { text: IA.lang === 'ru' ? 'Ячейка' : 'Cell' }));
-        card.append(el('div', { class: 'kv' },
-          el('span', { class: 'k', text: IA.lang === 'ru' ? 'Стат' : 'Stat' }), el('span', { html: `<b>${IA.statName(key)}</b> <span class="muted small">${key}</span>` }),
-          el('span', { class: 'k', text: IA.lang === 'ru' ? 'Значение' : 'Value' }), el('span', { text: showStat(key, v.value) + (doubled(p, c, i) ? ' (×2 маяк)' : '') }),
-          el('span', { class: 'k', text: IA.lang === 'ru' ? 'Тип' : 'Type' }), el('span', { text: D.flat_stats.includes(key) ? (IA.lang === 'ru' ? 'плоское' : 'flat') : (key.endsWith('_percent') ? (IA.lang === 'ru' ? 'множитель' : 'multiplier') : (IA.lang === 'ru' ? 'процентные очки' : 'percentage points')) })));
+        const node = sv('g', { class: 'sm-tap sm-node' + (lit ? ' lit' : '') + (isB ? ' beacon' : ''), 'data-i': i, onclick: () => { sel = { c, i }; drawMap(); } });
+        if (isB) node.append(sv('circle', { cx: x, cy: y, r: 19, fill: '#fdf0c4', stroke: '#fff7dc', 'stroke-width': 1.5 }), hexShape(x, y, 8, '#3b3020'));
+        else {
+          node.append(sv('circle', { cx: x, cy: y, r: 16, fill: lit ? COLORS[nodeType(key)] : '#16131f', stroke: lit ? '#ffffff66' : '#4a4560', 'stroke-width': 1.4 }),
+            svImg(statIcon(key), x, y, lit ? 20 : 17, { opacity: lit ? 1 : 0.55 }));
+          if (lit && doubled(p, c, i)) node.append(sv('circle', { cx: x, cy: y, r: 19, fill: 'none', stroke: '#fbeccb', 'stroke-width': 1.8 }));
+        }
+        if (sel && sel.c === c && sel.i === i) node.append(sv('circle', { cx: x, cy: y, r: 23, fill: 'none', stroke: '#fff', 'stroke-width': 1.6, 'stroke-dasharray': '5 4' }));
+        svg.append(node);
+      });
+
+      /* маяки главы и уровень следующего */
+      const have = count(p, c), can = earned(s.level, c);
+      svg.append(sv('rect', { x: 8, y: 578, width: 104, height: 36, rx: 18, class: 'sm-pill' }));
+      for (let n = 0; n < D.beacons_per_chapter; n++) {
+        const x = 26 + n * 34;
+        svg.append(sv('circle', { cx: x, cy: 596, r: 15, fill: n < have ? '#fdf0c4' : '#17141f', stroke: n < can ? '#fdf0c4' : '#4a4560', 'stroke-width': 1.4 }),
+          n < can ? hexShape(x, 596, 7, n < have ? '#3b3020' : '#fdf0c4') : svText(x, 601, '🔒', { class: 'sm-lock' }));
       }
-      inspector.append(card);
+      const next = nextBeacon(c);
+      if (next) svg.append(sv('rect', { x: 275, y: 584, width: 134, height: 24, rx: 9, class: 'sm-pill' }), svText(342, 600, '🔒 ' + tx('Далее: уровень ', 'Next: level ') + next, { class: 'sm-next' }));
+      return svg;
+    }
+    const nextBeacon = (c) => {
+      const n = earned(s.level, c);
+      if (n >= D.beacons_per_chapter) return 0;
+      return c * D.chapter_levels + Math.max(1, n * D.beacon_every);
+    };
+
+    function crownSheet(c) {
+      const p = s.plan[c];
+      sheet(tx(`Силы главы ${c + 1}`, `Chapter ${c + 1} powers`),
+        source === 'live' ? el('p', { class: 'small muted', text: tx('Это ваш билд из игры: выбор меняется только в самой игре.', 'This is your game build: change it in the game.') }) : null,
+        offered(c, s.pack, s.face).map((id) => el('div', { class: 'sm-pick' + (p.power === id ? ' on' : ''), onclick: () => {
+          if (source === 'live') return;
+          const ns = JSON.parse(JSON.stringify(s));
+          ns.plan[c].power = p.power === id ? '' : id;
+          if (commit(ns)) closeSheet();
+        } }, pic(powerArt(id), 'sm-bigart'), el('div', {}, el('b', { text: powerName(id) + (p.power === id ? ' ✓' : '') }), effects(id, chapters[c].share)))),
+        s.level < chapters[c].gate ? el('p', { class: 'small muted', text: tx('Открывается с уровня ', 'Unlocks at level ') + chapters[c].gate }) : null);
     }
 
-    /* ---------------- итоги ---------------- */
-    function drawTotals() {
-      clear(totalsBox);
-      const stats = bucket(s), factors = layer(s);
-      const card = el('div', { class: 'card totals' }, el('h3', {}, t('sm.totals')));
-      const groups = [
-        [IA.lang === 'ru' ? 'Урон' : 'Damage', [['attack_damage_flat', 'attack_damage_percent', 'pt_attack'], ['pet_damage_flat', 'pet_damage_percent', 'pt_pet'], [null, null, 'pt_retaliation'], [null, 'crit_chance'], [null, 'crit_damage', 'pt_crit_damage'], [null, 'double_hit_chance', 'pt_double'], [null, 'double_damage_chance', 'pt_double']]],
-        [IA.lang === 'ru' ? 'Защита и лечение' : 'Defense & healing', [['defense', 'defense_percent'], ['max_hp_flat', 'max_hp_percent', 'pt_max_hp'], ['life_on_hit', null, 'pt_life'], ['life_on_kill', null, 'pt_life']]],
-        [IA.lang === 'ru' ? 'Атрибуты' : 'Attributes', [['strength'], ['dexterity'], ['intelligence']]],
-        [IA.lang === 'ru' ? 'Охота' : 'Hunt', [[null, 'area_damage_pct', 'pt_area'], [null, 'focus_damage_pct', 'pt_focus'], [null, null, 'pt_pack_extra'], [null, null, 'pt_pack_rarity']]],
-        [IA.lang === 'ru' ? 'Награды' : 'Rewards', [[null, 'gold_gain', 'pt_gold'], [null, 'exp_gain', 'pt_xp'], [null, 'item_drop_chance', 'pt_drops'], [null, 'material_drop_chance', 'pt_drops'], [null, null, 'pt_rubies'], [null, null, 'pt_eggs']]],
-      ];
-      for (const [title, rows] of groups) {
-        card.append(el('h4', { text: title }));
-        for (const [flat, starKey, ptKey] of rows) {
-          const sv = starKey ? (stats[starKey] ?? 0) : 0;
-          const fv = flat ? (stats[flat] ?? 0) : 0;
-          const pf = ptKey ? (factors[ptKey] ?? 1) : 1;
-          const hasStar = starKey && Object.hasOwn(stats, starKey);
-          const hasFlat = flat && Object.hasOwn(stats, flat);
-          const hasP = ptKey && Object.hasOwn(factors, ptKey);
-          if (!hasStar && !hasFlat && !hasP) continue;
-          const label = IA.statName(starKey || flat || ptKey);
-          const starTxt = hasStar ? (starKey.endsWith('_percent') ? signed(sv) + '%' : signed(sv)) : '';
-          const flatTxt = hasFlat ? signed(fv) : '';
-          const pfPct = pct(factors, ptKey);
-          const ptTxt = hasP ? (D.point_keys.includes(ptKey) ? signed(pfPct) + ' п.' : signed(pfPct) + '%') : '';
-          card.append(el('div', { class: 'trow' },
-            el('span', { text: label }),
-            el('b', { class: pfPct < 0 && hasP ? 'neg' : (hasStar || hasFlat ? 'pos' : ''), text: [flatTxt, starTxt, ptTxt].filter(Boolean).join('  ') })));
-        }
+    function toggleStar(c, i, asBeacon) {
+      const ns = JSON.parse(JSON.stringify(s)), np = ns.plan[c];
+      if (asBeacon) np.beacons = np.beacons.includes(i) ? np.beacons.filter((x) => x !== i) : [...np.beacons, i];
+      else if (np.stars.includes(i)) { np.stars = np.stars.filter((x) => x !== i); np.beacons = np.beacons.filter((x) => x !== i); }
+      else np.stars.push(i);
+      commit(ns);
+    }
+    // держит ли звезда другие (без неё путь к старту рвётся)
+    const holds = (p, c, i) => !linked({ ...p, stars: p.stars.filter((x) => x !== i) }, c);
+
+    function infoCard() {
+      const box = el('div', { class: 'sm-info' });
+      const c = s.c, p = s.plan[c];
+      const free = Math.max(0, s.level - spent(s));
+      if (!sel || sel.c !== c) {
+        box.append(el('span', { class: 'sm-pts', text: '✪ ' + free }), el('div', {},
+          el('b', { text: free ? tx('Свободные очки: ', 'Free points: ') + free : tx('Сейчас очков нет', 'No points right now') }),
+          el('small', { text: free ? tx('Нажми на звезду', 'Tap a star') : tx('Следующее очко на уровне ', 'Next point at level ') + (s.level + 1) })));
+        return box;
       }
-      card.append(el('p', { class: 'small muted' }, IA.lang === 'ru'
-        ? 'Итог = сумма звёзд (маяки дают ×2 соседям) × множители пересечений (в границах bounds).'
-        : 'Total = star sums (beacons double neighbours) × crossing multipliers (clamped to bounds).'));
-      totalsBox.append(card);
+      const i = sel.i, lit = on(p, c, i), isB = beacon(p, c, i), fixed = c === 0 && i === D.starter;
+      const key = D.keys[chapters[c].stars[s.pack][i]];
+      const near = !lit && open(s, c) && touches(p, c, i);
+      const status = lit
+        ? (isB ? tx('⬡ Маяк: соседние звёзды ×2', '⬡ Beacon: neighbours ×2') : holds(p, c, i) ? tx('🔒 Держит другие звёзды', '🔒 Holds other stars') : tx('✓ Взята', '✓ Taken') + (doubled(p, c, i) ? tx(' · ×2 от маяка', ' · ×2 from a beacon') : ''))
+        : !near ? tx('🔒 Нет пути от взятых звёзд', '🔒 No path from your stars')
+          : free ? tx('Можно взять', 'Available') : '🔒 ' + tx('Уровень ', 'Level ') + (s.level + 1);
+      const next = nextBeacon(c);
+      box.classList.add('node');
+      box.append(el('span', { class: 'sm-big' + (lit ? ' lit' : ''), style: lit ? '--c:' + (isB ? '#fdf0c4' : COLORS[nodeType(key)]) : null }, isB ? hexIcon() : pic(statIcon(key))),
+        el('div', {},
+          el('b', { text: isB ? tx('Маяк', 'Beacon') : showStat(key, starVal(c, i, p).value).replace('.', ru ? ',' : '.') + ' ' + statLabel(key) }),
+          el('span', { class: 'sm-status', text: status }),
+          next ? el('small', { text: tx('Следующий маяк: уровень ', 'Next beacon: level ') + next }) : null,
+          source === 'plan' && !fixed && (lit || near) ? el('div', { class: 'row' },
+            btn('btn small primary', () => toggleStar(c, i), lit ? tx('Убрать', 'Remove') : tx('Взять', 'Take')),
+            lit ? btn('btn small', () => toggleStar(c, i, true), isB ? tx('Снять маяк', 'Remove beacon') : tx('⬡ Маяк', '⬡ Beacon')) : null) : null));
+      return box;
+    }
+
+    function drawMap() {
+      clear(full);
+      const c = s.c, p = s.plan[c], need = D.chapter_min_points;
+      const bar = el('span', { class: 'sm-bar' }, Array.from({ length: 5 }, (_, n) => el('i', { class: cost(p) >= (n + 1) * need / 5 ? 'on' : null })));
+      const backdrop = img('images/constellations/starmap-backdrop.webp');
+      full.append(
+        el('div', { class: 'sm-top' },
+          btn('sm-nav', closeMap, '←'),
+          btn('sm-nav', () => gotoChapter(c - 1), '⌄'),
+          el('div', { class: 'sm-title' }, el('b', { text: tx('Глава ', 'Chapter ') + (c + 1) }), el('span', {}, '✪ ', bar, el('b', { text: ' ' + cost(p) }), '/' + need)),
+          btn('sm-nav', () => gotoChapter(c + 1), '⌃'),
+          el('span', { class: 'spacer' }),
+          btn('sm-nav wide', () => (liveState ? setSource(source === 'live' ? 'plan' : 'live') : null), source === 'live' ? '🔖 ' + (game.slot || 1) : tx('План', 'Plan')),
+          btn('sm-nav wide', buildSheet, tx('▤ Билд', '▤ Build'))),
+        el('div', { class: 'sm-sky', style: backdrop ? `background-image:url("${backdrop}")` : null }, drawBoard(c)),
+        infoCard());
+    }
+
+    /* ---------------- «Билд»: итоги и инструменты ---------------- */
+    function totals() {
+      const stats = bucket(s), factors = layer(s), out = [];
+      const groups = [
+        [tx('Урон', 'Damage'), ['attack_damage_flat', 'attack_damage_percent', 'pt_attack', 'pet_damage_flat', 'pet_damage_percent', 'pt_pet', 'pt_retaliation', 'crit_chance', 'crit_damage', 'pt_crit_damage', 'double_hit_chance', 'double_damage_chance', 'pt_double']],
+        [tx('Защита и лечение', 'Defense & healing'), ['defense', 'defense_percent', 'max_hp_flat', 'max_hp_percent', 'pt_max_hp', 'life_on_hit', 'life_on_kill', 'pt_life']],
+        [tx('Атрибуты', 'Attributes'), ['strength', 'dexterity', 'intelligence']],
+        [tx('Охота', 'Hunt'), ['area_damage_pct', 'pt_area', 'focus_damage_pct', 'pt_focus', 'pt_pack_extra', 'pt_pack_rarity']],
+        [tx('Награды', 'Rewards'), ['gold_gain', 'pt_gold', 'exp_gain', 'pt_xp', 'item_drop_chance', 'material_drop_chance', 'pt_drops', 'pt_rubies', 'pt_eggs']],
+      ];
+      for (const [title, keys] of groups) {
+        const rows = keys.map((k) => {
+          const isLayer = k.startsWith('pt_');
+          if (!Object.hasOwn(isLayer ? factors : stats, k)) return null;
+          const v = isLayer ? pct(factors, k) : stats[k];
+          const unit = D.point_keys.includes(k) || (!isLayer && D.flat_stats.includes(k)) ? '' : '%';
+          return el('div', { class: 'trow' }, el('span', { text: statLabel(k) + (isLayer ? tx(' (сила)', ' (power)') : '') }), el('b', { class: v < 0 ? 'neg' : 'pos', text: signed(v) + unit }));
+        }).filter(Boolean);
+        if (rows.length) out.push(el('h4', { text: title }), ...rows);
+      }
+      return el('div', { class: 'totals' }, out);
+    }
+    function buildSheet() {
+      let tools = null;
+      if (source === 'plan') {
+        const again = () => buildSheet();
+        const level = el('input', { type: 'number', min: 1, max: D.max_level || 9843, value: s.level, style: 'width:110px', onchange: (e) => { commit({ ...s, level: Math.max(1, +e.target.value || 1) }); again(); } });
+        const face = el('select', { onchange: (e) => { commit({ ...s, face: e.target.value }); again(); } }, D.faces.map((f) => el('option', { value: f, selected: f === s.face }, (ru && { attack: 'Атака', pet: 'Питомец', retaliation: 'Возмездие', harmony: 'Гармония' }[f]) || IA.titleCase(f))));
+        const link = el('input', { type: 'text', placeholder: 'm2~…', style: 'flex:1;min-width:0' });
+        tools = el('div', {},
+          el('div', { class: 'row' }, el('label', { class: 'field' }, t('sm.level'), level), el('label', { class: 'field' }, t('sm.face'), face)),
+          el('div', { class: 'row', style: 'margin-top:8px' },
+            btn('btn small primary', () => { fillTo(s, s.c); again(); }, '⚡ ' + t('sm.auto')),
+            btn('btn small', () => { let last = 0; while (last + 1 < chapters.length && open(s, last + 1)) last++; fillTo(s, Math.min(last, Math.floor((s.level - 1) / D.chapter_levels))); again(); }, tx('⚡ до уровня', '⚡ to level')),
+            btn('btn small', () => { if (hist.length) { s = plan = hist.pop(); setJSON(SKEY, s); renderAll(); again(); } }, t('common.undo')),
+            btn('btn small', () => { commit({ ...s, plan: chapters.map(empty) }, tx('Сборка сброшена', 'Build cleared')); again(); }, t('common.reset'))),
+          el('div', { class: 'row', style: 'margin-top:8px' }, link,
+            btn('btn small', () => { try { const ns = decode(link.value.trim()); if (commit(ns, tx('Сборка импортирована', 'Build imported'))) again(); } catch (e) { toast(tx('Ссылка не подошла: ', 'Bad link: ') + e.message, 4200); } }, '↓'),
+            btn('btn small', async () => { link.value = encode(s); try { await navigator.clipboard.writeText(link.value); toast(tx('Ссылка скопирована', 'Link copied')); } catch {} }, t('common.copy'))));
+      }
+      sheet(tx('Билд', 'Build'),
+        tools,
+        liveState && source === 'live' ? btn('sm-gold', () => { plan = JSON.parse(JSON.stringify(liveState)); setJSON(SKEY, plan); setSource('plan'); closeSheet(); toast(tx('Билд из игры скопирован в планировщик', 'Game build copied to the planner')); }, tx('Изменить копию в планировщике', 'Edit a copy in the planner')) : null,
+        totals());
+    }
+
+    renderAll();
+    if (IA.live && IA.live.hasToken()) {
+      try {
+        game = await IA.live.get('/api/constellations?stats=0', 30000);
+        liveState = fromGame(game);
+        if (srcPref !== 'plan') setSource('live'); else renderAll();
+      } catch (e) {
+        loadError = tx('Билд из игры не загрузился: ', 'Could not load the game build: ') + e.message;
+        renderAll();
+      }
     }
   }
 
   IA.registerView('starmap', render);
+  IA.registerView('talents', render); // «Навыки → Звёздная карта», как в игре
 })();
