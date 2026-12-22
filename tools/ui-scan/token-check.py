@@ -181,7 +181,7 @@ try:
         url = "https://idlearc.com/app/assets/assets/images/" + re.sub(r"^/?(static/)?images/", "", p)
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=25) as r:
-                say(f"img {p} -> {r.status} {r.headers.get('content-type')}")
+                say(f"img {p} -> {r.status} {r.headers.get('content-type')} corp={r.headers.get('cross-origin-resource-policy')}")
         except Exception as e:
             say(f"img {p} -> {type(e).__name__} {getattr(e, 'code', '')}")
 except Exception as e:
