@@ -13,7 +13,7 @@ const STATIC = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION + ':static').then((c) => c.addAll(STATIC)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION + ':static').then((c) => c.addAll(STATIC.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(
