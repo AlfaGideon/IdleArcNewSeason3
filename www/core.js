@@ -7,8 +7,8 @@ window.IA = (function () {
     ru: {
       'app.title': 'IdleArc · Советник S3',
       'tab.advice': 'Советы', 'tab.skills': 'Навыки', 'tab.starmap': 'Карта звёзд',
-      'tab.gear': 'Экипировка', 'tab.forge': 'Кузница', 'tab.progress': 'Прогресс',
-      'tab.account': 'Данные', 'nav.hero': 'Персонаж', 'nav.stats': 'Характеристики',
+      'tab.gear': 'Справочник', 'tab.forge': 'Кузница', 'tab.progress': 'Прогресс',
+      'tab.account': 'Данные', 'nav.hero': 'Персонаж', 'nav.battle': 'Бой', 'nav.guild': 'Гильдия', 'nav.pets': 'Питомцы', 'nav.acts': 'Активности', 'tab.battle': 'Бой', 'tab.equip': 'Снаряжение', 'tab.storage': 'Хранилище', 'tab.guild': 'Гильдия', 'tab.pets': 'Питомцы', 'tab.acts': 'Обзор', 'nav.stats': 'Характеристики',
       'foot': 'Данные: официальный конфиг игры idlearc.com/api/config/game и официальные планировщики. Неофициальное приложение-помощник.',
       'snap': 'снапшот', 'live': 'сервер игры',
       'common.level': 'Уровень', 'common.ml': 'Монстр-уровень (ML)',
@@ -71,8 +71,8 @@ window.IA = (function () {
     en: {
       'app.title': 'IdleArc · S3 Advisor',
       'tab.advice': 'Advice', 'tab.skills': 'Skills', 'tab.starmap': 'Star Map',
-      'tab.gear': 'Gear', 'tab.forge': 'Forge', 'tab.progress': 'Progress',
-      'tab.account': 'Data', 'nav.hero': 'Character', 'nav.stats': 'Stats',
+      'tab.gear': 'Catalog', 'tab.forge': 'Forge', 'tab.progress': 'Progress',
+      'tab.account': 'Data', 'nav.hero': 'Character', 'nav.battle': 'Battle', 'nav.guild': 'Guild', 'nav.pets': 'Pets', 'nav.acts': 'Activities', 'tab.battle': 'Battle', 'tab.equip': 'Equipment', 'tab.storage': 'Storage', 'tab.guild': 'Guild', 'tab.pets': 'Pets', 'tab.acts': 'Overview', 'nav.stats': 'Stats',
       'foot': 'Data: official game config idlearc.com/api/config/game and official planners. Unofficial helper app.',
       'snap': 'snapshot', 'live': 'game server',
       'common.level': 'Level', 'common.ml': 'Monster Level (ML)',
@@ -294,19 +294,26 @@ window.IA = (function () {
   const views = {};
   function registerView(name, render) { views[name] = render; }
   let current = null;
-  let heroTab = 'gear'; // последняя вкладка раздела «Персонаж»
+  // разделы нижней панели — как в игре; функции приложения разложены по ним
+  const SECTIONS = [
+    { id: 'battle', views: ['battle', 'advice'] },
+    { id: 'hero', views: ['equip', 'storage', 'skills', 'starmap', 'forge', 'gear'] },
+    { id: 'guild', views: ['guild'] },
+    { id: 'pets', views: ['pets'] },
+    { id: 'acts', views: ['acts', 'progress'] },
+  ];
+  const sectionTab = {}; // последняя вкладка каждого раздела
   async function activate(name) {
     if (!views[name]) name = 'advice';
     current = name;
+    const sec = SECTIONS.find((s) => s.views.includes(name));
+    if (sec) sectionTab[sec.id] = name;
     const sub = document.getElementById('subtabs');
-    const inHero = [...sub.children].some((b) => b.dataset.view === name);
-    if (inHero) heroTab = name;
-    sub.hidden = !inHero;
-    for (const btn of sub.children) btn.classList.toggle('active', btn.dataset.view === name);
-    for (const btn of document.querySelectorAll('#tabs button')) {
-      const group = (btn.dataset.group || btn.dataset.view).split(' ');
-      btn.classList.toggle('active', group.includes(name));
-    }
+    sub.hidden = !sec || sec.views.length < 2;
+    sub.replaceChildren(...(sub.hidden ? [] : sec.views.map((v) =>
+      el('button', { 'data-view': v, class: v === name ? 'active' : null, text: t('tab.' + v) }))));
+    sub.querySelector('.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    for (const btn of document.querySelectorAll('#tabs button')) btn.classList.toggle('active', !!sec && btn.dataset.section === sec.id);
     updateHero();
     // Каждый экран рисуется в свой контейнер: поздно ответивший async-view
     // не допишет карточки в уже открытый другой раздел.
@@ -356,12 +363,14 @@ window.IA = (function () {
     const p = profile();
     const cls = hero.cls || p.cls || 1;
     document.getElementById('ava-icon').replaceChildren(icon(CLASS_ICON[cls] || CLASS_ICON[1]));
-    document.getElementById('ava-badge').textContent = String(hero.ml || p.ml || 1);
+    // как в игре: у аватара — уровень персонажа (кольцо = опыт), в бирюзовой плашке — уровень монстров
+    document.getElementById('ava-badge').textContent = hero.level != null ? String(hero.level) : '—';
+    document.querySelector('.avatar').style.setProperty('--xp', (hero.levelProgress != null ? hero.levelProgress : 0) + '%');
     const title = document.getElementById('app-title');
-    title.replaceChildren(document.createTextNode(hero.name || t('app.title')), el('span', { class: 'star', text: ' ★' }));
-    document.getElementById('lvl-chip').textContent = hero.level ? (IA.lang === 'ru' ? '⚙ Ур. ' : '⚙ Lv. ') + hero.level : 'S3';
-    const hasXp = hero.xp != null && hero.xpNext > 0;
-    document.getElementById('xp-fill').style.width = hasXp ? Math.min(100, (hero.xp / hero.xpNext) * 100) + '%' : '0';
+    const nick = hero.name ? (hero.tag ? '[' + hero.tag + '] ' : '') + hero.name : t('app.title');
+    title.replaceChildren(document.createTextNode(nick), el('span', { class: 'star', text: ' ★' }));
+    document.getElementById('lvl-chip').textContent = hero.ml ? (IA.lang === 'ru' ? '⚙ Ур. ' : '⚙ Lv. ') + hero.ml : 'S3';
+    document.getElementById('xp-fill').style.width = hero.killsReq > 0 ? Math.min(100, (hero.kills / hero.killsReq) * 100) + '%' : '0';
     updateSnapshotLine();
     const row = document.getElementById('res-row');
     clear(row);
@@ -381,10 +390,9 @@ window.IA = (function () {
   function applyLang() {
     document.documentElement.lang = IA.lang;
     document.querySelectorAll('#tabs button').forEach((b) => {
-      b.querySelector('.lbl').textContent = b.dataset.group ? t('nav.hero') : t('tab.' + b.dataset.view);
+      b.querySelector('.lbl').textContent = t('nav.' + b.dataset.section);
     });
-    document.querySelectorAll('#subtabs button').forEach((b) => { b.textContent = t('tab.' + b.dataset.view); });
-    document.getElementById('btn-stats').textContent = t('nav.stats');
+        document.getElementById('btn-stats').textContent = t('nav.stats');
     document.getElementById('lang-toggle').textContent = IA.lang.toUpperCase();
     document.getElementById('foot-text').textContent = t('foot');
     if (IA.data && IA.data.meta) updateHero();
@@ -401,7 +409,7 @@ window.IA = (function () {
     const hero = getJSON('ia3:hero', null);
     const date = (d) => new Date(d).toLocaleDateString(IA.lang === 'ru' ? 'ru-RU' : 'en-GB');
     let text = '';
-    if (hero && hero.xp != null && hero.xpNext > 0) text = fmtShort(hero.xp) + '/' + fmtShort(hero.xpNext);
+    if (hero && hero.killsReq > 0) text = fmtShort(hero.kills) + '/' + fmtShort(hero.killsReq);
     else if (live) text = `${t('live')} · ${date(live.at)}`;
     else if (meta) text = `${t('snap')} · ${date(meta.builtAt)}`;
     document.getElementById('meta-snapshot').textContent = text;
@@ -413,19 +421,23 @@ window.IA = (function () {
     applyLang();
     document.getElementById('lang-toggle').addEventListener('click', () => setLang(IA.lang === 'ru' ? 'en' : 'ru'));
     document.getElementById('btn-settings').addEventListener('click', () => activate('account'));
-    document.getElementById('btn-stats').addEventListener('click', () => activate('account'));
+    document.getElementById('btn-stats').addEventListener('click', () => IA.showStats());
     document.getElementById('subtabs').addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-view]');
       if (btn) activate(btn.dataset.view);
     });
     document.getElementById('tabs').addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-view]');
-      if (btn) activate(btn.dataset.group ? heroTab : btn.dataset.view);
+      if (btn) {
+        const sec = SECTIONS.find((s) => s.id === btn.dataset.section);
+        activate(sectionTab[sec.id] || sec.views[0]);
+      }
     });
     document.getElementById('btn-refresh-top').addEventListener('click', async () => {
       try {
         const payload = await fetchLiveConfig();
         await loadData();
+        IA.live.reset();
         updateSnapshotLine();
         toast(t('st.live_updated') + ' · ' + String(payload.version || '').slice(0, 60));
         activate(current || 'advice');
@@ -440,7 +452,11 @@ window.IA = (function () {
       await loadData();
       updateSnapshotLine();
       registerSW();
-      activate((location.hash || '#advice').slice(1));
+      activate(location.hash.slice(1) || (IA.live.hasToken() ? 'battle' : 'advice'));
+      // шапка сразу из аккаунта и далее раз в 30 с, пока приложение на экране
+      const sync = () => { if (IA.live.hasToken() && !document.hidden) IA.live.dashboard().catch(() => {}); };
+      sync();
+      setInterval(sync, 30000);
     } catch (e) {
       clear(root);
       root.append(el('div', { class: 'card' },

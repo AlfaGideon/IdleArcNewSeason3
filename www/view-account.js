@@ -130,7 +130,7 @@
           apiGet('/api/realm/status', acc2.token).catch(() => null),
         ]);
         applyActiveProfile(dash, realm);
-        saveHero(dash);
+        IA.live.ingest(dash);
         drawDash(dash, { inv, gems, dungeon, guild, constell, realm });
         if (!silent) toast(IA.lang === 'ru' ? 'Данные обновлены' : 'Data synced');
       } catch (e) {
@@ -148,19 +148,6 @@
       return r.json();
     }
     /* ---------- персонажи (сезонный + постоянный) ---------- */
-    // Данные для игровой шапки: берём только то, что реально пришло в dashboard.
-    function saveHero(d) {
-      setJSON('ia3:hero', {
-        name: first(d.character_name, d.characterName, d.name),
-        cls: first(d.characterClassId, d.class_id),
-        level: d.level, ml: first(d.monster_level, d.monsterLevel),
-        gold: d.gold, rubies: first(d.rubies, d.ruby), eggs: first(d.pet_eggs, d.petEggs),
-        arcstone: first(d.arcstone, d.account_arcstone),
-        xp: first(d.experience, d.exp, d.xp),
-        xpNext: first(d.experienceToNextLevel, d.experience_to_next_level, d.expToNextLevel, d.xpToNextLevel),
-      });
-      IA.updateHero();
-    }
     function activeCharId(dash, realm) {
       return first(dash && (dash.character_id ?? dash.characterId ?? dash.active_character_id),
         realm && (realm.active_character_id ?? realm.character_id ?? realm.active_character?.id ?? realm.active?.id));
@@ -241,6 +228,7 @@
         });
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(switchErr(j, r.status));
+        IA.live.reset();
         toast(t('ac.switched'));
         clear(root); render(root);
       } catch (e) {
@@ -319,7 +307,7 @@
         tile('Class', (d.characterClassName || IA.clsName(d.characterClassId || 1)) + (d.characterClassId ? ' (' + d.characterClassId + ')' : '')),
         tile(t('common.level'), num(d.level)),
         tile('Gear score', num(d.gear_score)),
-        tile('ML', num(d.monster_level || d.monsterLevel)),
+        tile('ML', num(d.monsterLevel)),
         tile('Max HP', num(d.maxHealth)),
         tile('Attack', d.attackDamage ? num(d.attackDamage.min) + '–' + num(d.attackDamage.max) : '—'),
         tile('DR %', num(d.damageReduction)),

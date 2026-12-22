@@ -1,7 +1,7 @@
 /* Офлайн-кэш PWA: статика + данные (данные кэшируются отдельно, обновляются fetch'ем). */
-const VERSION = 'ia3-v3';
+const VERSION = 'ia3-v4';
 const STATIC = [
-  './', './index.html', './styles.css', './core.js',
+  './', './index.html', './styles.css', './core.js', './live.js', './view-game.js',
   './view-advice.js', './view-skills.js', './view-starmap.js',
   './view-gear.js', './view-forge.js', './view-progress.js', './view-account.js',
   './manifest.webmanifest', './icon.svg',
@@ -13,7 +13,7 @@ const STATIC = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION + ':static').then((c) => c.addAll(STATIC)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION + ':static').then((c) => c.addAll(STATIC.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(

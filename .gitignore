@@ -4,3 +4,4 @@ ui-scan-latest/
 tools/live-view/node_modules/
 tools/live-view/.env.token
 watch/latest/
+__pycache__/
