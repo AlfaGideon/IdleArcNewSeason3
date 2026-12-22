@@ -77,9 +77,13 @@
   function modal(title, ...kids) {
     const close = () => { wrap.remove(); removeEventListener('keydown', onKey); removeEventListener('hashchange', close); };
     const onKey = (e) => { if (e.key === 'Escape') close(); };
+    /* первый элемент с классом head-tag уезжает в шапку окна (слева от ✕) — как GS в игре */
+    let headTag = null;
+    if (kids[0] && kids[0].classList && kids[0].classList.contains('head-tag')) headTag = kids.shift();
     const wrap = el('div', { class: 'gmodal', onclick: (e) => { if (e.target === wrap) close(); } },
       el('div', { class: 'gmodal-box', role: 'dialog', 'aria-label': title },
-        el('div', { class: 'gmodal-head' }, el('h3', { text: title }), el('button', { class: 'icon-btn', onclick: close, 'aria-label': t('common.close') }, '✕')),
+        el('div', { class: 'gmodal-head' }, el('h3', { text: title }), headTag,
+          el('button', { class: 'icon-btn', onclick: close, 'aria-label': t('common.close') }, '✕')),
         ...kids));
     document.querySelectorAll('.gmodal').forEach((m) => m.remove());
     document.body.append(wrap);
@@ -307,22 +311,38 @@
         actBtn(tx('Пойти на ', 'Run ') + l, () => confirmAct(tx('Подземелье', 'Dungeon'), tx('Отправиться в поход на ', 'Start a run for ') + l + '?',
           '/api/dungeon/go/' + k, sel.value ? { kind: sel.value } : null, reopen('acts')), locked || left > 0))));
   }
-  function actCard(title, sub, kind, onclick) {
-    return el('button', { class: 'act ' + kind, onclick }, el('b', { text: title }), el('span', { text: sub }));
+  /* карточка активности в стиле игрового листа: подпись, точка состояния, арт-иконка */
+  const ACT_ICON = { tower: '🗼', dungeon: '🚪', boss: '🐉', guild: '💀', quests: '📜',
+    pass: '⭐', raid: '⚔', events: '📅', bad: '⚠' };
+  function actCard(title, sub, kind, onclick, state) {
+    return el('button', { class: 'act ' + kind + (state ? ' ' + state : ''), onclick },
+      el('span', { class: 'act-dot', 'aria-hidden': 'true' }),
+      el('b', { text: title }),
+      el('span', { class: 'act-sub' }, el('span', { class: 'k-ic', text: ACT_ICON[kind] || '🎮' }), el('span', { text: sub })),
+      el('span', { class: 'act-art', 'aria-hidden': 'true', text: ACT_ICON[kind] || '🎮' }));
   }
   IA.registerView('acts', async (root) => {
     if (!L.hasToken()) return needAccount(root);
-    const grid = el('div', { class: 'acts' });
-    root.append(el('h4', { class: 'sect', text: tx('Соло', 'Solo') }), grid);
-    const add = async (path, make) => {
+    /* секции как в игровом листе: СОЛО / ГРУППА / ЗАДАНИЯ И СОБЫТИЯ / ARCSTONE */
+    const solo = el('div', { class: 'acts' });
+    const group = el('div', { class: 'acts' });
+    const tasks = el('div', { class: 'acts' });
+    const arc = el('div', { class: 'acts' });
+    root.append(
+      el('h4', { class: 'sect', text: tx('Соло', 'Solo') }), solo,
+      el('h4', { class: 'sect', text: tx('Группа', 'Group') }), group,
+      el('h4', { class: 'sect', text: tx('Задания и события', 'Tasks & events') }), tasks,
+      el('h4', { class: 'sect', text: 'Arcstone' }), arc);
+    const add = async (grid, path, make) => {
       const slot = el('div', { class: 'act wait' }, el('span', { text: '…' }));
       grid.append(slot);
       try { slot.replaceWith(make(await L.get(path))); }
-      catch (e) { slot.replaceWith(actCard(path.replace('/api/', ''), e.message, 'bad', null)); }
+      catch (e) { slot.replaceWith(actCard(path.replace('/api/', ''), e.message, 'bad', null, 'bad')); }
     };
     const jobs = [
-      add('/api/tower/status', (r) => {
+      add(solo, '/api/tower/status', (r) => {
         const b = r.boss || {};
+        const ready = r.can_attempt !== false && !(r.seconds_until_retry > 0);
         return actCard(tx('Башня', 'Tower'), tx('Этаж ', 'Floor ') + (b.floor ?? r.current_floor), 'tower', () => modal(tx('Башня', 'Tower'),
           el('div', { class: 'mon-art' }, art(b.image, b.name)),
           line(tx('Этаж', 'Floor'), String(b.floor)), line(tx('Босс', 'Boss'), b.name || '—'), line('HP', num(b.hp)),
@@ -332,9 +352,9 @@
           line(tx('Яйца питомцев', 'Pet eggs'), '+' + num(b.rewards && b.rewards.pet_eggs)),
           r.seconds_until_retry > 0 ? line(tx('Повтор через', 'Retry in'), dur(r.seconds_until_retry)) : null,
           actBtn(tx('Штурмовать этаж', 'Attempt floor'), () => confirmAct(tx('Башня', 'Tower'), tx('Начать бой на этаже ', 'Fight floor ') + b.floor + '?',
-            '/api/tower/attempt', null, reopen('acts')), r.can_attempt === false || r.seconds_until_retry > 0)));
+            '/api/tower/attempt', null, reopen('acts')), !ready)), ready ? 'ready' : 'wait');
       }),
-      add('/api/dungeon', (r) => {
+      add(solo, '/api/dungeon', (r) => {
         const left = r.isDungeonOnCooldown ? r.dungeonCooldownExpirationTime - Date.now() / 1000 : 0;
         const state = left > 0 ? '⏳ ' + dur(left) : tx('Готово', 'Ready');
         return actCard(tx('Подземелье', 'Dungeon'), state, 'dungeon', () => modal(tx('Подземелье', 'Dungeon'),
@@ -344,10 +364,12 @@
           el('h4', { text: tx('Золото за поход', 'Gold per run') }),
           [['30min', '30 ' + tx('мин', 'min')], ['2hr', '2 ' + tx('ч', 'h')], ['8hr', '8 ' + tx('ч', 'h')]].map(([k, l]) =>
             line(l, num(r['dungeonPossibleGoldMin' + k]) + '–' + num(r['dungeonPossibleGoldMax' + k]))),
-          dungeonRun(r, left)));
+          dungeonRun(r, left)), left > 0 ? 'wait' : 'ready');
       }),
-      add('/api/boss-fight/status', (r) => {
-        const state = r.seconds_until_available > 0 ? '⏳ ' + dur(r.seconds_until_available) : tx('Готово', 'Ready');
+      add(solo, '/api/boss-fight/status', (r) => {
+        const cooling = r.seconds_until_available > 0;
+        const state = cooling ? '⏳ ' + dur(r.seconds_until_available) : tx('Готово', 'Ready');
+        const ready = !cooling && r.can_fight !== false;
         const br = r.brackets || [];
         const cur = br.find((x) => r.highest_damage >= x.min_damage && r.highest_damage <= x.max_damage);
         return actCard(tx('Бой с боссом', 'Boss fight'), state, 'boss', () => modal(tx('Бой с боссом', 'Boss fight'),
@@ -358,21 +380,30 @@
             line(tx('Следующий порог', 'Next bracket'), num(cur.max_damage))) : null,
           el('div', { class: 'row' },
             actBtn(tx('Начать бой', 'Fight'), () => confirmAct(tx('Бой с боссом', 'Boss fight'), tx('Начать бой с боссом?', 'Start boss fight?'),
-              '/api/boss-fight/start', null, reopen('acts')), r.can_fight === false || r.seconds_until_available > 0),
+              '/api/boss-fight/start', null, reopen('acts')), !ready),
             el('button', { class: 'btn', onclick: () => confirmAct(tx('Автобой', 'Auto boss'), r.auto_boss_enabled ? tx('Выключить автобой?', 'Disable auto boss?') : tx('Включить автобой?', 'Enable auto boss?'),
-              '/api/boss-fight/auto/toggle', { enabled: !r.auto_boss_enabled }, reopen('acts')) }, r.auto_boss_enabled ? tx('Выключить автобой', 'Auto off') : tx('Включить автобой', 'Auto on')))));
+              '/api/boss-fight/auto/toggle', { enabled: !r.auto_boss_enabled }, reopen('acts')) }, r.auto_boss_enabled ? tx('Выключить автобой', 'Auto off') : tx('Включить автобой', 'Auto on')))), ready ? 'ready' : 'wait');
       }),
-      add('/api/season-pass', (r) => {
+      add(arc, '/api/season-pass', (r) => {
         const p = r.pass || {};
+        const claim = p.claimable_count > 0;
         return actCard('Arc Pass', tx('Уровень ', 'Level ') + p.level + (p.claimable_count ? ' · ' + tx('наград: ', 'rewards: ') + p.claimable_count : ''), 'pass', () => modal('Arc Pass',
           line(tx('Уровень', 'Level'), p.level + '/' + p.levels),
           bar(p.points_into_level, p.points_per_level, 'teal', num(p.points_into_level) + '/' + num(p.points_per_level)),
-          line(tx('Очков всего', 'Total points'), num(p.points)), line('Premium', p.premium ? tx('есть', 'yes') : tx('нет', 'no'))));
+          line(tx('Очков всего', 'Total points'), num(p.points)), line('Premium', p.premium ? tx('есть', 'yes') : tx('нет', 'no'))), claim ? 'ready' : null);
       }),
     ];
-    grid.append(actCard(tx('Босс гильдии', 'Guild boss'), tx('Атаковать', 'Attack'), 'boss', () => confirmAct(tx('Босс гильдии', 'Guild boss'),
+    solo.append(actCard(tx('Босс гильдии', 'Guild boss'), tx('Атаковать', 'Attack'), 'guild', () => confirmAct(tx('Босс гильдии', 'Guild boss'),
       tx('Начать ежедневный бой с боссом гильдии?', 'Start the daily guild boss fight?'), '/api/guild-boss/start')));
-    grid.append(actCard(tx('Задания', 'Goals'), tx('Открытия по ML и чек-лист', 'ML unlocks & checklist'), 'quests', () => IA.activate('progress')));
+    /* ГРУППА — Рейд Разлома (живого API рида нет; подпись как в игре) */
+    group.append(actCard(tx('Рейд Разлома', 'Rift raid'), tx('Кооперативный Титан ·2 рида в день', 'Co-op Titan ·2 raids per day'), 'raid', () => modal(tx('Рейд Разлома', 'Rift raid'),
+      line(tx('Тип', 'Type'), tx('Кооперативный Титан', 'Co-op Titan')),
+      line(tx('Раз в день', 'Per day'), '2'),
+      el('div', { class: 'note', text: tx('Живой статус рида и вход в бой — в самой игре. Здесь — справка по активности.', 'Live raid status and joining are in the game itself. This is a reference card.') })), 'info wide'));
+    tasks.append(actCard(tx('Задания', 'Goals'), tx('Открытия по ML и чек-лист', 'ML unlocks & checklist'), 'quests', () => IA.activate('progress'), 'info'));
+    tasks.append(actCard(tx('События', 'Events'), tx('Предстоящие события', 'Upcoming events'), 'events', () => modal(tx('События', 'Events'),
+      line(tx('Календарь', 'Calendar'), tx('в игре', 'in game')),
+      el('div', { class: 'note', text: tx('Анонсы событий публикуются в игре и в официальных анонсах Season 3.', 'Event announcements are published in the game and in official Season 3 announcements.') })), 'info'));
     await Promise.all(jobs);
   });
 
@@ -382,25 +413,26 @@
     let d;
     try { d = await L.dashboard(); } catch (e) { return IA.toast(e.message, 4500); }
     const bs = d.bonusStats || {}, a = d.attackDamage || {};
-    const cell = (k, v, wide) => el('div', { class: 'stat' + (wide ? ' wide' : '') }, el('span', { text: k }), el('b', { text: v }));
+    const cell = (ic, k, v, wide) => el('div', { class: 'stat' + (wide ? ' wide' : '') },
+      el('span', { class: 's-ic', text: ic }), el('span', { class: 's-tx' }, el('span', { class: 's-lb', text: k }), el('b', { text: v })));
     const grid = (...c) => el('div', { class: 'stats' }, ...c);
     modal(tx('Характеристики персонажа', 'Character stats'),
-      tag('GS ' + num(d.gear_score)),
+      el('span', { class: 'gtag head-tag', text: 'GS ' + num(d.gear_score) }),
       el('h4', { text: tx('Урон', 'Damage') }),
-      grid(cell(tx('Урон атаки', 'Attack damage'), num(a.min) + '–' + num(a.max), true),
-        cell(tx('Урон питомца', 'Pet damage'), '×' + num(bs.petDamageTrueMultiplier)), cell(tx('Шипы', 'Thorns'), num(d.thornsDamage)),
-        cell(tx('Шанс крита', 'Crit chance'), pct(d.criticalStrikeChance)), cell(tx('Крит. урон', 'Crit damage'), pct(d.criticalDamage)),
-        cell(tx('Шанс доп. удара', 'Double hit'), pct(d.doubleHitChanceExact ?? d.doubleHitChance)), cell(tx('Шанс двойного урона', 'Double damage'), pct(d.doubleDamageChanceExact ?? d.doubleDamageChance)),
-        cell(tx('Урон по области', 'Area damage'), pct(d.areaDamage)), cell(tx('Фокусный урон', 'Focus damage'), pct(d.focusDamage))),
+      grid(cell('⚔', tx('Урон атаки', 'Attack damage'), num(a.min) + '–' + num(a.max), true),
+        cell('🐾', tx('Урон питомца', 'Pet damage'), '×' + num(bs.petDamageTrueMultiplier)), cell('🌵', tx('Шипы', 'Thorns'), num(d.thornsDamage)),
+        cell('🎯', tx('Шанс крита', 'Crit chance'), pct(d.criticalStrikeChance)), cell('💥', tx('Крит. урон', 'Crit damage'), pct(d.criticalDamage)),
+        cell('✨', tx('Шанс доп. удара', 'Double hit'), pct(d.doubleHitChanceExact ?? d.doubleHitChance)), cell('⚡', tx('Шанс двойного урона', 'Double damage'), pct(d.doubleDamageChanceExact ?? d.doubleDamageChance)),
+        cell('🌀', tx('Урон по области', 'Area damage'), pct(d.areaDamage)), cell('🔍', tx('Фокусный урон', 'Focus damage'), pct(d.focusDamage))),
       el('h4', { text: tx('Защита', 'Defense') }),
-      grid(cell(tx('Макс. здоровье', 'Max health'), num(d.maxHealth), true),
-        cell(tx('Защита', 'Defense'), num(d.defense)), cell(tx('Снижение урона', 'Damage reduction'), pct(d.damageReduction)),
-        cell(tx('Уклонение', 'Dodge'), pct(bs.primaryStats?.dexterity?.dodge_chance)), cell(tx('Шанс блока', 'Block'), pct(d.blockChance)),
-        cell(tx('Здоровье за удар', 'Life on hit'), num(bs.lifeOnHit)), cell(tx('Здоровье за убийство', 'Life on kill'), num(bs.lifeOnKill))),
+      grid(cell('❤️', tx('Макс. здоровье', 'Max health'), num(d.maxHealth), true),
+        cell('🛡', tx('Защита', 'Defense'), num(d.defense)), cell('🧱', tx('Снижение урона', 'Damage reduction'), pct(d.damageReduction)),
+        cell('💨', tx('Уклонение', 'Dodge'), pct(bs.primaryStats?.dexterity?.dodge_chance)), cell('🔰', tx('Шанс блока', 'Block'), pct(d.blockChance)),
+        cell('💚', tx('Здоровье за удар', 'Life on hit'), num(bs.lifeOnHit)), cell('☠️', tx('Здоровье за убийство', 'Life on kill'), num(bs.lifeOnKill))),
       el('h4', { text: tx('Добыча', 'Loot') }),
-      grid(cell(tx('Опыт', 'XP'), '+' + pct(bs.expGainPercent)), cell(tx('Золото', 'Gold'), '+' + pct(bs.goldGainPercent)),
-        cell(tx('Предметы', 'Items'), '+' + pct(bs.totalItemDropChance)), cell(tx('Материалы', 'Materials'), '+' + pct(bs.totalMaterialDropChance)),
-        cell(tx('Руны', 'Runes'), '+' + pct(bs.totalRuneDropChance)), cell(tx('Рубины', 'Rubies'), '+' + pct(bs.totalRubyDropChance))));
+      grid(cell('📈', tx('Опыт', 'XP'), '+' + pct(bs.expGainPercent)), cell('💰', tx('Золото', 'Gold'), '+' + pct(bs.goldGainPercent)),
+        cell('📦', tx('Предметы', 'Items'), '+' + pct(bs.totalItemDropChance)), cell('🪨', tx('Материалы', 'Materials'), '+' + pct(bs.totalMaterialDropChance)),
+        cell('🔮', tx('Руны', 'Runes'), '+' + pct(bs.totalRuneDropChance)), cell('💎', tx('Рубины', 'Rubies'), '+' + pct(bs.totalRubyDropChance))));
   }
 
   IA.showStats = statsModal;
