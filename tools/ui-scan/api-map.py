@@ -46,11 +46,3 @@ for p in ("terms", "terms-of-service", "conduct", "rules", "code-of-conduct"):
     print("--", p, st, len(text))
     for m in list(re.finditer(r"third[- ]party|\bbots?\b|automat|unofficial|macro|scripts?\b|сторонн", text, re.I))[:12]:
         print("   ..", text[max(0, m.start() - 200):m.end() + 200])
-def show(tag, rx, before, after, limit):
-    hits = list(re.finditer(rx, flat))
-    print("== %s == %d" % (tag, len(hits)))
-    for m in hits[:limit]:
-        print("..", flat[max(0, m.start() - before):m.end() + after])
-for row in [("d5f", r"[ ,]d5f\(a,b,c,d\)\{", 0, 450, 2), ("iww", r"[ ,]iww\(a\)\{", 0, 600, 1), ("iwx", r"A\.iwx\(", 500, 300, 6),
-        ("iCQ", r"[ ,]iCQ\(a\)\{", 0, 600, 1), ("item", r"A\.(cGX|cGY|cH0)\.prototype=", 0, 350, 3), ("bd", r'"onTop"|"addedTotal"', 300, 300, 4)]:
-    show("Z" + row[0], *row[1:])
