@@ -123,8 +123,9 @@
   /* ------------------------------ Бой ------------------------------ */
   const ELEMENTS = { fire: 'Огонь', water: 'Вода', air: 'Воздух', earth: 'Земля', poison: 'Яд', nature: 'Природа', physical: 'Физический', arcane: 'Тайна' };
   const elem = (w) => (ru() && ELEMENTS[w]) || cap(w);
-  const BOOSTS = { damage: ['Урон', '⚔'], defense: ['Защита', '🛡'], survival: ['Выживание', '✚'], loot: ['Добыча', '◆'] };
 
+  IA.ui.elem = elem;
+  IA.ui.monsterPicker = monsterPicker;
   async function monsterPicker(dash) {
     let dg, cfg;
     try { [dg, cfg] = await Promise.all([L.get('/api/dungeon'), L.get('/api/config/game', 3600000).catch(() => ({}))]); }
@@ -150,85 +151,6 @@
         '/api/combat/tick/select-monsters', { monster_ids: [...picked] }, reopen('battle'));
     }));
   }
-
-  // Бой идёт так же, как в официальном клиенте: приложение запрашивает
-  // /api/combat/tick и показывает пришедшие удары.
-  IA.registerView('battle', async (root) => {
-    if (!L.hasToken()) return needAccount(root);
-    const biome = el('span', { class: 'biome-chip' });
-    const toggle = el('button', { class: 'btn primary' });
-    const head = el('div', { class: 'mon-head' });
-    const monHp = el('div', {}), hpBar = el('div', {}), monArt = el('div', { class: 'mon-art' }), hits = el('div', { class: 'hits' });
-    const stats = el('div', {}), note = el('div', { class: 'small muted' });
-    let dash = null, timer = 0, shownImg = '', on = IA.lsGet('ia3:fight') === '1';
-
-    const monster = (name, rarity, image, weakness, hp, max) => {
-      head.replaceChildren(...[rarity ? tag(rarity, 'blue') : null, el('b', { text: name }), el('span', { class: 'spacer' }),
-        [].concat(weakness || []).length ? tag(tx('Уязвим: ', 'Weak: ') + [].concat(weakness).map(elem).join(', '), 'red') : null].filter(Boolean));
-      monHp.replaceChildren(bar(hp, max, 'hp', num(hp) + '/' + num(max)));
-      if (image !== shownImg) { shownImg = image; monArt.replaceChildren(art(image, name)); }
-    };
-    const player = (hp, max) => hpBar.replaceChildren(bar(hp, max, 'hp', '♥ ' + num(hp) + '/' + num(max)));
-    const session = (s) => {
-      if (!s) return;
-      stats.replaceChildren(card(el('h4', { text: tx('Сессия боя', 'Session') }),
-        line(tx('Убито монстров', 'Kills'), num(s.total_monsters_killed)), line(tx('Опыт', 'XP'), num(s.total_exp_earned)),
-        line(tx('Золото', 'Gold'), num(s.total_gold_earned)), line(tx('Рубины', 'Rubies'), num(s.total_rubies)),
-        line(tx('Яйца', 'Eggs'), num(s.total_eggs)), line(tx('Предметы', 'Items'), num(s.total_items_dropped)),
-        line(tx('Уровней монстров', 'Monster levels'), num(s.total_monster_levels_gained))));
-    };
-    const label = () => {
-      toggle.textContent = on ? '■ ' + tx('Остановить', 'Stop') : '▶ ' + tx('Вести бой здесь', 'Fight here');
-      note.textContent = on ? tx('Бой идёт, пока открыт этот экран.', 'Fighting while this screen is open.')
-        : tx('Нажмите, чтобы приложение вело бой и показывало удары. Не держите одновременно открытой игру.', 'Press to run combat from this app. Do not keep the game open at the same time.');
-    };
-    const tick = async () => {
-      clearTimeout(timer);
-      if (!on || !root.isConnected) return;
-      if (document.hidden) { timer = setTimeout(tick, 3000); return; }
-      let wait = 4000;
-      try {
-        const r = await L.get('/api/combat/tick?packs=1', 0);
-        const m = r.current_monster;
-        if (m && m.monster) monster(m.monster.name, m.rarity, m.monster.image, m.monster.weakness, m.current_health, m.max_health);
-        player(r.character_hp, r.max_health);
-        session(r.session_stats);
-        for (const a of (r.attacks || []).slice(-5)) {
-          hits.prepend(el('div', { class: a.is_crit ? 'crit' : null,
-            text: num(a.damage_dealt ?? a.character_damage) + (a.is_crit ? ' ' + tx('КРИТ', 'CRIT') : '') + (a.pet_damage ? ' · 🐾 ' + num(a.pet_damage) : '') + (a.monster_killed ? ' · ☠' : '') }));
-        }
-        while (hits.children.length > 6) hits.lastChild.remove();
-        const next = r.timing && +r.timing.ms_until_next_attack;
-        if (next > 0) wait = Math.min(8000, Math.max(2000, next + 300));
-        note.textContent = tx('Бой идёт, пока открыт этот экран.', 'Fighting while this screen is open.');
-      } catch (e) {
-        note.textContent = e.message;
-        wait = /429/.test(e.message) ? 30000 : 10000;
-      }
-      clearTimeout(timer);
-      if (on && root.isConnected) timer = setTimeout(tick, wait);
-    };
-    toggle.onclick = () => { on = !on; IA.lsSet('ia3:fight', on ? '1' : '0'); label(); tick(); };
-
-    const pause = el('button', { class: 'btn', onclick: () => dash && confirmAct(tx('Прогресс уровней', 'Level progress'),
-      dash.autoProgressEnabled ? tx('Приостановить рост уровня монстров?', 'Pause monster level progress?') : tx('Возобновить рост уровня монстров?', 'Resume monster level progress?'),
-      '/api/progression/toggle-pause', null, reopen('battle')) });
-    root.append(el('div', { class: 'row' }, biome, el('span', { class: 'spacer' }), toggle),
-      el('div', { class: 'arena' }, head, monHp, monArt, hits, hpBar), note,
-      el('div', { class: 'row' }, el('button', { class: 'btn', onclick: () => dash && monsterPicker(dash) }, tx('Выбрать монстров', 'Monsters')), pause),
-      stats);
-    label();
-    try {
-      dash = await L.dashboard(0);
-      biome.textContent = (dash.currentBiome && dash.currentBiome.name) || '';
-      pause.textContent = dash.autoProgressEnabled ? '⏸ ' + tx('Пауза ML', 'Pause ML') : '▶ ' + tx('Рост ML', 'Resume ML');
-      const m = dash.currentMonsterInstance && dash.currentMonsterInstance.monster;
-      if (m) monster(m.name, m.rarity, m.image, m.weakness, m.current_health, m.max_health);
-      player(dash.currentHealth, dash.maxHealth);
-      L.get('/api/combat/tick/status?packs=1').then((r) => session(r.session_stats)).catch(() => {});
-    } catch (e) { note.textContent = e.message; }
-    tick();
-  });
 
   /* ------------------------------ Персонаж ------------------------------ */
   const AFFIX_SLOT = { head: 'Шлем', chest: 'Нагрудник', hands: 'Перчатки', feet: 'Сапоги', belt: 'Пояс', amulet: 'Амулет', ring: 'Кольцо', main_hand: 'Оружие', off_hand: 'Вторая рука', torch: 'Факел' };
