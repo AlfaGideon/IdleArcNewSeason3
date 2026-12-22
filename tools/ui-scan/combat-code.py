@@ -32,7 +32,20 @@ for m in re.finditer(r'new A\.kn\("([\w-]+)",([^,]+),(![01]),(![01]),(\d+),[^,]+
 for pat in [r"\.d\[\w\*6", r"\*6\b.{0,60}\.d\b", r"\.length/6|B\.c\.c6\([\w.]+,6\)|,6\)\)", r"FlipbookMotes\.", r"FlipbookTurn\.", r"\bUDARS|\\u0423\\u0414\\u0410\\u0420|УДАРОВ", r"A\.zh\?\"assets/images/combat/pet-strike"]:
     for m in list(re.finditer(pat, src))[:5]:
         print("=== " + pat + "   " + src[max(0, m.start() - 900):m.start() + 1100])
+import json
 print("##### names")
+defs = {}
+for m in re.finditer(r'\b(g[\w$]+)\(\)\{return"((?:[^"\\]|\\.)*)"\}', src):
+    v = re.sub(r"\\u([0-9a-fA-F]{4})", lambda x: chr(int(x.group(1), 16)), m.group(2))
+    defs.setdefault(m.group(1), []).append(v)
+pairs = {}
+for k, v in defs.items():
+    if re.match(r"g(a[78]|a9|bi|Bi)", k) and len(v) > 1:
+        en = [x for x in v if x.isascii()]
+        ru = [x for x in v if re.search("[А-Яа-я]", x) and not re.search("[ієїўІЄЇЎ]", x)]
+        if en and ru:
+            pairs[en[0]] = ru[0]
+print("PAIRS " + json.dumps(pairs, ensure_ascii=False))
 def esc(t): return "".join("\\u%04x" % ord(c) if ord(c) > 127 else c for c in t)
 for key in [esc("Ядовитая жаба"), esc("Пустынный скорпион"), "Ядовитая жаба", "\"Poison Toad\"", "Desert Scorpion"]:
     for m in list(re.finditer(re.escape(key), src))[:3]:
