@@ -281,6 +281,16 @@ const EX = SECRET ? extractToken(SECRET) : null;
         await page.screenshot({ path: path.join(dir, `${slug}-${c.name || 'wheel'}.png`) }).catch(() => {});
         continue;
       }
+      // {drag:[dx,dy]} — перетаскивание (сдвиг карты)
+      if (c.drag) {
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x + c.drag[0], y + c.drag[1], { steps: 15 });
+        await page.mouse.up();
+        await page.waitForTimeout(1500);
+        await page.screenshot({ path: path.join(dir, `${slug}-${c.name || 'drag'}.png`) }).catch(() => {});
+        continue;
+      }
       await mark(x, y);
       // {hold:ms} — долгое нажатие (режим выбора предметов)
       if (c.hold) {

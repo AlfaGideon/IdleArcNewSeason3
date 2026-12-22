@@ -146,6 +146,7 @@
       add(body,
         el('div', { class: 'small muted center', text: '👆 ' + tx('Удерживай, чтобы выбрать предметы для разбора', 'Hold to select items') }),
         list.length ? el('div', { class: 'st-grid' }, list.slice((page - 1) * 24, page * 24).map(cell)) : card(el('p', { class: 'muted', text: tx('Пусто', 'Empty') })),
+        el('div', { class: 'st-foot' },
         el('div', { class: 'st-bar' },
           btn('st-chip on', autoSalvage, '♻ ' + tx('Авторазбор', 'Auto-salvage')),
           btn('st-chip', () => filterSheet(items, draw), '☰ ' + tx('Фильтр', 'Filter')),
@@ -156,7 +157,7 @@
         chosen.length ? el('div', { class: 'st-picked' },
           btn('btn small', () => { picked.clear(); draw(); }, '✕'),
           btn('it-act red', () => gameOnly(tx('Разбор выбранного', 'Salvage selected'), chosen.map((i) => line(i.name, salvageTotal([i]) || '—'))),
-            '🏷 ' + tx('Разобрать ', 'Salvage ') + chosen.length + ' — ' + salvageTotal(chosen))) : null);
+            '🏷 ' + tx('Разобрать ', 'Salvage ') + chosen.length + ' — ' + salvageTotal(chosen))) : null));
     };
     const autoSalvage = () => {
       const a = cfg.auto_salvage || {};

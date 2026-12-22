@@ -89,16 +89,6 @@
     }
   });
 
-  /* ------------------------------ Навыки: звёздная карта ------------------------------ */
-  liveView('talents', ['/api/skills'], (root, d) => {
-    const bonus = Object.entries(d.skillTreeBonuses || {}).filter(([, v]) => v);
-    add(root, card(el('h3', { text: tx('Звёздная карта', 'Star map') }),
-      line(tx('Свободные очки', 'Free points'), num(d.treePoints)),
-      el('h4', { text: tx('Твой билд', 'Your build') }),
-      bonus.length ? el('div', { class: 'row' }, bonus.map(([k, v]) => pill(stat(k) + ' +' + num(v)))) : el('p', { class: 'muted', text: tx('Бонусов пока нет', 'No bonuses yet') }),
-      el('button', { class: 'btn primary wide', onclick: () => IA.activate('starmap') }, tx('Открыть планировщик карты', 'Open map planner'))));
-  });
-
   /* ------------------------------ Навыки: класс ------------------------------ */
   liveView('classes', ['/api/skills'], (root, d) => {
     const ranks = d.characterClassSkills || {};
