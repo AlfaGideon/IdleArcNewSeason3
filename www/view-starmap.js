@@ -29,16 +29,16 @@
     const SVG_ICONS = {
       attack: '<g transform="rotate(45 8 8)"><rect x="7" y="1" width="2" height="10.5" rx="1"/><rect x="4.2" y="10.8" width="7.6" height="1.8" rx="1"/><rect x="6.6" y="12.6" width="2.8" height="2.6" rx="1"/></g>',
       pet: '<circle cx="4.4" cy="5.6" r="1.75"/><circle cx="8" cy="4.3" r="1.75"/><circle cx="11.6" cy="5.6" r="1.75"/><ellipse cx="8" cy="10.6" rx="4.1" ry="3.3"/>',
-      defense: '<path d="M81.5l5.52v4.4c03.2-2.25.4-5.56.2C4.78.42.55.5 1.5V3.5z"/>',
-      life: '<path d="M813.6l-5.1-5C1.310.10.943.4 8 3.4s6.73.65.15.2z"/>',
-      crit: '<path d="M81l2.23.94.66 1.54 1.66.16-1.241.1.381.6-1.44.86L812l-1.621.2.38-1.6-1.24-1.11.66-1.54z"/>',
+      defense: '<path d="M8 1.5 L13.5 3.5 V8 C13.5 11.2 11.2 13.5 8 14.8 C4.8 13.5 2.5 11.2 2.5 8 V3.5 Z"/>',
+      life: '<path d="M8 13.8 L3 8.8 C1.3 7.1 1.3 4.6 2.9 3.4 C4.4 2.2 6.6 2.6 8 4.4 C9.4 2.6 11.6 2.2 13.1 3.4 C14.7 4.6 14.7 7.1 13 8.8 Z"/>',
+      crit: '<path d="M8 1 L9.8 5.6 L14.8 6 L11 9.2 L12.2 14 L8 11.4 L3.8 14 L5 9.2 L1.2 6 L6.2 5.6 Z"/>',
       double: '<polygon points="9.6,1 4,9 7.6,9 6.4,15 12,6.8 8.4,6.8"/>',
       attr: '<polygon points="8,1.4 14.6,6 8,14.6 1.4,6"/>',
-      gold: '<path fill-rule="evenodd" d="M82a66 0 10.01 12-1a66 0 10-.01-12zM85a33 0 10.01 6-1a33 0 10-.01-6z"/>',
-      exp: '<path d="M84.6C6.43.43.43 4.4 8 4.6v7.8C6.411.44 4 11 8 10.6c1.6.43.611 1.61.4 7.8C812.4 9.611.4 9.64 4.6z"/>',
+      gold: '<path fill-rule="evenodd" d="M8 2 A6 6 0 1 0 8.01 2 Z M8 5 A3 3 0 1 0 8.01 5 Z"/>',
+      exp: '<path d="M8 4.6 C6.4 3.4 4.4 3 1.6 3.4 V11.8 C4.4 11.4 6.4 11.8 8 13 C9.6 11.8 11.6 11.4 14.4 11.8 V3.4 C11.6 3 9.6 3.4 8 4.6 Z"/>',
       drop: '<rect x="2.5" y="6.2" width="11" height="7.3" rx="1.2"/><rect x="1.6" y="4" width="12.8" height="3" rx="1"/><rect x="7" y="4" width="2" height="9.5"/>',
       area: '<circle cx="8" cy="8" r="5.8" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="8" cy="8" r="2.5"/>',
-      default: '<path d="M81.5l1.93.51.31.62.62.1.2.66.42.52-.05.64.3.58-.4.47-.2.61-.6.26-.53.4-.16.63-.63.06-.55.36-.38.52-.66-.13-.52.4-.62-.27-.35-.54-.63-.06-.44-.48-.13-.64-.53-.4-.06-.64-.42-.5.05-.64-.3-.58.4-.47.2-.61.6-.26.53-.4.16-.63.63-.06.55-.36.38-.52.66.13.52-.4z"/>',
+      default: '<circle cx="8" cy="8" r="4.5"/>',
     };
     function nodeType(key) {
       if (/^attack/.test(key)) return 'attack';
@@ -276,7 +276,7 @@
           modeStar, modeBeacon, budgetChip,
           el('span', { class: 'spacer' }),
           autoBtn, autoAllBtn, undoBtn, resetBtn)),
-      el('div', { class: 'grid', style: 'grid-template-columns: minmax(0,2fr) minmax(260px,1fr); margin-top:12px' },
+      el('div', { class: 'grid sm-layout', style: 'margin-top:12px' },
         el('div', {}, board, el('div', { class: 'row', style: 'margin-top:10px' }, linkInput, importBtn, copyBtn)),
         el('div', {}, inspector, totalsBox)));
 

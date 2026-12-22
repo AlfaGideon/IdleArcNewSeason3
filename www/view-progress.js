@@ -68,8 +68,8 @@
     /* ---------- биомы и материалы ---------- */
     const bioCard = el('div', { class: 'card' }, el('h3', {}, IA.lang === 'ru' ? 'Где фармить материалы' : 'Where to farm materials'));
     const byTier = {};
-    for (const m of sy.materials || []) (byTier[m.tier || 1] ||= []).push(m);
-    const biomeCard = (bi) => `${bi.name} (T${bi.tier} · ML${bi.unlock_level})`;
+    for (const m of IA.data.forge.materials || []) (byTier[m.tier || 1] ||= []).push(m);
+    const biomeCard = (bi) => `${bi.name} (ML ${bi.unlock_level})`;
     const tbl = el('table', { class: 'tbl' },
       el('thead', {}, el('tr', {}, el('th', { text: 'Тир' }), el('th', { text: 'Материалы' }), el('th', { text: IA.lang === 'ru' ? 'Биомы' : 'Biomes' }))),
       el('tbody', {}, Object.entries(byTier).sort((a, b) => a[0] - b[0]).map(([tier, list]) => {
@@ -96,7 +96,16 @@
     const sp = sy.season_pass;
     if (sp) {
       const sCard = el('div', { class: 'card' }, el('h3', {}, 'Arc Pass S3'));
-      sCard.append(el('p', { class: 'small muted', text: JSON.stringify(sp).slice(0, 300) }));
+      const ru = IA.lang === 'ru';
+      const rows = [
+        [ru ? 'Уровней' : 'Levels', sp.levels],
+        [ru ? 'Очков за уровень' : 'Points per level', sp.pacing ? `${sp.pacing.early_points_per_level} (1–${sp.pacing.early_levels}), ${sp.pacing.later_points_per_level}` : sp.points_per_level],
+        [ru ? 'Всего очков' : 'Total points', sp.pacing && sp.pacing.total_points],
+        [ru ? 'Очки за уровень монстра' : 'Points per monster level', sp.points && sp.points.monster_level],
+        [ru ? 'Недельное задание' : 'Weekly mission', sp.points && sp.points.weekly],
+        [ru ? 'Премиум (Arcstone)' : 'Premium (Arcstone)', sp.premium_price],
+      ].filter((r) => r[1] != null);
+      sCard.append(el('div', { class: 'kv' }, rows.flatMap(([k, v]) => [el('span', { class: 'k', text: k }), el('span', { text: String(v) })])));
       misc.append(sCard);
     }
 

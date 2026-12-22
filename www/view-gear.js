@@ -44,14 +44,14 @@
       const cands = ge.items.filter((it) => it.type === type && itemUsable(it, cls, ml));
       cands.sort((a, b) => (b.min_monster_level || 0) - (a.min_monster_level || 0) || (b.base_value || 0) - (a.base_value || 0));
       const best = cands[0];
-      if (!best) { slots.push({ slot: slotLabel(track), item: null, tier: null }); continue; }
+      if (!best) { slots.push({ track, slot: slotLabel(track), item: null, tier: null }); continue; }
       const impTier = (best.implicit_by_tier && best.implicit_by_tier[String(Math.min(6, floorTier))]) || null;
       const affixSlots = impTier ? impTier.affix_slots : null;
       const noteParts = [];
       if (best.min_monster_level) noteParts.push('ML ' + best.min_monster_level);
       if (affixSlots != null) noteParts.push(affixSlots + ' ' + (IA.lang === 'ru' ? 'аффикс-слотов' : 'affix slots'));
       if (best.two_handed) noteParts.push('2H');
-      slots.push({ slot: slotLabel(track), item: best.name, note: noteParts.join(' · '), tier: Math.min(6, floorTier) });
+      slots.push({ track, image: best.image, slot: slotLabel(track), item: best.name, note: noteParts.join(' · '), tier: Math.min(6, floorTier) });
     }
     // аффиксы по цели
     const want = GOAL_AFFIX[goal] || GOAL_AFFIX.attack;
@@ -68,6 +68,31 @@
     let tier = 1;
     for (const [k, v] of Object.entries(table)) if (ml >= +k) tier = v;
     return tier;
+  }
+
+  /* ================= сетка снаряжения, как вкладка «Снаряжение» в игре ================= */
+  const EQUIP_ROWS = [
+    [['torch', 's'], ['helmet', 'm'], ['amulet', 's']],
+    [['weapon_1', 'l'], ['chest_armor', 'l'], ['off', 'l']],
+    [['ring_1', 's'], ['belt', 'w'], ['ring_2', 's']],
+    [['gloves', 'm'], ['boots', 'm']],
+  ];
+  function equipGrid(slots) {
+    const by = Object.fromEntries(slots.map((s) => [s.track, s]));
+    const tile = (track, size) => {
+      let s = by[track];
+      if (track === 'off') s = by.weapon_2 || by.shield;
+      // у класса без левой руки (друид) оружие двуручное
+      if (!s) return el('div', { class: 'eq eq-' + size + ' eq-empty' }, el('span', { class: 'eq-name', text: IA.lang === 'ru' ? 'Двуручное' : 'Two-handed' }));
+      const art = el('div', { class: 'eq-art' });
+      if (s.image) art.append(el('img', { src: 'https://idlearc.com/' + s.image, alt: '', loading: 'lazy', onerror: function () { this.remove(); } }));
+      return el('div', { class: 'eq eq-' + size + (s.item ? ' t' + s.tier : ' eq-empty'), title: [s.slot, s.item, s.note].filter(Boolean).join(' · ') },
+        s.tier ? el('span', { class: 'eq-tier', text: 'T' + s.tier }) : null,
+        art,
+        el('span', { class: 'eq-slot', text: s.slot }),
+        el('span', { class: 'eq-name', text: s.item || '—' }));
+    };
+    return el('div', { class: 'equip' }, EQUIP_ROWS.map((row) => el('div', { class: 'eq-row' }, row.map(([k, size]) => tile(k, size)))));
   }
 
   /* ================= view ================= */
@@ -116,16 +141,7 @@
       const pr = IA.profile();
       const adv = gearAdvice(pr.cls, pr.ml || 1, pr.goal || 'attack');
       const card = el('div', { class: 'card' }, el('h3', {}, t('ge.for_slot') + ' — ' + IA.clsName(pr.cls) + ' · ML ' + (pr.ml || 1)));
-      const tbl = el('table', { class: 'tbl' },
-        el('thead', {}, el('tr', {},
-          el('th', { text: t('ge.for_slot') }), el('th', { text: IA.lang === 'ru' ? 'Надеть' : 'Wear' }),
-          el('th', { text: IA.lang === 'ru' ? 'Детали' : 'Details' }), el('th', { class: 'num', text: t('common.tier') }))),
-        el('tbody', {}, adv.slots.map((s) => el('tr', {},
-          el('td', {}, el('b', { text: s.slot })),
-          el('td', { text: s.item || '—' }),
-          el('td', { class: 'muted small', text: s.note || '' }),
-          el('td', { class: 'num' }, s.tier ? 'T' + s.tier : '')))));
-      card.append(tbl);
+      card.append(equipGrid(adv.slots));
 
       /* все предметы, доступные классу — справочник */
       card.append(el('h4', { text: IA.lang === 'ru' ? 'Все доступные предметы класса' : 'All class-available items' }));
