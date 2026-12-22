@@ -21,6 +21,9 @@ def req(url, method="GET", headers=None):
         return getattr(e, "code", type(e).__name__), getattr(e, "headers", {}) or {}, ""
 
 
+print("== links ==")
+for u in sorted(set(re.findall(r'"(https?://[^"]{0,80}(?:terms|conduct|privacy|rules)[^"]{0,40}|/(?:terms|conduct|code-of-conduct|community-rules)[^"]{0,40})"', flat))):
+    print(u)
 print("== cors ==")
 for origin in ("null", "https://alfagideon.github.io"):
     st, h, _ = req("https://idlearc.com/api/dashboard", "OPTIONS", {"Origin": origin,
