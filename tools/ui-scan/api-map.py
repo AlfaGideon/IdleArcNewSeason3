@@ -46,9 +46,3 @@ for p in ("terms", "terms-of-service", "conduct", "rules", "code-of-conduct"):
     print("--", p, st, len(text))
     for m in list(re.finditer(r"third[- ]party|\bbots?\b|automat|unofficial|macro|scripts?\b|сторонн", text, re.I))[:12]:
         print("   ..", text[max(0, m.start() - 200):m.end() + 200])
-print("== harmony ==")
-for m in list(re.finditer(r"[Hh]armony|[Гг]армон|\\u0413\\u0430\\u0440\\u043c\\u043e\\u043d|\\u0433\\u0430\\u0440\\u043c\\u043e\\u043d", flat))[:60]:
-    print("..", flat[max(0, m.start() - 260):m.end() + 340])
-print("== harmonycall ==")
-for m in list(re.finditer(r"A\.iP2\(|\.Fy\(|gbBy\(\)", flat))[:12]:
-    print("..", flat[max(0, m.start() - 1400):m.end() + 400])
