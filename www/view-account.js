@@ -108,7 +108,7 @@
       accCard.append(el('div', { class: 'row' },
         el('span', { class: 'chip good', text: '✓ ' + (acc.email || 'token') }),
         el('button', { class: 'btn small', onclick: onSync }, '⟳ ' + t('ac.sync')),
-        el('button', { class: 'btn small', onclick: () => { try { localStorage.removeItem(AKEY); localStorage.removeItem('ia3:hero'); localStorage.removeItem('ia3:active-char'); } catch {} IA.updateHero(); clear(root); render(root); } }, t('ac.logout'))));
+        el('button', { class: 'btn small', onclick: () => { try { localStorage.removeItem(AKEY); localStorage.removeItem('ia3:hero'); localStorage.removeItem('ia3:active-char'); localStorage.removeItem('ia3:roster:v1'); } catch {} IA.updateHero(); if (IA.updateSeasonBtn) IA.updateSeasonBtn(); clear(root); render(root); } }, t('ac.logout'))));
       accCard.append(dashBox);
       await onSync(true);
     }
@@ -131,6 +131,7 @@
         ]);
         applyActiveProfile(dash, realm);
         IA.live.ingest(dash);
+        saveRoster(dash, realm);
         drawDash(dash, { inv, gems, dungeon, guild, constell, realm });
         if (!silent) toast(IA.lang === 'ru' ? 'Данные обновлены' : 'Data synced');
       } catch (e) {
@@ -141,119 +142,16 @@
             : 'If the browser blocks the request (CORS) — open the APK: WebView does not restrict the official API.')));
       }
     }
-    async function apiGet(path, token) {
-      const r = await fetch('https://idlearc.com' + path, { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' } });
-      if (r.status === 401) throw new Error('401 — токен истёк');
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    }
-    /* ---------- персонажи (сезонный + постоянный) ---------- */
-    function activeCharId(dash, realm) {
-      return first(dash && (dash.character_id ?? dash.characterId ?? dash.active_character_id),
-        realm && (realm.active_character_id ?? realm.character_id ?? realm.active_character?.id ?? realm.active?.id));
-    }
-    function normChar(x, activeId) {
-      if (x == null) return null;
-      if (typeof x === 'number' || typeof x === 'string') {
-        return { id: x, name: null, cls: null, clsName: null, level: null, active: activeId != null && String(x) === String(activeId), kind: null };
-      }
-      if (typeof x !== 'object') return null;
-      const inner = (x.character && typeof x.character === 'object') ? x.character : null;
-      const s = inner || x;
-      const id = first(s.character_id, s.characterId, s.id, x.character_id, x.id);
-      const name = first(s.name, s.character_name, s.characterName, s.nick, x.name);
-      const cls = first(s.class_id, s.classId, s.character_class_id, s.characterClassId, s.cls, x.class_id);
-      const clsName = first(s.class_name, s.characterClassName, x.class_name);
-      const level = first(s.level, s.character_level, s.characterLevel, x.level);
-      const ml = first(s.monster_level, s.monsterLevel, x.monster_level);
-      if (id == null && name == null && cls == null) return null;
-      let kind = null;
-      if (s.seasonal === true || s.type === 'seasonal' || s.realm === 'seasonal') kind = 'seasonal';
-      else if (s.permanent === true || s.type === 'permanent' || s.realm === 'permanent') kind = 'permanent';
-      const active = s.active ?? s.is_active ?? s.isActive
-        ?? (activeId != null && id != null && String(id) === String(activeId));
-      return { id, name, cls, clsName, level: level ?? null, monster_level: ml ?? null, active: !!active, kind };
-    }
-    function rosterOf(dash, realm) {
-      const aid = activeCharId(dash, realm);
-      const out = []; const seen = new Set();
-      const push = (x) => {
-        const c = normChar(x, aid);
-        if (!c) return;
-        const key = c.id != null ? 'id:' + c.id : `${c.name}|${c.cls}`;
-        if (seen.has(key)) return;
-        seen.add(key); out.push(c);
-      };
-      for (const src of [dash, realm]) {
-        if (!src || typeof src !== 'object') continue;
-        for (const k of ['roster', 'characters', 'character_list',
-          'seasonal_characters_current', 'seasonal_characters_archived']) {
-          if (Array.isArray(src[k])) src[k].forEach(push);
-        }
-        if (Array.isArray(src.slots)) src.slots.forEach(push);
-      }
-      // Если активный персонаж есть в dashboard, а списка нет — покажем его одного.
-      if (!out.length) {
-        const single = normChar({
-          character_id: dash && (dash.character_id ?? dash.characterId),
-          name: dash && (dash.character_name ?? dash.characterName),
-          class_id: dash && dash.characterClassId, class_name: dash && dash.characterClassName,
-          level: dash && dash.level, active: true,
-        }, aid);
-        if (single && (single.id != null || single.name)) out.push(single);
-      }
-      return out;
-    }
-    function applyActiveProfile(dash, realm) {
-      const aid = activeCharId(dash, realm);
-      if (aid == null) return;
-      IA.lsSet('ia3:active-char', String(aid));
-      const cls = first(dash && (dash.characterClassId ?? dash.class_id));
-      // ML — уровень монстров; уровень персонажа берём, только если ML не пришёл
-      const lvl = first(dash && (dash.monster_level ?? dash.monsterLevel), dash && dash.level);
-      const np = { ...IA.profile() };
-      if (cls) np.cls = cls;
-      if (lvl) np.ml = lvl;
-      setJSON('ia3:profile:' + aid, np);
-    }
     async function onSwitch(charId, btn) {
-      const acc2 = getJSON(AKEY, null);
-      if (!acc2 || !acc2.token) return;
       btn.disabled = true;
       try {
-        const r = await fetch('https://idlearc.com/api/realm/switch', {
-          method: 'POST',
-          headers: { Authorization: 'Bearer ' + acc2.token, 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ character_id: charId }),
-        });
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(switchErr(j, r.status));
-        IA.live.reset();
+        await switchTo(charId);
         toast(t('ac.switched'));
         clear(root); render(root);
       } catch (e) {
         toast(t('ac.switch_fail') + ': ' + e.message, 5500);
         btn.disabled = false;
       }
-    }
-    function switchErr(j, status) {
-      const msg = String((j && (j.message || j.error || j.code)) || '');
-      const ru = IA.lang === 'ru';
-      const map = {
-        'error.swap_cooldown_active': ru ? 'кулдаун переключения — подождите' : 'switch cooldown — wait a bit',
-        'error.swap_already_active': ru ? 'этот персонаж уже активен' : 'this character is already active',
-        'error.swap_character_not_found': ru ? 'персонаж не найден' : 'character not found',
-        'error.no_active_season': ru ? 'нет активного сезона' : 'no active season',
-        'error.seasonal_reset_cooldown': ru ? 'кулдаун сброса сезона' : 'seasonal reset cooldown',
-        'error.character_slots_disabled': ru ? 'слоты персонажей отключены' : 'character slots disabled',
-        'error.no_free_slot': ru ? 'нет свободного слота' : 'no free slot',
-        'error.character_slot_cap_reached': ru ? 'достигнут лимит слотов' : 'slot cap reached',
-        'error.character_slot_no_permanent': ru ? 'нужен постоянный персонаж' : 'permanent character required',
-        'error.parked_character_not_found': ru ? 'припаркованный персонаж не найден' : 'parked character not found',
-        'error.character_missing': ru ? 'персонаж не найден' : 'character missing',
-      };
-      for (const k of Object.keys(map)) if (msg.includes(k)) return map[k];
-      return msg || ('HTTP ' + status);
     }
     function rosterSection(d, realm) {
       const list = rosterOf(d, realm);
@@ -379,6 +277,226 @@
 
     root.append(dataCard, accCard, otaCard, about);
   }
+
+  /* ================= Смена персонажа: кнопка сезона в топбаре ================= */
+  const RKEY = 'ia3:roster:v1';
+  // объявлено до первого onSync: иначе TDZ «Cannot access 'first' before initialization»
+  const first = (...vals) => vals.find((v) => v != null && v !== '');
+  async function apiGet(path, token) {
+    const r = await fetch('https://idlearc.com' + path, { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' } });
+    if (r.status === 401) throw new Error('401 — токен истёк');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }
+    /* ---------- персонажи (сезонный + постоянный) ---------- */
+    function activeCharId(dash, realm) {
+      return first(dash && (dash.character_id ?? dash.characterId ?? dash.active_character_id),
+        realm && (realm.active_character_id ?? realm.character_id ?? realm.active_character?.id ?? realm.active?.id));
+    }
+    function normChar(x, activeId) {
+      if (x == null) return null;
+      if (typeof x === 'number' || typeof x === 'string') {
+        return { id: x, name: null, cls: null, clsName: null, level: null, active: activeId != null && String(x) === String(activeId), kind: null };
+      }
+      if (typeof x !== 'object') return null;
+      const inner = (x.character && typeof x.character === 'object') ? x.character : null;
+      const s = inner || x;
+      const id = first(s.character_id, s.characterId, s.id, x.character_id, x.id);
+      const name = first(s.name, s.character_name, s.characterName, s.nick, x.name);
+      const cls = first(s.class_id, s.classId, s.character_class_id, s.characterClassId, s.cls, x.class_id);
+      const clsName = first(s.class_name, s.characterClassName, x.class_name);
+      const level = first(s.level, s.character_level, s.characterLevel, x.level);
+      const ml = first(s.monster_level, s.monsterLevel, x.monster_level);
+      if (id == null && name == null && cls == null) return null;
+      let kind = null;
+      if (s.seasonal === true || s.type === 'seasonal' || s.realm === 'seasonal') kind = 'seasonal';
+      else if (s.permanent === true || s.type === 'permanent' || s.realm === 'permanent') kind = 'permanent';
+      const active = s.active ?? s.is_active ?? s.isActive
+        ?? (activeId != null && id != null && String(id) === String(activeId));
+      return { id, name, cls, clsName, level: level ?? null, monster_level: ml ?? null, active: !!active, kind };
+    }
+    function rosterOf(dash, realm) {
+      const aid = activeCharId(dash, realm);
+      const out = []; const seen = new Set();
+      /* тип мира: из полей объекта, иначе — по источнику: официальные ключи
+         seasonal_characters_* = сезонные; остальные списки = постоянные,
+         если в ответе вообще есть сезонные слоты. */
+      const hadSeasonal = [dash, realm].some((src) => src && typeof src === 'object'
+        && ['seasonal_characters_current', 'seasonal_characters_archived']
+          .some((k) => Array.isArray(src[k]) && src[k].length));
+      const push = (x, srcKey) => {
+        const c = normChar(x, aid);
+        if (!c) return;
+        if (!c.kind && srcKey && srcKey.startsWith('seasonal_')) c.kind = 'seasonal';
+        else if (!c.kind && hadSeasonal && srcKey && !srcKey.startsWith('seasonal_')) c.kind = 'permanent';
+        const key = c.id != null ? 'id:' + c.id : `${c.name}|${c.cls}`;
+        if (seen.has(key)) return;
+        seen.add(key); out.push(c);
+      };
+      for (const src of [dash, realm]) {
+        if (!src || typeof src !== 'object') continue;
+        for (const k of ['seasonal_characters_current', 'seasonal_characters_archived',
+          'roster', 'characters', 'character_list']) {
+          if (Array.isArray(src[k])) src[k].forEach((x) => push(x, k));
+        }
+        if (Array.isArray(src.slots)) src.slots.forEach((x) => push(x, 'slots'));
+      }
+      // Если активный персонаж есть в dashboard, а списка нет — покажем его одного.
+      if (!out.length) {
+        const single = normChar({
+          character_id: dash && (dash.character_id ?? dash.characterId),
+          name: dash && (dash.character_name ?? dash.characterName),
+          class_id: dash && dash.characterClassId, class_name: dash && dash.characterClassName,
+          level: dash && dash.level, active: true,
+        }, aid);
+        if (single && (single.id != null || single.name)) out.push(single);
+      }
+      return out;
+    }
+    function applyActiveProfile(dash, realm) {
+      const aid = activeCharId(dash, realm);
+      if (aid == null) return;
+      IA.lsSet('ia3:active-char', String(aid));
+      const cls = first(dash && (dash.characterClassId ?? dash.class_id));
+      // ML — уровень монстров; уровень персонажа берём, только если ML не пришёл
+      const lvl = first(dash && (dash.monster_level ?? dash.monsterLevel), dash && dash.level);
+      const np = { ...IA.profile() };
+      if (cls) np.cls = cls;
+      if (lvl) np.ml = lvl;
+      setJSON('ia3:profile:' + aid, np);
+    }
+    function switchErr(j, status) {
+      const msg = String((j && (j.message || j.error || j.code)) || '');
+      const ru = IA.lang === 'ru';
+      const map = {
+        'error.swap_cooldown_active': ru ? 'кулдаун переключения — подождите' : 'switch cooldown — wait a bit',
+        'error.swap_already_active': ru ? 'этот персонаж уже активен' : 'this character is already active',
+        'error.swap_character_not_found': ru ? 'персонаж не найден' : 'character not found',
+        'error.no_active_season': ru ? 'нет активного сезона' : 'no active season',
+        'error.seasonal_reset_cooldown': ru ? 'кулдаун сброса сезона' : 'seasonal reset cooldown',
+        'error.character_slots_disabled': ru ? 'слоты персонажей отключены' : 'character slots disabled',
+        'error.no_free_slot': ru ? 'нет свободного слота' : 'no free slot',
+        'error.character_slot_cap_reached': ru ? 'достигнут лимит слотов' : 'slot cap reached',
+        'error.character_slot_no_permanent': ru ? 'нужен постоянный персонаж' : 'permanent character required',
+        'error.parked_character_not_found': ru ? 'припаркованный персонаж не найден' : 'parked character not found',
+        'error.character_missing': ru ? 'персонаж не найден' : 'character missing',
+      };
+      for (const k of Object.keys(map)) if (msg.includes(k)) return map[k];
+      return msg || ('HTTP ' + status);
+    }
+
+  /* ——— переключение (и кнопка в топбаре, и ростер в «Данных») ——— */
+  async function switchTo(charId) {
+    const acc2 = getJSON(AKEY, null);
+    if (!acc2 || !acc2.token) throw new Error('no-token');
+    const r = await fetch('https://idlearc.com/api/realm/switch', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + acc2.token, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ character_id: charId }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(switchErr(j, r.status));
+    IA.live.reset();
+    const rc = getJSON(RKEY, null);
+    if (rc && Array.isArray(rc.list)) {
+      rc.activeId = String(charId);
+      rc.list = rc.list.map((c) => ({ ...c, active: c.id != null && String(c.id) === String(charId) }));
+      setJSON(RKEY, rc);
+    }
+    updateSeasonBtn();
+  }
+  function saveRoster(dash, realm) {
+    try {
+      const list = rosterOf(dash, realm);
+      const activeId = activeCharId(dash, realm);
+      // не затираем непустой кэш пустым ответом — кнопка не должна пропадать
+      if (!list.length) {
+        const old = getJSON(RKEY, null);
+        if (old && Array.isArray(old.list) && old.list.length) { updateSeasonBtn(); return; }
+      }
+      setJSON(RKEY, { at: Date.now(), list, activeId: activeId != null ? String(activeId) : '' });
+      updateSeasonBtn();
+    } catch (e) { /* кэш ростера не критичен */ }
+  }
+  function activeKind() {
+    const r = getJSON(RKEY, null);
+    if (!r || !Array.isArray(r.list) || !r.list.length) return null;
+    const c = r.list.find((x) => x.id != null && String(x.id) === String(r.activeId));
+    return (c && c.kind) || null;
+  }
+  function updateSeasonBtn() {
+    const btn = document.getElementById('btn-season');
+    if (!btn) return;
+    const acc = getJSON(AKEY, null);
+    const r = getJSON(RKEY, null);
+    if (!acc || !acc.token || !r || !Array.isArray(r.list) || !r.list.length) { btn.hidden = true; return; }
+    const kind = activeKind();
+    const ru = IA.lang === 'ru';
+    btn.hidden = false;
+    btn.textContent = kind === 'seasonal' ? '🔥 ' + (ru ? 'С3' : 'S3')
+      : kind === 'permanent' ? '⚙ ' + (ru ? 'Пост.' : 'Perm.') : '👤';
+    btn.title = ru ? 'Сменить персонажа' : 'Switch character';
+  }
+  /* ——— модалка «Сменить персонажа» (игровой эталон: две карточки) ——— */
+  function drawSeasonModal(r) {
+    const ru = IA.lang === 'ru';
+    const cards = r.list.map((c) => {
+      const kind = c.kind === 'seasonal' || c.kind === 'permanent' ? c.kind : null;
+      const card = el('div', { class: 'switch-card' + (kind ? ' ' + kind : '') + (c.active ? ' active' : '') });
+      const art = el('div', { class: 'sc-art' });
+      if (kind) art.append(el('span', { class: 'sc-badge ' + kind,
+        text: kind === 'seasonal' ? '🔥 ' + (ru ? 'Сезонный · S3' : 'Seasonal · S3') : '⚙ ' + (ru ? 'Постоянный' : 'Permanent') }));
+      art.append(el('span', { class: 'sc-ava', text: '🌙' }));
+      card.append(art,
+        el('div', { class: 'sc-name', text: c.clsName || IA.clsName(c.cls || 1) }),
+        el('div', { class: 'sc-lvl-label', text: ru ? 'УРОВЕНЬ' : 'LEVEL' }),
+        el('div', { class: 'sc-lvl', text: c.level != null ? String(c.level) : '—' }),
+        el('div', { class: 'sc-ml', text: (ru ? 'Уровень монстров ' : 'Monster level ') + (c.monster_level != null ? c.monster_level : '—') }),
+        c.id != null ? (c.active
+          ? el('button', { class: 'sc-btn playing', disabled: true, text: '✓ ' + (ru ? 'Играешь' : 'Playing') })
+          : el('button', { class: 'sc-btn play', onclick: (ev) => onPick(c, ev.currentTarget) }, '▶ ' + (ru ? 'Играть' : 'Play')))
+          : null);
+      return card;
+    });
+    IA.ui.modal(ru ? 'Сменить персонажа' : 'Switch character', el('div', { class: 'switch-grid' }, ...cards));
+    async function onPick(c, btn) {
+      btn.disabled = true;
+      try {
+        await switchTo(c.id);
+        toast(ru ? 'Играешь' : 'Now playing');
+        const rc = getJSON(RKEY, null);
+        if (rc) drawSeasonModal(rc);
+      } catch (e) {
+        toast((ru ? 'Не удалось: ' : 'Failed: ') + e.message, 5500);
+        btn.disabled = false;
+      }
+    }
+  }
+  IA.showSeasonSwitch = async function () {
+    const acc = getJSON(AKEY, null);
+    if (!acc || !acc.token) {
+      toast(IA.lang === 'ru' ? 'Подключите аккаунт в «Данных»' : 'Link your account in Data');
+      return IA.activate('account');
+    }
+    let r = getJSON(RKEY, null);
+    if (!r || !Array.isArray(r.list) || !r.list.length) {
+      try {
+        const dash = await apiGet('/api/dashboard', acc.token);
+        const realm = await apiGet('/api/realm/status', acc.token).catch(() => null);
+        saveRoster(dash, realm);
+        r = getJSON(RKEY, null);
+      } catch (e) {
+        toast((IA.lang === 'ru' ? 'Не удалось: ' : 'Failed: ') + e.message, 4500);
+        return;
+      }
+    }
+    if (!r || !Array.isArray(r.list) || !r.list.length) {
+      toast(IA.lang === 'ru' ? 'Персонажи не найдены' : 'No characters found', 4000);
+      return;
+    }
+    drawSeasonModal(r);
+  };
+  IA.updateSeasonBtn = updateSeasonBtn;
 
   IA.registerView('account', render);
 })();

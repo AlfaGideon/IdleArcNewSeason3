@@ -405,7 +405,7 @@ window.IA = (function () {
       b.querySelector('.lbl').textContent = t('nav.' + b.dataset.section);
     });
         document.getElementById('btn-stats').textContent = t('nav.stats');
-    document.getElementById('lang-toggle').textContent = IA.lang.toUpperCase();
+    if (IA.updateSeasonBtn) IA.updateSeasonBtn();
     document.getElementById('foot-text').textContent = t('foot');
     if (IA.data && IA.data.meta) updateHero();
   }
@@ -431,7 +431,7 @@ window.IA = (function () {
   async function start() {
     IA.lang = lsGet('ia3:lang') || 'ru';
     applyLang();
-    document.getElementById('lang-toggle').addEventListener('click', () => setLang(IA.lang === 'ru' ? 'en' : 'ru'));
+    document.getElementById('btn-season').addEventListener('click', () => IA.showSeasonSwitch && IA.showSeasonSwitch());
     document.getElementById('btn-settings').addEventListener('click', () => activate('account'));
     document.getElementById('btn-stats').addEventListener('click', () => IA.showStats());
     for (const id of ['subtabs', 'subtabs2']) document.getElementById(id).addEventListener('click', (e) => {
