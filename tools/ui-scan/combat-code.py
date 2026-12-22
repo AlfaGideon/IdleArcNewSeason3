@@ -15,6 +15,10 @@ for key in ["images/combat/", "ms_until_next_attack", "ms_between_attacks", "att
         shown += 1
         if shown >= 6:
             break
+print("##### defs")
+for pat in [r"B\.a9[ABC]\s?=", r"B\.aZ[5-9a-j]\s?=", r"B\.iF\s?=", r"A\.kn\.prototype", r"A\.kn=function", r"function kn\(", r"\ba9A[=:]", r"A\.aqh\b", r"pet-strike-", r"\.fQN\b", r"A\.b_W", r"A\.av7"]:
+    for m in list(re.finditer(pat, src))[:4]:
+        print("=== " + pat + "   " + src[max(0, m.start() - 200):m.start() + 700])
 for url in ["https://idlearc.com/app/assets/AssetManifest.bin.json", "https://idlearc.com/app/assets/AssetManifest.json"]:
     try:
         raw = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=30).read()

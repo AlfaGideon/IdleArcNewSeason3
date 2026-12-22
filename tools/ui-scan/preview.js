@@ -16,5 +16,12 @@ const names = ['attack-druid-base', 'attack-druid-divine', 'attack-archer-base',
   const sizes = await p.$$eval('figure', (f) => f.map((x) => { const i = x.querySelector('img'); x.querySelector('b').textContent = i.naturalWidth + 'x' + i.naturalHeight; return x.querySelector('figcaption').textContent; }));
   console.log(sizes.join('\n'));
   await p.screenshot({ path: out + '/art.png', fullPage: true });
+  for (const n of ['attack-druid-base', 'attack-druid-divine', 'attack-archer-base', 'attack-mage-base', 'pet-strike-fire']) {
+    await p.setContent(`<body style="margin:0;background:#223"><img style="display:block" src="${BASE}combat/${n}.webp">`);
+    await p.waitForTimeout(2500);
+    const s = await p.$eval('img', (i) => [i.naturalWidth, i.naturalHeight]);
+    await p.setViewportSize({ width: s[0], height: s[1] });
+    await p.screenshot({ path: out + '/' + n + '.png' });
+  }
   await b.close();
 })();
