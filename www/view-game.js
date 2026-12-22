@@ -87,35 +87,146 @@
     addEventListener('hashchange', close);
   }
 
+  /* ------------------------------ действия ------------------------------ */
+  // window.confirm в WebView не работает, поэтому своё окно подтверждения
+  function confirmAct(title, note, path, body, after) {
+    const go = el('button', { class: 'btn primary', onclick: async () => {
+      go.disabled = true;
+      try {
+        const res = await L.post(path, body);
+        showResult(title, res);
+        if (after) after();
+      } catch (e) {
+        modal(title, el('div', { class: 'note bad', text: e.message }));
+      }
+    } }, tx('Подтвердить', 'Confirm'));
+    modal(title, el('p', { text: note }), el('p', { class: 'small muted', text: tx('Действие выполнится на вашем аккаунте.', 'This runs on your real account.') }), go);
+  }
+  // показываем то, что вернул сервер: простые поля ответа и наград
+  function showResult(title, res) {
+    const rows = [];
+    const walk = (o, depth) => Object.entries(o || {}).forEach(([k, v]) => {
+      if (rows.length > 24 || k === 'success' || /Str$|_at$|_ms$|id$/i.test(k)) return;
+      if (v && typeof v === 'object') { if (depth < 1 && !Array.isArray(v)) walk(v, depth + 1); return; }
+      if (v === null || v === '') return;
+      rows.push(line(cap(k), typeof v === 'number' ? num(v) : typeof v === 'boolean' ? (v ? tx('да', 'yes') : tx('нет', 'no')) : String(v).slice(0, 120)));
+    });
+    walk(res, 0);
+    modal(title, el('div', { class: 'note', text: tx('Готово', 'Done') }), rows);
+    IA.live.dashboard(0).catch(() => {});
+  }
+  const reopen = (name) => () => IA.activate(name);
+  const actBtn = (label, onclick, disabled) => el('button', { class: 'btn primary', disabled: !!disabled, onclick }, label);
+
   /* ------------------------------ Бой ------------------------------ */
   const ELEMENTS = { fire: 'Огонь', water: 'Вода', air: 'Воздух', earth: 'Земля', poison: 'Яд', nature: 'Природа', physical: 'Физический', arcane: 'Тайна' };
   const elem = (w) => (ru() && ELEMENTS[w]) || cap(w);
   const BOOSTS = { damage: ['Урон', '⚔'], defense: ['Защита', '🛡'], survival: ['Выживание', '✚'], loot: ['Добыча', '◆'] };
 
-  liveView('battle', ['/api/dashboard'], (root, d) => {
-    const m = d.currentMonsterInstance && d.currentMonsterInstance.monster;
-    const kp = d.monsterLevelProgress || {};
-    if (d.currentBiome) root.append(el('div', { class: 'biome-chip', text: d.currentBiome.name }));
-    if (m) {
-      const weak = [].concat(m.weakness || []);
-      root.append(el('div', { class: 'arena' },
-        el('div', { class: 'mon-head' }, m.rarity ? tag(m.rarity, 'blue') : null, el('b', { text: m.name }), el('span', { class: 'spacer' }),
-          weak.length ? tag(tx('Уязвим: ', 'Weak: ') + weak.map(elem).join(', '), 'red') : null),
-        bar(m.current_health, m.max_health, 'hp', num(m.current_health) + '/' + num(m.max_health)),
-        el('div', { class: 'mon-art' }, art(m.image, m.name)),
-        bar(d.currentHealth, d.maxHealth, 'hp', '♥ ' + num(d.currentHealth) + '/' + num(d.maxHealth))));
-    }
-    const boosts = (d.activeTimeBoosts || []).map((b) => {
-      const left = (new Date(b.active_until) - Date.now()) / 1000;
-      if (!(left > 0)) return null;
-      const [name, ic] = BOOSTS[b.slug] || [cap(b.slug), '★'];
-      return tag(ic + ' ' + (ru() ? name : cap(b.slug)) + ' · ' + dur(left), 'violet');
-    }).filter(Boolean);
-    if (boosts.length) root.append(card(el('h4', { text: tx('Активные усиления', 'Active boosts') }), el('div', { class: 'row' }, boosts)));
-    root.append(card(el('h4', { text: tx('Уровень монстров', 'Monster level') }),
-      line('ML', String(d.monsterLevel)),
-      bar(+kp.kills, +kp.kills_required, 'xp', num(kp.kills) + '/' + num(kp.kills_required))));
-  }, 15000);
+  async function monsterPicker(dash) {
+    let dg, cfg;
+    try { [dg, cfg] = await Promise.all([L.get('/api/dungeon'), L.get('/api/config/game', 3600000).catch(() => ({}))]); }
+    catch (e) { return IA.toast(e.message, 4500); }
+    const names = new Map([].concat(Object.values(cfg.biomes || {})).map((b) => [b && b.id, b && b.name]));
+    const open = dash.unlockedBiomeIds || [];
+    const all = Object.values(dg.availableMonsters || {}).filter((m) => !open.length || open.includes(m.biome_id));
+    let biome = dash.currentBiomeId || (all[0] && all[0].biome_id);
+    const picked = new Set((dash.selectedMonsters || []).map((m) => m.id));
+    const list = el('div', {}), tabs = el('div', { class: 'row' });
+    const draw = () => {
+      tabs.replaceChildren(...[...new Set(all.map((m) => m.biome_id))].map((id) =>
+        el('button', { class: 'btn small' + (id === biome ? ' primary' : ''), onclick: () => { biome = id; picked.clear(); draw(); } },
+          names.get(id) || (id === dash.currentBiomeId && dash.currentBiome.name) || tx('Биом ', 'Biome ') + id)));
+      list.replaceChildren(...all.filter((m) => m.biome_id === biome).map((m) =>
+        el('button', { class: 'mon-pick' + (picked.has(m.id) ? ' on' : ''), onclick: () => { picked.has(m.id) ? picked.delete(m.id) : picked.add(m.id); draw(); } },
+          el('span', { class: 'mon-ic' }, art(m.image, m.name)), el('b', { text: m.name }), el('span', { class: 'spacer' }), el('span', { text: picked.has(m.id) ? '✓' : '' }))));
+    };
+    draw();
+    modal(tx('Выбор монстров', 'Select monsters'), tabs, list, actBtn(tx('Сражаться с выбранными', 'Fight selected'), () => {
+      if (!picked.size) return IA.toast(tx('Отметьте хотя бы одного', 'Pick at least one'));
+      confirmAct(tx('Выбор монстров', 'Select monsters'), tx('Сменить цели боя на выбранные?', 'Change combat targets?'),
+        '/api/combat/tick/select-monsters', { monster_ids: [...picked] }, reopen('battle'));
+    }));
+  }
+
+  // Бой идёт так же, как в официальном клиенте: приложение запрашивает
+  // /api/combat/tick и показывает пришедшие удары.
+  IA.registerView('battle', async (root) => {
+    if (!L.hasToken()) return needAccount(root);
+    const biome = el('span', { class: 'biome-chip' });
+    const toggle = el('button', { class: 'btn primary' });
+    const head = el('div', { class: 'mon-head' });
+    const monHp = el('div', {}), hpBar = el('div', {}), monArt = el('div', { class: 'mon-art' }), hits = el('div', { class: 'hits' });
+    const stats = el('div', {}), note = el('div', { class: 'small muted' });
+    let dash = null, timer = 0, shownImg = '', on = IA.lsGet('ia3:fight') === '1';
+
+    const monster = (name, rarity, image, weakness, hp, max) => {
+      head.replaceChildren(...[rarity ? tag(rarity, 'blue') : null, el('b', { text: name }), el('span', { class: 'spacer' }),
+        [].concat(weakness || []).length ? tag(tx('Уязвим: ', 'Weak: ') + [].concat(weakness).map(elem).join(', '), 'red') : null].filter(Boolean));
+      monHp.replaceChildren(bar(hp, max, 'hp', num(hp) + '/' + num(max)));
+      if (image !== shownImg) { shownImg = image; monArt.replaceChildren(art(image, name)); }
+    };
+    const player = (hp, max) => hpBar.replaceChildren(bar(hp, max, 'hp', '♥ ' + num(hp) + '/' + num(max)));
+    const session = (s) => {
+      if (!s) return;
+      stats.replaceChildren(card(el('h4', { text: tx('Сессия боя', 'Session') }),
+        line(tx('Убито монстров', 'Kills'), num(s.total_monsters_killed)), line(tx('Опыт', 'XP'), num(s.total_exp_earned)),
+        line(tx('Золото', 'Gold'), num(s.total_gold_earned)), line(tx('Рубины', 'Rubies'), num(s.total_rubies)),
+        line(tx('Яйца', 'Eggs'), num(s.total_eggs)), line(tx('Предметы', 'Items'), num(s.total_items_dropped)),
+        line(tx('Уровней монстров', 'Monster levels'), num(s.total_monster_levels_gained))));
+    };
+    const label = () => {
+      toggle.textContent = on ? '■ ' + tx('Остановить', 'Stop') : '▶ ' + tx('Вести бой здесь', 'Fight here');
+      note.textContent = on ? tx('Бой идёт, пока открыт этот экран.', 'Fighting while this screen is open.')
+        : tx('Нажмите, чтобы приложение вело бой и показывало удары. Не держите одновременно открытой игру.', 'Press to run combat from this app. Do not keep the game open at the same time.');
+    };
+    const tick = async () => {
+      clearTimeout(timer);
+      if (!on || !root.isConnected) return;
+      if (document.hidden) { timer = setTimeout(tick, 3000); return; }
+      let wait = 4000;
+      try {
+        const r = await L.get('/api/combat/tick?packs=1', 0);
+        const m = r.current_monster;
+        if (m && m.monster) monster(m.monster.name, m.rarity, m.monster.image, m.monster.weakness, m.current_health, m.max_health);
+        player(r.character_hp, r.max_health);
+        session(r.session_stats);
+        for (const a of (r.attacks || []).slice(-5)) {
+          hits.prepend(el('div', { class: a.is_crit ? 'crit' : null,
+            text: num(a.damage_dealt ?? a.character_damage) + (a.is_crit ? ' ' + tx('КРИТ', 'CRIT') : '') + (a.pet_damage ? ' · 🐾 ' + num(a.pet_damage) : '') + (a.monster_killed ? ' · ☠' : '') }));
+        }
+        while (hits.children.length > 6) hits.lastChild.remove();
+        const next = r.timing && +r.timing.ms_until_next_attack;
+        if (next > 0) wait = Math.min(8000, Math.max(2000, next + 300));
+        note.textContent = tx('Бой идёт, пока открыт этот экран.', 'Fighting while this screen is open.');
+      } catch (e) {
+        note.textContent = e.message;
+        wait = /429/.test(e.message) ? 30000 : 10000;
+      }
+      clearTimeout(timer);
+      if (on && root.isConnected) timer = setTimeout(tick, wait);
+    };
+    toggle.onclick = () => { on = !on; IA.lsSet('ia3:fight', on ? '1' : '0'); label(); tick(); };
+
+    const pause = el('button', { class: 'btn', onclick: () => dash && confirmAct(tx('Прогресс уровней', 'Level progress'),
+      dash.autoProgressEnabled ? tx('Приостановить рост уровня монстров?', 'Pause monster level progress?') : tx('Возобновить рост уровня монстров?', 'Resume monster level progress?'),
+      '/api/progression/toggle-pause', null, reopen('battle')) });
+    root.append(el('div', { class: 'row' }, biome, el('span', { class: 'spacer' }), toggle),
+      el('div', { class: 'arena' }, head, monHp, monArt, hits, hpBar), note,
+      el('div', { class: 'row' }, el('button', { class: 'btn', onclick: () => dash && monsterPicker(dash) }, tx('Выбрать монстров', 'Monsters')), pause),
+      stats);
+    label();
+    try {
+      dash = await L.dashboard(0);
+      biome.textContent = (dash.currentBiome && dash.currentBiome.name) || '';
+      pause.textContent = dash.autoProgressEnabled ? '⏸ ' + tx('Пауза ML', 'Pause ML') : '▶ ' + tx('Рост ML', 'Resume ML');
+      const m = dash.currentMonsterInstance && dash.currentMonsterInstance.monster;
+      if (m) monster(m.name, m.rarity, m.image, m.weakness, m.current_health, m.max_health);
+      player(dash.currentHealth, dash.maxHealth);
+      L.get('/api/combat/tick/status?packs=1').then((r) => session(r.session_stats)).catch(() => {});
+    } catch (e) { note.textContent = e.message; }
+    tick();
+  });
 
   /* ------------------------------ Персонаж ------------------------------ */
   const AFFIX_SLOT = { head: 'Шлем', chest: 'Нагрудник', hands: 'Перчатки', feet: 'Сапоги', belt: 'Пояс', amulet: 'Амулет', ring: 'Кольцо', main_hand: 'Оружие', off_hand: 'Вторая рука', torch: 'Факел' };
@@ -140,6 +251,12 @@
         el('div', { class: 'gline' }, el('b', { text: '+' + num(a.value) + (a.bonus_type === 'percentage' ? '%' : '') + ' ' + a.readable_bonus_name }),
           el('span', { class: 'muted small', text: a.range_min != null ? a.range_min + '–' + a.range_max : '' })),
         a.roll_quality != null ? bar(a.roll_quality, 1, a.roll_quality >= 0.99 ? 'good' : 'xp') : null)),
+      el('div', { class: 'row' },
+        !it.equipped && it.can_equip !== false ? (it.slot === 'ring' ? [1, 2] : [null]).map((n) =>
+          actBtn(tx('Надеть', 'Equip') + (n ? ' ' + tx('в слот ', 'slot ') + n : ''), () => confirmAct(it.name, tx('Надеть этот предмет?', 'Equip this item?'),
+            '/api/equip-item/' + it.id, n ? { sub_slot: String(n) } : null, reopen('equip')))) : null,
+        el('button', { class: 'btn', onclick: () => confirmAct(it.name, it.locked ? tx('Снять защиту предмета?', 'Unlock item?') : tx('Защитить предмет от продажи и разбора?', 'Lock item?'),
+          '/api/toggle-item-lock/' + it.id) }, it.locked ? tx('Разблокировать', 'Unlock') : tx('Заблокировать', 'Lock'))),
       el('button', { class: 'btn', onclick: () => IA.activate('forge') }, tx('Рассчитать прокачку в Кузнице', 'Plan upgrades in Forge')));
   }
   function tile(it, cls, placeholder) {
@@ -210,7 +327,9 @@
       (p.affixes || []).length ? el('h4', { text: tx('Аффиксы', 'Affixes') }) : null,
       (p.affixes || []).map((a) => line(a.display_name + ' · ' + tx('ур. ', 'lv. ') + a.level, '+' + num(a.value) + (a.value_type === 'percent' ? '%' : ''))),
       (g.mutations || []).length ? el('h4', { text: tx('Мутации', 'Mutations') }) : null,
-      (g.mutations || []).map((x) => line(cap(x.card_key), Object.values(x.values || {}).map(num).join(' / '))));
+      (g.mutations || []).map((x) => line(cap(x.card_key), Object.values(x.values || {}).map(num).join(' / '))),
+      p.is_equipped && g.step_cost ? actBtn(tx('Накормить · эссенции: ', 'Feed · essence: ') + g.step_cost, () => confirmAct(p.custom_name || p.name,
+        tx('Потратить эссенцию на кормление?', 'Spend essence to feed this pet?'), '/api/pet-growth/' + p.character_pet_id + '/feed', null, reopen('pets'))) : null);
   }
   liveView('pets', ['/api/dashboard', '/api/pets'], (root, d, pd) => {
     const all = pd.characterPets || d.characterPets || [];
@@ -256,6 +375,14 @@
   });
 
   /* ------------------------------ Активности ------------------------------ */
+  function dungeonRun(r, left) {
+    const kinds = (r.kinds || []).filter((k) => !k.locked);
+    const sel = el('select', {}, kinds.map((k) => el('option', { value: k.key, text: cap(k.key) })));
+    return el('div', {}, el('label', { class: 'field' }, tx('Подземелье', 'Kind'), sel),
+      el('div', { class: 'row' }, [['30min', '30' + tx('м', 'm'), false], ['2hr', '2' + tx('ч', 'h'), r.is2hrDungeonLocked], ['8hr', '8' + tx('ч', 'h'), r.is8hrDungeonLocked]].map(([k, l, locked]) =>
+        actBtn(tx('Пойти на ', 'Run ') + l, () => confirmAct(tx('Подземелье', 'Dungeon'), tx('Отправиться в поход на ', 'Start a run for ') + l + '?',
+          '/api/dungeon/go/' + k, sel.value ? { kind: sel.value } : null, reopen('acts')), locked || left > 0))));
+  }
   function actCard(title, sub, kind, onclick) {
     return el('button', { class: 'act ' + kind, onclick }, el('b', { text: title }), el('span', { text: sub }));
   }
@@ -279,7 +406,9 @@
           el('h4', { text: tx('Награды этажа', 'Floor rewards') }),
           line(tx('Золото', 'Gold'), '+' + num(b.rewards && b.rewards.gold)), line(tx('Рубины', 'Rubies'), '+' + num(b.rewards && b.rewards.rubies)),
           line(tx('Яйца питомцев', 'Pet eggs'), '+' + num(b.rewards && b.rewards.pet_eggs)),
-          r.seconds_until_retry > 0 ? line(tx('Повтор через', 'Retry in'), dur(r.seconds_until_retry)) : null));
+          r.seconds_until_retry > 0 ? line(tx('Повтор через', 'Retry in'), dur(r.seconds_until_retry)) : null,
+          actBtn(tx('Штурмовать этаж', 'Attempt floor'), () => confirmAct(tx('Башня', 'Tower'), tx('Начать бой на этаже ', 'Fight floor ') + b.floor + '?',
+            '/api/tower/attempt', null, reopen('acts')), r.can_attempt === false || r.seconds_until_retry > 0)));
       }),
       add('/api/dungeon', (r) => {
         const left = r.isDungeonOnCooldown ? r.dungeonCooldownExpirationTime - Date.now() / 1000 : 0;
@@ -287,10 +416,11 @@
         return actCard(tx('Подземелье', 'Dungeon'), state, 'dungeon', () => modal(tx('Подземелье', 'Dungeon'),
           line(tx('Состояние', 'State'), state), line(tx('Билеты', 'Tickets'), num(r.dungeon_tickets)),
           line(tx('Автоподземелье', 'Auto dungeon'), r.auto_dungeon_enabled ? tx('вкл', 'on') : tx('выкл', 'off')),
-          line(tx('Сегодня', 'Today'), r.daily_auto_dungeon_count + '/' + r.daily_auto_dungeon_cap),
+          line(tx('Сегодня', 'Today'), (r.daily_auto_dungeon_count ?? '—') + '/' + (r.daily_auto_dungeon_cap ?? '—')),
           el('h4', { text: tx('Золото за поход', 'Gold per run') }),
           [['30min', '30 ' + tx('мин', 'min')], ['2hr', '2 ' + tx('ч', 'h')], ['8hr', '8 ' + tx('ч', 'h')]].map(([k, l]) =>
-            line(l, num(r['dungeonPossibleGoldMin' + k]) + '–' + num(r['dungeonPossibleGoldMax' + k])))));
+            line(l, num(r['dungeonPossibleGoldMin' + k]) + '–' + num(r['dungeonPossibleGoldMax' + k]))),
+          dungeonRun(r, left)));
       }),
       add('/api/boss-fight/status', (r) => {
         const state = r.seconds_until_available > 0 ? '⏳ ' + dur(r.seconds_until_available) : tx('Готово', 'Ready');
@@ -301,7 +431,12 @@
           line(tx('Билеты', 'Tickets'), num(r.boss_tickets)), line(tx('Автобой', 'Auto boss'), r.auto_boss_enabled ? tx('вкл', 'on') : tx('выкл', 'off')),
           line(tx('Сегодня', 'Today'), r.daily_auto_boss_count + '/' + r.daily_auto_boss_cap),
           cur ? el('div', {}, el('h4', { text: cur.name }), bar(r.highest_damage - cur.min_damage, cur.max_damage - cur.min_damage, 'gold'),
-            line(tx('Следующий порог', 'Next bracket'), num(cur.max_damage))) : null));
+            line(tx('Следующий порог', 'Next bracket'), num(cur.max_damage))) : null,
+          el('div', { class: 'row' },
+            actBtn(tx('Начать бой', 'Fight'), () => confirmAct(tx('Бой с боссом', 'Boss fight'), tx('Начать бой с боссом?', 'Start boss fight?'),
+              '/api/boss-fight/start', null, reopen('acts')), r.can_fight === false || r.seconds_until_available > 0),
+            el('button', { class: 'btn', onclick: () => confirmAct(tx('Автобой', 'Auto boss'), r.auto_boss_enabled ? tx('Выключить автобой?', 'Disable auto boss?') : tx('Включить автобой?', 'Enable auto boss?'),
+              '/api/boss-fight/auto/toggle', { enabled: !r.auto_boss_enabled }, reopen('acts')) }, r.auto_boss_enabled ? tx('Выключить автобой', 'Auto off') : tx('Включить автобой', 'Auto on')))));
       }),
       add('/api/season-pass', (r) => {
         const p = r.pass || {};
@@ -311,6 +446,8 @@
           line(tx('Очков всего', 'Total points'), num(p.points)), line('Premium', p.premium ? tx('есть', 'yes') : tx('нет', 'no'))));
       }),
     ];
+    grid.append(actCard(tx('Босс гильдии', 'Guild boss'), tx('Атаковать', 'Attack'), 'boss', () => confirmAct(tx('Босс гильдии', 'Guild boss'),
+      tx('Начать ежедневный бой с боссом гильдии?', 'Start the daily guild boss fight?'), '/api/guild-boss/start')));
     grid.append(actCard(tx('Задания', 'Goals'), tx('Открытия по ML и чек-лист', 'ML unlocks & checklist'), 'quests', () => IA.activate('progress')));
     await Promise.all(jobs);
   });

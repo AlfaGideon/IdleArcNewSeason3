@@ -28,6 +28,20 @@
     return data;
   }
 
+  // Действие игры: тот же запрос, что отправляет официальный клиент.
+  // Вызывается только по нажатию кнопки; повторов нет.
+  async function post(path, body) {
+    const tk = token();
+    if (!tk) throw new Error('no-token');
+    const headers = { Authorization: 'Bearer ' + tk, Accept: 'application/json' };
+    if (body) headers['Content-Type'] = 'application/json';
+    const r = await fetch(BASE + path, { method: 'POST', headers, body: body ? JSON.stringify(body) : undefined });
+    const data = await r.json().catch(() => ({}));
+    mem.clear();
+    if (!r.ok || data.success === false) throw new Error(data.message || data.error || 'HTTP ' + r.status);
+    return data;
+  }
+
   // Поля — по фактическому ответу /api/dashboard.
   function ingest(d) {
     if (!d) return;
@@ -65,5 +79,5 @@
   // "static/images/items/x.webp" -> адрес картинки веб-клиента игры
   const img = (p) => (p ? BASE + '/app/assets/assets/images/' + String(p).replace(/^\/?(static\/)?images\//, '') : '');
 
-  IA.live = { get, dashboard, ingest, img, hasToken: () => !!token(), reset: () => mem.clear() };
+  IA.live = { get, post, dashboard, ingest, img, hasToken: () => !!token(), reset: () => mem.clear() };
 })();
