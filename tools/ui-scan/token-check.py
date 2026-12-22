@@ -154,6 +154,19 @@ st, body = probe("/api/dashboard")
 say(f"== dashboard schema ({st}) ==")
 try:
     schema(json.loads(body), "", 0)
+    # Игровая выборка для проверки интерфейса: только предметы, питомцы и статы
+    # (без userId, почты, токена, имён других игроков).
+    d = json.loads(body)
+    keys = """characterClassId characterClassName level levelProgress monsterLevel monsterLevelProgress
+      goldAmount rubyAmount petEggsAmount petShardsAmount arcstone gear_score characterName
+      characterEquippedItems characterPets activeTimeBoosts attackDamage attackPower areaDamage bossDamage
+      luckyChance blockChance thornsDamage maxHealth currentHealth currentBiome currentMonsterInstance bonusStats
+      criticalStrikeChance doubleHitChance doubleDamageChance damageReduction dodgeChance defense""".split()
+    out = {k: v for k, v in d.items() if k in keys or re.search(r"crit|double|dodge|defen|reduction|focus|lifeOn|health", k, re.I)}
+    if OUT_DIR:
+        os.makedirs(OUT_DIR, exist_ok=True)
+        with open(os.path.join(OUT_DIR, "sample.json"), "w") as fh:
+            json.dump(out, fh, ensure_ascii=False)
 except Exception as e:
     say(f"schema failed: {type(e).__name__}")
 
