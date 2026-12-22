@@ -256,6 +256,12 @@ const EX = SECRET ? extractToken(SECRET) : null;
       await page.waitForTimeout(600);
     };
     for (const c of CLICKS) {
+      // {reload:true} — вернуться в чистое состояние вместо поиска «назад»
+      if (c.reload) {
+        await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
+        await page.waitForTimeout(WAIT);
+        continue;
+      }
       const x = Math.round((VPW * (Number(c.x) || 0)) / 100);
       const y = Math.round((VPH * (Number(c.y) || 0)) / 100);
       await mark(x, y);

@@ -128,6 +128,35 @@ for p in ("/api/dashboard", "/api/profile", "/api/config/game"):
             extra = " " + txt[:100]
     say(f"{p} -> {st}{extra}")
 
+# Схема dashboard: имена всех полей и типы. Значения — только у чисел с
+# «игровыми» именами (уровни, валюты, опыт); строки не печатаются.
+import re
+NUM = re.compile(r"level|lvl|gold|rub|egg|arcstone|xp|exp|monster|essence|stone|ticket|health|score", re.I)
+
+
+def schema(v, path, depth):
+    if isinstance(v, dict):
+        if depth > 2:
+            say(f"  {path}: object")
+            return
+        for k in sorted(v):
+            schema(v[k], f"{path}.{k}" if path else k, depth + 1)
+    elif isinstance(v, list):
+        say(f"  {path}: list[{len(v)}]")
+        if v and depth <= 2:
+            schema(v[0], path + "[0]", depth + 1)
+    else:
+        show = isinstance(v, (int, float)) and NUM.search(path)
+        say(f"  {path}: {type(v).__name__}" + (f" = {v}" if show else ""))
+
+
+st, body = probe("/api/dashboard")
+say(f"== dashboard schema ({st}) ==")
+try:
+    schema(json.loads(body), "", 0)
+except Exception as e:
+    say(f"schema failed: {type(e).__name__}")
+
 if OUT_DIR:
     os.makedirs(OUT_DIR, exist_ok=True)
     with open(os.path.join(OUT_DIR, "token-check.txt"), "w") as f:
