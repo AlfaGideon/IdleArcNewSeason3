@@ -427,7 +427,7 @@ window.IA = (function () {
       if (btn) activate(btn.dataset.view);
     });
     document.getElementById('tabs').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-view]');
+      const btn = e.target.closest('button[data-section]');
       if (btn) {
         const sec = SECTIONS.find((s) => s.id === btn.dataset.section);
         activate(sectionTab[sec.id] || sec.views[0]);
