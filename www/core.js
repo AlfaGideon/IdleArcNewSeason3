@@ -349,24 +349,61 @@ window.IA = (function () {
   }
 
   /* ============================== шапка персонажа ============================== */
-  const CLASS_ICON = {
-    1: '<path d="M19 3h2v2l-9.500 9.500 1.500 1.500-1.500 1.500-2-2-3.500 3.500-2-2L7.500 13.500l-2-2L7 10l1.500 1.500z"/>',
-    2: '<path d="M4 3c9 1 16 8 17 17l-2 .500C18.500 13 11 5.500 3.500 5zM3 21l1-5 1.500 1.500 9-9-2-.500L18 5.500 16.500 11 16 9l-9 9 1.500 1.500z"/>',
-    3: '<path d="M12 2l1.800 5.200L19 9l-5.200 1.800L12 16l-1.800-5.200L5 9l5.200-1.800zM18 15l.900 2.100 2.100.900-2.100.900L18 21l-.900-2.100L15 18l2.100-.900z"/>',
-    4: '<path d="M20 3l-1 5-8 8-3-3 8-9zM6 13l5 5-1.500 1.500-1.800-1.800L5 20.500 3.500 19l2.800-2.700L4.500 14.500z"/>',
-    5: '<path d="M14 2a10 10 0 1 0 8 14A8 8 0 0 1 14 2zm4.500 3 .900 2.100 2.100.900-2.100.900L18.500 11l-.900-2.100L15.500 8l2.100-.900z"/>',
+  /* Оригинальные значки игры: локальная копия из AssetManifest (assets/game/),
+     при нехватке — адрес игрового CDN, иначе эмодзи. Никаких своих SVG. */
+  const CLASS_IMG = {
+    1: ['images/classes/warrior.webp', 'images/icons/class-warrior.webp'],
+    2: ['images/classes/archer.webp', 'images/icons/class-archer.webp'],
+    3: ['images/classes/mage.webp', 'images/icons/class-mage.webp'],
+    4: ['images/classes/rogue.webp', 'images/icons/class-rogue.webp'],
+    5: ['images/classes/druid.webp', 'images/icons/class-druid.webp'],
   };
-  const RES_ICON = {
-    gold: '<ellipse cx="12" cy="13" rx="10" ry="8" fill="#8a6a2c"/><ellipse cx="12" cy="11" rx="10" ry="8" fill="#d8ac55"/><ellipse cx="12" cy="11" rx="5.500" ry="4" fill="#a67c30"/>',
-    ruby: '<path d="M6 4h12l4 6-10 11L2 10z" fill="#d8182c"/><path d="M6 4h12l-3 6H9z" fill="#ff5a66"/>',
-    egg: '<path d="M12 2c4 0 7 8 7 12a7 7 0 0 1-14 0c0-4 3-12 7-12z" fill="#7a63ff"/><ellipse cx="9.500" cy="9" rx="2" ry="3.500" fill="#b7a8ff"/>',
-    arc: '<path d="M12 2l9 5v10l-9 5-9-5V7z" fill="#1c93ab"/><path d="M12 6l5 3v6l-5 3-5-3V9z" fill="#63e0ee"/>',
+  const CLASS_EMOJI = { 1: '\u2694', 2: '\ud83c\udff9', 3: '\ud83d\udd2e', 4: '\ud83d\udde1', 5: '\ud83c\udf3f' };
+  const RES_IMG = { gold: 'images/coin.png', ruby: 'images/ruby.png', egg: 'images/pet_egg.webp', arc: 'images/icons/arcstone.webp' };
+  const RES_EMOJI = { gold: '\udfa9', ruby: '\ud83d\udc8e', egg: '\ud83e\uddea', arc: '\u2b21' };
+  const NAV_ICON = {
+    battle: [['images/icons/nav-battle.webp', 'images/icons/combat.webp'], '\u2694'],
+    hero: [['images/icons/nav-hero.webp', 'images/icons/character.webp'], '\ud83d\udc64'],
+    guild: [['images/icons/nav-guild.webp', 'images/icons/guild.webp'], '\ud83c\udff4'],
+    pets: [['images/icons/nav-pets.webp', 'images/icons/pets.webp'], '\ud83d\udc3e'],
+    acts: [['images/icons/nav-acts.webp', 'images/icons/acts.webp'], '\ud83c\udfae'],
+    settings: [['images/icons/settings.webp', 'images/icons/options.webp'], '\u2699'],
   };
-  function icon(path, cls) {
-    const s = document.createElement('span');
-    s.className = cls || 'ico-svg';
-    s.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
-    return s;
+  /* значки нижней навигации и кнопки настроек — игровые картинки (были свои SVG) */
+  function fillNavIcons() {
+    for (const btn of document.querySelectorAll('#tabs button[data-section]')) {
+      const info = NAV_ICON[btn.dataset.section];
+      const pill = btn.querySelector('.pill');
+      if (info && pill) pill.replaceChildren(gicon(info[0], info[1], 'ico-img'));
+    }
+    const st = document.getElementById('btn-settings');
+    if (st) st.replaceChildren(gicon(NAV_ICON.settings[0], NAV_ICON.settings[1], 'ico-img'));
+  }
+  function gicon(paths, emoji, cls) {
+    if (typeof paths === 'string') paths = paths ? [paths] : [];
+    const box = document.createElement('span');
+    box.className = 'gicon' + (cls ? ' ' + cls : '');
+    const norm = (p) => 'images/' + String(p).replace(/^\/?assets\//, '').replace(/^\/(static\/)?images\//, '');
+    const set = window.IA_GAME_ASSETS;
+    const srcs = [];
+    for (const p of paths || []) {
+      const n = norm(p);
+      if (n === 'images/' || n.endsWith('images/')) continue;
+      if (set && set.has(n)) srcs.push('assets/game/' + n);
+      srcs.push((IA.live && IA.live.img ? IA.live.img(n) : '') || '');
+    }
+    const uniq = [...new Set(srcs.filter(Boolean))];
+    if (!uniq.length) { box.textContent = emoji || ''; return box; }
+    const img = document.createElement('img');
+    img.alt = ''; img.loading = 'lazy';
+    let i = 0;
+    img.addEventListener('error', () => {
+      if (i < uniq.length) img.src = uniq[i++];
+      else box.textContent = emoji || '';
+    });
+    box.append(img);
+    img.src = uniq[i++];
+    return box;
   }
   // Шапка повторяет игровую. Числа персонажа — только из ответа вашего аккаунта
   // (ia3:hero пишет view-account), без аккаунта вместо них статус данных.
@@ -374,7 +411,7 @@ window.IA = (function () {
     const hero = getJSON('ia3:hero', null) || {};
     const p = profile();
     const cls = hero.cls || p.cls || 1;
-    document.getElementById('ava-icon').replaceChildren(icon(CLASS_ICON[cls] || CLASS_ICON[1]));
+    document.getElementById('ava-icon').replaceChildren(gicon(CLASS_IMG[cls], CLASS_EMOJI[cls] || CLASS_EMOJI[1], 'ico-img'));
     // как в игре: у аватара — уровень персонажа (кольцо = опыт), в бирюзовой плашке — уровень монстров
     document.getElementById('ava-badge').textContent = hero.level != null ? String(hero.level) : '—';
     document.querySelector('.avatar').style.setProperty('--xp', (hero.levelProgress != null ? hero.levelProgress : 0) + '%');
@@ -386,7 +423,7 @@ window.IA = (function () {
     updateSnapshotLine();
     const row = document.getElementById('res-row');
     clear(row);
-    const res = (kind, val) => el('span', { class: 'res res-' + kind }, icon(RES_ICON[kind]), val == null ? '—' : fmtShort(val));
+    const res = (kind, val) => el('span', { class: 'res res-' + kind }, gicon(RES_IMG[kind], RES_EMOJI[kind], 'ico-img'), val == null ? '—' : fmtShort(val));
     row.append(res('gold', hero.gold), res('ruby', hero.rubies), res('egg', hero.eggs), el('span', { class: 'spacer' }), res('arc', hero.arcstone));
   }
   function fmtShort(n) {
@@ -431,6 +468,7 @@ window.IA = (function () {
   async function start() {
     IA.lang = lsGet('ia3:lang') || 'ru';
     applyLang();
+    fillNavIcons();
     document.getElementById('btn-season').addEventListener('click', () => IA.showSeasonSwitch && IA.showSeasonSwitch());
     document.getElementById('btn-settings').addEventListener('click', () => activate('account'));
     document.getElementById('btn-stats').addEventListener('click', () => IA.showStats());
@@ -488,6 +526,6 @@ window.IA = (function () {
     lang: 'ru', data: {}, t, clsName, statName, titleCase,
     el, clear, toast, fmtNum, fmtPct, lsGet, lsSet, getJSON, setJSON,
     profile, setProfile, loadData, fetchLiveConfig, clearLiveConfig,
-    registerView, activate, updateHero, start, applyLang, updateSnapshotLine, setLang,
+    registerView, activate, updateHero, start, applyLang, updateSnapshotLine, setLang, gicon,
   };
 })();
