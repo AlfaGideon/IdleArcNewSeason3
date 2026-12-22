@@ -1,0 +1,47 @@
+name: fetch-game-icons
+# Оригинальные значки игры: AssetManifest + main.dart.js → www/assets/game/
+# Запуск: (1) push с правкой этого файла или tools/fetch-game-icons/** («кнопка пуска»);
+# (2) workflow_dispatch с ветки по умолчанию. Без расписаний.
+# Результат коммитится обратно в запущенную ветку.
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - ".github/workflows/fetch-game-icons.yml"
+      - "tools/fetch-game-icons/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-game-icons
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Скачать значки из игры
+        run: python3 tools/fetch-game-icons/fetch.py
+
+      - name: Итог
+        run: |
+          echo "Файлов в www/assets/game: $(find www/assets/game -type f | wc -l)"
+          du -sh www/assets/game
+
+      - name: Коммит в ветку
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add www/assets/game tools/fetch-game-icons/asset-manifest.txt tools/fetch-game-icons/bundle-images.txt tools/fetch-game-icons/act-contexts.txt || true
+          if git diff --cached --quiet; then
+            echo "Значки уже актуальны."
+            exit 0
+          fi
+          git commit -m "Оригинальные значки игры из AssetManifest"
+          git push origin "HEAD:${{ github.ref_name }}"
