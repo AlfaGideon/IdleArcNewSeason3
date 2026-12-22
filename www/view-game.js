@@ -311,15 +311,53 @@
         actBtn(tx('Пойти на ', 'Run ') + l, () => confirmAct(tx('Подземелье', 'Dungeon'), tx('Отправиться в поход на ', 'Start a run for ') + l + '?',
           '/api/dungeon/go/' + k, sel.value ? { kind: sel.value } : null, reopen('acts')), locked || left > 0))));
   }
-  /* карточка активности в стиле игрового листа: подпись, точка состояния, арт-иконка */
-  const ACT_ICON = { tower: '🗼', dungeon: '🚪', boss: '🐉', guild: '💀', quests: '📜',
-    pass: '⭐', raid: '⚔', events: '📅', bad: '⚠' };
+  /* карточка активности в стиле игрового листа: плитка-значок, точка состояния, крупный арт */
+  const ACT_ICON = {
+    tower: '<path d="M5 21V8h2V5h2v3h2V5h2v3h2V5h2v3h2v13H5zm5-8h4v3h-4v-3z"/>',
+    dungeon: '<path d="M4 21V11a8 8 0 0 1 16 0v10h-4v-6a4 4 0 0 0-8 0v6H4zm6-7h4v7h-4v-7z"/>',
+    boss: '<path d="M12 2c1.52 0 2.9.8 3.7 2.1l.81.1.5-.8A6.99 6.99 0 0 1 21 10c0 1.3-.4 2.5-1 3.6l1.6 2.2-2.4.5-.9 1.6-2.7-.7A7 7 0 0 1 12 22a7 7 0 0 1-3.6-4.8l-2.7.7-.9-1.6-2.4-.5L4 13.6A6.99 6.99 0 0 1 7.7 3.4l.5.8.81-.1C9.1 2.8 10.48 2 12 2zm-2.5 6a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/>',
+    guild: '<path d="M12 2a8 8 0 0 0-8 8v4a3 3 0 0 0 2 2.8V19a2 2 0 0 0 2 2h1v-2h2v2h2v-2h2v2h1a2 2 0 0 0 2-2v-2.2A3 3 0 0 0 20 14v-4a8 8 0 0 0-8-8zM9 12a1.7 1.7 0 1 1 0 3.4A1.7 1.7 0 0 1 9 12zm6 0a1.7 1.7 0 1 1 0 3.4A1.7 1.7 0 0 1 15 12zm-3 4.5-1.5-2h3L12 16.5z"/>',
+    quests: '<path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2 4v2h7V7H8zm0 4v2h7v-2H8zm0 4v2h4v-2H8z"/>',
+    pass: '<path d="M12 2.5l2.9 5.9 6.5.95-4.7 4.55 1.1 6.45L12 17.4l-5.8 3.0 1.1-6.45L2.6 9.35l6.5-.95L12 2.5z"/>',
+    raid: '<path d="M12 2l7 3v6c0 5-3 8.5-7 10-4-1.5-7-5-7-10V5l7-3zm0 4.2L8 8v3.7c0 2.71.64.54 2.93 2.3H12V8.2zM14 14v1.8h1.07c2.29-1.762.93-4.632.93-7.3V8L14 6.2V14z"/>',
+    events: '<path d="M72h2v2h2V2h2v2h2V2h2v2h2V2h2v2h1a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1V2zm-16v6h18V8H6zm0 8v6h6v-6H6zm80v2h2v-2h-2zm40v2h2v-2h-2zm-44v2h2v-2H10zm40v2h2v-2h-2z"/>',
+    bad: '<path d="M12214.2.1-12L27.821.1H12zM118.5h2v6h-2v-6zm07.5h2v2h-2v-2z"/>',
+  };
+  /* значки статов: рисованные силуэты вместо системных эмодзи (по ключу-эмодзи из cell) */
+  const STAT_SVG = {
+    '\u2694': '<path d="M212h2v6.2l1.233.9-2.214V9H21V2h2v5.1h1.4V2zM818l2.42.5.6-2.4L5.414.2 313l1.4 1.4z"/>',
+    '\ud83d\udc3e': '<circle cx="6.5" cy="9" r="2.4"/><circle cx="11" cy="6.4" r="2.4"/><circle cx="16" cy="8" r="2.4"/><path d="M1213c-2.4 0-6.6 2.6-6.65.9 022.5 1.64.21.74.2 2.30 4.4-1.75.7-8.60-8-8.6C6 7.38.9 5.71.2 5.7A4.54.5 0 016 8.1c01.4.82.6.82.6C6.86 6.68.95.28.95.2A4.54.5 0 011213z"/>',
+    '\ud83c\udf35': '<path d="M122c1.2 3.4.6 5.6-1.4 7.6.9-.31.9-1.41.9-2.4-2.21.2-43.3-54.9C8.2117.213 122zm-8.33.6c1.81.83.31.34.8 1.1 1.22.43.5 5.7.5 7.5 02.7-1.64.6-4.34.6-2.60-4.7-2.3-6.5-5.3-1.6-1-2.5-2.4-2.9-4-1.3-2.6-.6-5.7 1.4-8.1zm12.74.4c1.51.5 2.62.23.5 4.71.91.43.3 4.5.3 7.60 2.4-1.94.7-4.94.7-6.8-1.4-2-3.3-3.3-5.5-3.8-1.7-1.3-2.7-3.3-3-5.7-1.2-2.6-.3-5.6 1.6-7.8z"/>',
+    '\ud83c\udfaf': '<circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="12" r="5.8"/><circle cx="12" cy="12" r="2.4"/>',
+    '\ud83d\udca5': '<path d="M122l1.84.9 1.2-3.2 1.33.6-.83.1-1.14.9 3.41.2-3.63.6.63.5 1.61.3-3.12.3-1.11 3.2-1.8-4.9-1.74.5-1.13.6.74-3.6-3.62.1 3.3-3.2-1.6-1.43.5-1.6 3.61.9z"/>',
+    '\u2728': '<path d="M122l1.64.2-1.65.3-1.6-.3zM126l1.33.1-1.34.3-1.3-.3zM1210l1.74.4-1.75.4-1.7-.4zM1214l1.33.1-1.34.3-1.3-.3zM1218l1.53.1-1.54.3-1.5-.3z"/>',
+    '\u26a1': '<path d="M131L514h5l-28 9-1.4-6L17 8h-5l1-7z"/>',
+    '\ud83c\udf00': '<path d="M18.58.5A8.58.5 0 0010 9a8.58.5 0 007.777.5A6.66.6 0 011814.6 6.66 0 0111.36 13.2 6.66.6 0 014.66 19.9 6.66.6 0 011226.56 6.66 0 0118.66 20a6.66.6 0 014.67-4.67A6.66.6 0 01131.9 6.66 0 0118.58.5z" transform="scale(.75) translate(44)"/>',
+    '\ud83d\udd0d': '<path d="M10.52A7.57.5 0 1017.19 12h-2.05a5.55.5 0 11-1.37-3.66L127.554.55h-2.1L13.58.34A5.55.5 0 018.459.95H6.4A7.57.5 0 0110.52zM411.5h5.5V14H4v-2.5z"/>',
+    '\u2764\ufe0f': '<path d="M1220.6l-1.3-1.2C5.414.916110.413.21212 1.2c1.5-.73.2-1.27.4z"/>',
+    '\ud83d\udee1': '<path d="M122l73v6c04.8-38.4-710.5-710.5S515.8516122z"/>',
+    '\ud83e\uddf1': '<path d="M45h13v4H4V5zm06h6v4H4v-4zm86h8v4h-8v-4zM417h16v2H4v-2z"/>',
+    '\ud83d\udca8': '<path d="M183a77 0 01-9.56.5l-2.33A4.54.5 0 0010.513a4.54.5 0 00-4.43.7L3.814.6A77 0 01143a77 0 01-9.56.5l-2.33A4.54.5 0 0010.513a4.54.5 0 00-4.43.7L3.814.6z" transform="translate(3 -1) scale(.85)"/>',
+    '\ud83d\udd30': '<path d="M124C9.86.87.65 124 148.8c1.41 1.4.8 1.5z" transform="rotate(45 12 12)"/><path d="M124C9.86.87.65 124 148.8c1.41 1.4.8 1.5z" transform="rotate(-45 12 12)"/><circle cx="12" cy="12" r="1.6"/>',
+    '\ud83d\udc9a': '<path d="M1220.6l-1.3-1.2C5.414.916110.413.21212 1.2c1.5-.73.2-1.27.4z"/>',
+    '\u2620\ufe0f': '<path d="M122a88 0 0 0-88v4.5A3.53.5 0 006.614H7.4V17a22 0 0022h1.1v-2h1v2H13v-2h1.1a22 0 002-2v-3h.8A3.53.5 0 002016.5V10a88 0 0 0-8-8zM912.2a1.81.8 0 110 3.6 1.81.8 0 010-3.6zm60a1.81.8 0 110 3.6 1.81.8 0 010-3.6zm-34.4L10.617h2.8L1215.8z"/>',
+    '\ud83d\udcc8': '<path d="M416l5-53.63.5L119.51212l3-3.5L1914h1.5L147.518 214.5v2H4v-2z"/>',
+    '\ud83d\udcb0': '<ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M59.5c.51.731.62.71.734.74.41.4 1.1.8 1.3.9.3.3 2.2.62.7.63.40 1.7-.23-3.6-.23-6-.3-2.5-1.3-4.4-3-5.3.2 2.4-.4 4.7-1.6 6.6-.4.6-1.5 1.1-2.2 1.3z" opacity=".85"/><ellipse cx="12" cy="16.5" rx="8" ry="3.2"/><path d="M419.4c.5.81.41.81.63.9.4.4 1.1.7 1.4.8.3.32.1.52.7.53.40 1.8-.2-4.1-.2-6.6-.3-2.7-1.4-4.8-3.2-5.8.22.7-.45.1-1.77.2-.5.7-1.61.2-2.41.4z" opacity=".85"/>',
+    '\ud83d\udce6': '<path d="M56.5C554.66.84 10.84h14C24.84 20.6618.66 14.66 14.5A4.54.5 0 0010.119H8.5A4.54.5 0 00519.46.5 0 0156.5zM1214.5v5h-1.5v-6h1.5zm1.50v6h-1.5v-5h1.5z"/>',
+    '\ud83e\udea8': '<path d="M123l53.53 1.5L16.521H7.5l-4-2.5L67.553 123z"/>',
+    '\ud83d\udd2e': '<path d="M122.5l2.44.9.52.9-.61.8-1.8.1-1.9-.8-1.8-.1-.6-.8.5-.9zM1210.5l1.32.3.41.3-.21.3-.9.1-1-.3-.9-.1-.2-.3.4-.3zm-4.54.5a4.54.5 0 1090 0 4.54.5 0 10-90 0zm1050a5.55.5 0 10110 0 5.55.5 0 10-11 0z"/>',
+    '\ud83d\udc8e': '<path d="M79h10l34-87-812-812-8-7z"/>',
+  };
+  const statIc = (emoji) => STAT_SVG[emoji]
+    ? '<svg viewBox="0 0 2424" fill="currentColor" aria-hidden="true">' + STAT_SVG[emoji] + '</svg>'
+    : emoji;
+  const actIc = (kind) => '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + (ACT_ICON[kind] || ACT_ICON.events) + '</svg>';
   function actCard(title, sub, kind, onclick, state) {
     return el('button', { class: 'act ' + kind + (state ? ' ' + state : ''), onclick },
       el('span', { class: 'act-dot', 'aria-hidden': 'true' }),
       el('b', { text: title }),
-      el('span', { class: 'act-sub' }, el('span', { class: 'k-ic', text: ACT_ICON[kind] || '🎮' }), el('span', { text: sub })),
-      el('span', { class: 'act-art', 'aria-hidden': 'true', text: ACT_ICON[kind] || '🎮' }));
+      el('span', { class: 'act-sub' }, el('span', { class: 'k-ic', html: actIc(kind) }), el('span', { text: sub })),
+      el('span', { class: 'act-art', 'aria-hidden': 'true', html: actIc(kind) }));
   }
   IA.registerView('acts', async (root) => {
     if (!L.hasToken()) return needAccount(root);
@@ -413,9 +451,25 @@
     let d;
     try { d = await L.dashboard(); } catch (e) { return IA.toast(e.message, 4500); }
     const bs = d.bonusStats || {}, a = d.attackDamage || {};
+    const srow = (k, v, hint) => el('div', { class: 'srow' },
+      el('span', { class: 'srow-k' }, el('span', { text: k }),
+        hint ? el('span', { class: 'srow-q', title: hint, text: '?' }) : null),
+      el('b', { class: 'srow-v', text: v }));
+    const firstVal = (...vals) => vals.find((x) => x != null && x !== '' && !isNaN(+x));
     const cell = (ic, k, v, wide) => el('div', { class: 'stat' + (wide ? ' wide' : '') },
-      el('span', { class: 's-ic', text: ic }), el('span', { class: 's-tx' }, el('span', { class: 's-lb', text: k }), el('b', { text: v })));
+      el('span', { class: 's-ic', html: statIc(ic) }), el('span', { class: 's-tx' }, el('span', { class: 's-lb', text: k }), el('b', { text: v })));
     const grid = (...c) => el('div', { class: 'stats' }, ...c);
+    const trkObj = d.trinketBonuses || d.trinket_bonuses || bs.trinketBonuses || bs.trinket_bonuses || null;
+    const trkRows = [['trinketBonusPercent', 'trinket_bonus', tx('Бонус безделушек', 'Trinket bonus')],
+      ['trinketAttackDamage', 'trinket_attack_damage', tx('Урон атаки', 'Attack damage')],
+      ['trinketPetDamage', 'trinket_pet_damage', tx('Урон питомца', 'Pet damage')],
+      ['trinketRetaliation', 'trinket_retaliation', tx('Возмездие', 'Retaliation')],
+      ['trinketMaxHealth', 'trinket_max_health', tx('Макс. здоровье', 'Max health')]]
+      .map(([k, sk, lbl]) => {
+        const v = firstVal(bs[k], d[k], trkObj && (trkObj[sk] ?? trkObj[k]));
+        return v != null ? srow(lbl, '+' + pct(v)) : null;
+      })
+      .filter(Boolean);
     modal(tx('Характеристики персонажа', 'Character stats'),
       el('span', { class: 'gtag head-tag', text: 'GS ' + num(d.gear_score) }),
       el('h4', { text: tx('Урон', 'Damage') }),
@@ -430,9 +484,27 @@
         cell('💨', tx('Уклонение', 'Dodge'), pct(bs.primaryStats?.dexterity?.dodge_chance)), cell('🔰', tx('Шанс блока', 'Block'), pct(d.blockChance)),
         cell('💚', tx('Здоровье за удар', 'Life on hit'), num(bs.lifeOnHit)), cell('☠️', tx('Здоровье за убийство', 'Life on kill'), num(bs.lifeOnKill))),
       el('h4', { text: tx('Добыча', 'Loot') }),
+
       grid(cell('📈', tx('Опыт', 'XP'), '+' + pct(bs.expGainPercent)), cell('💰', tx('Золото', 'Gold'), '+' + pct(bs.goldGainPercent)),
         cell('📦', tx('Предметы', 'Items'), '+' + pct(bs.totalItemDropChance)), cell('🪨', tx('Материалы', 'Materials'), '+' + pct(bs.totalMaterialDropChance)),
-        cell('🔮', tx('Руны', 'Runes'), '+' + pct(bs.totalRuneDropChance)), cell('💎', tx('Рубины', 'Rubies'), '+' + pct(bs.totalRubyDropChance))));
+        cell('🔮', tx('Руны', 'Runes'), '+' + pct(bs.totalRuneDropChance)), cell('💎', tx('Рубины', 'Rubies'), '+' + pct(bs.totalRubyDropChance))),
+      el('h4', { text: tx('Звёздная карта', 'Star Map') }),
+      el('div', { class: 'srows' },
+        srow(tx('Бонус золота', 'Gold bonus'), '+' + pct(bs.goldGainPercent), tx('Итоговый бонус золота: навыки, руны, карта звёзд.', 'Total gold bonus: skills, runes, star map.')),
+        srow(tx('Бонус опыта', 'XP bonus'), '+' + pct(bs.expGainPercent), tx('Итоговый бонус опыта.', 'Total XP bonus.')),
+        srow(tx('Выпадение предметов', 'Item drop'), '+' + pct(bs.totalItemDropChance), tx('Шанс выпадения предметов.', 'Item drop chance.')),
+        srow(tx('Выпадение материалов', 'Material drop'), '+' + pct(bs.totalMaterialDropChance), tx('Шанс выпадения материалов.', 'Material drop chance.')),
+        srow(tx('Выпадение рун', 'Rune drop'), '+' + pct(bs.totalRuneDropChance), tx('Шанс выпадения рун.', 'Rune drop chance.')),
+        srow(tx('Крит. урон', 'Crit damage'), pct(firstVal(bs.criticalDamage, d.criticalDamage)), tx('Фиксированное значение критического урона.', 'Fixed critical damage value.')),
+        firstVal(d.attackDamageMultiplier, bs.attackDamageMultiplier) != null
+          ? srow(tx('Урон атаки', 'Attack damage'), '×' + num(firstVal(d.attackDamageMultiplier, bs.attackDamageMultiplier)), tx('Множитель урона атаки.', 'Attack damage multiplier.')) : null,
+        firstVal(d.petDamageMultiplier, bs.petDamageStarMultiplier) != null
+          ? srow(tx('Урон питомца', 'Pet damage'), '×' + num(firstVal(d.petDamageMultiplier, bs.petDamageStarMultiplier)), tx('Множитель урона питомца.', 'Pet damage multiplier.')) : null),
+      ...(trkRows.length ? [
+        el('h4', { text: tx('Безделушки', 'Trinkets') }),
+        el('div', { class: 'srows' }, ...trkRows),
+      ] : []),
+    );
   }
 
   IA.showStats = statsModal;

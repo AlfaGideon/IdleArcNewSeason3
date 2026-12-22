@@ -898,3 +898,29 @@ button.mat { font: inherit; color: inherit; text-align: left; cursor: pointer; }
   color: #ffd873; }
 .sc-btn.play:hover { background: linear-gradient(180deg, #7d6126, #57441a); }
 .sc-btn:disabled { opacity: .95; }
+
+/* ================= Доделки: скролл окна статов, строки-список, SVG-значки ================= */
+/* окно характеристик прижато к верху (как в игре) и скроллится целиком */
+.gmodal { align-items: flex-start; padding-top: max(16px, env(safe-area-inset-top)); }
+.gmodal-box { max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: #45425a transparent; }
+.gmodal-box::-webkit-scrollbar { width: 6px; }
+.gmodal-box::-webkit-scrollbar-thumb { background: #45425a; border-radius: 3px; }
+
+/* строки-список (Звёздная карта / Безделушки) — как в игровом окне */
+.srows { display: flex; flex-direction: column; }
+.srow { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 9px 2px; border-bottom: 1px solid rgba(255, 255, 255, .06); }
+.srow:last-child { border-bottom: 0; }
+.srow-k { display: flex; align-items: center; gap: 7px; font-size: 13.5px; color: #d8d5e2; min-width: 0; }
+.srow-q { display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 16px; height: 16px; border-radius: 50%; background: #3a3845; color: #9895a6;
+  font-size: 10.5px; font-weight: 800; cursor: help; }
+.srow-v { font-size: 14.5px; font-weight: 800; color: #fff; white-space: nowrap; }
+
+/* значки активностей: плитка-иконка и крупный арт — SVG */
+.act-sub .k-ic { display: inline-flex; width: 15px; height: 15px; flex: none; color: #a5a1b3; }
+.act-sub .k-ic svg { width: 100%; height: 100%; }
+.act-art { display: flex; width: 92px; height: 92px; color: #fff; opacity: .14; }
+.act-art svg { width: 100%; height: 100%; }
+.act-dot { pointer-events: none; }
