@@ -1,9 +1,15 @@
 {
- "nonce": "2026-12-21-aa",
+ "nonce": "battle-10",
  "paths": "/app/",
- "wait_ms": "2000",
- "viewport": "1366x900",
+ "wait_ms": "6000",
+ "viewport": "430x932",
  "reload": false,
- "click_wait_ms": "3500",
- "clicks": []
+ "click_wait_ms": "900",
+ "clicks": [
+  {
+   "name": "f",
+   "x": 4,
+   "y": 35
+  }
+ ]
 }
