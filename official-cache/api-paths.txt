@@ -22,6 +22,8 @@
 /admin/halloween/
 /admin/halloween/inspect
 /admin/items/create
+/admin/winter/
+/admin/winter/inspect
 /api
 /api/arcstone-ascent/status
 /api/combat/tick
@@ -269,6 +271,7 @@
 /server-status
 /set-affix
 /settings
+/signature
 /skill-tree/
 /skill-tree/allocate
 /skill-tree/apply

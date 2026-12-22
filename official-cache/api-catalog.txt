@@ -1,4 +1,4 @@
 # official endpoints from idlearc.com/app/ client
-# files: ae74da5fe6.js=42880 flutter.js=12136 flutter_bootstrap.js=12927 main.dart.js=26419544 manifest.json=966 app.html=4874
+# files: ae74da5fe6.js=42880 flutter.js=12136 flutter_bootstrap.js=12927 main.dart.js=27701842 manifest.json=966 app.html=4874
 /api/arcstone-ascent/status
 /api/combat/tick

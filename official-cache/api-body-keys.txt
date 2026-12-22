@@ -1,17 +1,19 @@
-error 169
+error 171
 enabled 51
 success 42
 ruby 36
 id 35
-gold 28
-slug 26
+gold 29
+slug 27
 name 18
 slot 15
 amount 14
+third 12
 tier 11
 kind 11
 min 10
 user_id 9
+request_id 8
 type 8
 error_code 7
 recipient_name 7
@@ -19,6 +21,7 @@ duration 7
 materials 7
 character_id 7
 key 7
+step 6
 text 5
 mode 5
 monster_id 5
@@ -27,7 +30,6 @@ device 5
 count 5
 recommended 4
 node_id 4
-request_id 4
 realm 4
 affix_id 4
 track 4
@@ -37,11 +39,11 @@ cost 4
 attack_damage 4
 character_pet_id 4
 url 4
-step 4
 option 4
 milestone 4
 apply 4
 minutes 4
+image 3
 material 3
 levels 3
 level 3
@@ -116,5 +118,3 @@ talisman_slug 2
 boost_ids 2
 values 2
 af 2
-granularity 1
-flutter 1
