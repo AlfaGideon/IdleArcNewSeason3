@@ -234,3 +234,10 @@ if OUT_DIR:
     os.makedirs(OUT_DIR, exist_ok=True)
     with open(os.path.join(OUT_DIR, "token-check.txt"), "w") as f:
         f.write("\n".join(lines) + "\n")
+
+# состояние звёздной карты (только игровые данные билда)
+st, body = probe("/api/constellations")
+if OUT_DIR:
+    os.makedirs(OUT_DIR, exist_ok=True)
+    with open(os.path.join(OUT_DIR, "constellations.json"), "wb") as f:
+        f.write(body)
