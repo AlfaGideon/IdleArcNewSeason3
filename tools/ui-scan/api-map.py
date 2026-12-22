@@ -46,6 +46,3 @@ for p in ("terms", "terms-of-service", "conduct", "rules", "code-of-conduct"):
     print("--", p, st, len(text))
     for m in list(re.finditer(r"third[- ]party|\bbots?\b|automat|unofficial|macro|scripts?\b|сторонн", text, re.I))[:12]:
         print("   ..", text[max(0, m.start() - 200):m.end() + 200])
-for tag, rx, b, a, n in [("d5f", r"[ ,]d5f\(a,b,c,d\)\{", 0, 450, 2), ("iww", r"[ ,]iww\(a\)\{", 0, 600, 1), ("iwx", r"A\.iwx\(", 500, 300, 6),
-        ("iCQ", r"[ ,]iCQ\(a\)\{", 0, 600, 1), ("item", r"A\.c(GX|GY|H0)\.prototype=", 0, 350, 4), ("fO", r"\.fO=[a-z]", 300, 100, 5)]:
-    show("Z" + tag, rx, b, a, n)

@@ -43,7 +43,7 @@ jobs:
       # Помогает отличить «токен невалиден» от «приложение не рисуется».
       - name: Token API check
         env:
-          IDLEARC_TOKEN: ""
+          IDLEARC_TOKEN: ${{ secrets.IDLEARC_TOKEN }}
           SCAN_OUT: ${{ runner.temp }}/uiscan/out
         run: python3 tools/ui-scan/token-check.py || true
 
@@ -116,7 +116,7 @@ jobs:
           # Опционально: токен сессии из Secrets → localStorage['flutter.auth_token']
           # (JSON-кодированное значение; сам токен извлекается из JSON-блоба
           # в scan.js/token-check.py). Без секрета скан публичный, как раньше.
-          IDLEARC_TOKEN: ""
+          IDLEARC_TOKEN: ${{ secrets.IDLEARC_TOKEN }}
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/uiscan"
