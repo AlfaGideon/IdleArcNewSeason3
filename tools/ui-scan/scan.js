@@ -184,6 +184,17 @@ const EX = SECRET ? extractToken(SECRET) : null;
       if (logs.length < 600) logs.push(`[${m.type()}] ${m.text()}`);
     });
     page.on('pageerror', (e) => logs.push(`[pageerror] ${firstLine(e)}`));
+    // Ответы боевого тика (то, что получает официальный клиент) — образец
+    // данных для анимации. Личные поля вырезаются.
+    const t0 = Date.now();
+    page.on('response', async (r) => {
+      if (r.request().method() !== 'GET' || !/\/api\/combat\/tick/.test(r.url())) return;
+      try {
+        const clean = (o) => Array.isArray(o) ? o.map(clean) : (o && typeof o === 'object')
+          ? Object.fromEntries(Object.entries(o).filter(([k]) => !/email|token|user|guild/i.test(k)).map(([k, v]) => [k, clean(v)])) : o;
+        fs.appendFileSync(path.join(dir, 'combat.jsonl'), JSON.stringify({ t: Date.now() - t0, url: r.url(), status: r.status(), body: clean(await r.json()) }) + '\n');
+      } catch (e) {}
+    });
     page.on('response', (r) => {
       if (net.length < 600) {
         net.push(`${r.status()} ${r.request().method()} ${r.url()}`);
