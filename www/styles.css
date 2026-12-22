@@ -675,3 +675,4 @@ code { overflow-wrap: anywhere; }
 .thin { height: 4px; border-radius: 3px; background: #3a3742; margin-top: 6px; }
 .thin i { display: block; height: 100%; border-radius: 3px; background: var(--c); }
 .subtabs:not(.second) button { padding-inline: 5px; font-size: 13px; }
+.harmony-swap { padding: 7px 0; border-top: 1px solid var(--line); }

@@ -78,6 +78,7 @@
 
   async function render(root) {
     const { starmap: sm, classes: cl, systems: sys, gear: ge, forge: fg } = IA.data;
+    if (IA.harmonyCard) IA.harmonyCard(root);
     const p = IA.profile();
     const goal = p.goal || defaultGoal(p.cls, sm);
 
