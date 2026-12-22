@@ -1,9 +1,53 @@
 {
- "nonce": "2026-12-21-aa",
+ "nonce": "ph-1",
  "paths": "/app/",
- "wait_ms": "2000",
- "viewport": "1366x900",
+ "wait_ms": "8000",
+ "viewport": "430x932",
  "reload": false,
- "click_wait_ms": "3500",
- "clicks": []
+ "click_wait_ms": "3000",
+ "clicks": [
+  {
+   "name": "wake",
+   "x": 50.0,
+   "y": 16.09
+  },
+  {
+   "name": "hero",
+   "x": 30.0,
+   "y": 95.17
+  },
+  {
+   "name": "st",
+   "x": 61.86,
+   "y": 16.74
+  },
+  {
+   "name": "st-s",
+   "x": 50.0,
+   "y": 53.65,
+   "wheel": 900
+  },
+  {
+   "name": "skills",
+   "x": 84.88,
+   "y": 16.74
+  },
+  {
+   "name": "stars",
+   "x": 16.74,
+   "y": 20.82
+  },
+  {
+   "name": "stars-s",
+   "x": 50.0,
+   "y": 64.38,
+   "wheel": 600
+  },
+  {
+   "name": "stars-s2",
+   "x": 50.0,
+   "y": 64.38,
+   "wheel": 1500
+  }
+ ]
 }
