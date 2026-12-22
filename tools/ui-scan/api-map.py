@@ -46,3 +46,15 @@ for p in ("terms", "terms-of-service", "conduct", "rules", "code-of-conduct"):
     print("--", p, st, len(text))
     for m in list(re.finditer(r"third[- ]party|\bbots?\b|automat|unofficial|macro|scripts?\b|сторонн", text, re.I))[:12]:
         print("   ..", text[max(0, m.start() - 200):m.end() + 200])
+def show(tag, rx, before=300, after=500, limit=25):
+    hits = list(re.finditer(rx, flat))
+    print("== %s == %d" % (tag, len(hits)))
+    for m in hits[:limit]:
+        print("..", flat[max(0, m.start() - before):m.end() + after])
+show("iP2", r"\biP2\(", 900, 200, 8)
+keys = sorted(set(re.findall(r'[\(,]"([A-Za-z_]*(?:[Dd]amage|[Pp]et|[Ss]tance|[Bb]onus|[Ss]tat|[Cc]rit|[Mm]utation|[Hh]armony)[A-Za-z_]*)"[\),]', flat)))
+print("== keys ==", " ".join(keys))
+show("dmgkeys", r'"(?:attackDamage|petDamage|bonusStats|statBreakdown|damage_breakdown|combatStats)"', 200, 300, 30)
+texts = sorted(set(t for t in re.findall(r'return ?"((?:[^"\\]|\\.){25,700})"', flat) if re.search(r"(?i)pet damage|attack damage|harmony|mutation", t) and t.isascii()))
+print("== texts ==", len(texts))
+for t in texts: print("-", t)
