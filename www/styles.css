@@ -856,3 +856,45 @@ button.mat { font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .stat .s-tx { display: flex; flex-direction: column; min-width: 0; }
 .stat .s-lb { font-size: 12.5px; color: #9895a6; }
 .stat b { font-size: 16.5px; font-weight: 800; color: #fff; }
+
+/* ================= Кнопка сезона в топбаре + модалка «Сменить персонажа» ================= */
+.season-btn { flex: none; cursor: pointer; height: 30px; padding: 0 10px; border-radius: 8px;
+  background: #201d26; border: 1px solid #4a4560; color: #ffd873;
+  font: 700 12.5px/1 Roboto, sans-serif; letter-spacing: .2px; }
+.season-btn:hover { background: #2a2634; border-color: #6a6580; }
+.season-btn[hidden] { display: none; }
+@media (max-width: 380px) { .season-btn { padding: 0 7px; font-size: 12px; } }
+
+.switch-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 6px; }
+.switch-card { display: flex; flex-direction: column; align-items: center; text-align: center;
+  border: 1.5px solid #34323f; border-radius: 16px; background: #16151d; padding: 0 10px 14px;
+  overflow: hidden; min-width: 0; }
+.switch-card.seasonal { border-color: #8a5a24; }
+.switch-card.permanent { border-color: #3c5a8a; }
+.switch-card.seasonal.active { border-color: #f0a53c; box-shadow: 0 0 14px rgba(240, 165, 60, .28); }
+.switch-card.permanent.active { border-color: #6ea2e8; box-shadow: 0 0 14px rgba(110, 162, 232, .28); }
+.sc-art { position: relative; width: calc(100% + 20px); height: 116px; margin: 0 -10px 0;
+  display: flex; align-items: center; justify-content: center; }
+.switch-card.seasonal .sc-art { background: linear-gradient(180deg, #b45a220%, #6e3315 55%, #2a1a14 100%); }
+.switch-card.permanent .sc-art { background: linear-gradient(180deg, #3f6fa8 0%, #2c4a72 55%, #16202f 100%); }
+.sc-badge { position: absolute; top: 9px; left: 50%; transform: translateX(-50%);
+  white-space: nowrap; padding: 4px 11px; border-radius: 999px; background: rgba(10, 9, 14, .82);
+  font-size: 10.5px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; }
+.sc-badge.seasonal { color: #ffb35c; border: 1px solid #a4682a; }
+.sc-badge.permanent { color: #8fd0ff; border: 1px solid #3c6a9a; }
+.sc-ava { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px;
+  border-radius: 50%; background: #141319; font-size: 26px; margin-top: 44px;
+  border: 2.5px solid #f0a53c; box-shadow: 0 2px 10px rgba(0, 0, 0, .5); z-index: 1; }
+.switch-card.permanent .sc-ava { border-color: #6ea2e8; }
+.sc-name { font-size: 16px; font-weight: 800; color: #fff; margin-top: 8px; }
+.sc-lvl-label { font-size: 10.5px; font-weight: 700; letter-spacing: 1.2px; color: #8b8896;
+  text-transform: uppercase; margin-top: 6px; }
+.sc-lvl { font-size: 34px; font-weight: 800; color: #fff; line-height: 1.1; }
+.sc-ml { font-size: 12px; color: #9895a6; margin-top: 2px; }
+.sc-btn { margin-top: 12px; width: 100%; max-width: 180px; padding: 9px 14px; border-radius: 999px;
+  font: 700 14px/1 Roboto, sans-serif; cursor: pointer; }
+.sc-btn.playing { background: #17141d; border: 1.5px solid #f0a53c; color: #ffd873; cursor: default; }
+.sc-btn.play { background: linear-gradient(180deg, #6b5320, #4a3a16); border: 1.5px solid #b8862c;
+  color: #ffd873; }
+.sc-btn.play:hover { background: linear-gradient(180deg, #7d6126, #57441a); }
+.sc-btn:disabled { opacity: .95; }
