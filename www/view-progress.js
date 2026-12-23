@@ -55,13 +55,13 @@
           el('span', { class: isDone ? 'check' : '' }, IA.titleCase(g.key) + (g.value != null ? ` ×${g.value}` : '')),
           el('span', { class: 'spacer' }),
           g.reward && (g.reward.gold || g.reward.rubies || g.reward.pet_eggs)
-            ? el('span', { class: 'muted small', text: [g.reward.gold ? g.reward.gold + 'г' : '', g.reward.rubies ? g.reward.rubies + '💎' : '', g.reward.pet_eggs ? g.reward.pet_eggs + '🥚' : ''].filter(Boolean).join(' ') })
+            ? el('span', { class: 'muted small', text: [g.reward.gold ? g.reward.gold + 'г' : '', g.reward.rubies ? g.reward.rubies + ' ' + tx('руб.', 'rub.') : '', g.reward.pet_eggs ? g.reward.pet_eggs + ' ' + tx('яиц', 'eggs') : ''].filter(Boolean).join(' ') })
             : null,
           g.feature ? el('span', { class: 'chip plain', text: IA.titleCase(g.feature) }) : null);
         listCard.append(row);
       }
       if (ch.reward && (ch.reward.rubies || ch.reward.pet_eggs)) {
-        listCard.append(el('p', { class: 'small muted', text: (IA.lang === 'ru' ? 'Награда за главу: ' : 'Chapter reward: ') + [ch.reward.rubies ? ch.reward.rubies + ' 💎' : '', ch.reward.pet_eggs ? ch.reward.pet_eggs + ' 🥚' : ''].filter(Boolean).join(' ') }));
+        listCard.append(el('p', { class: 'small muted', text: (IA.lang === 'ru' ? 'Награда за главу: ' : 'Chapter reward: ') + [ch.reward.rubies ? ch.reward.rubies + ' ' + tx('руб.', 'rub.') : '', ch.reward.pet_eggs ? ch.reward.pet_eggs + ' ' + tx('яиц', 'eggs') : ''].filter(Boolean).join(' ') }));
       }
     }
 

@@ -47,7 +47,7 @@
     el('i', { style: 'width:' + (max > 0 ? Math.min(100, value / max * 100) : 0) + '%' }),
     label != null ? el('span', { text: label }) : null);
   const tag = (text, kind) => el('span', { class: 'gtag' + (kind ? ' ' + kind : ''), text });
-  const line = (k, v, cls) => el('div', { class: 'gline' }, el('span', { class: 'muted', text: k }), el('b', { class: cls || null, text: v }));
+  const line = (k, v, cls) => el('div', { class: 'gline' }, el('span', { class: 'muted' }, k), el('b', { class: cls || null, text: v }));
   const card = (...kids) => el('div', { class: 'card' }, ...kids);
 
   function needAccount(root) {
@@ -305,7 +305,7 @@
         need(tx('Рубины', 'Rubies'), g.ruby_pool, nx.rubies, 'ruby'),
         need(tx('Камни гильдии', 'Guildstones'), g.guildstone_pool, nx.guildstone, 'violet')),
       card(el('h4', { text: tx('Ваши бонусы гильдии', 'Your guild bonuses') }),
-        boost.remaining_seconds > 0 ? tag('⚡ +' + Math.round((boost.multiplier - 1) * 100) + '% · ' + dur(boost.remaining_seconds), 'teal') : null,
+        boost.remaining_seconds > 0 ? tag('+' + Math.round((boost.multiplier - 1) * 100) + '% · ' + dur(boost.remaining_seconds), 'teal') : null,
         GB.filter(([k]) => +b[k]).map(([k, r_, e]) => line(tx(r_, e), '+' + pct(Math.round(b[k] * 100) / 100), 'good-t'))),
       card(el('h4', { text: tx('Ваш вклад', 'Your donations') }),
         line(tx('Золото', 'Gold'), num(g.my_gold_donated)), line(tx('Рубины', 'Rubies'), num(g.my_rubies_donated)),
@@ -322,21 +322,19 @@
           '/api/dungeon/go/' + k, sel.value ? { kind: sel.value } : null, reopen('acts')), locked || left > 0))));
   }
   /* карточка активности в стиле игрового листа: плитка-значок, точка состояния, крупный арт */
-  /* Значки активностей — оригинальные картинки игры (assets/game/ → CDN → эмодзи) */
-  const ACT_EMOJI = { tower: '\ud83c\udf01', dungeon: '\ud83d\udeaa', boss: '\ud83d\udc09', guild: '\ud83d\udc80', quests: '\ud83d\udcdc',
-    pass: '\u2b50', raid: '\u2694', events: '\ud83d\udcc5', bad: '\u26a0' };
-  const ACT_ART = {
-    tower: ['images/icons/tower.webp', 'images/icons/act-tower.webp', 'images/acts/tower.webp'],
-    dungeon: ['images/icons/dungeon.webp', 'images/icons/act-dungeon.webp', 'images/acts/dungeon.webp'],
-    boss: ['images/icons/boss.webp', 'images/icons/act-boss.webp', 'images/acts/boss.webp'],
-    guild: ['images/icons/guild.webp', 'images/icons/guildstone.webp', 'images/acts/guild.webp'],
-    quests: ['images/icons/quests.webp', 'images/icons/quest.webp', 'images/acts/quests.webp'],
-    pass: ['images/icons/season-pass.webp', 'images/icons/pass.webp', 'images/acts/pass.webp'],
-    raid: ['images/icons/raid.webp', 'images/icons/act-raid.webp', 'images/acts/raid.webp'],
-    events: ['images/icons/events.webp', 'images/icons/event.webp', 'images/acts/events.webp'],
+  /* Значки активностей — только оригинальные картинки игры (assets/game/ → CDN), без эмодзи и SVG */
+  const ACT_IC = {
+    tower: ['images/icons/stats/tower-damage.webp', 'images/tower/backgrounds/tower-1.webp'],
+    dungeon: ['images/icons/achievements/dungeon-gate.webp', 'images/dungeon/dungeon-normal.webp'],
+    boss: ['images/icons/stats/boss.webp', 'images/bosses/hydra.webp'],
+    guild: ['images/icons/guildstone.webp', 'images/icons/achievements/guild-gift.webp'],
+    quests: ['images/icons/achievements/book.webp'],
+    pass: ['images/icons/achievements/star.webp', 'images/season_pass/star-chest.webp'],
+    raid: ['images/bosses/rift-titan-1.webp', 'images/raid/lair.webp'],
+    events: ['images/icons/achievements/calendar.webp'],
     bad: [],
   };
-  const actIc = (kind) => IA.gicon(ACT_ART[kind] || [], ACT_EMOJI[kind] || '\ud83c\udfae', 'gicon');
+  const actIc = (kind) => IA.gicon(ACT_IC[kind] || [], 'gicon');
   function actCard(title, sub, kind, onclick, state) {
     return el('button', { class: 'act ' + kind + (state ? ' ' + state : ''), onclick },
       el('span', { class: 'act-dot', 'aria-hidden': 'true' }),
@@ -442,7 +440,7 @@
       el('b', { class: 'srow-v', text: v }));
     const firstVal = (...vals) => vals.find((x) => x != null && x !== '' && !isNaN(+x));
     /* ключ статов → имя файла images/icons/stats/<имя>.webp (как на Звёздной карте) */
-    const STAT_ART = { '\u2694': 'attack', '\ud83d\udc3e': 'pet', '\ud83c\udf35': 'thorns', '\ud83c\udfaf': 'crit-chance',
+    const STAT_ART = { '\u2694': 'attack', '\ud83d\udc3e': 'pet', '\ud83c\udf35': 'retaliation', '\ud83c\udfaf': 'crit-chance',
       '\ud83d\udca5': 'crit-damage', '\u2728': 'extra-hit', '\u26a1': 'double-damage', '\ud83c\udf00': 'area', '\ud83d\udd0d': 'focus',
       '\u2764': 'max-life', '\ud83d\udee1': 'defense', '\ud83e\uddf1': 'damage-reduction', '\ud83d\udca8': 'dodge', '\ud83d\udd30': 'block',
       '\ud83d\udc9a': 'life-on-hit', '\u2620': 'life-on-kill', '\ud83d\udcc8': 'experience', '\ud83d\udcb0': 'gold',
@@ -450,7 +448,7 @@
     const cell = (ic, k, v, wide) => {
       const name = STAT_ART[String(ic).replace(/\ufe0f/g, '')];
       return el('div', { class: 'stat' + (wide ? ' wide' : '') },
-        el('span', { class: 's-ic' }, IA.gicon(name ? 'images/icons/stats/' + name + '.webp' : null, ic, 'gicon')),
+        el('span', { class: 's-ic' }, IA.gicon(name ? 'images/icons/stats/' + name + '.webp' : null, 'gicon')),
         el('span', { class: 's-tx' }, el('span', { class: 's-lb', text: k }), el('b', { text: v })));
     };
     const grid = (...c) => el('div', { class: 'stats' }, ...c);

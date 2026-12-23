@@ -352,7 +352,7 @@
           el('span', { class: 'sm-ico', text: '⚘' }),
           el('div', {}, el('h3', { text: tx('Звёздная карта', 'Star Map') }),
             el('small', { text: tx(`Глава ${c + 1} · Уровни с ${c * D.chapter_levels + 1} по ${(c + 1) * D.chapter_levels}`, `Chapter ${c + 1} · Levels ${c * D.chapter_levels + 1}–${(c + 1) * D.chapter_levels}`) })),
-          el('span', { class: 'sm-slot', text: source === 'live' ? '🔖 ' + (game.slot || 1) : tx('План', 'Plan') })),
+          el('span', { class: 'sm-slot', text: source === 'live' ? String(game.slot || 1) : tx('План', 'Plan') })),
         liveState ? el('div', { class: 'sm-src' },
           btn(source === 'live' ? 'on' : '', () => setSource('live'), tx('Мой билд в игре', 'My game build')),
           btn(source === 'plan' ? 'on' : '', () => setSource('plan'), tx('Планировщик', 'Planner'))) : null,
@@ -452,7 +452,7 @@
           n < can ? hexShape(x, 596, 7, n < have ? '#3b3020' : '#fdf0c4') : svText(x, 601, '🔒', { class: 'sm-lock' }));
       }
       const next = nextBeacon(c);
-      if (next) svg.append(sv('rect', { x: 275, y: 584, width: 134, height: 24, rx: 9, class: 'sm-pill' }), svText(342, 600, '🔒 ' + tx('Далее: уровень ', 'Next: level ') + next, { class: 'sm-next' }));
+      if (next) svg.append(sv('rect', { x: 275, y: 584, width: 134, height: 24, rx: 9, class: 'sm-pill' }), svText(342, 600, tx('Далее: уровень ', 'Next: level ') + next, { class: 'sm-next' }));
       return svg;
     }
     const nextBeacon = (c) => {
@@ -498,9 +498,9 @@
       const key = D.keys[chapters[c].stars[s.pack][i]];
       const near = !lit && open(s, c) && touches(p, c, i);
       const status = lit
-        ? (isB ? tx('⬡ Маяк: соседние звёзды ×2', '⬡ Beacon: neighbours ×2') : holds(p, c, i) ? tx('🔒 Держит другие звёзды', '🔒 Holds other stars') : tx('✓ Взята', '✓ Taken') + (doubled(p, c, i) ? tx(' · ×2 от маяка', ' · ×2 from a beacon') : ''))
-        : !near ? tx('🔒 Нет пути от взятых звёзд', '🔒 No path from your stars')
-          : free ? tx('Можно взять', 'Available') : '🔒 ' + tx('Уровень ', 'Level ') + (s.level + 1);
+        ? (isB ? tx('Маяк: соседние звёзды ×2', 'Beacon: neighbours ×2') : holds(p, c, i) ? tx('Держит другие звёзды', 'Holds other stars') : tx('✓ Взята', '✓ Taken') + (doubled(p, c, i) ? tx(' · ×2 от маяка', ' · ×2 from a beacon') : ''))
+        : !near ? tx('Нет пути от взятых звёзд', 'No path from your stars')
+          : free ? tx('Можно взять', 'Available') : tx('Уровень ', 'Level ') + (s.level + 1);
       const next = nextBeacon(c);
       box.classList.add('node');
       box.append(el('span', { class: 'sm-big' + (lit ? ' lit' : ''), style: lit ? '--c:' + (isB ? '#fdf0c4' : COLORS[nodeType(key)]) : null }, isB ? hexIcon() : pic(statIcon(key))),
@@ -526,7 +526,7 @@
           el('div', { class: 'sm-title' }, el('b', { text: tx('Глава ', 'Chapter ') + (c + 1) }), el('span', {}, '✪ ', bar, el('b', { text: ' ' + cost(p) }), '/' + need)),
           btn('sm-nav', () => gotoChapter(c + 1), '⌃'),
           el('span', { class: 'spacer' }),
-          btn('sm-nav wide', () => (liveState ? setSource(source === 'live' ? 'plan' : 'live') : null), source === 'live' ? '🔖 ' + (game.slot || 1) : tx('План', 'Plan')),
+          btn('sm-nav wide', () => (liveState ? setSource(source === 'live' ? 'plan' : 'live') : null), source === 'live' ? String(game.slot || 1) : tx('План', 'Plan')),
           btn('sm-nav wide', buildSheet, tx('▤ Билд', '▤ Build'))),
         el('div', { class: 'sm-sky', style: backdrop ? `background-image:url("${backdrop}")` : null }, drawBoard(c)),
         infoCard());

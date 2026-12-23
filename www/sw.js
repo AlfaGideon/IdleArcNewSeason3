@@ -1,5 +1,7 @@
-/* Офлайн-кэш PWA: статика + данные (данные кэшируются отдельно, обновляются fetch'ем). */
-const VERSION = 'ia3-v14';
+/* Офлайн-кэш PWA: статика + данные (данные кэшируются отдельно, обновляются fetch'ем).
+   v15: кэшируются ТОЛЬКО успешные ответы (r.ok) — иначе 404 из окна деплоя
+   навсегда «ломал» картинки в cache-first; старые кэши удаляются при activate. */
+const VERSION = 'ia3-v15';
 const STATIC = [
   './', './index.html', './styles.css', './core.js', './live.js', './view-game.js', './view-battle.js', './data/battle.js', './view-hero.js', './view-storage.js', './view-harmony.js',
   './view-advice.js', './view-skills.js', './view-starmap.js',
@@ -23,18 +25,22 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  // Данные: network-first (свежие), статика: cache-first.
+  // Данные: network-first (свежие), статика: cache-first. Кэш — только при r.ok.
   const isData = url.pathname.includes('/data/');
   if (isData) {
     e.respondWith(fetch(e.request).then((r) => {
-      const copy = r.clone();
-      caches.open(VERSION + ':data').then((c) => c.put(e.request, copy));
+      if (r.ok) {
+        const copy = r.clone();
+        caches.open(VERSION + ':data').then((c) => c.put(e.request, copy));
+      }
       return r;
     }).catch(() => caches.match(e.request)));
   } else {
     e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request).then((r) => {
-      const copy = r.clone();
-      caches.open(VERSION + ':static').then((c) => c.put(e.request, copy));
+      if (r.ok) {
+        const copy = r.clone();
+        caches.open(VERSION + ':static').then((c) => c.put(e.request, copy));
+      }
       return r;
     })));
   }

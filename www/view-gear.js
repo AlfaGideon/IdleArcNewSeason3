@@ -85,7 +85,7 @@
       // у класса без левой руки (друид) оружие двуручное
       if (!s) return el('div', { class: 'eq eq-' + size + ' eq-empty' }, el('span', { class: 'eq-name', text: IA.lang === 'ru' ? 'Двуручное' : 'Two-handed' }));
       const art = el('div', { class: 'eq-art' });
-      if (s.image) art.append(IA.gicon(s.image, null, 'gicon'));
+      if (s.image) art.append(IA.gicon(s.image, 'gicon'));
       return el('div', { class: 'eq eq-' + size + (s.item ? ' t' + s.tier : ' eq-empty'), title: [s.slot, s.item, s.note].filter(Boolean).join(' · ') },
         s.tier ? el('span', { class: 'eq-tier', text: 'T' + s.tier }) : null,
         art,

@@ -207,8 +207,7 @@
       const locked = !!reason;
       const row = el('div', { class: 'skill' + (k.ultimate ? ' ult' : '') + (locked ? ' locked' : '') });
       const ico = el('div', { class: 'ico' });
-      if (k.image) ico.append(el('img', { src: 'https://idlearc.com/static/images/classes/skills/' + k.image, alt: '', loading: 'lazy', onerror: function () { this.remove(); ico.textContent = '⚔'; } }));
-      else ico.textContent = '⚔';
+      if (k.image) ico.append(el('img', { src: 'https://idlearc.com/static/images/classes/skills/' + k.image, alt: '', loading: 'lazy', onerror: function () { this.remove(); } }));
       const nm = el('div', { class: 'nm' }, k.name,
         k.ultimate ? el('span', { class: 'chip violet' }, 'ULT') : null,
         el('span', { class: 'chip plain' }, 'T' + k.tier),
@@ -219,7 +218,7 @@
         pips.append(el('span', { class: 'rank-pip' + (i <= r ? ' on' : '') + (k.ultimate ? ' ult' : ''), text: String(i) }));
       }
       const body = el('div', { class: 'body' }, nm, ln, pips);
-      if (locked && r === 0) body.append(el('div', { class: 'small', style: 'color:var(--warn)', text: '🔒 ' + reason }));
+      if (locked && r === 0) body.append(el('div', { class: 'small', style: 'color:var(--warn)', text: reason }));
       row.append(ico, body);
       row.title = reason || k.name;
       row.addEventListener('click', () => {

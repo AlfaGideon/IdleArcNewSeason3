@@ -350,56 +350,57 @@ window.IA = (function () {
 
   /* ============================== шапка персонажа ============================== */
   /* Оригинальные значки игры: локальная копия из AssetManifest (assets/game/),
-     при нехватке — адрес игрового CDN, иначе эмодзи. Никаких своих SVG. */
+     при нехватке — адрес игрового CDN. Никаких своих SVG и никаких эмодзи. */
   const CLASS_IMG = {
-    1: ['images/classes/warrior.webp', 'images/icons/class-warrior.webp'],
-    2: ['images/classes/archer.webp', 'images/icons/class-archer.webp'],
-    3: ['images/classes/mage.webp', 'images/icons/class-mage.webp'],
-    4: ['images/classes/rogue.webp', 'images/icons/class-rogue.webp'],
-    5: ['images/classes/druid.webp', 'images/icons/class-druid.webp'],
+    1: 'images/icons/achievements/sword-shield.webp',
+    2: 'images/icons/achievements/bow.webp',
+    3: 'images/icons/achievements/staff.webp',
+    4: 'images/icons/achievements/daggers.webp',
+    5: 'images/icons/achievements/oak-leaf.webp',
   };
-  const CLASS_EMOJI = { 1: '\u2694', 2: '\ud83c\udff9', 3: '\ud83d\udd2e', 4: '\ud83d\udde1', 5: '\ud83c\udf3f' };
   const RES_IMG = { gold: 'images/coin.png', ruby: 'images/ruby.png', egg: 'images/pet_egg.webp', arc: 'images/icons/arcstone.webp' };
-  const RES_EMOJI = { gold: '\udfa9', ruby: '\ud83d\udc8e', egg: '\ud83e\uddea', arc: '\u2b21' };
   const NAV_ICON = {
-    battle: [['images/icons/nav-battle.webp', 'images/icons/combat.webp'], '\u2694'],
-    hero: [['images/icons/nav-hero.webp', 'images/icons/character.webp'], '\ud83d\udc64'],
-    guild: [['images/icons/nav-guild.webp', 'images/icons/guild.webp'], '\ud83c\udff4'],
-    pets: [['images/icons/nav-pets.webp', 'images/icons/pets.webp'], '\ud83d\udc3e'],
-    acts: [['images/icons/nav-acts.webp', 'images/icons/acts.webp'], '\ud83c\udfae'],
-    settings: [['images/icons/settings.webp', 'images/icons/options.webp'], '\u2699'],
+    battle: 'images/icons/nav-combat.png',
+    hero: 'images/icons/achievements/breastplate.webp',
+    guild: 'images/icons/guildstone.webp',
+    pets: 'images/icons/pet-essence.webp',
+    acts: 'images/icons/achievements/compass.webp',
+    settings: 'images/icons/achievements/book.webp',
   };
   /* значки нижней навигации и кнопки настроек — игровые картинки (были свои SVG) */
   function fillNavIcons() {
     for (const btn of document.querySelectorAll('#tabs button[data-section]')) {
       const info = NAV_ICON[btn.dataset.section];
       const pill = btn.querySelector('.pill');
-      if (info && pill) pill.replaceChildren(gicon(info[0], info[1], 'ico-img'));
+      if (info && pill) pill.replaceChildren(gicon(info, 'ico-img'));
     }
     const st = document.getElementById('btn-settings');
-    if (st) st.replaceChildren(gicon(NAV_ICON.settings[0], NAV_ICON.settings[1], 'ico-img'));
+    if (st) st.replaceChildren(gicon(NAV_ICON.settings, 'ico-img'));
   }
-  function gicon(paths, emoji, cls) {
+  function gicon(paths, cls) {
     if (typeof paths === 'string') paths = paths ? [paths] : [];
     const box = document.createElement('span');
     box.className = 'gicon' + (cls ? ' ' + cls : '');
-    const norm = (p) => 'images/' + String(p).replace(/^\/?assets\//, '').replace(/^\/(static\/)?images\//, '');
+    const norm = (p) => 'images/' + String(p).replace(/^\/?assets\//, '').replace(/^\/?(static\/)?images\//, '');
     const set = window.IA_GAME_ASSETS;
     const srcs = [];
     for (const p of paths || []) {
       const n = norm(p);
       if (n === 'images/' || n.endsWith('images/')) continue;
-      if (set && set.has(n)) srcs.push('assets/game/' + n);
+      // пути вне манифеста в игре не существуют — не гадаем и не шлём 404
+      if (set && !set.has(n)) continue;
+      if (set) srcs.push('assets/game/' + n);
       srcs.push((IA.live && IA.live.img ? IA.live.img(n) : '') || '');
     }
     const uniq = [...new Set(srcs.filter(Boolean))];
-    if (!uniq.length) { box.textContent = emoji || ''; return box; }
+    // ни картинки, ни эмодзи, ни SVG — просто пустой бокс
+    if (!uniq.length) return box;
     const img = document.createElement('img');
     img.alt = ''; img.loading = 'lazy';
     let i = 0;
     img.addEventListener('error', () => {
       if (i < uniq.length) img.src = uniq[i++];
-      else box.textContent = emoji || '';
+      else box.replaceChildren();
     });
     box.append(img);
     img.src = uniq[i++];
@@ -411,19 +412,19 @@ window.IA = (function () {
     const hero = getJSON('ia3:hero', null) || {};
     const p = profile();
     const cls = hero.cls || p.cls || 1;
-    document.getElementById('ava-icon').replaceChildren(gicon(CLASS_IMG[cls], CLASS_EMOJI[cls] || CLASS_EMOJI[1], 'ico-img'));
+    document.getElementById('ava-icon').replaceChildren(gicon(CLASS_IMG[cls], 'ico-img'));
     // как в игре: у аватара — уровень персонажа (кольцо = опыт), в бирюзовой плашке — уровень монстров
     document.getElementById('ava-badge').textContent = hero.level != null ? String(hero.level) : '—';
     document.querySelector('.avatar').style.setProperty('--xp', (hero.levelProgress != null ? hero.levelProgress : 0) + '%');
     const title = document.getElementById('app-title');
     const nick = hero.name ? (hero.tag ? '[' + hero.tag + '] ' : '') + hero.name : t('app.title');
     title.replaceChildren(document.createTextNode(nick), el('span', { class: 'star', text: ' ★' }));
-    document.getElementById('lvl-chip').textContent = hero.ml ? (IA.lang === 'ru' ? '⚙ Ур. ' : '⚙ Lv. ') + hero.ml : 'S3';
+    document.getElementById('lvl-chip').textContent = hero.ml ? (IA.lang === 'ru' ? 'Ур. ' : 'Lv. ') + hero.ml : 'S3';
     document.getElementById('xp-fill').style.width = hero.killsReq > 0 ? Math.min(100, (hero.kills / hero.killsReq) * 100) + '%' : '0';
     updateSnapshotLine();
     const row = document.getElementById('res-row');
     clear(row);
-    const res = (kind, val) => el('span', { class: 'res res-' + kind }, gicon(RES_IMG[kind], RES_EMOJI[kind], 'ico-img'), val == null ? '—' : fmtShort(val));
+    const res = (kind, val) => el('span', { class: 'res res-' + kind }, gicon(RES_IMG[kind], 'ico-img'), val == null ? '—' : fmtShort(val));
     row.append(res('gold', hero.gold), res('ruby', hero.rubies), res('egg', hero.eggs), el('span', { class: 'spacer' }), res('arc', hero.arcstone));
   }
   function fmtShort(n) {

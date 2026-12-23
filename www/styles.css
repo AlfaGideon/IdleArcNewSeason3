@@ -926,7 +926,7 @@ button.mat { font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .act-dot { pointer-events: none; }
 
 /* Оригинальные значки игры (assets/game — копии из AssetManifest; fallback: CDN игры, затем эмодзи) */
-.gicon { display: inline-flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; }
+.gicon { display: inline-flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; width: 16px; height: 16px; vertical-align: middle; }
 .gicon img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
 .res .gicon { width: 17px; height: 17px; flex: none; }
 .ico-img { display: inline-flex; width: 100%; height: 100%; }
@@ -937,3 +937,7 @@ button.mat { font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .tabs .gicon { width: 22px; height: 22px; flex: none; }
 .icon-btn .gicon { width: 17px; height: 17px; }
 .ava-in .gicon { width: 27px; height: 27px; }
+
+/* значки-картинки внутри тегов, бейджей и строк — свой размер, без эмодзи/SVG */
+.gtag .gicon, .st-badge .gicon, .bt-boost i .gicon, .gline .muted .gicon { width: 13px; height: 13px; }
+.gtag .gicon { width: 12px; height: 12px; }
