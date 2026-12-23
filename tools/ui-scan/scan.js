@@ -188,7 +188,7 @@ const EX = SECRET ? extractToken(SECRET) : null;
     // данных для анимации. Личные поля вырезаются.
     const t0 = Date.now();
     page.on('response', async (r) => {
-      if (r.request().method() !== 'GET' || !/\/api\/(combat\/tick|pets$|time-boosts|dashboard|user\/premium-status|currency|trinkets|inventory\?|guide)/.test(r.url())) return;
+      if (r.request().method() !== 'GET' || !/\/api\/(combat\/tick|pets$|time-boosts|dashboard|user\/premium-status|currency|trinkets|realm|player|profile|characters|leaderboard|inventory\?|guide)/.test(r.url())) return;
       try {
         const clean = (o) => Array.isArray(o) ? o.map(clean) : (o && typeof o === 'object')
           ? Object.fromEntries(Object.entries(o).filter(([k]) => !/email|token|^user|guild|^ip$|device|referral/i.test(k)).map(([k, v]) => [k, clean(v)])) : o;

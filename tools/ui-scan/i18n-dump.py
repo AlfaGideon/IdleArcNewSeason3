@@ -31,3 +31,19 @@ with open(out + "/stats-code.txt", "w") as f:
             shown += 1
             if shown >= 5:
                 break
+
+with open(out + "/realm-code.txt", "w") as f:
+    paths = set(re.findall(r'(?:A\.[\w$]{1,4}\(|\+"/|"(?:GET|POST|PATCH|PUT|DELETE)",)"?([a-z][a-z0-9-]*(?:/[a-z0-9_-]*)*(?:\?[a-z_=&0-9]*)?)"', src))
+    f.write("== paths ==\n" + "\n".join(sorted(p for p in paths if "/" in p or re.search("player|profile|realm|charac|leader|rank", p))) + "\n")
+    for key in ['realm/status', 'realm/switch', 'realm/', '"X-', 'player-profile', 'players/', '/profile', 'profile/', '"seasonal_character', '"permanent_character', 'parked']:
+        hits = [m.start() for m in re.finditer(re.escape(key), src)]
+        f.write(f"##### {key} {len(hits)}\n")
+        last, shown = -9000, 0
+        for i in hits:
+            if i - last < 1500:
+                continue
+            last = i
+            f.write("=== " + src[max(0, i - 600):i + 900] + "\n")
+            shown += 1
+            if shown >= 6:
+                break
