@@ -1,5 +1,5 @@
 {
- "nonce": "realm-1",
+ "nonce": "realm-2",
  "paths": "/app/",
  "wait_ms": "9000",
  "viewport": "430x932",
@@ -8,12 +8,6 @@
  "clicks": [
   {
    "name": "f0",
-   "x": 76.7,
-   "y": 1.93,
-   "hold": 80
-  },
-  {
-   "name": "f1",
    "x": 76.7,
    "y": 1.93,
    "hold": 80
