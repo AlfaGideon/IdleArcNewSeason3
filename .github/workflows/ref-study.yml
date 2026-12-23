@@ -20,9 +20,11 @@ jobs:
         run: python3 tools/ref-study/study.py
       - name: Study waves 2
         run: python3 tools/ref-study/study2.py
+      - name: Study wave 3
+        run: python3 tools/ref-study/study3.py
       - name: Commit output
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tools/ref-study/out.md tools/ref-study/out2.md
+          git add tools/ref-study/out.md tools/ref-study/out2.md tools/ref-study/out3.md tools/ref-study/l10n-* 2>/dev/null || git add tools/ref-study/
           git diff --cached --quiet || (git commit -m "chore(ref): выгрузка разведки «Руны»" && git push)
