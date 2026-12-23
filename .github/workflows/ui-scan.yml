@@ -94,6 +94,7 @@ jobs:
           } > "$RUNNER_TEMP/uiscan/out/bundle-prefs.txt"
           wc -l "$RUNNER_TEMP/uiscan/out/bundle-prefs.txt"
           python3 tools/ui-scan/combat-code.py "$RUNNER_TEMP/main.dart.js" > "$RUNNER_TEMP/uiscan/out/combat-code.txt" || true
+          python3 tools/ui-scan/i18n-dump.py "$RUNNER_TEMP/main.dart.js" "$RUNNER_TEMP/uiscan/out" || true
           python3 tools/ui-scan/api-map.py "$RUNNER_TEMP/main.dart.js" > "$RUNNER_TEMP/uiscan/out/api-map.txt" || true
 
       - uses: actions/setup-node@v4

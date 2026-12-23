@@ -188,10 +188,10 @@ const EX = SECRET ? extractToken(SECRET) : null;
     // данных для анимации. Личные поля вырезаются.
     const t0 = Date.now();
     page.on('response', async (r) => {
-      if (r.request().method() !== 'GET' || !/\/api\/(combat\/tick|pets$|time-boosts)/.test(r.url())) return;
+      if (r.request().method() !== 'GET' || !/\/api\/(combat\/tick|pets$|time-boosts|dashboard|user\/premium-status|currency|trinkets|inventory\?|guide)/.test(r.url())) return;
       try {
         const clean = (o) => Array.isArray(o) ? o.map(clean) : (o && typeof o === 'object')
-          ? Object.fromEntries(Object.entries(o).filter(([k]) => !/email|token|user|guild/i.test(k)).map(([k, v]) => [k, clean(v)])) : o;
+          ? Object.fromEntries(Object.entries(o).filter(([k]) => !/email|token|^user|guild|^ip$|device|referral/i.test(k)).map(([k, v]) => [k, clean(v)])) : o;
         fs.appendFileSync(path.join(dir, 'combat.jsonl'), JSON.stringify({ t: Date.now() - t0, url: r.url(), status: r.status(), body: clean(await r.json()) }) + '\n');
       } catch (e) {}
     });
@@ -284,6 +284,11 @@ const EX = SECRET ? extractToken(SECRET) : null;
       }
       const x = Math.round((VPW * (Number(c.x) || 0)) / 100);
       const y = Math.round((VPH * (Number(c.y) || 0)) / 100);
+      if (c.key) {
+        await page.keyboard.press(c.key);
+        await page.waitForTimeout(1500);
+        continue;
+      }
       // {wheel:dy} — прокрутка в точке x/y вместо клика
       if (c.wheel) {
         await page.mouse.move(x, y);

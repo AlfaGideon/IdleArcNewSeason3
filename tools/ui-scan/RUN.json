@@ -1,15 +1,16 @@
 {
- "nonce": "battle-10",
+ "nonce": "full-16",
  "paths": "/app/",
- "wait_ms": "6000",
+ "wait_ms": "9000",
  "viewport": "430x932",
  "reload": false,
- "click_wait_ms": "900",
+ "click_wait_ms": "3000",
  "clicks": [
   {
-   "name": "f",
-   "x": 4,
-   "y": 35
+   "name": "w",
+   "x": 50,
+   "y": 1,
+   "hold": 50
   }
  ]
 }
