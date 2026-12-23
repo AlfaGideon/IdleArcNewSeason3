@@ -941,3 +941,37 @@ button.mat { font: inherit; color: inherit; text-align: left; cursor: pointer; }
 /* значки-картинки внутри тегов, бейджей и строк — свой размер, без эмодзи/SVG */
 .gtag .gicon, .st-badge .gicon, .bt-boost i .gicon, .gline .muted .gicon { width: 13px; height: 13px; }
 .gtag .gicon { width: 12px; height: 12px; }
+
+/* ===== характеристики: кликабельные ячейки и шторка; Премиум ===== */
+button.stat { font: inherit; color: inherit; text-align: left; cursor: pointer; width: 100%; }
+button.stat:active { filter: brightness(1.25); }
+.stats.three { grid-template-columns: repeat(3, 1fr); }
+.stats.three .stat { flex-direction: column; gap: 4px; padding: 10px 4px; text-align: center; }
+.stats.three .s-tx { align-items: center; }
+button.srow { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); font: inherit; color: inherit; text-align: left; cursor: pointer; padding: 8px 0; }
+button.gtag.head-tag { cursor: pointer; font-family: inherit; }
+.gsheet-wrap { z-index: 70; align-items: flex-end; padding: 0; }
+.gsheet { width: min(var(--col), 100%); max-height: 80vh; overflow-y: auto; background: #16161f; border-radius: 18px 18px 0 0; padding: 8px 16px calc(18px + env(safe-area-inset-bottom, 0px)); }
+.gsheet-grip { display: block; width: 100%; height: 18px; background: none; border: 0; padding: 0; cursor: pointer; }
+.gsheet-grip::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 2px; background: #5a5668; margin: 0 auto; }
+.gsheet-head { display: flex; align-items: center; gap: 10px; font-size: 17px; }
+.gsheet-head .s-ic { width: 32px; height: 32px; display: flex; }
+.gsheet-head .s-ic .gicon { width: 100%; height: 100%; }
+.gsheet-head b { flex: 1; }
+.gsheet-val { font-weight: 800; color: var(--gold); white-space: nowrap; }
+.gsheet ul { padding-left: 18px; margin: 8px 0; color: var(--muted); font-size: 13.5px; }
+.gsheet li { margin: 5px 0; }
+.gsheet-cap { color: var(--muted); font-size: 12.5px; margin: 10px 0 6px; }
+.gsheet-src { background: #1f1e29; border: 1px solid var(--line2); border-radius: 12px; padding: 10px 12px; }
+.gsheet-src summary { display: flex; justify-content: space-between; gap: 10px; cursor: pointer; color: var(--gold); font-weight: 800; }
+.gsheet-row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 4px 0; border-top: 1px solid var(--line); }
+.gsheet-row:first-of-type { margin-top: 8px; }
+.gsheet-row b { white-space: nowrap; }
+.prem-btn { flex: none; width: 30px; height: 30px; border-radius: 9px; cursor: pointer; border: 1px solid #8a6a1f; background: #2b2210 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffc107'%3E%3Cpath d='M3 17 2 6l6 4 4-7 4 7 6-4-1 11H3zm0 2h18v2H3z'/%3E%3C/svg%3E") center / 18px no-repeat; margin-left: -6px; }
+.prem-page { position: fixed; inset: 0; z-index: 55; background: var(--bg); overflow-y: auto; }
+.prem-col { max-width: var(--col); margin: 0 auto; padding: 10px 10px 30px; display: flex; flex-direction: column; gap: 10px; }
+.prem-top { display: flex; align-items: center; gap: 12px; }
+.prem-top h2 { margin: 0; font-size: 19px; }
+.prem-card.on { border-color: #8a6a1f; }
+.prem-badge { display: inline-block; background: #ffc107; color: #221a00; font-weight: 800; font-size: 11px; border-radius: 6px; padding: 2px 8px; }
+.prem-perk { padding: 8px 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; font-size: 13.5px; }

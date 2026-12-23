@@ -425,7 +425,8 @@ window.IA = (function () {
     const row = document.getElementById('res-row');
     clear(row);
     const res = (kind, val) => el('span', { class: 'res res-' + kind }, gicon(RES_IMG[kind], 'ico-img'), val == null ? '—' : fmtShort(val));
-    row.append(res('gold', hero.gold), res('ruby', hero.rubies), res('egg', hero.eggs), el('span', { class: 'spacer' }), res('arc', hero.arcstone));
+    row.append(res('gold', hero.gold), res('ruby', hero.rubies), res('egg', hero.eggs), el('span', { class: 'spacer' }), res('arc', hero.arcstone),
+      el('button', { class: 'prem-btn', title: IA.lang === 'ru' ? 'Премиум' : 'Premium', 'aria-label': IA.lang === 'ru' ? 'Премиум' : 'Premium', onclick: () => IA.showPremium && IA.showPremium() }));
   }
   function fmtShort(n) {
     n = +n;

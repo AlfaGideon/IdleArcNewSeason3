@@ -1,9 +1,10 @@
 /* Офлайн-кэш PWA: статика + данные (данные кэшируются отдельно, обновляются fetch'ем).
    v15: кэшируются ТОЛЬКО успешные ответы (r.ok) — иначе 404 из окна деплоя
    навсегда «ломал» картинки в cache-first; старые кэши удаляются при activate. */
-const VERSION = 'ia3-v15';
+const VERSION = 'ia3-v16';
 const STATIC = [
   './', './index.html', './styles.css', './core.js', './live.js', './view-game.js', './view-battle.js', './data/battle.js', './view-hero.js', './view-storage.js', './view-harmony.js',
+  './view-stats.js', './data/stat-info.js', './view-premium.js',
   './view-advice.js', './view-skills.js', './view-starmap.js',
   './view-gear.js', './view-forge.js', './view-progress.js', './view-account.js',
   './manifest.webmanifest', './icon.svg', './assets/game/manifest.js',
