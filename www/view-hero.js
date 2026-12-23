@@ -15,33 +15,6 @@
   const pill = (text) => el('span', { class: 'gtag', text });
   const empty = (text) => card(el('p', { class: 'muted', text }));
 
-  /* ------------------------------ Руны ------------------------------ */
-  function runeInfo(r) {
-    modal(r.type.name + ' · ' + tx('ур. ', 'lv. ') + r.level,
-      line(tx('Форма', 'Shape'), r.shape.name + ' (' + r.shape.width + '×' + r.shape.height + ')'),
-      line(stat(r.type.primary_stat), '+' + num(r.bonus.primary_value)),
-      r.bonus.secondary_stat ? line(stat(r.bonus.secondary_stat), '+' + num(r.bonus.secondary_value)) : null,
-      line(tx('Пробуждение', 'Awakening'), num(r.awaken && r.awaken.rank)),
-      line(tx('Цена улучшения (пыль)', 'Upgrade cost (dust)'), num(r.upgrade_cost)),
-      r.locked ? pill(tx('Заблокирована', 'Locked')) : null);
-  }
-  const runeCell = (r, style) => el('button', { class: 'rune', style: 'background:' + color(r.type.color) + ';' + (style || ''), onclick: () => runeInfo(r) },
-    el('b', { text: r.type.name.charAt(0) }), el('small', { text: style ? String(r.level) : tx('Ур. ', 'Lv. ') + r.level }));
-  liveView('runes', ['/api/runes'], (root, d) => {
-    const g = d.grid || { width: 1, height: 1, runes: [] };
-    add(root, el('div', { class: 'row' }, pill(tx('Набор ', 'Set ') + d.active_grid_slot), el('span', { class: 'spacer' }),
-      pill('◈ ' + tx('Пыль ', 'Dust ') + num(d.rune_dust)), pill('⬢ ' + tx('Ядра ', 'Cores ') + num(d.runic_cores))),
-      card(el('h4', { text: tx('Сетка рун', 'Rune grid') + ' · ' + g.width + '×' + g.height }),
-        el('div', { class: 'rune-grid', style: 'grid-template-columns:repeat(' + g.width + ',1fr)' },
-          (g.runes || []).map((r) => runeCell(r, 'grid-column:' + (r.grid_x + 1) + '/span ' + r.shape.width + ';grid-row:' + (r.grid_y + 1) + '/span ' + r.shape.height)))),
-      (d.active_rune_words || []).length ? card(el('h4', { text: tx('Рунные слова', 'Rune words') + ' (' + d.active_rune_words.length + ')' }),
-        d.active_rune_words.map((w) => el('div', { class: 'runeword' }, el('b', { text: w.name }),
-          el('div', { class: 'row' }, (w.bonuses || []).map((b) => pill('+' + num(b.value) + (b.is_percentage ? '%' : '') + ' ' + stat(b.stat))))))) : null,
-      (d.stats_summary || []).length ? card(el('h4', { text: tx('Бонусы рун', 'Rune bonuses') }), d.stats_summary.map((s) => line(stat(s.stat), s.formatted))) : null,
-      card(el('h4', { text: tx('Сумка рун', 'Rune bag') + ' ' + (d.total_rune_count ?? '') + '/' + (d.max_runes ?? '') }),
-        el('div', { class: 'rune-bag' }, (d.inventory_runes || []).map((r) => runeCell(r)))));
-  });
-
   /* ------------------------------ Самоцветы ------------------------------ */
   const GEMS = { garnet: ['Гранат', '#c0392b'], jade: ['Нефрит', '#27ae60'], lapis: ['Лазурит', '#2e86de'], amber: ['Янтарь', '#f39c12'] };
   const gemName = (f) => (IA.lang === 'ru' && GEMS[f] && GEMS[f][0]) || cap(f);
