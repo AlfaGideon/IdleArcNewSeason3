@@ -170,7 +170,7 @@
         const card = el('div', { class: 'char-card' + (kind ? ' ' + kind : '') + (c.active ? ' active' : '') });
         if (kind) {
           card.append(el('span', { class: 'char-badge ' + kind,
-            text: (kind === 'seasonal' ? '🔥 ' + t('ac.seasonal') : '⚙ ' + t('ac.permanent')) }));
+            text: (kind === 'seasonal' ? t('ac.seasonal') : t('ac.permanent')) }));
         }
         card.append(
           el('div', { class: 'char-cls', text: c.clsName || IA.clsName(c.cls || 1) }),
@@ -433,8 +433,8 @@
     const kind = activeKind();
     const ru = IA.lang === 'ru';
     btn.hidden = false;
-    btn.textContent = kind === 'seasonal' ? '🔥 ' + (ru ? 'С3' : 'S3')
-      : kind === 'permanent' ? '⚙ ' + (ru ? 'Пост.' : 'Perm.') : '👤';
+    btn.textContent = kind === 'seasonal' ? (ru ? 'С3' : 'S3')
+      : kind === 'permanent' ? (ru ? 'Пост.' : 'Perm.') : '';
     btn.title = ru ? 'Сменить персонажа' : 'Switch character';
   }
   /* ——— модалка «Сменить персонажа» (игровой эталон: две карточки) ——— */
@@ -445,8 +445,8 @@
       const card = el('div', { class: 'switch-card' + (kind ? ' ' + kind : '') + (c.active ? ' active' : '') });
       const art = el('div', { class: 'sc-art' });
       if (kind) art.append(el('span', { class: 'sc-badge ' + kind,
-        text: kind === 'seasonal' ? '🔥 ' + (ru ? 'Сезонный · S3' : 'Seasonal · S3') : '⚙ ' + (ru ? 'Постоянный' : 'Permanent') }));
-      art.append(el('span', { class: 'sc-ava', text: '🌙' }));
+        text: kind === 'seasonal' ? (ru ? 'Сезонный · S3' : 'Seasonal · S3') : (ru ? 'Постоянный' : 'Permanent') }));
+      art.append(IA.gicon(CLASS_IMG[c.cls || 1], 'sc-ava'));
       card.append(art,
         el('div', { class: 'sc-name', text: c.clsName || IA.clsName(c.cls || 1) }),
         el('div', { class: 'sc-lvl-label', text: ru ? 'УРОВЕНЬ' : 'LEVEL' }),

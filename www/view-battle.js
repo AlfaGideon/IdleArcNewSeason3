@@ -95,7 +95,7 @@
       plate.style.setProperty('--plate', 'url("' + art('combat/combat-monster-plate-' + (rar && r !== 'magic' ? 'elite' : 'plain') + '.webp') + '")');
       const living = pack && pack.size > 1 ? pack.members.filter((x) => x.alive).length : 0;
       chips.replaceChildren(...[
-        living ? el('span', { class: 'gtag', text: '👥 ' + living + '/' + pack.size }) : null,
+        living ? el('span', { class: 'gtag', text: living + '/' + pack.size }) : null,
         rar ? el('span', { class: 'gtag ' + rar[1], text: tx(rar[0], m.rarity).toUpperCase() }) : null,
         [].concat(m.monster.weakness || []).length ? el('span', { class: 'gtag red bt-weak', text: tx('УЯЗВИМ', 'WEAK') }) : null,
         ...[].concat(m.monster.weakness || []).map((w) => el('span', { class: 'gtag el-' + w, text: elem(w) })),
@@ -147,14 +147,14 @@
         img(L.img(x.costume && x.costume.image || x.image), '', x.name))));
     }
     function renderBoosts(list) {
-      const icon = { damage: '⚔', defense: '🛡', survival: '✚', loot: '◆' };
+      const icon = { damage: 'images/icons/stats/attack.webp', defense: 'images/icons/stats/defense.webp', survival: 'images/icons/stats/healing.webp', loot: 'images/icons/stats/item-drops.webp' };
       const title = { damage: ['Урон', 'Damage'], defense: ['Защита', 'Defense'], survival: ['Выживание', 'Survival'], loot: ['Добыча', 'Loot'] };
       boostRow.replaceChildren(...(list || []).filter((b) => b.is_unlocked !== false).map((b) => {
         const s = +b.remaining_seconds || 0, t = title[b.slug] || [b.name, b.name];
         return el('button', { class: 'bt-boost ' + b.slug + (s > 0 ? '' : ' off'), onclick: () => IA.ui.modal(tx(t[0], t[1]),
           line(tx('Уровень', 'Level'), String(b.level)), line(tx('Осталось', 'Time left'), s > 0 ? left(s) : tx('не активен', 'inactive')),
           ...Object.entries(b.current_bonuses || {}).map(([k, v]) => line(IA.statName ? IA.statName(k) : cap(k), '+' + v + '%'))) },
-          el('i', { text: icon[b.slug] || '★' }), s > 0 ? left(s) : '—');
+          el('i', {}, IA.gicon(icon[b.slug], 'gicon')), s > 0 ? left(s) : '—');
       }));
     }
     function renderSession() {
@@ -253,7 +253,7 @@
       const where = { x: Math.max(80, Math.min(stage.clientWidth - 80, at.x + (shown.length > 1 ? (slot ? -20 : 90) : 0))), y: Math.max(70, at.y - stage.clientWidth * 0.2) };
       float('dmg', where, [
         el('b', {}, num(a.character_damage || a.damage_dealt || 0), mult),
-        a.pet_damage ? el('span', { text: '🐾 ' + num(a.pet_damage) + (a.pet_double_strike ? ' x2' : '') }) : null,
+        a.pet_damage ? el('span', { text: num(a.pet_damage) + (a.pet_double_strike ? ' x2' : '') }) : null,
         tags.length ? el('em', { text: tags.join(' · ') }) : null,
       ]);
       if (a.pet_damage) petHit({ x: at.x - 10, y: at.y + 14 }, petType);
@@ -266,25 +266,33 @@
       }
       if (a.monster_damage > 0 && !a.was_dodged) {
         float('in', { x: 46, y: stage.clientHeight - 26 }, '●● −' + num(a.monster_damage), 900);
-        dmgText.textContent = '♥ −' + num(a.monster_damage); restart(dmgText, 'blink'); restart(hero, 'hurt');
+        dmgText.textContent = '−' + num(a.monster_damage); restart(dmgText, 'blink'); restart(hero, 'hurt');
       }
       if (a.was_dodged || a.was_blocked) float('note', { x: stage.clientWidth / 2, y: stage.clientHeight - 30 }, a.was_dodged ? tx('УКЛОНЕНИЕ', 'DODGE') : tx('БЛОК', 'BLOCK'), 900);
       const heal = (a.life_on_hit_recovery || 0) + ((a.rewards && a.rewards.hp_recovered) || 0);
-      if (heal > 0) { healText.textContent = '♥ +' + num(heal); restart(healText, 'blink'); }
+      if (heal > 0) { healText.textContent = '+' + num(heal); restart(healText, 'blink'); }
 
       if (a.monster_killed) {
         const w = a.rewards || {};
         if (!quick) await sleep(260);
         if (target) { target.dead = true; restart(target.box, 'dead'); sparks(at); }
         const low = { x: stage.clientWidth / 2, y: stage.clientHeight - 62 };
-        const drops = [w.gold ? '🟡 +' + num(w.gold) : '', w.rubies ? '♦ +' + w.rubies : '', w.eggs ? '🥚 +' + w.eggs : '', w.runeDustGained ? '✧ +' + num(w.runeDustGained) : ''].filter(Boolean).join('  ');
-        if (drops) float('loot', low, drops, 1200);
+        const parts = [];
+        if (w.gold) parts.push([IA.gicon('images/coin.png', 'gicon'), ' +' + num(w.gold)]);
+        if (w.rubies) parts.push([IA.gicon('images/ruby.png', 'gicon'), ' +' + w.rubies]);
+        if (w.eggs) parts.push([IA.gicon('images/pet_egg.webp', 'gicon'), ' +' + w.eggs]);
+        if (w.runeDustGained) parts.push([IA.gicon('images/icons/stats/rune-drops.webp', 'gicon'), ' +' + num(w.runeDustGained)]);
+        if (parts.length) {
+          const drops = [];
+          parts.forEach((pair, i) => { if (i) drops.push('  '); drops.push(...pair); });
+          float('loot', low, drops, 1200);
+        }
         (w.materialsDropped || []).forEach((d, i) => {
           loot += d.quantity || 1;
           lootChip.replaceChildren(img(art('items/materials/' + d.icon), '', d.name), '+' + num(loot));
           float('loot', { x: low.x, y: low.y - 24 - i * 22 }, [img(art('items/materials/' + d.icon), '', d.name), '+' + d.quantity], 1300);
         });
-        if (w.itemDropped || w.runeDropped || (w.gemsDropped || []).length) float('loot', { x: low.x, y: low.y - 46 }, '🎁 ' + tx('Добыча!', 'Loot!'), 1400);
+        if (w.itemDropped || w.runeDropped || (w.gemsDropped || []).length) float('loot', { x: low.x, y: low.y - 46 }, [IA.gicon('images/icons/achievements/star.webp', 'gicon'), ' ' + tx('Добыча!', 'Loot!')], 1400);
         if (!quick) await sleep(280);
       }
       if (a.new_active_pet_id) { activePet = a.new_active_pet_id; petType = a.new_active_pet_type || (pets.find((x) => x.character_pet_id === activePet) || {}).type || petType; renderPets(); }
@@ -331,7 +339,7 @@
         if (r.respawning) { cover.hidden = false; cover.replaceChildren(el('b', { text: tx('Возрождение… ', 'Respawning… ') + Math.ceil((r.respawn_remaining_ms || 0) / 1000) })); wait = Math.min(wait, 1000); } else cover.hidden = true;
         for (const a of list) hits.push(a.damage_dealt || 0);
         hits.splice(0, hits.length - 12);
-        if (hits.length) dps.textContent = '⚔ ' + num(Math.round(hits.reduce((s, v) => s + v, 0) / hits.length / interval * 1000));
+        if (hits.length) dps.textContent = num(Math.round(hits.reduce((s, v) => s + v, 0) / hits.length / interval * 1000));
         renderSession();
         if (!list.length) queue = queue.then(() => apply(r));
         else list.forEach((a, i) => {

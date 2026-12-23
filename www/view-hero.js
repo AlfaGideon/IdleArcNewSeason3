@@ -35,7 +35,7 @@
         el('div', { class: 'rune-grid', style: 'grid-template-columns:repeat(' + g.width + ',1fr)' },
           (g.runes || []).map((r) => runeCell(r, 'grid-column:' + (r.grid_x + 1) + '/span ' + r.shape.width + ';grid-row:' + (r.grid_y + 1) + '/span ' + r.shape.height)))),
       (d.active_rune_words || []).length ? card(el('h4', { text: tx('Рунные слова', 'Rune words') + ' (' + d.active_rune_words.length + ')' }),
-        d.active_rune_words.map((w) => el('div', { class: 'runeword' }, el('b', { text: (w.locked ? '🔒 ' : '') + w.name }),
+        d.active_rune_words.map((w) => el('div', { class: 'runeword' }, el('b', { text: w.name }),
           el('div', { class: 'row' }, (w.bonuses || []).map((b) => pill('+' + num(b.value) + (b.is_percentage ? '%' : '') + ' ' + stat(b.stat))))))) : null,
       (d.stats_summary || []).length ? card(el('h4', { text: tx('Бонусы рун', 'Rune bonuses') }), d.stats_summary.map((s) => line(stat(s.stat), s.formatted))) : null,
       card(el('h4', { text: tx('Сумка рун', 'Rune bag') + ' ' + (d.total_rune_count ?? '') + '/' + (d.max_runes ?? '') }),

@@ -12,10 +12,15 @@
   const RARITY = { 1: ['Обычный', 'Common'], 2: ['Необычный', 'Uncommon'], 3: ['Редкий', 'Rare'], 4: ['Эпический', 'Epic'], 5: ['Легендарный', 'Legendary'], 6: ['Адский', 'Infernal'] };
   const rarity = (t) => (RARITY[t] ? tx(...RARITY[t]) : 'T' + t);
   const SLOTS = [['main_hand', 'Оружие'], ['off_hand', 'Вторая рука'], ['torch', 'Факел'], ['head', 'Шлем'], ['chest', 'Броня'], ['hands', 'Перчатки'], ['feet', 'Сапоги'], ['belt', 'Пояс'], ['amulet', 'Амулет'], ['ring', 'Кольцо']];
-  const DROPS = { fierce: ['Свирепый', '⚔'], precise: ['Точный', '✴'], brutal: ['Жестокий', '✹'], relentless: ['Неумолимый', '➶'], devastating: ['Сокрушительный', '⚡'], companions: ['Спутника', '🐾'], slayers: ['Истребителя', '💀'], lucky: ['Удачливый', '🍀'], scavengers: ['Старателя', '⛏'], thorned: ['Отражающий', '🛡'] };
-  let dropCfg = {};
-  const dropName = (k) => (IA.lang === 'ru' && DROPS[k] && DROPS[k][0]) || (dropCfg[k] && dropCfg[k].name) || cap(k);
-  const dropIcon = (k) => (DROPS[k] && DROPS[k][1]) || '✦';
+  const DROPS = { fierce: 'Свирепый', precise: 'Точный', brutal: 'Жестокий', relentless: 'Неумолимый', devastating: 'Сокрушительный', companions: 'Спутника', slayers: 'Истребителя', lucky: 'Удачливый', scavengers: 'Старателя', thorned: 'Отражающий' };
+  const dropName = (k) => (IA.lang === 'ru' && DROPS[k]) || (dropCfg[k] && dropCfg[k].name) || cap(k);
+  /* значок категории бонуса дропа — картинка игры по категории, без эмодзи */
+  const DROP_ICON = {
+    offensive: 'images/icons/stats/attack.webp', defensive: 'images/icons/stats/defense.webp',
+    sustain: 'images/icons/stats/healing.webp', farming: 'images/icons/stats/item-drops.webp',
+    new_mechanic: 'images/icons/achievements/star.webp',
+  };
+  const dropIc = (k) => IA.gicon(DROP_ICON[(dropCfg[k] || {}).category] || null, 'gicon');
 
   async function allItems(fresh) {
     const first = await L.get('/api/items-page/1', fresh ? 0 : 20000);
@@ -31,8 +36,8 @@
       if (typeof s === 'number') sum.gold = (sum.gold || 0) + s;
       else Object.entries(s || {}).forEach(([k, v]) => { if (typeof v === 'number') sum[k] = (sum[k] || 0) + v; });
     });
-    const icon = (k) => (/gold/i.test(k) ? '🪙' : /rub/i.test(k) ? '♦' : /frag/i.test(k) ? '◆' : cap(k.replace(/_/g, ' ')) + ' ');
-    return Object.entries(sum).filter(([, v]) => v).map(([k, v]) => icon(k) + num(v)).join('  ');
+    const label = (k) => (/gold/i.test(k) ? tx('Золото', 'Gold') : /rub/i.test(k) ? tx('Рубины', 'Rubies') : /frag/i.test(k) ? tx('Осколки', 'Fragments') : cap(k.replace(/_/g, ' ')));
+    return Object.entries(sum).filter(([, v]) => v).map(([k, v]) => label(k) + ' ' + num(v)).join('  ');
   }
 
   /* ---------------------------- карточка предмета ---------------------------- */
@@ -46,27 +51,27 @@
         el('div', { class: 'tile t' + it.tier }, art(it.image, it.name),
           btn('it-lock' + (it.locked ? ' on' : ''), () => confirmAct(it.name, it.locked ? tx('Снять защиту предмета?', 'Unlock item?') : tx('Защитить предмет от продажи и разбора?', 'Lock item?'), '/api/toggle-item-lock/' + it.id, null, reload), it.locked ? '🔒' : '🔓')),
         el('div', {},
-          el('div', { class: 'row' }, el('span', { class: 'gtag t' + it.tier, text: rarity(it.tier) }), k ? el('span', { class: 'gtag gold', text: dropIcon(k) + ' ' + dropName(k) }) : null),
+          el('div', { class: 'row' }, el('span', { class: 'gtag t' + it.tier, text: rarity(it.tier) }), k ? el('span', { class: 'gtag gold' }, dropIc(k), ' ' + dropName(k)) : null),
           el('div', { class: 'it-dots', text: '●'.repeat((it.affixes || []).length) + '○'.repeat(Math.max(0, slots - (it.affixes || []).length)) }),
           el('div', { class: 'small muted', text: '+' + (it.tier_level ?? 0) + ' · ' + tx('ур. ', 'lv. ') + it.level + (it.awaken_level ? ' · Awaken ' + it.awaken_level : '') + (it.gild_level ? ' · Gild ' + it.gild_level : '') }))),
       extra.map((x) => el('div', { class: 'it-box blue', text: x.display_name })),
-      it.two_handed ? el('div', { class: 'it-box red', text: tx('⤡ Двуручное · занимает слот второй руки', 'Two-handed') }) : null,
+      it.two_handed ? el('div', { class: 'it-box red', text: tx(tx('Двуручное · занимает слот второй руки', 'Two-handed'), 'Two-handed') }) : null,
       k ? el('div', { class: 'it-box gold' },
-        el('div', { class: 'gline' }, el('b', { text: '✦ ' + tx('Бонус дропа', 'Drop bonus') + (degree ? ' · ' + tx('степень ', 'degree ') + degree : '') }),
-          btn('icon-btn', () => dropBook(it, reload), '📖')),
-        el('div', { text: dropIcon(k) + ' ' + dropName(k) + (it.drop_bonus_value != null ? ': +' + num(it.drop_bonus_value) + '%' : '') }),
+        el('div', { class: 'gline' }, el('b', { text: tx('Бонус дропа', 'Drop bonus') + (degree ? ' · ' + tx('степень ', 'degree ') + degree : '') }),
+          btn('icon-btn', () => dropBook(it, reload), IA.gicon('images/icons/achievements/book.webp', 'gicon'))),
+        el('div', {}, dropIc(k), ' ' + dropName(k) + (it.drop_bonus_value != null ? ': +' + num(it.drop_bonus_value) + '%' : '')),
         range ? el('div', { class: 'small muted', text: tx('Диапазон степени: ', 'Range: ') + range[0] + '–' + range[1] + '%' }) : null) : null,
       el('div', { class: 'it-box' },
-        el('div', { class: 'gline' }, el('b', { text: '✪ ' + tx('АФФИКСЫ', 'AFFIXES') }), el('span', { class: 'gtag', text: (it.affixes || []).length + '/' + slots })),
+        el('div', { class: 'gline' }, el('b', { text: tx('АФФИКСЫ', 'AFFIXES') }), el('span', { class: 'gtag', text: (it.affixes || []).length + '/' + slots })),
         (it.affixes || []).map((a) => el('div', { class: 'gline' }, el('span', { text: '• ' + a.readable_bonus_name + ' +' + num(a.value) + (a.bonus_type === 'percentage' ? '%' : '') }),
           a.roll_quality != null ? el('span', { class: 'it-roll' }, el('i', { style: 'width:' + Math.min(100, a.roll_quality * 100) + '%' })) : null)),
         Array.from({ length: Math.max(0, slots - (it.affixes || []).length) }, () => el('div', { class: 'muted', text: '○ ' + tx('Пусто · Заполнить', 'Empty') })),
         el('div', { class: 'small muted', text: tx('Аффиксы ', 'Affixes ') + (it.affixes || []).length + '/' + slots })),
       el('div', { class: 'it-actions' },
-        ...(it.can_equip === false ? [] : (it.slot === 'ring' ? [1, 2] : [null]).map((n) => btn('it-act green', () => confirmAct(it.name, tx('Надеть этот предмет?', 'Equip?'), '/api/equip-item/' + it.id, n ? { sub_slot: String(n) } : null, reload), '⤓ ' + tx('Надеть', 'Equip') + (n ? ' ' + n : '')))),
-        btn('it-act violet', () => IA.activate('forge'), '🔨 ' + tx('Создать', 'Craft')),
-        btn('it-act teal', () => gameOnly(tx('Перековка', 'Reforge'), el('p', { text: tx('Нужно минимум 3 одинаковых неснаряжённых, незаблокированных предмета.', 'Needs 3 identical unlocked items.') })), '⚒ ' + tx('Перековка', 'Reforge')),
-        btn('it-act red', () => gameOnly(tx('Разобрать', 'Salvage'), el('p', { text: it.locked ? tx('Предмет защищён от разбора.', 'Locked.') : salvageTotal([it]) || it.name })), '♻ ' + tx('Разобрать', 'Salvage'))),
+        ...(it.can_equip === false ? [] : (it.slot === 'ring' ? [1, 2] : [null]).map((n) => btn('it-act green', () => confirmAct(it.name, tx('Надеть этот предмет?', 'Equip?'), '/api/equip-item/' + it.id, n ? { sub_slot: String(n) } : null, reload), tx('Надеть', 'Equip') + (n ? ' ' + n : '')))),
+        btn('it-act violet', () => IA.activate('forge'), tx('Создать', 'Craft')),
+        btn('it-act teal', () => gameOnly(tx('Перековка', 'Reforge'), el('p', { text: tx('Нужно минимум 3 одинаковых неснаряжённых, незаблокированных предмета.', 'Needs 3 identical unlocked items.') })), tx('Перековка', 'Reforge')),
+        btn('it-act red', () => gameOnly(tx('Разобрать', 'Salvage'), el('p', { text: it.locked ? tx('Предмет защищён от разбора.', 'Locked.') : salvageTotal([it]) || it.name })), tx('Разобрать', 'Salvage'))),
       el('div', { class: 'small muted center', text: salvageTotal([it]) }));
   }
   function dropBook(it, reload) {
@@ -76,7 +81,7 @@
       Object.entries(groups).map(([g, title]) => {
         const list = Object.entries(dropCfg).filter(([, v]) => v.category === g && v.values[d]);
         return list.length ? [el('h4', { text: title }), list.map(([k, v]) => el('div', { class: 'it-box' + (k === it.drop_bonus_type ? ' gold' : '') },
-          el('div', { text: dropIcon(k) + ' +' + v.values[d][0] + '–' + v.values[d][1] + '% ' + cap(v.stat.replace(/_percent|_/g, ' ').trim()) }), el('div', { class: 'small muted', text: dropName(k) })))] : null;
+          el('div', {}, dropIc(k), ' +' + v.values[d][0] + '–' + v.values[d][1] + '% ' + cap(v.stat.replace(/_percent|_/g, ' ').trim()) ), el('div', { class: 'small muted', text: dropName(k) })))] : null;
       }).flat().filter(Boolean), btn('btn', () => itemCard(it, reload), tx('‹ Назад', '‹ Back')));
   }
 
@@ -101,7 +106,7 @@
         h(tx('СОРТИРОВКА', 'SORT')), el('div', { class: 'st-chips' }, opt(tx('Дата', 'Date'), 'sort', 'date'), opt(tx('Редкость', 'Rarity'), 'sort', 'tier'), opt(tx('Уровень', 'Level'), 'sort', 'level'), opt(tx('Бонус дропа', 'Drop bonus'), 'sort', 'drop'), opt('↓', 'asc', false), opt('↑', 'asc', true)),
         h(tx('ТИП', 'TYPE')), el('div', { class: 'st-chips' }, opt(tx('Все', 'All') + ' (' + items.length + ')', 'slot', ''), SLOTS.map(([s, n]) => opt(tx(n, cap(s.replace('_', ' '))) + ' (' + count((i) => i.slot === s) + ')', 'slot', s))),
         h(tx('РЕДКОСТЬ', 'RARITY')), el('div', { class: 'st-chips' }, opt(tx('Все', 'All'), 'tier', 0), [1, 2, 3, 4, 5, 6].map((t) => opt(rarity(t) + ' (' + count((i) => i.tier === t) + ')', 'tier', t))),
-        el('div', { class: 'st-chips' }, chip('🔒 ' + tx('Только заблокированные', 'Locked only'), draft.lock === 'yes', () => { draft.lock = draft.lock === 'yes' ? '' : 'yes'; }), chip('🔓 ' + tx('Только незаблокированные', 'Unlocked only'), draft.lock === 'no', () => { draft.lock = draft.lock === 'no' ? '' : 'no'; })),
+        el('div', { class: 'st-chips' }, chip(tx('Только заблокированные', 'Locked only'), draft.lock === 'yes', () => { draft.lock = draft.lock === 'yes' ? '' : 'yes'; }), chip(tx('Только незаблокированные', 'Unlocked only'), draft.lock === 'no', () => { draft.lock = draft.lock === 'no' ? '' : 'no'; })),
         h(tx('БОНУС ДРОПА', 'DROP BONUS')), el('div', { class: 'st-chips' }, chip(tx('Любой', 'Any') + ' (' + count((i) => i.drop_bonus_type) + ')', draft.drop === 'any', () => { draft.drop = draft.drop === 'any' ? '' : 'any'; }), drops.map((k) => chip(dropName(k) + ' (' + count((i) => i.drop_bonus_type === k) + ')', draft.drop === k, () => { draft.drop = draft.drop === k ? '' : k; }))),
         el('div', { class: 'row' }, btn('btn', () => { Object.assign(draft, emptyFilter()); draw(); }, tx('Сбросить', 'Reset')), el('span', { class: 'spacer' }),
           btn('btn primary', () => { filter = { ...draft }; page = 1; document.querySelector('.gmodal').remove(); done(); }, tx('Применить', 'Apply'))));
@@ -126,7 +131,7 @@
         const b = btn('tile t' + it.tier + (picked.has(it.id) ? ' picked' : ''), () => { if (held) { held = false; return; } picked.size ? toggle() : itemCard(it, reload); },
           art(it.image, it.name),
           it.locked ? el('span', { class: 'st-badge tl', text: '🔒' }) : null,
-          it.drop_bonus_type ? el('span', { class: 'st-badge bl', text: dropIcon(it.drop_bonus_type) }) : null,
+          it.drop_bonus_type ? el('span', { class: 'st-badge bl' }, dropIc(it.drop_bonus_type)) : null,
           it.tier_level ? el('span', { class: 'st-badge bc', text: it.tier_level }) : null,
           it.awaken_level ? el('span', { class: 'st-badge br', text: '✦' }) : null);
         b.title = it.name;
@@ -144,20 +149,20 @@
       const chosen = items.filter((i) => picked.has(i.id));
       body.replaceChildren();
       add(body,
-        el('div', { class: 'small muted center', text: '👆 ' + tx('Удерживай, чтобы выбрать предметы для разбора', 'Hold to select items') }),
+        el('div', { class: 'small muted center', text: tx('Удерживай, чтобы выбрать предметы для разбора', 'Hold to select items') }),
         list.length ? el('div', { class: 'st-grid' }, list.slice((page - 1) * 24, page * 24).map(cell)) : card(el('p', { class: 'muted', text: tx('Пусто', 'Empty') })),
         el('div', { class: 'st-foot' },
         el('div', { class: 'st-bar' },
-          btn('st-chip on', autoSalvage, '♻ ' + tx('Авторазбор', 'Auto-salvage')),
-          btn('st-chip', () => filterSheet(items, draw), '☰ ' + tx('Фильтр', 'Filter')),
-          btn('st-chip', retype, '🎨'),
+          btn('st-chip on', autoSalvage, tx('Авторазбор', 'Auto-salvage')),
+          btn('st-chip', () => filterSheet(items, draw), tx('Фильтр', 'Filter')),
+          btn('st-chip', retype, IA.gicon('images/icons/stats/item-drops.webp', 'gicon')),
           el('span', { class: 'gtag', text: items.length + (cap96 ? '/' + cap96 : '') }),
           btn('st-chip', expand, '＋'), btn('st-chip', reload, '⟳')),
         pager,
         chosen.length ? el('div', { class: 'st-picked' },
           btn('btn small', () => { picked.clear(); draw(); }, '✕'),
           btn('it-act red', () => gameOnly(tx('Разбор выбранного', 'Salvage selected'), chosen.map((i) => line(i.name, salvageTotal([i]) || '—'))),
-            '🏷 ' + tx('Разобрать ', 'Salvage ') + chosen.length + ' — ' + salvageTotal(chosen))) : null));
+            tx('Разобрать ', 'Salvage ') + chosen.length + ' — ' + salvageTotal(chosen))) : null));
     };
     const autoSalvage = () => {
       const a = cfg.auto_salvage || {};
@@ -170,7 +175,7 @@
       const counts = {};
       items.forEach((i) => { if (i.drop_bonus_type) counts[i.drop_bonus_type] = (counts[i.drop_bonus_type] || 0) + 1; });
       gameOnly(tx('Массовая смена типа', 'Bulk retype'), el('p', { text: tx('Меняет тип бонуса добычи сразу на всех подходящих предметах, качество сохраняется, золото берётся за каждый.', 'Changes the drop bonus type on all matching items.') }),
-        Object.entries(counts).map(([k, n]) => line(dropIcon(k) + ' ' + dropName(k), tx('предметов: ', 'items: ') + n)));
+        Object.entries(counts).map(([k, n]) => line(el('span', {}, dropIc(k), ' ' + dropName(k)), tx('предметов: ', 'items: ') + n)));
     };
     const expand = () => {
       const x = (cfg.inventory_expansion || {}).items || {};
@@ -211,7 +216,7 @@
       el('h4', { text: tx('ОСНОВНОЙ ЭФФЕКТ ПО СЛОТУ', 'EFFECT BY SLOT') }),
       Object.entries(g.primaries_preview || {}).map(([k, list]) => line((IA.lang === 'ru' && WHERE[k]) || cap(k), (list || []).map((p) => stat(p.stat, p.value)).join(', '))),
       (g.secondaries || []).length ? [el('h4', { text: tx('ВТОРОСТЕПЕННЫЕ ХАРАКТЕРИСТИКИ', 'SECONDARY') }), g.secondaries.map((s) => el('div', { text: stat(s.stat, s.value) }))] : null,
-      el('div', { class: 'it-actions' }, [['◎ ' + tx('Вставить', 'Socket'), 'teal'], ['⟳ ' + tx('Переогранить', 'Recut'), 'violet'], ['🔒 ' + tx('Заблокировать', 'Lock'), 'teal'], ['♻ ' + tx('Разобрать', 'Salvage'), 'red']].map(([t, c]) => btn('it-act ' + c, () => gameOnly(t, el('p', { text: gr(g.rarity_slug) + ' ' + fam(g.family) })), t))));
+      el('div', { class: 'it-actions' }, [[tx('Вставить', 'Socket'), 'teal'], [tx('Переогранить', 'Recut'), 'violet'], [tx('Заблокировать', 'Lock'), 'teal'], [tx('Разобрать', 'Salvage'), 'red']].map(([t, c]) => btn('it-act ' + c, () => gameOnly(t, el('p', { text: gr(g.rarity_slug) + ' ' + fam(g.family) })), t))));
     const codex = () => {
       const fams = (cfg.gems || {}).families || {};
       modal(tx('Кодекс самоцветов', 'Gem codex'),
@@ -236,7 +241,7 @@
       body.replaceChildren();
       add(body,
         el('div', { class: 'st-bar' }, el('span', { class: 'gtag', text: (d.bag_count ?? bag.length) + '/' + (d.bag_cap ?? '—') }), el('span', { class: 'gtag', text: tx('Пыль ', 'Dust ') + num(d.gem_dust) }), el('span', { class: 'spacer' }),
-          btn('st-chip', codex, '📖'), btn('st-chip', () => gameOnly(tx('Правила авторазбора', 'Auto-salvage rules'), el('p', { text: tx('Выпавшие самоцветы выбранных редкостей разбираются в самоцветную пыль: все или только с качеством ниже выбранного. Качество выше 100% сохраняется.', 'Chosen rarities are turned into dust.') }), Object.values((cfg.gems || {}).rarities || {}).map((r) => line(gr(r.slug), '+' + r.salvage_dust + tx(' пыли', ' dust')))), '☑'),
+          btn('st-chip', codex, IA.gicon('images/icons/achievements/book.webp', 'gicon')), btn('st-chip', () => gameOnly(tx('Правила авторазбора', 'Auto-salvage rules'), el('p', { text: tx('Выпавшие самоцветы выбранных редкостей разбираются в самоцветную пыль: все или только с качеством ниже выбранного. Качество выше 100% сохраняется.', 'Chosen rarities are turned into dust.') }), Object.values((cfg.gems || {}).rarities || {}).map((r) => line(gr(r.slug), '+' + r.salvage_dust + tx(' пыли', ' dust')))), '☑'),
           btn('st-chip', () => gameOnly(tx('Массовое слияние', 'Bulk fuse'), el('p', { text: tx('Сливает каждые 3 самоцвета одной редкости и семейства. Заблокированные и вставленные не используются.', 'Fuses every 3 matching gems.') })), '⑂'),
           btn('st-chip', sockets, '◎'),
           btn('st-chip', () => modal(tx('Самоцветы', 'Gems'), el('p', { text: tx('Самоцветы вставляются в гнёзда ячеек экипировки. Гнёзда принадлежат ячейкам, а не предметам. Эффект зависит от типа ячейки. Уровень гнезда умножает самоцвет и сохраняется при замене.', 'Gems go into equipment sockets.') })), '?'),
