@@ -152,10 +152,12 @@
   }
 
   /* ---------- окно «Характеристики персонажа» ---------- */
-  async function statsModal() {
+  /* view = { data } — чужой (неактивный) персонаж из friend-view: без безделушек и гильдии */
+  async function statsModal(view) {
     if (!L.hasToken()) return IA.activate('account');
     let d, trk, guild, cfg;
-    try {
+    if (view && view.data) d = view.data;
+    else try {
       [d, trk, guild, cfg] = await Promise.all([L.dashboard(), L.get('/api/trinkets').catch(() => null),
         L.get('/api/guild').catch(() => null), L.get('/api/config/game', 3600000).catch(() => null)]);
     } catch (e) { return IA.toast(e.message, 4500); }
