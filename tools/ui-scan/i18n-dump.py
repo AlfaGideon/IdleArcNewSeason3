@@ -35,7 +35,7 @@ with open(out + "/stats-code.txt", "w") as f:
 with open(out + "/realm-code.txt", "w") as f:
     paths = set(re.findall(r'(?:A\.[\w$]{1,4}\(|\+"/|"(?:GET|POST|PATCH|PUT|DELETE)",)"?([a-z][a-z0-9-]*(?:/[a-z0-9_-]*)*(?:\?[a-z_=&0-9]*)?)"', src))
     f.write("== paths ==\n" + "\n".join(sorted(p for p in paths if "/" in p or re.search("player|profile|realm|charac|leader|rank", p))) + "\n")
-    for key in ['"character/', '"character"', 'ranking-data', 'realm/status', 'realm/switch', 'realm/', '"X-', 'player-profile', 'players/', '/profile', 'profile/', '"seasonal_character', '"permanent_character', 'parked']:
+    for key in ['d3Y(', '"character/', '"character"', 'ranking-data', 'realm/status', 'realm/switch', 'realm/', '"X-', 'player-profile', 'players/', '/profile', 'profile/', '"seasonal_character', '"permanent_character', 'parked']:
         hits = [m.start() for m in re.finditer(re.escape(key), src)]
         f.write(f"##### {key} {len(hits)}\n")
         last, shown = -9000, 0
