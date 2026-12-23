@@ -1,16 +1,28 @@
 {
- "nonce": "realm-2",
+ "nonce": "probe-1",
  "paths": "/app/",
  "wait_ms": "9000",
  "viewport": "430x932",
  "reload": false,
  "click_wait_ms": "3000",
- "clicks": [
-  {
-   "name": "f0",
-   "x": 76.7,
-   "y": 1.93,
-   "hold": 80
-  }
+ "clicks": [],
+ "probes": [
+  "character/52042/friend-view/summary",
+  "character/52042/friend-view/overview",
+  "character/52042/friend-view/profile",
+  "character/52042/friend-view/stats",
+  "character/52042/friend-view/equipment",
+  "character/52042/friend-view/gear",
+  "character/52042/friend-view/pets",
+  "character/52042/friend-view/skills",
+  "character/52042/friend-view/star-map",
+  "character/52042/friend-view/constellations",
+  "character/52042/friend-view/runes",
+  "character/52042/friend-view/trinkets",
+  "character/52042/friend-view/gems",
+  "character/52042/friend-view/inventory",
+  "character/52042/friend-view/storage",
+  "character/52042",
+  "character/52042/achievements"
  ]
 }

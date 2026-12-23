@@ -229,6 +229,25 @@ const EX = SECRET ? extractToken(SECRET) : null;
       .catch(() => {});
     await page.waitForTimeout(WAIT);
 
+    // RUN.json "probes": только GET к API игры (проверка, что отдаёт сервер).
+    try {
+      const run = JSON.parse(fs.readFileSync(path.join(process.env.GITHUB_WORKSPACE, 'tools/ui-scan/RUN.json'), 'utf8'));
+      if (run.probes) {
+        const res = await page.evaluate(async (paths) => {
+          const tk = JSON.parse(localStorage.getItem('flutter.auth_token') || '""');
+          const out = [];
+          for (const u of paths) {
+            const r = await fetch('/api/' + u, { headers: { Authorization: 'Bearer ' + tk, Accept: 'application/json' } });
+            const t = await r.text();
+            let keys = null; try { keys = Object.keys(JSON.parse(t)); } catch (e) {}
+            out.push({ u, status: r.status, size: t.length, keys, head: t.replace(/"(email|token)[^,]*,/g, '').slice(0, 700) });
+          }
+          return out;
+        }, run.probes);
+        fs.writeFileSync(path.join(dir, 'probe.json'), JSON.stringify(res, null, 1));
+      }
+    } catch (e) { console.log('probe error', e.message); }
+
     // Вторая загрузка: приложение успевает записать свои prefs (кэш
     // конфига, launch_last_hero и т.п.) — рестарт как на устройстве.
     if (process.env.SCAN_RELOAD) {
