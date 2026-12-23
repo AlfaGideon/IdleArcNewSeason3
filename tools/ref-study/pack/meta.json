@@ -1,0 +1,128 @@
+{
+  "path": "/app/",
+  "url": "https://idlearc.com/app/",
+  "finalUrl": "https://idlearc.com/app/",
+  "title": "IdleArc (2)",
+  "loadErr": null,
+  "authInjected": true,
+  "secretKeys": [
+    "token",
+    "user",
+    "user_id"
+  ],
+  "pickedKey": "token",
+  "secretLen": 2600,
+  "secretHead3": "{\"t",
+  "tokenLen": 55,
+  "tokenHead3": "109",
+  "storedInfo": {
+    "len": 57,
+    "quoted": true,
+    "head3": "109"
+  },
+  "localStorageKeys": [
+    {
+      "k": "flutter.pet_codex_opened_20544",
+      "len": 4
+    },
+    {
+      "k": "flutter.tutorial_step_local",
+      "len": 1
+    },
+    {
+      "k": "flutter.launch_last_hero_20544",
+      "len": 80
+    },
+    {
+      "k": "flutter.dungeon_kinds_seen_76406_crypt",
+      "len": 4
+    },
+    {
+      "k": "flutter.patch_notes_auto_opened_at_ms",
+      "len": 13
+    },
+    {
+      "k": "flutter.seasonVersion",
+      "len": 1
+    },
+    {
+      "k": "flutter.raid_preferences.seasonal",
+      "len": 220
+    },
+    {
+      "k": "flutter.game_config_version",
+      "len": 824
+    },
+    {
+      "k": "flutter.remember_me",
+      "len": 4
+    },
+    {
+      "k": "flutter.user_id",
+      "len": 5
+    },
+    {
+      "k": "flutter.auth_token",
+      "len": 57
+    },
+    {
+      "k": "flutter.seen_patch_notes_app_version",
+      "len": 7
+    },
+    {
+      "k": "flutter.email_verified",
+      "len": 4
+    },
+    {
+      "k": "flutter.environment",
+      "len": 6
+    },
+    {
+      "k": "flutter.guide_owned_20544",
+      "len": 66
+    },
+    {
+      "k": "flutter.seen_announcement_version",
+      "len": 16
+    },
+    {
+      "k": "flutter.guide_rune_grid_20544",
+      "len": 16
+    },
+    {
+      "k": "flutter.native_image_decode_hints",
+      "len": 4
+    },
+    {
+      "k": "flutter.guide_worn_76406_20544",
+      "len": 2
+    },
+    {
+      "k": "flutter.game_config_data",
+      "len": 939860
+    },
+    {
+      "k": "flutter.user",
+      "len": 2509
+    },
+    {
+      "k": "flutter.tutorial_completed_local",
+      "len": 4
+    },
+    {
+      "k": "flutter.app_locale_last_synced",
+      "len": 4
+    }
+  ],
+  "safeValues": {
+    "flutter.environment": "\"live\"",
+    "flutter.seasonVersion": "3",
+    "flutter.remember_me": "true",
+    "flutter.app_locale_last_synced": "\"ru\"",
+    "flutter.native_image_decode_hints": "true"
+  },
+  "viewport": "1366x900",
+  "clicks": 89,
+  "broadcastMocked": 27,
+  "at": "2026-12-22T01:36:34.631Z"
+}
