@@ -1,0 +1,20 @@
+# Разведка эталонного экрана «Руны»: OCR скриншота + официальные строки бандла.
+# Ручной запуск — только push-триггером (paths ниже). Публичные страницы, без кредов.
+name: ref-study
+on:
+  push:
+    paths:
+      - 'tmp-ref/**'
+      - 'tools/ref-study/**'
+      - '.github/workflows/ref-study.yml'
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install OCR
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-rus imagemagick
+      - name: Study runes reference
+        run: python3 tools/ref-study/study.py
