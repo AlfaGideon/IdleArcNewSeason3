@@ -1,17 +1,10 @@
 {
- "nonce": "probe-4",
+ "nonce": "dump-5",
  "paths": "/app/",
  "wait_ms": "9000",
  "viewport": "430x932",
  "reload": false,
  "click_wait_ms": "3000",
  "clicks": [],
- "probes": [
-  "dashboard?character_id=52042",
-  "dashboard?realm=permanent",
-  "inventory?character_id=52042",
-  "pets?character_id=52042",
-  "character/experience?character_id=52042",
-  "character/52042/friend-view/summary2"
- ]
+ "probes": []
 }
