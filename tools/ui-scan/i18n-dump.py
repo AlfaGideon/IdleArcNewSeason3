@@ -18,7 +18,7 @@ json.dump(cyr, open(out + "/i18n.json", "w"), ensure_ascii=False, separators=(",
 print("strings", len(cyr))
 
 with open(out + "/stats-code.txt", "w") as f:
-    for key in ['.gQk()', '.gazz()', '"petShard"', '"combinedStr"', '"druidConversion"', '"guildFlat"', '"premium/', '/premium/', '"gear_score"', '"bonusStats"', '"primaryStats"', '"criticalStrikeChance"', '"doubleHitChance', '"areaDamage"', '"lifeOnHit"', '"petDamageTrueMultiplier"', '"totalRuneDropChance"', '"premium_status"', '"is_premium"', '"premium_expires']:
+    for key in ['new A.aDS(', '.gQk()', '.gazz()', '"petShard"', '"combinedStr"', '"druidConversion"', '"guildFlat"', '"premium/', '/premium/', '"gear_score"', '"bonusStats"', '"primaryStats"', '"criticalStrikeChance"', '"doubleHitChance', '"areaDamage"', '"lifeOnHit"', '"petDamageTrueMultiplier"', '"totalRuneDropChance"', '"premium_status"', '"is_premium"', '"premium_expires']:
         hits = [m.start() for m in re.finditer(re.escape(key), src)]
         f.write(f"##### {key} {len(hits)}\n")
         last = -9000
