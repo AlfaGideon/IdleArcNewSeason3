@@ -73,6 +73,7 @@
 /combat/tick/lock-monster
 /combat/tick/reset-session-stats
 /combat/tick/select-monsters
+/combat/tick/status
 /combat/tick/target
 /complete-for-arcstone
 /config/game
@@ -148,7 +149,6 @@
 /forge/upgrade-level/
 /forge/upgrade-max/
 /forge/upgrade-tier/
-/forgot-password
 /formation
 /friend-view/
 /gear-skins/
@@ -162,7 +162,6 @@
 /gift
 /guild-boss/retry
 /guild-boss/start
-/guild-invitations/
 /guilds
 /guilds/
 /hall/
