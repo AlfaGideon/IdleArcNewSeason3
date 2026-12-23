@@ -4,6 +4,7 @@
   const { el, clear, t, getJSON, setJSON } = IA;
 
   const PKEY = 'ia3:progress:v1';
+  const tx = (r, e) => (IA.lang === 'ru' ? r : e);
 
   async function render(root) {
     const sy = IA.data.systems;
