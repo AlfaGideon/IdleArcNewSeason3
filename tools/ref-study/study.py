@@ -79,10 +79,33 @@ def bundle():
             break  # первый контекст на ключ
 
 
+class Tee:
+    def __init__(self, *streams):
+        self.streams = streams
+        self.buf = []
+
+    def write(self, s):
+        for st in self.streams:
+            st.write(s)
+        self.buf.append(s)
+
+    def flush(self):
+        for st in self.streams:
+            st.flush()
+
+
 if __name__ == '__main__':
+    import io
+    out = Path(__file__).parent / 'out.md'
+    tee = Tee(sys.stdout, io.StringIO())
+    _real = sys.stdout
+    sys.stdout = tee
     print('=== study: OCR ===')
     ocr()
     print('\n=== study: bundle ===')
     bundle()
     print('\n=== study: done ===')
+    sys.stdout = _real
+    out.write_text(''.join(tee.buf), encoding='utf-8')
+    print(f'written: {out} ({out.stat().st_size} bytes)')
     sys.exit(0)
