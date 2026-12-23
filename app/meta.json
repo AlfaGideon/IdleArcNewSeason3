@@ -1,0 +1,107 @@
+{
+  "path": "/app/",
+  "url": "https://idlearc.com/app/",
+  "finalUrl": "https://idlearc.com/app/",
+  "title": "IdleArc",
+  "loadErr": null,
+  "authInjected": true,
+  "secretKeys": [
+    "token",
+    "user",
+    "user_id"
+  ],
+  "pickedKey": "token",
+  "secretLen": 2600,
+  "secretHead3": "{\"t",
+  "tokenLen": 55,
+  "tokenHead3": "109",
+  "storedInfo": {
+    "len": 57,
+    "quoted": true,
+    "head3": "109"
+  },
+  "localStorageKeys": [
+    {
+      "k": "flutter.app_locale_last_synced_20544",
+      "len": 4
+    },
+    {
+      "k": "flutter.tutorial_step_local",
+      "len": 1
+    },
+    {
+      "k": "flutter.launch_last_hero_20544",
+      "len": 80
+    },
+    {
+      "k": "flutter.seasonVersion",
+      "len": 1
+    },
+    {
+      "k": "flutter.game_config_version",
+      "len": 834
+    },
+    {
+      "k": "flutter.remember_me",
+      "len": 4
+    },
+    {
+      "k": "flutter.user_id",
+      "len": 5
+    },
+    {
+      "k": "flutter.auth_token",
+      "len": 57
+    },
+    {
+      "k": "flutter.email_verified",
+      "len": 4
+    },
+    {
+      "k": "flutter.environment",
+      "len": 6
+    },
+    {
+      "k": "flutter.guide_owned_20544",
+      "len": 53
+    },
+    {
+      "k": "flutter.seen_announcement_version",
+      "len": 16
+    },
+    {
+      "k": "flutter.guide_rune_grid_20544",
+      "len": 16
+    },
+    {
+      "k": "flutter.native_image_decode_hints",
+      "len": 4
+    },
+    {
+      "k": "flutter.guide_worn_76406_20544",
+      "len": 2
+    },
+    {
+      "k": "flutter.game_config_data",
+      "len": 939820
+    },
+    {
+      "k": "flutter.user",
+      "len": 2509
+    },
+    {
+      "k": "flutter.tutorial_completed_local",
+      "len": 4
+    }
+  ],
+  "safeValues": {
+    "flutter.environment": "\"live\"",
+    "flutter.seasonVersion": "3",
+    "flutter.remember_me": "true",
+    "flutter.native_image_decode_hints": "true"
+  },
+  "viewport": "430x932",
+  "clicks": 0,
+  "broadcastMocked": 1,
+  "at": "2026-12-23T10:57:26.294Z"
+}

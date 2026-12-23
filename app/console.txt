@@ -1,0 +1,21 @@
+[warning] Error with Permissions-Policy header: Unrecognized feature: 'interest-cohort'.
+[debug] Injecting <script> tag. Using callback.
+[debug] TrustedTypes available. Creating policy: gis-dart
+[debug] TrustedTypes available. Creating policy: flutterfire-firebase_core
+[debug] Initializing Firebase firebase_core
+[debug] TrustedTypes available. Creating policy: flutterfire-firebase_messaging
+[debug] Initializing Firebase firebase_messaging
+[log] [push] Firebase init failed: Null check operator used on a null value
+[log] [push] getToken threw: [core/no-app] No Firebase App '[DEFAULT]' has been created - call Firebase.initializeApp()
+[log] RevenueCat not available on web
+[log] 📭 No cached game config found
+[log] 📡 Fetching game config (cached version: null)
+[warning] [.WebGL-0x1dfc179c4a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[log] ⚡ Launch: early /dashboard used (0 ms old)
+[warning] [.WebGL-0x1dfc179c4a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x1dfc179c4a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x1dfc179c4a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+[log] 💾 Saved game config to cache
+[log] ✅ Fetched new game config (version: 2026-12-21-015+chat+realms+tower+offsum+awaken+runewords+forge+affixcap+gems+gempresets+gembulk+gemsalvq+charslots+review+reviewcount+ratelink+retaliation+raids+raidchat+raidquick+raidform+chestbuff+chestrunes+chestrework+convergence+season_pass+spgift+spladder+pass-arc_pass_s3+posprog+dkinds+imghints+cardpet+dock-keystone+health-bar+chronicle+constellations+cstmap+rfb-aaf258d1+petautoreroll+raeik+halloween+evtheme-546d1c6a+petcostumes+winterskins+petbulkreforge+petbatchhatch-100-10+petgrowth+petquality+petsiggive+tboostv2+gseals+gslip+ghall+gpage2+raidpage2+settingssheet+notices+xp3+gold+goldfix-on+gemfix+essflat+salvfix+ranklooks-1050-1100+classskills2+biomeselector+slotpicker+statsheet+teamaffixes+guide+starbreaker+sbshopopen+winter+wcal12n8+medals+friendfav+gmembers40+seasonpacks+packs+packrules+longforge+trinkets-w3)
+[log] Premium status fetched: isPremium=true, type=PremiumType.monthly
+[log] ✅ Combat status checked

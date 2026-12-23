@@ -1,0 +1,2054 @@
+secret: len=2600 json_keys=['token', 'user', 'user_id']
+picked: how=token len=55 head3=109
+user keys: ['active_badge', 'active_character_id', 'active_nick_decoration_id', 'active_realm', 'active_row_decoration', 'allows_direct_messages', 'arcstone', 'arcstone_lifetime', 'arcstone_purchased_packs', 'arcstone_star_selected', 'ascent_auto_donate_amount', 'ascent_auto_donate_mode', 'ascent_cache_claimed_on', 'ascent_cache_claimed_on_permanent', 'ascent_cache_claimed_on_seasonal', 'ascent_contributions_public', 'ascent_lifetime_contributions', 'ascent_points', 'auto_presets_unlocked', 'banned_at', 'banned_reason', 'boss_tickets', 'chat_announcements_mode', 'chat_banned_at', 'chat_banned_reason', 'chat_muted_until', 'chat_rules_accepted_at', 'code_of_conduct_accepted_at', 'code_of_conduct_accepted_version', 'created_at', 'dungeon_tickets', 'email', 'email_verified_at', 'featured_achievement_slugs', 'followed_chat_language', 'followed_chat_last_read_at', 'gem_inventory_level', 'halloween_character_id', 'hexed_until', 'hide_chat_badge', 'hide_chat_icon', 'hide_dm_chat_badge', 'hide_global_chat_badge', 'hide_guild_chat_badge', 'id', 'item_inventory_level', 'last_active_at', 'last_permanent_swap_at', 'last_premium_ticket_grant_date', 'last_seasonal_reset_at', 'name', 'permanent_character_slots', 'pet_storage_level', 'preferred_app_language', 'preferred_chat_language', 'premium_expires_at', 'premium_type', 'premium_verified_at', 'push_preferences', 'push_prompt_dismissed_at', 'rune_inventory_level', 'season_transition_pending', 'share_friend_details', 'share_public_details', 'terms_accepted_at', 'terms_accepted_version', 'toy_badge_active', 'toy_set_announced_at', 'tracking_consent', 'tracking_consent_at', 'tracking_consent_version', 'unlocked_gear_preset_slots', 'unlocked_rune_preset_slots', 'unlocked_tree_preset_slots', 'updated_at']
+user.email_verified_at set: True
+user.terms_accepted_at set: True
+user.code_of_conduct_accepted_at set: True
+user.active_character_id set: True
+user.banned_at set: False
+user.season_transition_pending set: True
+user.chat_rules_accepted_at set: True
+/api/dashboard -> 200 keys=account_arcstone,account_arcstone_purchased_packs,account_created_at,account_last_premium_ticket_grant_date,activeClassSkillPresetSlot,activeCombatStance,activeCombatStanceHarmonyMax,activeFight,activeGearPresetSlot,activePet,activePetPresetSlot,activePetType,activeTimeBoosts,activeTreePresetSlot,active_gear_skins,activityPresetSettings,announcement,arcstone,arcstoneStoreEnabled,arcstone_lifetime,areaDamage,ascent_auto_donate_amount,ascent_auto_donate_mode,ascent_cache,ascent_points,attackDamage,attackDamageBreakdown,attackPower,attackPowerStr,autoActivePetEnabled,autoConvertEssencesCap,autoConvertEssencesEnabled,autoConvertFragmentsCap,autoConvertFragmentsEnabled,autoConvertMonsterMaterialsEnabled,autoConvertMonsterMaterialsKeep,autoConvertMonsterMaterialsMaxSourceBiomeId,autoConvertMonsterMaterialsTarget,autoPresetsUnlocked,autoProgressEnabled
+/api/profile -> 200 keys=apple_revoke_needs_signin,created_at,email,email_verified_at,has_google,has_password,id,name
+/api/config/game -> 200 keys=achievement_medals,achievement_points,achievements,affix_change,affixes,arcstone_ascent,arcstone_milestones,auto_actions,auto_convert_essences,auto_convert_fragments,auto_presets,auto_salvage,biome_selector,biomes,bulk_pet_reforge,bulk_retype,character_slots,chat,class_skill_caps,class_skill_trees,class_skills_v2,code_of_conduct,combat_card_pet,combat_chronicle,combat_stances,constellations,convergence,daily_missions,druid_class,dungeon_kinds,event_theme,events,experience,feedback_reports,forge,friends,gear_presets,gear_set_bonuses,gear_skins,gems
+== dashboard schema (200) ==
+  account_arcstone: int = 869
+  account_arcstone_purchased_packs: list[0]
+  account_created_at: str
+  account_last_premium_ticket_grant_date: str
+  activeClassSkillPresetSlot: int
+  activeCombatStance: str
+  activeCombatStanceHarmonyMax: float
+  activeFight: bool
+  activeGearPresetSlot: int
+  activePet: int
+  activePetPresetSlot: int
+  activePetType: str
+  activeTimeBoosts: list[4]
+  activeTimeBoosts[0].active_until: str
+  activeTimeBoosts[0].slug: str
+  activeTreePresetSlot: int
+  active_gear_skins.Beast Crown: str
+  active_gear_skins.Bloodweave Vest: str
+  active_gear_skins.Harmonic Cuirass: str
+  active_gear_skins.Leather Cap: str
+  active_gear_skins.Rags: str
+  active_gear_skins.Sage Diadem: str
+  active_gear_skins.Visionary Hood: str
+  active_gear_skins.Wardplate: str
+  activityPresetSettings.boss.enabled: bool
+  activityPresetSettings.boss.gear: int
+  activityPresetSettings.boss.pet: int
+  activityPresetSettings.boss.rune: int
+  activityPresetSettings.boss.tree: int
+  activityPresetSettings.dungeon.enabled: bool
+  activityPresetSettings.dungeon.gear: int
+  activityPresetSettings.dungeon.pet: int
+  activityPresetSettings.dungeon.rune: int
+  activityPresetSettings.dungeon.tree: int
+  activityPresetSettings.guild_boss.enabled: bool
+  activityPresetSettings.guild_boss.gear: int
+  activityPresetSettings.guild_boss.pet: int
+  activityPresetSettings.guild_boss.rune: int
+  activityPresetSettings.guild_boss.tree: int
+  activityPresetSettings.raid.enabled: bool
+  activityPresetSettings.raid.gear: int
+  activityPresetSettings.raid.pet: int
+  activityPresetSettings.raid.rune: int
+  activityPresetSettings.raid.tree: int
+  activityPresetSettings.tower.enabled: bool
+  activityPresetSettings.tower.gear: int
+  activityPresetSettings.tower.pet: int
+  activityPresetSettings.tower.rune: int
+  activityPresetSettings.tower.tree: int
+  announcement.discord_url: str
+  announcement.translations.de: object
+  announcement.translations.en: object
+  announcement.translations.es: object
+  announcement.translations.fr: object
+  announcement.translations.it: object
+  announcement.translations.ja: object
+  announcement.translations.ko: object
+  announcement.translations.pl: object
+  announcement.translations.pt: object
+  announcement.translations.ru: object
+  announcement.translations.tr: object
+  announcement.translations.zh: object
+  announcement.version: str
+  arcstone: int = 869
+  arcstoneStoreEnabled: bool = True
+  arcstone_lifetime: int = 8415
+  areaDamage: int
+  ascent_auto_donate_amount: int
+  ascent_auto_donate_mode: str
+  ascent_cache.cache_claim_gate: int
+  ascent_cache.cache_claimed: bool
+  ascent_cache.donated_today: int
+  ascent_cache.tribute_rank: int
+  ascent_points: int
+  attackDamage.max: int
+  attackDamage.maxStr: str
+  attackDamage.min: int
+  attackDamage.minStr: str
+  attackDamageBreakdown.additive: list[4]
+  attackDamageBreakdown.additive[0]: object
+  attackDamageBreakdown.additiveMultiplier: float
+  attackDamageBreakdown.additivePctSum: float
+  attackDamageBreakdown.baseMax: int
+  attackDamageBreakdown.baseMaxStr: str
+  attackDamageBreakdown.baseMin: int
+  attackDamageBreakdown.baseMinStr: str
+  attackDamageBreakdown.finalMax: int
+  attackDamageBreakdown.finalMaxStr: str
+  attackDamageBreakdown.finalMin: int
+  attackDamageBreakdown.finalMinStr: str
+  attackDamageBreakdown.jewelryFlat.max: int
+  attackDamageBreakdown.jewelryFlat.maxStr: str
+  attackDamageBreakdown.jewelryFlat.min: int
+  attackDamageBreakdown.jewelryFlat.minStr: str
+  attackDamageBreakdown.multiplicative: list[11]
+  attackDamageBreakdown.multiplicative[0]: object
+  attackDamageBreakdown.multiplicativeProduct: float
+  attackDamageBreakdown.postBaseFlat: list[1]
+  attackDamageBreakdown.postBaseFlat[0]: object
+  attackDamageBreakdown.stageAMax: int
+  attackDamageBreakdown.stageAMaxStr: str
+  attackDamageBreakdown.stageAMin: int
+  attackDamageBreakdown.stageAMinStr: str
+  attackDamageBreakdown.starFlat.max: int
+  attackDamageBreakdown.starFlat.maxStr: str
+  attackDamageBreakdown.starFlat.min: int
+  attackDamageBreakdown.starFlat.minStr: str
+  attackDamageBreakdown.strengthSummary.gem: int
+  attackDamageBreakdown.strengthSummary.gemStr: str
+  attackDamageBreakdown.strengthSummary.items: int
+  attackDamageBreakdown.strengthSummary.itemsStr: str
+  attackDamageBreakdown.strengthSummary.pet: int
+  attackDamageBreakdown.strengthSummary.petIncreased: int
+  attackDamageBreakdown.strengthSummary.petIncreasedStr: str
+  attackDamageBreakdown.strengthSummary.petStr: str
+  attackDamageBreakdown.strengthSummary.rune: int
+  attackDamageBreakdown.strengthSummary.runeStr: str
+  attackDamageBreakdown.strengthSummary.total: int
+  attackDamageBreakdown.strengthSummary.totalStr: str
+  attackDamageBreakdown.strengthSummary.tree: int
+  attackDamageBreakdown.strengthSummary.treeStr: str
+  attackDamageBreakdown.weapon.max: int
+  attackDamageBreakdown.weapon.maxStr: str
+  attackDamageBreakdown.weapon.min: int
+  attackDamageBreakdown.weapon.minStr: str
+  attackPower: int
+  attackPowerStr: str
+  autoActivePetEnabled: bool
+  autoConvertEssencesCap: NoneType
+  autoConvertEssencesEnabled: bool = False
+  autoConvertFragmentsCap: NoneType
+  autoConvertFragmentsEnabled: bool
+  autoConvertMonsterMaterialsEnabled: bool = False
+  autoConvertMonsterMaterialsKeep: int = 1000
+  autoConvertMonsterMaterialsMaxSourceBiomeId: NoneType
+  autoConvertMonsterMaterialsTarget: NoneType
+  autoPresetsUnlocked: bool
+  autoProgressEnabled: bool
+  autoSalvageSettings.enabled: bool
+  autoSalvageSettings.tiers.tier1: object
+  autoSalvageSettings.tiers.tier2: object
+  autoSalvageSettings.tiers.tier3: object
+  autoSalvageSettings.tiers.tier4: object
+  autoSalvageSettings.tiers.tier5: object
+  autoSalvageSettings.tiers.tier6: object
+  autoSalvageSettings.version: int
+  availablePassivePoints: int
+  badge: NoneType
+  balance_updated_ms: int
+  blockChance: int
+  blockChanceExact: int
+  blockChanceUncapped: int
+  bonusStats.ascentBonuses.gem_drop_pct: int
+  bonusStats.ascentBonuses.gold_rate_pct: int = 14
+  bonusStats.ascentBonuses.item_drop_pct: int
+  bonusStats.ascentBonuses.material_drop_pct: int
+  bonusStats.ascentBonuses.pet_egg_drop_pct: int = 6
+  bonusStats.ascentBonuses.ruby_drop_pct: int = 2
+  bonusStats.ascentBonuses.rune_drop_pct: int
+  bonusStats.ascentBonuses.xp_rate_pct: int = 14
+  bonusStats.bloodthirstBreakdown.affixPercent: int = 6
+  bonusStats.bloodthirstBreakdown.dropBonusPercent: int
+  bonusStats.bloodthirstBreakdown.lifeOnHitAfterBonus: int
+  bonusStats.bloodthirstBreakdown.lifeOnHitBeforeBonus: int
+  bonusStats.bloodthirstBreakdown.lifeOnKillAfterBonus: int
+  bonusStats.bloodthirstBreakdown.lifeOnKillBeforeBonus: int
+  bonusStats.bloodthirstPercent: int
+  bonusStats.combatStance: str
+  bonusStats.critOvercapBreakdown.bonus_crit_damage: int
+  bonusStats.critOvercapBreakdown.enabled: bool
+  bonusStats.critOvercapBreakdown.mode: str
+  bonusStats.critOvercapBreakdown.overcap_percent: float
+  bonusStats.critOvercapBreakdown.ratio: int
+  bonusStats.dropBonuses.attack_damage_percent: float
+  bonusStats.dropBonuses.gold_gain: float = 9.16
+  bonusStats.dropBonuses.item_drop_chance: float
+  bonusStats.dropBonuses.pet_damage_bonus: float
+  bonusStats.effectiveItemDropChance: float
+  bonusStats.effectiveItemDropMultiplier: float
+  bonusStats.effectiveLuckyTierChance: int
+  bonusStats.effectiveMaterialDropChance: float
+  bonusStats.effectiveMaterialDropMultiplier: float
+  bonusStats.effectiveRubyDropChance: float = 4.5
+  bonusStats.effectiveRubyDropMultiplier: float = 1.05
+  bonusStats.effectiveRuneDropChance: int
+  bonusStats.effectiveRuneDropMultiplier: float
+  bonusStats.expGainPercent: float = 247.08
+  bonusStats.goldGainPercent: float = 319.51
+  bonusStats.guildDefensePercent: int
+  bonusStats.guildDropBonuses.gem_drop_pct: int
+  bonusStats.guildDropBonuses.material_drop_pct: float
+  bonusStats.guildDropBonuses.pet_egg_drop_pct: float = 6.75
+  bonusStats.guildDropBonuses.ruby_drop_pct: float = 4.5
+  bonusStats.guildDropBonuses.rune_drop_pct: int
+  bonusStats.guildFlatAttackDamage: int
+  bonusStats.guildFlatPetDamage: int
+  bonusStats.guildRetaliationPercent: int
+  bonusStats.killRewardBonuses.experience: object
+  bonusStats.killRewardBonuses.gold: object
+  bonusStats.lifeOnHit: int
+  bonusStats.lifeOnKill: int
+  bonusStats.petDamageBreakdown: list[14]
+  bonusStats.petDamageBreakdown[0]: object
+  bonusStats.petDamageFinalAvg: float
+  bonusStats.petDamageFlatBreakdown: list[5]
+  bonusStats.petDamageFlatBreakdown[0]: object
+  bonusStats.petDamagePercent: float
+  bonusStats.petDamageTrueMultiplier: float
+  bonusStats.petSpecialBonuses.all_skills: int
+  bonusStats.petSpecialBonuses.attack_damage: float
+  bonusStats.petSpecialBonuses.block_chance: int
+  bonusStats.petSpecialBonuses.crit_chance: float
+  bonusStats.petSpecialBonuses.critical_damage: float
+  bonusStats.petSpecialBonuses.damage_conversion: list[0]
+  bonusStats.petSpecialBonuses.defense: int
+  bonusStats.petSpecialBonuses.dexterity: int
+  bonusStats.petSpecialBonuses.dodge: int
+  bonusStats.petSpecialBonuses.double_damage_chance: float
+  bonusStats.petSpecialBonuses.double_hit_chance: float
+  bonusStats.petSpecialBonuses.exp_gain: int = 12
+  bonusStats.petSpecialBonuses.extra_kill_chance: int
+  bonusStats.petSpecialBonuses.gold_gain: int = 24
+  bonusStats.petSpecialBonuses.increased_dexterity: int
+  bonusStats.petSpecialBonuses.increased_intelligence: int
+  bonusStats.petSpecialBonuses.increased_strength: int
+  bonusStats.petSpecialBonuses.intelligence: int
+  bonusStats.petSpecialBonuses.item_find: float
+  bonusStats.petSpecialBonuses.item_quantity: int
+  bonusStats.petSpecialBonuses.life_on_hit: int
+  bonusStats.petSpecialBonuses.life_on_kill: int
+  bonusStats.petSpecialBonuses.material_quantity: int
+  bonusStats.petSpecialBonuses.max_health: int = 0
+  bonusStats.petSpecialBonuses.pet_damage: float
+  bonusStats.petSpecialBonuses.pet_mastery_level: int = 0
+  bonusStats.petSpecialBonuses.retaliation: float
+  bonusStats.petSpecialBonuses.ruby_drops: int = 0
+  bonusStats.petSpecialBonuses.rune_drops: int
+  bonusStats.petSpecialBonuses.strength: int
+  bonusStats.primaryStats.dexterity: object
+  bonusStats.primaryStats.intelligence: object
+  bonusStats.primaryStats.strength: object
+  bonusStats.runeAttackDamageFlat: int
+  bonusStats.runeAttackDamagePercent: int
+  bonusStats.runePetDamageFlat: int
+  bonusStats.runePetDamagePercent: float
+  bonusStats.totalItemDropChance: float
+  bonusStats.totalLuckyTierChance: int
+  bonusStats.totalMaterialDropChance: float
+  bonusStats.totalRubyDropChance: float = 4.5
+  bonusStats.totalRuneDropChance: int
+  bonusStats.treeAttackDamageFlat: int
+  bonusStats.treeAttackDamagePercent: int
+  bonusStats.treeItemDropChance: int
+  bonusStats.treeMaterialDropChance: int
+  bonusStats.treePetDamageFlat: int
+  bonusStats.treePetDamagePercent: int
+  bossDamage: int
+  characterClassId: int
+  characterClassName: str
+  characterClasses: list[5]
+  characterClasses[0].id: int
+  characterClasses[0].name: str
+  characterEquippedItems: list[10]
+  characterEquippedItems[0].affix_active_count: int
+  characterEquippedItems[0].affix_positions: list[4]
+  characterEquippedItems[0].affix_slots: int
+  characterEquippedItems[0].affix_slots_filled: int
+  characterEquippedItems[0].affixes: list[4]
+  characterEquippedItems[0].allowed_classes: NoneType
+  characterEquippedItems[0].awaken_level: int = 0
+  characterEquippedItems[0].awaken_ready: bool
+  characterEquippedItems[0].can_equip: bool
+  characterEquippedItems[0].damage_label: NoneType
+  characterEquippedItems[0].drop_bonus_base_value: float
+  characterEquippedItems[0].drop_bonus_enhancement_level: int = 0
+  characterEquippedItems[0].drop_bonus_tier: int
+  characterEquippedItems[0].drop_bonus_type: str
+  characterEquippedItems[0].drop_bonus_value: float
+  characterEquippedItems[0].equipped: bool
+  characterEquippedItems[0].equipped_sub_slot: int
+  characterEquippedItems[0].gild_level: int = 0
+  characterEquippedItems[0].has_pending_affix: bool
+  characterEquippedItems[0].id: int
+  characterEquippedItems[0].image: str
+  characterEquippedItems[0].implicit_bonus: object
+  characterEquippedItems[0].implicit_value: int
+  characterEquippedItems[0].inherent_implicits: list[0]
+  characterEquippedItems[0].item_id: int
+  characterEquippedItems[0].level: int = 21
+  characterEquippedItems[0].locked: bool
+  characterEquippedItems[0].max_tier_level: int = 24
+  characterEquippedItems[0].name: str
+  characterEquippedItems[0].rarity_tier: int
+  characterEquippedItems[0].sale_cost: int
+  characterEquippedItems[0].salvage_return: object
+  characterEquippedItems[0].secondary_implicit_bonus: NoneType
+  characterEquippedItems[0].slot: str
+  characterEquippedItems[0].stats: list[0]
+  characterEquippedItems[0].tier: int
+  characterEquippedItems[0].tier_level: int = 4
+  characterEquippedItems[0].tier_name: str
+  characterEquippedItems[0].two_handed: bool
+  characterEquippedItems[0].type: str
+  characterEquippedItems[0].upgrade_ready: bool
+  characterId: int
+  characterName: str
+  characterPets: list[4]
+  characterPets[0].affix_slots: int
+  characterPets[0].affixes: list[2]
+  characterPets[0].all_skills_pity_rerolls_left: NoneType
+  characterPets[0].can_add_affix: bool
+  characterPets[0].can_evolve: bool
+  characterPets[0].character_pet_id: int
+  characterPets[0].compound_capped: bool
+  characterPets[0].compound_effective_cap: int
+  characterPets[0].compound_effective_level: int = 0
+  characterPets[0].compound_level: int = 0
+  characterPets[0].compound_min_equipped: int
+  characterPets[0].compound_progress: int
+  characterPets[0].costume: NoneType
+  characterPets[0].custom_name: NoneType
+  characterPets[0].damage: object
+  characterPets[0].evolve_affixes_at_max: int
+  characterPets[0].evolve_affixes_required: int
+  characterPets[0].evolve_cost_rubies: int = 100
+  characterPets[0].evolve_level_gate: int = 100
+  characterPets[0].extra_kill_pity_rerolls_left: NoneType
+  characterPets[0].growth: object
+  characterPets[0].id: int
+  characterPets[0].image: str
+  characterPets[0].is_equipped: bool
+  characterPets[0].is_max_slots: bool
+  characterPets[0].locked: bool
+  characterPets[0].max_affix_slots: int
+  characterPets[0].name: str
+  characterPets[0].next_shard_cost: NoneType
+  characterPets[0].rarity: str
+  characterPets[0].shards_used: int
+  characterPets[0].special_bonus_active_value: int
+  characterPets[0].special_bonus_type: str
+  characterPets[0].special_bonus_value: int
+  characterPets[0].team_slot: int
+  characterPets[0].type: str
+  character_snapshot_ms: int
+  classChangeCooldownEnabled: bool
+  classChangeCooldownRemainingMs: int
+  classChangeEnabled: bool
+  classChangeMaxLevel: int = 0
+  classChangeNextCooldownMs: int
+  classChangeUndo: NoneType
+  classChangeUndoWindowMs: int
+  classChangesCount: int
+  classSkillBatchEnabled: bool
+  classSkillPresetSlots: list[3]
+  classSkillPresetSlots[0].adjusted: bool
+  classSkillPresetSlots[0].other_classes: list[0]
+  classSkillPresetSlots[0].point_count: int
+  classSkillPresetSlots[0].ranks: object
+  classSkillPresetSlots[0].slot: int
+  classSkillPresetSlots[0].state: str
+  classSkillPresetStartEmptyEnabled: bool
+  classSkillPresetsEnabled: bool
+  code_of_conduct_accepted_version: str
+  constellationLayer.pt_focus: float
+  constellationLayer.pt_pet: float
+  constellationsGeometry: str
+  craftingMaterials.abyssal-ember: int
+  craftingMaterials.adamantine-fragment: int
+  craftingMaterials.anchor-stone: int = 103
+  craftingMaterials.assassins-mark: int
+  craftingMaterials.boar-tusk: int
+  craftingMaterials.celestial-fragment: int
+  craftingMaterials.chaos-stone: int = 107
+  craftingMaterials.djinn-essence: int = 123
+  craftingMaterials.dragon-frost: int
+  craftingMaterials.epic-essence: int = 181
+  craftingMaterials.eternal-sigil: int
+  craftingMaterials.frozen-soul: int
+  craftingMaterials.giants-tooth: int
+  craftingMaterials.glacial-heart: int
+  craftingMaterials.grubs-eye: int = 402
+  craftingMaterials.heartwood-core: int
+  craftingMaterials.horror-tentacle: int
+  craftingMaterials.hydra-scale: int
+  craftingMaterials.infernal-essence: int = 11
+  craftingMaterials.infernal-fragment: int
+  craftingMaterials.iron-fragment: int
+  craftingMaterials.leech-gland: int
+  craftingMaterials.legendary-essence: int = 261
+  craftingMaterials.mithril-fragment: int
+  craftingMaterials.ogre-bone: int
+  craftingMaterials.primeval-core: int
+  craftingMaterials.prism-stone: int = 79
+  craftingMaterials.rare-essence: int = 367
+  craftingMaterials.scarab-carapace: int
+  craftingMaterials.scorpion-stinger: int
+  craftingMaterials.shifting-stone: int = 63
+  craftingMaterials.spider-fang: int
+  craftingMaterials.sprite-dust: int
+  craftingMaterials.stalker-claw: int
+  craftingMaterials.steel-fragment: int
+  craftingMaterials.sunite-crystal: int
+  craftingMaterials.toad-venom-sac: int
+  craftingMaterials.uncommon-essence: int = 478
+  craftingMaterials.void-core: int
+  craftingMaterials.windswept-shard: int
+  craftingMaterials.wisp-fragment: int
+  craftingMaterials.wraith-wisp: int
+  craftingMaterials.yeti-fur: int
+  criticalDamage: int
+  criticalDamageUpgradeCost: int
+  criticalDamageUpgradeCostStr: str
+  criticalStrikeChance: str
+  criticalStrikeChanceUpgradeCost: int
+  criticalStrikeChanceUpgradeCostStr: str
+  currentBiome.affix_bias.critical_chance: float
+  currentBiome.affix_bias.double_damage_chance: float
+  currentBiome.affix_bias.mystery_damage: float
+  currentBiome.background: str
+  currentBiome.created_at: str
+  currentBiome.description: str
+  currentBiome.icon: str
+  currentBiome.id: int
+  currentBiome.is_special_zone: bool
+  currentBiome.name: str
+  currentBiome.progress_multiplier: float
+  currentBiome.slug: str
+  currentBiome.sort_order: int
+  currentBiome.theme: str
+  currentBiome.tier: int
+  currentBiome.unlock_level: int = 65
+  currentBiome.updated_at: str
+  currentBiomeId: int
+  currentHealth: int = 383
+  currentHealthPercentage: int = 257
+  currentMonster: int = 457
+  currentMonsterInstance.monster.current_health: int = 22513822
+  currentMonsterInstance.monster.id: int = 8673254
+  currentMonsterInstance.monster.image: str
+  currentMonsterInstance.monster.max_health: int = 22513822
+  currentMonsterInstance.monster.monster_id: int = 457
+  currentMonsterInstance.monster.monster_type: str
+  currentMonsterInstance.monster.name: str
+  currentMonsterInstance.monster.rarity: str
+  currentMonsterInstance.monster.weakness: list[2]
+  currentMonsterInstance.progress: int = 0
+  damageReduction: float
+  damageReductionFight.level: int = 83
+  damageReductionFight.uncapped: float
+  damageReductionFight.value: float
+  damageReductionUncapped: float
+  defense: int
+  defenseStr: str
+  doubleDamageChance: int
+  doubleDamageChanceExact: float
+  doubleHitChance: int
+  doubleHitChanceExact: float
+  dungeonCooldownExpirationTime: NoneType
+  effectivePetMasteryLevel: int = 53
+  elementalConversions: list[0]
+  elementalShardsAmount: int
+  equippedTalismans: list[3]
+  equippedTalismans[0].available_sacrifice_bonuses: list[0]
+  equippedTalismans[0].description: str
+  equippedTalismans[0].id: int
+  equippedTalismans[0].image: str
+  equippedTalismans[0].inscription_count: int
+  equippedTalismans[0].inscription_totals: NoneType
+  equippedTalismans[0].inscriptions: NoneType
+  equippedTalismans[0].level: int = 8
+  equippedTalismans[0].name: str
+  equippedTalismans[0].overflow_multiplier_percent: int
+  equippedTalismans[0].overflow_sacrifices: int
+  equippedTalismans[0].pending_inscription_draft: NoneType
+  equippedTalismans[0].progress: int
+  equippedTalismans[0].sacrifice_bonuses: list[0]
+  equippedTalismans[0].sacrifice_bonuses_config: NoneType
+  equippedTalismans[0].sacrifice_bonuses_effective: list[0]
+  equippedTalismans[0].slot: NoneType
+  equippedTalismans[0].slug: str
+  equippedTalismans[0].stats: object
+  equippedTalismans[0].stats_base: object
+  equippedTalismans[0].talisman_id: int
+  equippedTalismans[0].upgrade_preview: object
+  extraKillChance: int
+  featuredPetId: NoneType
+  feedback_info.discord_url: str
+  feedback_info.translations.de: object
+  feedback_info.translations.en: object
+  feedback_info.translations.es: object
+  feedback_info.translations.fr: object
+  feedback_info.translations.it: object
+  feedback_info.translations.ja: object
+  feedback_info.translations.ko: object
+  feedback_info.translations.pl: object
+  feedback_info.translations.pt: object
+  feedback_info.translations.ru: object
+  feedback_info.translations.tr: object
+  feedback_info.translations.zh: object
+  focusDamage: int
+  forge_set_tier: int
+  forge_set_tier_peak: int
+  forge_set_tracks.amulet.awaken: int
+  forge_set_tracks.amulet.tier: int
+  forge_set_tracks.belt.awaken: int
+  forge_set_tracks.belt.tier: int
+  forge_set_tracks.boots.awaken: int
+  forge_set_tracks.boots.tier: int
+  forge_set_tracks.chest_armor.awaken: int
+  forge_set_tracks.chest_armor.tier: int
+  forge_set_tracks.gloves.awaken: int
+  forge_set_tracks.gloves.tier: int
+  forge_set_tracks.helmet.awaken: int
+  forge_set_tracks.helmet.tier: int
+  forge_set_tracks.ring_1.awaken: int
+  forge_set_tracks.ring_1.tier: int
+  forge_set_tracks.ring_2.awaken: int
+  forge_set_tracks.ring_2.tier: int
+  forge_set_tracks.weapon_1.awaken: int
+  forge_set_tracks.weapon_1.tier: int
+  gearPresetSlots: list[4]
+  gearPresetSlots[0].gem_count: int
+  gearPresetSlots[0].gem_ids: list[0]
+  gearPresetSlots[0].item_count: int
+  gearPresetSlots[0].item_instance_ids: list[0]
+  gearPresetSlots[0].slot: int
+  gearPresetSlots[0].talisman_count: int
+  gearSetStatus.awaken.active_bonuses: object
+  gearSetStatus.awaken.is_max: bool
+  gearSetStatus.awaken.items_below_next: int
+  gearSetStatus.awaken.level: int = 0
+  gearSetStatus.awaken.next_bonuses: object
+  gearSetStatus.awaken.next_level: int = 1
+  gearSetStatus.combined_bonuses.attack_damage_pct: int
+  gearSetStatus.combined_bonuses.crit_chance_pct: int
+  gearSetStatus.combined_bonuses.crit_damage_pct: int
+  gearSetStatus.combined_bonuses.defense_pct: int
+  gearSetStatus.combined_bonuses.dodge_pct: int
+  gearSetStatus.combined_bonuses.gold_rate_pct: int = 5
+  gearSetStatus.combined_bonuses.item_find_pct: int
+  gearSetStatus.combined_bonuses.max_health_pct: int = 8
+  gearSetStatus.combined_bonuses.pet_damage_pct: int
+  gearSetStatus.combined_bonuses.retaliation_pct: int
+  gearSetStatus.combined_bonuses.xp_rate_pct: int = 5
+  gearSetStatus.complete: bool
+  gearSetStatus.enabled: bool
+  gearSetStatus.missing_slots: list[0]
+  gearSetStatus.rarity.active_bonuses: object
+  gearSetStatus.rarity.is_max: bool
+  gearSetStatus.rarity.items_below_next: int
+  gearSetStatus.rarity.next_bonuses: object
+  gearSetStatus.rarity.next_tier: int
+  gearSetStatus.rarity.next_tier_name: str
+  gearSetStatus.rarity.tier: int
+  gearSetStatus.rarity.tier_name: str
+  gearSetStatus.slots: list[10]
+  gearSetStatus.slots[0]: object
+  gearSetStatus.slots_filled: int
+  gearSetStatus.slots_required: int
+  gear_score: int = 588
+  gemDust: int
+  gemDustStr: str
+  gemSockets.amulet.active: bool
+  gemSockets.amulet.slot_class: str
+  gemSockets.amulet.sockets: list[1]
+  gemSockets.amulet.track: str
+  gemSockets.belt.active: bool
+  gemSockets.belt.slot_class: str
+  gemSockets.belt.sockets: list[2]
+  gemSockets.belt.track: str
+  gemSockets.boots.active: bool
+  gemSockets.boots.slot_class: str
+  gemSockets.boots.sockets: list[2]
+  gemSockets.boots.track: str
+  gemSockets.chest_armor.active: bool
+  gemSockets.chest_armor.slot_class: str
+  gemSockets.chest_armor.sockets: list[2]
+  gemSockets.chest_armor.track: str
+  gemSockets.gloves.active: bool
+  gemSockets.gloves.slot_class: str
+  gemSockets.gloves.sockets: list[2]
+  gemSockets.gloves.track: str
+  gemSockets.helmet.active: bool
+  gemSockets.helmet.slot_class: str
+  gemSockets.helmet.sockets: list[2]
+  gemSockets.helmet.track: str
+  gemSockets.ring_1.active: bool
+  gemSockets.ring_1.slot_class: str
+  gemSockets.ring_1.sockets: list[1]
+  gemSockets.ring_1.track: str
+  gemSockets.ring_2.active: bool
+  gemSockets.ring_2.slot_class: str
+  gemSockets.ring_2.sockets: list[1]
+  gemSockets.ring_2.track: str
+  gemSockets.torch.active: bool
+  gemSockets.torch.slot_class: str
+  gemSockets.torch.sockets: list[4]
+  gemSockets.torch.track: str
+  gemSockets.weapon_1.active: bool
+  gemSockets.weapon_1.slot_class: str
+  gemSockets.weapon_1.sockets: list[3]
+  gemSockets.weapon_1.track: str
+  goldAmount: int = 87164
+  goldAmountStr: str
+  gold_scale: int = 1
+  guild.bonuses.attack_damage: int
+  guild.bonuses.critical_strike_chance: float
+  guild.bonuses.defense_percent: int
+  guild.bonuses.dodge_chance: int
+  guild.bonuses.exp_gain: float = 28.349999999999998
+  guild.bonuses.flat_attack_damage: int
+  guild.bonuses.flat_pet_damage: int
+  guild.bonuses.gem_drop_pct: int
+  guild.bonuses.gold_gain: float = 12.450000000000001
+  guild.bonuses.guild_boss_damage: int
+  guild.bonuses.material_drop_pct: float
+  guild.bonuses.pet_damage: int
+  guild.bonuses.pet_egg_drop_pct: float = 6.75
+  guild.bonuses.retaliation_damage: int
+  guild.bonuses.ruby_drop_pct: float = 4.5
+  guild.bonuses.rune_drop_pct: int
+  guild.id: int
+  guild.level: int = 28
+  guild.my_role: str
+  guild.name: str
+  guild.pending_invitations: int
+  guild.tag: str
+  guild.unread_chat_count: int
+  guild_boss_can_fight: bool
+  hasCompletableQuests: bool
+  isDungeonOnCooldown: bool
+  isRespawning: bool
+  kill_effect: str
+  level: int = 57
+  levelProgress: int = 26
+  luckyChance: int
+  maxHealth: int = 383
+  maxHealthStr: str
+  maxTalismanStash: int
+  monsterLevel: int = 83
+  monsterLevelPaused: bool = False
+  monsterLevelProgress.effective_fighting_level: int = 83
+  monsterLevelProgress.kills: str
+  monsterLevelProgress.kills_required: int = 14697
+  monsterLevelProgress.monster_level: int = 83
+  monsterLevelProgress.progress_percent: int = 3
+  monsterLevelProgress.selected_monster_level: NoneType
+  newGems: int
+  newLoot: int
+  newRunes: int
+  nick_decoration: str
+  notices_version: int
+  packTargetFinish: bool
+  packTargetRule: str
+  passivePointsResetCost: int
+  passivePointsResetCostStr: str
+  passives: list[2]
+  passives[0].bonus: int
+  passives[0].level: int = 1
+  passives[0].name: str
+  patch_notes.discord_url: str
+  patch_notes.patches: list[2]
+  patch_notes.patches[0]: object
+  patch_notes.version: str
+  pendingPetHatch: NoneType
+  pending_friend_requests_count: int
+  pending_moderation_count: NoneType
+  petAutoSellRules.enabled: bool
+  petAutoSellRules.keep_better_copy: bool
+  petAutoSellRules.rarities.common: object
+  petAutoSellRules.rarities.epic: object
+  petAutoSellRules.rarities.legendary: object
+  petAutoSellRules.rarities.rare: object
+  petAutoSellRules.rarities.uncommon: object
+  petAutoSellRules.release_below: str
+  petBulkReforgeRules: NoneType
+  petEggsAmount: int = 0
+  petPresetSlots: list[3]
+  petPresetSlots[0].pet_count: int
+  petPresetSlots[0].pet_ids: list[0]
+  petPresetSlots[0].slot: int
+  petShardsAmount: int
+  pick_tier_peak: int
+  push_prompt_eligible: bool
+  realm.active_character_id: int
+  realm.active_realm: str
+  realm.current_season_id: int
+  realm.has_permanent_character: bool
+  realm.has_seasonal_character: bool
+  realm.season_transition_pending: bool
+  realm.seasonal_reset_available_at: NoneType
+  respawnRemainingMs: int
+  retaliation.basePct: int
+  retaliation.blockBonus: float
+  retaliation.classSkillPct: int
+  retaliation.counterstrikePct: int
+  retaliation.defenseUsed: int
+  retaliation.defenseUsedStr: str
+  retaliation.enabled: bool
+  retaliation.expectedPerExchange: int = 0
+  retaliation.expectedPerExchangeStr: str
+  retaliation.k: float
+  retaliation.layers: list[0]
+  retaliation.max: int
+  retaliation.maxStr: str
+  retaliation.min: int
+  retaliation.minStr: str
+  retaliation.stanceBasePct: int
+  retaliation.stanceMult: int
+  row_decoration: NoneType
+  rubyAmount: int = 358
+  runeAutoSalvageSettings.enabled: bool
+  runeAutoSalvageSettings.shapes.long: object
+  runeAutoSalvageSettings.shapes.medium: object
+  runeAutoSalvageSettings.shapes.small: object
+  runeAutoSalvageSettings.shapes.tall: object
+  runeAutoSalvageSettings.shapes.tower: object
+  runeAutoSalvageSettings.shapes.wide: object
+  selectedMonsterLevel: NoneType
+  selectedMonsters: list[4]
+  selectedMonsters[0].biome_id: int = 5
+  selectedMonsters[0].id: int = 457
+  selectedMonsters[0].image: str
+  selectedMonsters[0].name: str
+  selectedMonsters[0].position: int = 0
+  skillTreeBatchEnabled: bool
+  snow_marked_until: str
+  star_milestones.current_threshold: int = 7500
+  star_milestones.current_tier: int = 5
+  star_milestones.display_tier: int = 5
+  star_milestones.lifetime: int = 8415
+  star_milestones.milestones: list[15]
+  star_milestones.milestones[0]: object
+  star_milestones.next_threshold: int = 12500
+  star_milestones.progress_percent: float = 18.3
+  star_milestones.selected_tier: NoneType
+  star_tier: int
+  talismanAutoInscription.inscriptions_total: int
+  talismanAutoInscription.premium_required: bool
+  talismanAutoInscription.required: int
+  talismanAutoInscription.unlocked: bool
+  talismanConfig.base_cost: float
+  talismanConfig.daily_purchase_limit: int
+  talismanConfig.daily_reset_ruby_cost: int = 20
+  talismanConfig.infuse.enabled: bool
+  talismanConfig.infuse.gold_required: object
+  talismanConfig.infuse.lucky: object
+  talismanConfig.infuse.ruby_required: object
+  talismanConfig.inscriptions.auto: object
+  talismanConfig.inscriptions.balance_gate_step: int
+  talismanConfig.inscriptions.balance_gates: list[503]
+  talismanConfig.inscriptions.direct: object
+  talismanConfig.inscriptions.enabled: bool
+  talismanConfig.inscriptions.level_bonus: object
+  talismanConfig.inscriptions.lock_arcstone_cost: int = 5
+  talismanConfig.inscriptions.lock_charged_on_reroll: bool
+  talismanConfig.inscriptions.max_rerolls: int
+  talismanConfig.inscriptions.perfect_pity_guarantee_after: int
+  talismanConfig.inscriptions.pity_guarantee_after: int
+  talismanConfig.inscriptions.pool: object
+  talismanConfig.inscriptions.rarity_chances: object
+  talismanConfig.inscriptions.reroll_arcstone_costs: list[3]
+  talismanConfig.max_stash: int
+  talismanConfig.min_monster_level: int = 10
+  talismanConfig.sacrifice_bonuses.crit_damage: object
+  talismanConfig.sacrifice_bonuses.dexterity: object
+  talismanConfig.sacrifice_bonuses.double_damage_chance: object
+  talismanConfig.sacrifice_bonuses.double_hit_chance: object
+  talismanConfig.sacrifice_bonuses.exp_gain: object
+  talismanConfig.sacrifice_bonuses.gold_gain: object
+  talismanConfig.sacrifice_bonuses.intelligence: object
+  talismanConfig.sacrifice_bonuses.strength: object
+  talismanConfig.sacrifice_overflow.multiplier_per_sacrifice: float
+  talismanConfig.type_change_ruby_cost: int = 250
+  talismanConfig.upgrade_chances.1: float
+  talismanConfig.upgrade_chances.2: float
+  talismanConfig.upgrade_chances.3: float
+  talismanConfig.upgrade_chances.4: float
+  talismanConfig.upgrade_chances.5: float
+  talismanConfig.upgrade_chances.6: float
+  talismanConfig.upgrade_chances.7: float
+  talismanConfig.upgrade_chances.8: float
+  talismanConfig.upgrade_chances.9: float
+  talismanConfig.upgrade_costs.1: int
+  talismanConfig.upgrade_costs.2: int
+  talismanConfig.upgrade_costs.3: int
+  talismanConfig.upgrade_costs.4: int
+  talismanConfig.upgrade_costs.5: int
+  talismanConfig.upgrade_costs.6: int
+  talismanConfig.upgrade_costs.7: int
+  talismanConfig.upgrade_costs.8: int
+  talismanConfig.upgrade_costs.9: int
+  talismanDailyRemaining: int
+  talismanInscriptionQuote.gold: int = 37476
+  talismanInscriptionQuote.goldStr: str
+  talismanInscriptionQuote.lucky_chance: float
+  talismanInscriptionQuote.rituals: int
+  talismanInscriptionQuote.rubies: int = 911
+  talismanInscriptionQuote.surcharge: int
+  talismanInscriptionQuote.surchargeStr: str
+  talismanLucky.big_rubies: int = 300
+  talismanLucky.chance: float
+  talismanLucky.full_at: int
+  talismanLucky.inscriptions_total: int
+  talismanLucky.power: float
+  talismanPity: list[0]
+  terms_accepted_version: str
+  thornsDamage: int
+  thornsEffectiveness: int
+  thornsFinalDamage: int
+  top_guilds.558: int
+  top_guilds.571: int
+  top_guilds.746: int
+  top_players.76094: int
+  top_players.76095: int
+  top_players.76096: int
+  top_players.76101: int
+  top_players.76107: int
+  top_players.76108: int
+  top_players.76110: int
+  top_players.76116: int
+  top_players.76120: int
+  top_players.76121: int
+  top_players.76128: int
+  top_players.76132: int
+  top_players.76137: int
+  top_players.76138: int
+  top_players.76142: int
+  top_players.76143: int
+  top_players.76144: int
+  top_players.76147: int
+  top_players.76149: int
+  top_players.76154: int
+  top_players.76165: int
+  top_players.76166: int
+  top_players.76171: int
+  top_players.76175: int
+  top_players.76180: int
+  top_players.76182: int
+  top_players.76183: int
+  top_players.76187: int
+  top_players.76188: int
+  top_players.76189: int
+  top_players.76191: int
+  top_players.76200: int
+  top_players.76202: int
+  top_players.76204: int
+  top_players.76208: int
+  top_players.76213: int
+  top_players.76218: int
+  top_players.76221: int
+  top_players.76224: int
+  top_players.76227: int
+  top_players.76230: int
+  top_players.76237: int
+  top_players.76240: int
+  top_players.76242: int
+  top_players.76251: int
+  top_players.76253: int
+  top_players.76256: int
+  top_players.76257: int
+  top_players.76259: int
+  top_players.76263: int
+  top_players.76269: int
+  top_players.76274: int
+  top_players.76277: int
+  top_players.76278: int
+  top_players.76284: int
+  top_players.76285: int
+  top_players.76288: int
+  top_players.76297: int
+  top_players.76306: int
+  top_players.76310: int
+  top_players.76312: int
+  top_players.76313: int
+  top_players.76322: int
+  top_players.76324: int
+  top_players.76327: int
+  top_players.76333: int
+  top_players.76336: int
+  top_players.76338: int
+  top_players.76345: int
+  top_players.76350: int
+  top_players.76360: int
+  top_players.76378: int
+  top_players.76382: int
+  top_players.76393: int
+  top_players.76394: int
+  top_players.76407: int
+  top_players.76429: int
+  top_players.76435: int
+  top_players.76444: int
+  top_players.76481: int
+  top_players.76501: int
+  top_players.76512: int
+  top_players.76543: int
+  top_players.76557: int
+  top_players.76599: int
+  top_players.76620: int
+  top_players.76664: int
+  top_players.76752: int
+  top_players.76771: int
+  top_players.76774: int
+  top_players.76797: int
+  top_players.76799: int
+  top_players.76808: int
+  top_players.76858: int
+  top_players.76877: int
+  top_players.76929: int
+  top_players.76978: int
+  top_players.77025: int
+  top_players.77422: int
+  top_players.77713: int
+  torch_intro_pending: bool
+  toy_badge: bool
+  treeAutoSpend: bool
+  treePoints: int
+  treePresetSlots: list[3]
+  treePresetSlots[0].point_count: int
+  treePresetSlots[0].slot: int
+  treePresetSwitchCooldownRemainingMs: int
+  trinketFirstChoiceBy: NoneType
+  trinketFirstSlotOpen: bool
+  trinketsNew: int
+  trinketsPending: int
+  tutorialCompleted: bool
+  tutorialStep: int
+  unlockedBiomeIds: list[6]
+  unlockedBiomeIds[0]: int
+  unlockedGearPresetSlots: int
+  unlockedTreePresetSlots: int
+  unread_mail_count: int
+  unseen_achievements: list[0]
+  userId: int
+  zoneStatus.available: bool
+  zoneStatus.daily_shard_limit: int
+  zoneStatus.daily_time_limit: int
+  zoneStatus.in_zone: bool
+  zoneStatus.remaining_seconds: int
+  zoneStatus.shards_dropped_today: int
+== schema combat/tick (200) ==
+  active: bool
+  active_pet_id: int
+  active_pet_type: str
+  attacks: list[0]
+  bossFightSecondsUntilAvailable: int
+  character_hp: int
+  character_hp_percent: int
+  character_snapshot_ms: int
+  constellationsActive: bool
+  constellationsGeometry: str
+  current_biome_id: int
+  current_monster.current_health: float = 5869183.9742104
+  current_monster.id: int = 8673254
+  current_monster.max_health: int = 8659162
+  current_monster.monster.biome_id: int = 5
+  current_monster.monster.id: int = 453
+  current_monster.monster.image: str
+  current_monster.monster.monster_type: str
+  current_monster.monster.name: str
+  current_monster.monster.weakness: list[2]
+  current_monster.monster_id: int = 453
+  current_monster.rarity: str
+  dungeonCooldownExpirationTime: NoneType
+  execute_threshold_pct: int
+  in_special_zone: bool
+  isDungeonOnCooldown: bool
+  materials_omitted.adamantine-fragment: int
+  max_health: int = 383
+  monster_level: int = 83
+  monster_level_ms: int = 1798023370041
+  newLoot: int
+  newRunes: int
+  rate_kills_per_sec: float
+  rate_sample_age_sec: float
+  rate_xp_per_sec: str
+  session_stats.total_deaths: int
+  session_stats.total_eggs: int = 119
+  session_stats.total_exp_earned: int = 129620009
+  session_stats.total_exp_earnedStr: str
+  session_stats.total_gold_earned: int = 1361357
+  session_stats.total_gold_earnedStr: str
+  session_stats.total_hp_recovered: int
+  session_stats.total_hp_recoveredStr: str
+  session_stats.total_items_dropped: int
+  session_stats.total_materials_dropped: int
+  session_stats.total_monster_levels_gained: int = 82
+  session_stats.total_monster_materials: int = 29160
+  session_stats.total_monsters_killed: int = 167832
+  session_stats.total_rubies: int = 1058
+  session_stats.total_rune_dust: int
+  session_stats.total_runes_dropped: int
+  success: bool
+  timing.attack_interval_ms: int
+  timing.attack_speed: str
+  timing.ms_until_next_attack: float
+  timing.server_time: float
+== schema combat/tick/status (200) ==
+  active: bool
+  attack_speed: str
+  respawn_remaining_ms: int
+  respawning: bool
+  session_stats.total_deaths: int
+  session_stats.total_eggs: int = 119
+  session_stats.total_exp_earned: int = 129620009
+  session_stats.total_exp_earnedStr: str
+  session_stats.total_gold_earned: int = 1361357
+  session_stats.total_gold_earnedStr: str
+  session_stats.total_hp_recovered: int
+  session_stats.total_hp_recoveredStr: str
+  session_stats.total_items_dropped: int
+  session_stats.total_materials_dropped: int
+  session_stats.total_monster_levels_gained: int = 82
+  session_stats.total_monster_materials: int = 29160
+  session_stats.total_monsters_killed: int = 167832
+  session_stats.total_rubies: int = 1058
+  session_stats.total_rune_dust: int
+  session_stats.total_runes_dropped: int
+  started_at: float
+  success: bool
+== schema guild (200) ==
+  guild.accepts_requests: bool
+  guild.achievements_preview: list[2]
+  guild.achievements_preview[0]: object
+  guild.achievements_total: int
+  guild.announcement: str
+  guild.arcstone_pool: int = 2128
+  guild.auto_accept_enabled: bool
+  guild.bonus_boost.active_until: str
+  guild.bonus_boost.can_extend: bool
+  guild.bonus_boost.can_extend_hours: int
+  guild.bonus_boost.cost_per_24h: int
+  guild.bonus_boost.hours_per_activation: int
+  guild.bonus_boost.max_total_hours: int
+  guild.bonus_boost.multiplier: float
+  guild.bonus_boost.remaining_seconds: int
+  guild.bonus_boost.tier_index: int
+  guild.bonus_boost.upgrade_options: list[0]
+  guild.bonuses.attack_damage: int
+  guild.bonuses.critical_strike_chance: float
+  guild.bonuses.defense_percent: int
+  guild.bonuses.dodge_chance: int
+  guild.bonuses.exp_gain: float = 28.349999999999998
+  guild.bonuses.flat_attack_damage: int
+  guild.bonuses.flat_pet_damage: int
+  guild.bonuses.gem_drop_pct: int
+  guild.bonuses.gold_gain: float = 12.450000000000001
+  guild.bonuses.guild_boss_damage: int
+  guild.bonuses.material_drop_pct: float
+  guild.bonuses.pet_damage: int
+  guild.bonuses.pet_egg_drop_pct: float = 6.75
+  guild.bonuses.retaliation_damage: int
+  guild.bonuses.ruby_drop_pct: float = 4.5
+  guild.bonuses.rune_drop_pct: int
+  guild.description: str
+  guild.gold_pool: int = 470033
+  guild.gold_poolStr: str
+  guild.guildstone_pool: int = 17
+  guild.hall.available_rooms: list[4]
+  guild.hall.band_cap: int
+  guild.hall.base_level: int = 10
+  guild.hall.bonuses: object
+  guild.hall.can_manage: bool
+  guild.hall.keep: object
+  guild.hall.lowest_level: int = 0
+  guild.hall.plans_available: int
+  guild.hall.plans_next_level: int = 1
+  guild.hall.plans_spent: int
+  guild.hall.plans_total: int
+  guild.hall.plots: list[7]
+  guild.hall.post: object
+  guild.hall.replace: object
+  guild.hall.room_cap: int
+  guild.hall.version: int
+  guild.id: int
+  guild.leader_id: int
+  guild.leader_name: str
+  guild.level: int = 28
+  guild.leveling.seal_prices: object
+  guild.leveling.seals: object
+  guild.leveling.slipstream: object
+  guild.max_members: int
+  guild.member_count: int
+  guild.min_gear_score: int = 200
+  guild.min_level: int = 0
+  guild.my_arcstone_donated: int = 25
+  guild.my_cooldown_ends_at: str
+  guild.my_gold_donated: int = 57000
+  guild.my_gold_donatedStr: str
+  guild.my_guildstone_earned: int = 38
+  guild.my_role: str
+  guild.my_rubies_donated: int = 450
+  guild.name: str
+  guild.next_level_cost.gold: int = 2079200
+  guild.next_level_cost.goldStr: str
+  guild.next_level_cost.guildstone: int = 93
+  guild.next_level_cost.rubies: int = 1234
+  guild.purchased_member_slots: int
+  guild.realm: str
+  guild.ruby_pool: int = 770
+  guild.tag: str
+  guild.total_arcstone_donated: int = 94428
+  guild.total_gold_donated: int = 14346763
+  guild.total_gold_donatedStr: str
+  guild.total_rubies_donated: int = 13936
+  guild.unread_chat_count: int
+== schema pets (200) ==
+  activePetPresetSlot: int
+  allPets: list[28]
+  allPets[0].created_at: str
+  allPets[0].description: str
+  allPets[0].id: int
+  allPets[0].image: str
+  allPets[0].name: str
+  allPets[0].possible_damage_range: object
+  allPets[0].rarity: str
+  allPets[0].slug: str
+  allPets[0].type: str
+  allPets[0].updated_at: str
+  availablePassivePoints: int
+  characterClassSkills.115: int
+  characterClassSkills.119: int
+  characterClassSkills.123: int
+  characterClassSkills.73: int
+  characterClassSkills.74: int
+  characterClassSkills.77: int
+  characterClassSkills.78: int
+  characterClassSkills.79: int
+  characterClassSkills.80: int
+  characterClassSkills.82: int
+  characterClassSkills.85: int
+  characterClassSkills.86: int
+  characterClassSkills.88: int
+  characterId: int
+  characterPets: list[10]
+  characterPets[0].affix_slots: int
+  characterPets[0].affixes: list[0]
+  characterPets[0].all_skills_pity_rerolls_left: int
+  characterPets[0].can_add_affix: bool
+  characterPets[0].can_evolve: bool
+  characterPets[0].character_pet_id: int
+  characterPets[0].compound_capped: bool
+  characterPets[0].compound_effective_cap: int
+  characterPets[0].compound_effective_level: int = 0
+  characterPets[0].compound_level: int = 0
+  characterPets[0].compound_min_equipped: int
+  characterPets[0].compound_progress: int
+  characterPets[0].costume: NoneType
+  characterPets[0].created_at: str
+  characterPets[0].created_at_unix: int
+  characterPets[0].custom_name: NoneType
+  characterPets[0].damage: object
+  characterPets[0].evolve_affixes_at_max: int
+  characterPets[0].evolve_affixes_required: int
+  characterPets[0].evolve_cost_rubies: int = 100
+  characterPets[0].evolve_level_gate: int = 100
+  characterPets[0].extra_kill_pity_rerolls_left: NoneType
+  characterPets[0].growth: object
+  characterPets[0].growth_legacy_egg: bool = False
+  characterPets[0].id: int
+  characterPets[0].image: str
+  characterPets[0].is_equipped: bool
+  characterPets[0].is_max_slots: bool
+  characterPets[0].locked: bool
+  characterPets[0].max_affix_slots: int
+  characterPets[0].name: str
+  characterPets[0].name_lower: str
+  characterPets[0].next_shard_cost: NoneType
+  characterPets[0].rarity: str
+  characterPets[0].sale_cost: int
+  characterPets[0].shards_used: int
+  characterPets[0].special_bonus_active_value: int
+  characterPets[0].special_bonus_type: str
+  characterPets[0].special_bonus_value: int
+  characterPets[0].team_slot: NoneType
+  characterPets[0].type: str
+  characterPets[0].upgrade_count: int
+  effectivePetMasteryLevel: int = 53
+  eggRubyRate: int = 3
+  epicPityCount: int
+  equippedPetBonuses.all_skills: int
+  equippedPetBonuses.attack_damage: float
+  equippedPetBonuses.block_chance: int
+  equippedPetBonuses.crit_chance: float
+  equippedPetBonuses.critical_damage: float
+  equippedPetBonuses.damage_conversion: list[0]
+  equippedPetBonuses.defense: int
+  equippedPetBonuses.dexterity: int
+  equippedPetBonuses.dodge: int
+  equippedPetBonuses.double_damage_chance: float
+  equippedPetBonuses.double_hit_chance: float
+  equippedPetBonuses.exp_gain: int = 12
+  equippedPetBonuses.extra_kill_chance: int
+  equippedPetBonuses.gold_gain: int = 24
+  equippedPetBonuses.increased_dexterity: int
+  equippedPetBonuses.increased_intelligence: int
+  equippedPetBonuses.increased_strength: int
+  equippedPetBonuses.intelligence: int
+  equippedPetBonuses.item_find: float
+  equippedPetBonuses.item_quantity: int
+  equippedPetBonuses.life_on_hit: int
+  equippedPetBonuses.life_on_kill: int
+  equippedPetBonuses.material_quantity: int
+  equippedPetBonuses.max_health: int = 0
+  equippedPetBonuses.pet_damage: float
+  equippedPetBonuses.pet_mastery_level: int = 0
+  equippedPetBonuses.retaliation: float
+  equippedPetBonuses.ruby_drops: int = 0
+  equippedPetBonuses.rune_drops: int
+  equippedPetBonuses.strength: int
+  featuredPetId: NoneType
+  goldAmount: int = 87241
+  goldAmountStr: str
+  legendaryPityCount: int
+  level: int = 57
+  levelProgress: int = 26
+  maxPetSlots: int = 96
+  newGems: int
+  newLoot: int
+  pendingPetHatch: NoneType
+  petBuyPrice: int
+  petCompoundEligibility: list[0]
+  petEggsAmount: int = 0
+  petFavourites.allocations.2: int
+  petFavourites.allocations.21: int
+  petFavourites.allocations.3: int
+  petFavourites.allocations.7: int
+  petFavourites.available_points: int
+  petFavourites.k: int
+  petFavourites.overall_chance: float
+  petFavourites.per_point_pct: int
+  petFavourites.remaining: int
+  petFavourites.spent: int
+  petLevel: int = 47
+  petLevelUpCost: int = 110450
+  petLevelUpMaterials: list[0]
+  petMasteryBonusFromAffixes: int
+  petMasteryMaxLevel: NoneType
+  petPresetSlots: list[3]
+  petPresetSlots[0].pet_count: int
+  petPresetSlots[0].pet_ids: list[0]
+  petPresetSlots[0].slot: int
+  petReforgeEligibility: list[0]
+  petRubyProgress: int = 20670
+  petShardsAmount: int
+  petStorageLevel: int = 0
+  petXpProgress: int = 20670
+  petXpRate: int = 1
+  pet_growth.asleep: list[0]
+  pet_growth.drafts: list[1]
+  pet_growth.drafts[0]: object
+  pet_growth.essence: int = 20
+  pet_growth.focus_pet_id: NoneType
+  pet_growth.legacy_eggs: int = 0
+  pet_growth.pet_signature_free_transfers: int
+  pet_growth.pity: int
+  pet_growth.reshape_tokens: int
+  pet_growth.starter_owed: bool
+  pet_growth.team_totals.attack_damage: float
+  pet_growth.team_totals.crit_chance: float
+  pet_growth.team_totals.critical_damage: float
+  pet_growth.team_totals.double_damage_chance: float
+  pet_growth.team_totals.double_hit_chance: float
+  pet_growth.team_totals.exp_gain: int = 12
+  pet_growth.team_totals.gold_gain: int = 24
+  pet_growth.team_totals.item_find: float
+  pet_growth.team_totals.pet_damage: float
+  pet_growth.team_totals.retaliation: float
+  petsBought: int
+  raeikLegacyEggs: int = 0
+  rubyAmount: int = 358
+  rubyPerShardRate: int = 1
+  team_affixes.filled: int
+  team_affixes.places: list[4]
+  team_affixes.places[0]: object
+  team_affixes.preset: int
+  team_affixes.presets: list[3]
+  team_affixes.presets[0]: object
+  team_affixes.total: int
+  userId: int
+  xpToNextLevel: int = 110450
+== schema boss-fight/status (200) ==
+  auto_boss_enabled: bool
+  boss_ticket_cost: int = 25
+  boss_tickets: int = 9
+  brackets: list[58]
+  brackets[0].max_damage: int
+  brackets[0].max_damageStr: str
+  brackets[0].min_damage: int
+  brackets[0].min_damageStr: str
+  brackets[0].name: str
+  brackets[0].rare_materials: list[0]
+  brackets[0].rewards: object
+  can_fight: bool
+  cooldown_hours: int
+  daily_auto_boss_cap: int
+  daily_auto_boss_count: int
+  fight_duration: int
+  highest_damage: int
+  highest_damageStr: str
+  manual_locked_by_auto: bool
+  practice_cooldown_seconds: int
+  practice_seconds_until_available: int
+  premium_boss_daily_grant: int
+  seconds_until_available: int
+  total_fights: int
+== schema tower/status (200) ==
+  boss.floor: int
+  boss.hp: int
+  boss.image: str
+  boss.is_milestone: bool = True
+  boss.name: str
+  boss.reward_rubies: int = 13
+  boss.rewards.gold: int = 4616
+  boss.rewards.goldStr: str
+  boss.rewards.guaranteed_items: int
+  boss.rewards.is_milestone: bool = True
+  boss.rewards.item_chance: float
+  boss.rewards.material_amount: int
+  boss.rewards.material_chance: int
+  boss.rewards.pet_eggs: int = 1
+  boss.rewards.rubies: int = 13
+  boss.rewards.rune: bool
+  boss.weakness: str
+  can_attempt: bool
+  current_floor: int
+  enabled: bool
+  fight_duration: int
+  highest_floor: int
+  seconds_until_retry: int
+  server_record_floor: int
+  skip_cooldown_cost: int
+  unlock_level: int = 10
+  unlocked: bool
+== schema dungeon (200) ==
+  auto_dungeon_duration: NoneType
+  auto_dungeon_enabled: bool
+  auto_dungeon_kind: str
+  availableMonsters.433.attack: int = 1
+  availableMonsters.433.base_damage: int = 1
+  availableMonsters.433.base_hp: int = 150
+  availableMonsters.433.biome_id: int = 1
+  availableMonsters.433.cost: int = 1
+  availableMonsters.433.created_at: str
+  availableMonsters.433.damage_multiplier: str
+  availableMonsters.433.defense: int = 30
+  availableMonsters.433.difficulty_id: NoneType
+  availableMonsters.433.experience: str
+  availableMonsters.433.gold: str
+  availableMonsters.433.health: int = 75
+  availableMonsters.433.hp_multiplier: str
+  availableMonsters.433.id: int = 433
+  availableMonsters.433.image: str
+  availableMonsters.433.kills_to_unlock_next: NoneType
+  availableMonsters.433.level: int = 1
+  availableMonsters.433.loot_bias: str
+  availableMonsters.433.monster_type: str
+  availableMonsters.433.name: str
+  availableMonsters.433.next_monster_id: NoneType
+  availableMonsters.433.updated_at: str
+  availableMonsters.433.weakness: str
+  availablePassivePoints: int
+  characterId: int
+  dailyDungeonResetUsed: bool
+  daily_auto_dungeon_cap: int
+  daily_auto_dungeon_count: int
+  dungeon2hrUnlockRequirement: int
+  dungeon8hrUnlockRequirement: int
+  dungeonCooldownExpirationTime: NoneType
+  dungeonPossibleGoldMax2hr: int = 18590
+  dungeonPossibleGoldMax2hrStr: str
+  dungeonPossibleGoldMax30min: int = 4648
+  dungeonPossibleGoldMax30minStr: str
+  dungeonPossibleGoldMax8hr: int = 74359
+  dungeonPossibleGoldMax8hrStr: str
+  dungeonPossibleGoldMin2hr: int = 9294
+  dungeonPossibleGoldMin2hrStr: str
+  dungeonPossibleGoldMin30min: int = 2323
+  dungeonPossibleGoldMin30minStr: str
+  dungeonPossibleGoldMin8hr: int = 37179
+  dungeonPossibleGoldMin8hrStr: str
+  dungeonResetCost: int
+  dungeonRewards2hr.created_at: str
+  dungeonRewards2hr.description: str
+  dungeonRewards2hr.id: int
+  dungeonRewards2hr.name: str
+  dungeonRewards2hr.updated_at: str
+  dungeonRewards2hr.value.pet_eggs: list[3]
+  dungeonRewards2hr.value.ruby: list[3]
+  dungeonRewards30min.created_at: str
+  dungeonRewards30min.description: str
+  dungeonRewards30min.id: int
+  dungeonRewards30min.name: str
+  dungeonRewards30min.updated_at: str
+  dungeonRewards30min.value.pet_eggs: list[3]
+  dungeonRewards30min.value.ruby: list[3]
+  dungeonRewards8hr.created_at: str
+  dungeonRewards8hr.description: str
+  dungeonRewards8hr.id: int
+  dungeonRewards8hr.name: str
+  dungeonRewards8hr.updated_at: str
+  dungeonRewards8hr.value.pet_eggs: list[4]
+  dungeonRewards8hr.value.ruby: list[4]
+  dungeon_ticket_cost: int = 20
+  dungeon_tickets: int = 97
+  goldAmount: int = 87241
+  goldAmountStr: str
+  is2hrDungeonLocked: bool
+  is8hrDungeonLocked: bool
+  isDungeonOnCooldown: NoneType
+  kinds: list[5]
+  kinds[0].durations: object
+  kinds[0].gives: list[3]
+  kinds[0].key: str
+  kinds[0].locked: bool
+  kinds[0].unlock_ml: int
+  level: int = 57
+  levelProgress: int = 26
+  manual_locked_by_auto: bool
+  newGems: int
+  newLoot: int
+  petEggsAmount: int = 0
+  premium_dungeon_daily_grant: int
+  rubyAmount: int = 358
+  userId: int
+== schema season-pass (200) ==
+  balances.arcstone: int = 869
+  balances.balance_updated_ms: int
+  balances.boss_tickets: int = 9
+  balances.dungeon_tickets: int = 97
+  balances.elemental_shards: int
+  balances.gem_dust: int
+  balances.gem_dustStr: str
+  balances.gold: int = 87241
+  balances.goldStr: str
+  balances.new_gems: int
+  balances.pet_eggs: int = 0
+  balances.ruby: int = 358
+  balances.rune_dust: int
+  balances.rune_dust_committed: int
+  balances.rune_dust_craftable: int
+  balances.rune_dust_total: int
+  balances.runic_cores: int
+  balances.runic_cores_committed: int
+  balances.runic_cores_spendable: int
+  balances.runic_cores_total: int
+  gift.days_left: NoneType
+  gift.enabled: bool
+  pass.band.index: int
+  pass.band.max: int
+  pass.band.min: int
+  pass.band.next_band_at: int
+  pass.caches.available: int
+  pass.caches.bonus: list[6]
+  pass.caches.claimed: int
+  pass.caches.points_each: int
+  pass.caches.progress: int
+  pass.catch_up.active: bool
+  pass.catch_up.earned: int
+  pass.catch_up.finished: bool
+  pass.catch_up.remaining: int
+  pass.catch_up.starts_at: str
+  pass.choice.available: bool
+  pass.choice.exhausted: list[0]
+  pass.choice.options: list[0]
+  pass.choice.taken: NoneType
+  pass.claimable_count: int
+  pass.days_left: NoneType
+  pass.enabled: bool
+  pass.finalized_at: NoneType
+  pass.intro_seen: bool
+  pass.level: int = 9
+  pass.level_skip.max_buyable: int = 21
+  pass.level_skip.price: int = 100
+  pass.level_skip.purchased: int = 0
+  pass.level_skip.unlocked: bool = False
+  pass.level_skip.unlocked_at: str
+  pass.levels: int = 30
+  pass.ml: int
+  pass.ml_high_water: int
+  pass.name: str
+  pass.pacing.catch_up_after_days: int
+  pass.pacing.catch_up_cap: int
+  pass.pacing.early_levels: int = 5
+  pass.pacing.early_points_per_level: int = 1000
+  pass.pacing.later_points_per_level: int = 1400
+  pass.pacing.total_points: int
+  pass.pass_key: str
+  pass.points: int
+  pass.points_by_source.bonus: int
+  pass.points_by_source.missions: int
+  pass.points_by_source.monster_level: int = 8200
+  pass.points_by_source.purchased: int
+  pass.points_by_source.weekly: int
+  pass.points_into_level: int = 800
+  pass.points_per_level: int = 1400
+  pass.premium: bool
+  pass.premium_at: NoneType
+  pass.premium_extra_rerolls: int
+  pass.premium_price: int
+  pass.season_id: int
+  pass.skin_set: str
+  pass.track: list[30]
+  pass.track[0]: object
+  success: bool
+== schema guide (200) ==
+  chapters: list[0]
+  error_code: str
+  goals: list[0]
+  guide.baseline: str
+  guide.choice: str
+  guide.locks_active: bool
+  guide.onboarding_done: bool
+  guide.tips_enabled: bool
+  holds_active: bool
+  marks.chapter: list[0]
+  marks.claim: list[1]
+  marks.claim[0]: str
+  marks.goal: list[20]
+  marks.goal[0]: str
+  marks.topic: list[37]
+  marks.topic[0]: str
+  message: str
+  owns: list[0]
+  reward_chapters: list[0]
+  reward_character_id: int
+  reward_invite: bool
+  reward_season_id: int
+  supports_chapter_claim: bool
+  unlock_goals: list[0]
+== schema inventory?page=1 (200) ==
+  availablePassivePoints: int
+  characterEquippedItems: list[10]
+  characterEquippedItems[0].affix_active_count: int
+  characterEquippedItems[0].affix_positions: list[4]
+  characterEquippedItems[0].affix_slots: int
+  characterEquippedItems[0].affix_slots_filled: int
+  characterEquippedItems[0].affixes: list[4]
+  characterEquippedItems[0].allowed_classes: NoneType
+  characterEquippedItems[0].awaken_level: int = 0
+  characterEquippedItems[0].awaken_ready: bool
+  characterEquippedItems[0].can_equip: bool
+  characterEquippedItems[0].damage_label: NoneType
+  characterEquippedItems[0].drop_bonus_base_value: float
+  characterEquippedItems[0].drop_bonus_enhancement_level: int = 0
+  characterEquippedItems[0].drop_bonus_tier: int
+  characterEquippedItems[0].drop_bonus_type: str
+  characterEquippedItems[0].drop_bonus_value: float
+  characterEquippedItems[0].equipped: bool
+  characterEquippedItems[0].equipped_sub_slot: int
+  characterEquippedItems[0].gild_level: int = 0
+  characterEquippedItems[0].has_pending_affix: bool
+  characterEquippedItems[0].id: int
+  characterEquippedItems[0].image: str
+  characterEquippedItems[0].implicit_bonus: object
+  characterEquippedItems[0].implicit_value: int
+  characterEquippedItems[0].inherent_implicits: list[0]
+  characterEquippedItems[0].item_id: int
+  characterEquippedItems[0].level: int = 21
+  characterEquippedItems[0].locked: bool
+  characterEquippedItems[0].max_tier_level: int = 24
+  characterEquippedItems[0].name: str
+  characterEquippedItems[0].rarity_tier: int
+  characterEquippedItems[0].sale_cost: int
+  characterEquippedItems[0].salvage_return: object
+  characterEquippedItems[0].secondary_implicit_bonus: NoneType
+  characterEquippedItems[0].slot: str
+  characterEquippedItems[0].stats: list[0]
+  characterEquippedItems[0].tier: int
+  characterEquippedItems[0].tier_level: int = 4
+  characterEquippedItems[0].tier_name: str
+  characterEquippedItems[0].two_handed: bool
+  characterEquippedItems[0].type: str
+  characterEquippedItems[0].upgrade_ready: bool
+  characterId: int
+  characterItemsPaginated.current_page: int
+  characterItemsPaginated.data: list[10]
+  characterItemsPaginated.data[0]: object
+  characterItemsPaginated.first_page_url: str
+  characterItemsPaginated.from: int
+  characterItemsPaginated.last_page: int
+  characterItemsPaginated.last_page_url: str
+  characterItemsPaginated.links: list[5]
+  characterItemsPaginated.links[0]: object
+  characterItemsPaginated.next_page_url: str
+  characterItemsPaginated.path: str
+  characterItemsPaginated.per_page: int
+  characterItemsPaginated.prev_page_url: NoneType
+  characterItemsPaginated.to: int
+  characterItemsPaginated.total: int
+  goldAmount: int = 87241
+  goldAmountStr: str
+  itemBuyPrice: int
+  level: int = 57
+  levelProgress: int = 26
+  petEggsAmount: int = 0
+  rubyAmount: int = 358
+  talismanPity: list[0]
+  talismans: list[3]
+  talismans[0].available_sacrifice_bonuses: list[0]
+  talismans[0].description: str
+  talismans[0].id: int
+  talismans[0].image: str
+  talismans[0].inscription_count: int
+  talismans[0].inscription_totals: NoneType
+  talismans[0].inscriptions: NoneType
+  talismans[0].level: int = 8
+  talismans[0].name: str
+  talismans[0].overflow_multiplier_percent: int
+  talismans[0].overflow_sacrifices: int
+  talismans[0].pending_inscription_draft: NoneType
+  talismans[0].progress: int
+  talismans[0].sacrifice_bonuses: list[0]
+  talismans[0].sacrifice_bonuses_config: NoneType
+  talismans[0].sacrifice_bonuses_effective: list[0]
+  talismans[0].slot: NoneType
+  talismans[0].slug: str
+  talismans[0].stats: object
+  talismans[0].stats_base: object
+  talismans[0].talisman_id: int
+  talismans[0].upgrade_preview: object
+  userId: int
+inventory row keys: affix_active_count,affix_positions,affix_slots,affix_slots_filled,affixes,allowed_classes,awaken_level,can_equip,damage_label,drop_bonus_base_value,drop_bonus_enhancement_level,drop_bonus_slot_levels,drop_bonus_tier,drop_bonus_type,drop_bonus_value,equipped,equipped_sub_slot,gild_level,id,image,implicit_bonus,implicit_value,inherent_implicits,is_new,item_id,level,locked,max_tier_level,name,rarity_tier,sale_cost,salvage_return,secondary_implicit_bonus,slot,stats,tier,tier_level,tier_name,two_handed,type
+img static/images/items/scholar-ring.webp -> 200 image/webp corp=None
+img images/pets/byczku.webp -> 200 image/webp corp=None
+img static/images/monsters/shadow-wisp.webp -> 200 image/webp corp=None
+img static/images/tower/bosses/lich-of-the-tower.webp -> 200 image/webp corp=None
+== deep gems (200) ==
+  auto_salvage_settings.above_100.1: bool
+  auto_salvage_settings.below_quality.1: int
+  auto_salvage_settings.rarities.1: bool
+  bag: list[10]
+  bag[0].created_at: str
+  bag[0].family: str
+  bag[0].id: int
+  bag[0].is_new: bool
+  bag[0].locked: bool
+  bag[0].primaries: list[0]
+  bag[0].primaries_preview.armor: list[1]
+  bag[0].primaries_preview.armor[0]: object
+  bag[0].primaries_preview.jewelry: list[1]
+  bag[0].primaries_preview.jewelry[0]: object
+  bag[0].primaries_preview.offhand: list[1]
+  bag[0].primaries_preview.offhand[0]: object
+  bag[0].primaries_preview.torch: list[1]
+  bag[0].primaries_preview.torch[0]: object
+  bag[0].primaries_preview.weapon: list[1]
+  bag[0].primaries_preview.weapon[0]: object
+  bag[0].primary: NoneType
+  bag[0].pristine: bool
+  bag[0].quality: int
+  bag[0].rarity: int
+  bag[0].rarity_slug: str
+  bag[0].secondaries: list[0]
+  bag[0].socket: NoneType
+  bag_cap: int
+  bag_count: int
+  config_hint.bag_expansion_level: int
+  config_hint.bag_max_level: int
+  config_hint.next_expansion_arcstone: int
+  counts.by_family.amber: int
+  counts.by_family.garnet: int
+  counts.by_family.jade: int
+  counts.by_family.lapis: int
+  counts.by_rarity.1: int
+  dormant_tracks: list[0]
+  gem_dust: int
+  gem_dustStr: str
+  new_gems: int
+  sockets.amulet.active: bool
+  sockets.amulet.slot_class: str
+  sockets.amulet.sockets: list[1]
+  sockets.amulet.sockets[0].can_upgrade: bool
+  sockets.amulet.sockets[0].dormant: bool
+  sockets.amulet.sockets[0].gem: object
+  sockets.amulet.sockets[0].index: int
+  sockets.amulet.sockets[0].level_cap: int
+  sockets.amulet.sockets[0].multiplier: float
+  sockets.amulet.sockets[0].next_cost: int
+  sockets.amulet.sockets[0].next_costStr: str
+  sockets.amulet.sockets[0].setting_level: int
+  sockets.amulet.sockets[0].unlocked: bool
+  sockets.amulet.track: str
+  sockets.belt.active: bool
+  sockets.belt.slot_class: str
+  sockets.belt.sockets: list[2]
+  sockets.belt.sockets[0].can_upgrade: bool
+  sockets.belt.sockets[0].dormant: bool
+  sockets.belt.sockets[0].gem: object
+  sockets.belt.sockets[0].index: int
+  sockets.belt.sockets[0].level_cap: int
+  sockets.belt.sockets[0].multiplier: float
+  sockets.belt.sockets[0].next_cost: int
+  sockets.belt.sockets[0].next_costStr: str
+  sockets.belt.sockets[0].setting_level: int
+  sockets.belt.sockets[0].unlocked: bool
+  sockets.belt.track: str
+  sockets.boots.active: bool
+  sockets.boots.slot_class: str
+  sockets.boots.sockets: list[2]
+  sockets.boots.sockets[0].can_upgrade: bool
+  sockets.boots.sockets[0].dormant: bool
+  sockets.boots.sockets[0].gem: object
+  sockets.boots.sockets[0].index: int
+  sockets.boots.sockets[0].level_cap: int
+  sockets.boots.sockets[0].multiplier: float
+  sockets.boots.sockets[0].next_cost: int
+  sockets.boots.sockets[0].next_costStr: str
+  sockets.boots.sockets[0].setting_level: int
+  sockets.boots.sockets[0].unlocked: bool
+  sockets.boots.track: str
+  sockets.chest_armor.active: bool
+  sockets.chest_armor.slot_class: str
+  sockets.chest_armor.sockets: list[2]
+  sockets.chest_armor.sockets[0].can_upgrade: bool
+  sockets.chest_armor.sockets[0].dormant: bool
+  sockets.chest_armor.sockets[0].gem: object
+  sockets.chest_armor.sockets[0].index: int
+  sockets.chest_armor.sockets[0].level_cap: int
+  sockets.chest_armor.sockets[0].multiplier: float
+  sockets.chest_armor.sockets[0].next_cost: int
+  sockets.chest_armor.sockets[0].next_costStr: str
+  sockets.chest_armor.sockets[0].setting_level: int
+  sockets.chest_armor.sockets[0].unlocked: bool
+  sockets.chest_armor.track: str
+  sockets.gloves.active: bool
+  sockets.gloves.slot_class: str
+  sockets.gloves.sockets: list[2]
+  sockets.gloves.sockets[0].can_upgrade: bool
+  sockets.gloves.sockets[0].dormant: bool
+  sockets.gloves.sockets[0].gem: object
+  sockets.gloves.sockets[0].index: int
+  sockets.gloves.sockets[0].level_cap: int
+  sockets.gloves.sockets[0].multiplier: float
+  sockets.gloves.sockets[0].next_cost: int
+  sockets.gloves.sockets[0].next_costStr: str
+  sockets.gloves.sockets[0].setting_level: int
+  sockets.gloves.sockets[0].unlocked: bool
+  sockets.gloves.track: str
+  sockets.helmet.active: bool
+  sockets.helmet.slot_class: str
+  sockets.helmet.sockets: list[2]
+  sockets.helmet.sockets[0].can_upgrade: bool
+  sockets.helmet.sockets[0].dormant: bool
+  sockets.helmet.sockets[0].gem: object
+  sockets.helmet.sockets[0].index: int
+  sockets.helmet.sockets[0].level_cap: int
+  sockets.helmet.sockets[0].multiplier: float
+  sockets.helmet.sockets[0].next_cost: int
+  sockets.helmet.sockets[0].next_costStr: str
+  sockets.helmet.sockets[0].setting_level: int
+  sockets.helmet.sockets[0].unlocked: bool
+  sockets.helmet.track: str
+  sockets.ring_1.active: bool
+  sockets.ring_1.slot_class: str
+  sockets.ring_1.sockets: list[1]
+  sockets.ring_1.sockets[0].can_upgrade: bool
+  sockets.ring_1.sockets[0].dormant: bool
+  sockets.ring_1.sockets[0].gem: object
+  sockets.ring_1.sockets[0].index: int
+  sockets.ring_1.sockets[0].level_cap: int
+  sockets.ring_1.sockets[0].multiplier: float
+  sockets.ring_1.sockets[0].next_cost: int
+  sockets.ring_1.sockets[0].next_costStr: str
+  sockets.ring_1.sockets[0].setting_level: int
+  sockets.ring_1.sockets[0].unlocked: bool
+  sockets.ring_1.track: str
+  sockets.ring_2.active: bool
+  sockets.ring_2.slot_class: str
+  sockets.ring_2.sockets: list[1]
+  sockets.ring_2.sockets[0].can_upgrade: bool
+  sockets.ring_2.sockets[0].dormant: bool
+  sockets.ring_2.sockets[0].gem: object
+  sockets.ring_2.sockets[0].index: int
+  sockets.ring_2.sockets[0].level_cap: int
+  sockets.ring_2.sockets[0].multiplier: float
+  sockets.ring_2.sockets[0].next_cost: int
+  sockets.ring_2.sockets[0].next_costStr: str
+  sockets.ring_2.sockets[0].setting_level: int
+  sockets.ring_2.sockets[0].unlocked: bool
+  sockets.ring_2.track: str
+  sockets.torch.active: bool
+  sockets.torch.slot_class: str
+  sockets.torch.sockets: list[4]
+  sockets.torch.sockets[0].can_upgrade: bool
+  sockets.torch.sockets[0].dormant: bool
+  sockets.torch.sockets[0].gem: object
+  sockets.torch.sockets[0].index: int
+  sockets.torch.sockets[0].level_cap: int
+  sockets.torch.sockets[0].multiplier: float
+  sockets.torch.sockets[0].next_cost: int
+  sockets.torch.sockets[0].next_costStr: str
+  sockets.torch.sockets[0].setting_level: int
+  sockets.torch.sockets[0].unlocked: bool
+  sockets.torch.track: str
+  sockets.weapon_1.active: bool
+  sockets.weapon_1.slot_class: str
+  sockets.weapon_1.sockets: list[3]
+  sockets.weapon_1.sockets[0].can_upgrade: bool
+  sockets.weapon_1.sockets[0].dormant: bool
+  sockets.weapon_1.sockets[0].gem: object
+  sockets.weapon_1.sockets[0].index: int
+  sockets.weapon_1.sockets[0].level_cap: int
+  sockets.weapon_1.sockets[0].multiplier: float
+  sockets.weapon_1.sockets[0].next_cost: int
+  sockets.weapon_1.sockets[0].next_costStr: str
+  sockets.weapon_1.sockets[0].setting_level: int
+  sockets.weapon_1.sockets[0].unlocked: bool
+  sockets.weapon_1.track: str
+== deep mastery (200) ==
+  elemental_shards: int
+  elements: list[6]
+  elements[0].element: str
+  elements[0].is_maxed: bool
+  elements[0].level: int
+  elements[0].next_cost: int
+  elements[0].percent: int
+== deep masteries (404) ==
+  message: str
+== deep gems/inventory (404) ==
+  message: str
+== deep characters/skills (404) ==
+  message: str
+== deep dashboard-part ==
+all keys: account_arcstone,account_arcstone_purchased_packs,account_created_at,account_last_premium_ticket_grant_date,activeClassSkillPresetSlot,activeCombatStance,activeCombatStanceHarmonyMax,activeFight,activeGearPresetSlot,activePet,activePetPresetSlot,activePetType,activeTimeBoosts,activeTreePresetSlot,active_gear_skins,activityPresetSettings,announcement,arcstone,arcstoneStoreEnabled,arcstone_lifetime,areaDamage,ascent_auto_donate_amount,ascent_auto_donate_mode,ascent_cache,ascent_points,attackDamage,attackDamageBreakdown,attackPower,attackPowerStr,autoActivePetEnabled,autoConvertEssencesCap,autoConvertEssencesEnabled,autoConvertFragmentsCap,autoConvertFragmentsEnabled,autoConvertMonsterMaterialsEnabled,autoConvertMonsterMaterialsKeep,autoConvertMonsterMaterialsMaxSourceBiomeId,autoConvertMonsterMaterialsTarget,autoPresetsUnlocked,autoProgressEnabled,autoSalvageSettings,availablePassivePoints,badge,balance_updated_ms,blockChance,blockChanceExact,blockChanceUncapped,bonusStats,bossDamage,characterClassId,characterClassName,characterClasses,characterEquippedItems,characterId,characterName,characterPets,character_snapshot_ms,classChangeCooldownEnabled,classChangeCooldownRemainingMs,classChangeEnabled,classChangeMaxLevel,classChangeNextCooldownMs,classChangeUndo,classChangeUndoWindowMs,classChangesCount,classSkillBatchEnabled,classSkillPresetSlots,classSkillPresetStartEmptyEnabled,classSkillPresetsEnabled,code_of_conduct_accepted_version,constellationLayer,constellationsGeometry,craftingMaterials,criticalDamage,criticalDamageUpgradeCost,criticalDamageUpgradeCostStr,criticalStrikeChance,criticalStrikeChanceUpgradeCost,criticalStrikeChanceUpgradeCostStr,currentBiome,currentBiomeId,currentHealth,currentHealthPercentage,currentMonster,currentMonsterInstance,damageReduction,damageReductionFight,damageReductionUncapped,defense,defenseStr,doubleDamageChance,doubleDamageChanceExact,doubleHitChance,doubleHitChanceExact,dungeonCooldownExpirationTime,effectivePetMasteryLevel,elementalConversions,elementalShardsAmount,equippedTalismans,extraKillChance,featuredPetId,feedback_info,focusDamage,forge_set_tier,forge_set_tier_peak,forge_set_tracks,gearPresetSlots,gearSetStatus,gear_score,gemDust,gemDustStr,gemSockets,goldAmount,goldAmountStr,gold_scale,guild,guild_boss_can_fight,hasCompletableQuests,isDungeonOnCooldown,isRespawning,kill_effect,level,levelProgress,luckyChance,maxHealth,maxHealthStr,maxTalismanStash,monsterLevel,monsterLevelPaused,monsterLevelProgress,newGems,newLoot,newRunes,nick_decoration,notices_version,packTargetFinish,packTargetRule,passivePointsResetCost,passivePointsResetCostStr,passives,patch_notes,pendingPetHatch,pending_friend_requests_count,pending_moderation_count,petAutoSellRules,petBulkReforgeRules,petEggsAmount,petPresetSlots,petShardsAmount,pick_tier_peak,push_prompt_eligible,realm,respawnRemainingMs,retaliation,row_decoration,rubyAmount,runeAutoSalvageSettings,selectedMonsterLevel,selectedMonsters,skillTreeBatchEnabled,snow_marked_until,star_milestones,star_tier,talismanAutoInscription,talismanConfig,talismanDailyRemaining,talismanInscriptionQuote,talismanLucky,talismanPity,terms_accepted_version,thornsDamage,thornsEffectiveness,thornsFinalDamage,top_guilds,top_players,torch_intro_pending,toy_badge,treeAutoSpend,treePoints,treePresetSlots,treePresetSwitchCooldownRemainingMs,trinketFirstChoiceBy,trinketFirstSlotOpen,trinketsNew,trinketsPending,tutorialCompleted,tutorialStep,unlockedBiomeIds,unlockedGearPresetSlots,unlockedTreePresetSlots,unread_mail_count,unseen_achievements,userId,zoneStatus
+  activeClassSkillPresetSlot: int
+  autoConvertEssencesCap: NoneType
+  autoConvertEssencesEnabled: bool
+  autoConvertFragmentsCap: NoneType
+  autoConvertFragmentsEnabled: bool
+  autoConvertMonsterMaterialsEnabled: bool
+  autoConvertMonsterMaterialsKeep: int
+  autoConvertMonsterMaterialsMaxSourceBiomeId: NoneType
+  autoConvertMonsterMaterialsTarget: NoneType
+  characterClassId: int
+  characterClassName: str
+  characterClasses: list[5]
+  characterClasses[0].id: int
+  characterClasses[0].name: str
+  classSkillBatchEnabled: bool
+  classSkillPresetSlots: list[3]
+  classSkillPresetSlots[0].adjusted: bool
+  classSkillPresetSlots[0].other_classes: list[0]
+  classSkillPresetSlots[0].point_count: int
+  classSkillPresetSlots[0].ranks.115: int
+  classSkillPresetSlots[0].slot: int
+  classSkillPresetSlots[0].state: str
+  classSkillPresetStartEmptyEnabled: bool
+  classSkillPresetsEnabled: bool
+  constellationLayer.pt_focus: float
+  constellationLayer.pt_pet: float
+  constellationsGeometry: str
+  craftingMaterials.abyssal-ember: int
+  craftingMaterials.adamantine-fragment: int
+  craftingMaterials.anchor-stone: int
+  craftingMaterials.assassins-mark: int
+  craftingMaterials.boar-tusk: int
+  craftingMaterials.celestial-fragment: int
+  craftingMaterials.chaos-stone: int
+  craftingMaterials.djinn-essence: int
+  craftingMaterials.dragon-frost: int
+  craftingMaterials.epic-essence: int
+  craftingMaterials.eternal-sigil: int
+  craftingMaterials.frozen-soul: int
+  craftingMaterials.giants-tooth: int
+  craftingMaterials.glacial-heart: int
+  craftingMaterials.grubs-eye: int
+  craftingMaterials.heartwood-core: int
+  craftingMaterials.horror-tentacle: int
+  craftingMaterials.hydra-scale: int
+  craftingMaterials.infernal-essence: int
+  craftingMaterials.infernal-fragment: int
+  craftingMaterials.iron-fragment: int
+  craftingMaterials.leech-gland: int
+  craftingMaterials.legendary-essence: int
+  craftingMaterials.mithril-fragment: int
+  craftingMaterials.ogre-bone: int
+  craftingMaterials.primeval-core: int
+  craftingMaterials.prism-stone: int
+  craftingMaterials.rare-essence: int
+  craftingMaterials.scarab-carapace: int
+  craftingMaterials.scorpion-stinger: int
+  craftingMaterials.shifting-stone: int
+  craftingMaterials.spider-fang: int
+  craftingMaterials.sprite-dust: int
+  craftingMaterials.stalker-claw: int
+  craftingMaterials.steel-fragment: int
+  craftingMaterials.sunite-crystal: int
+  craftingMaterials.toad-venom-sac: int
+  craftingMaterials.uncommon-essence: int
+  craftingMaterials.void-core: int
+  craftingMaterials.windswept-shard: int
+  craftingMaterials.wisp-fragment: int
+  craftingMaterials.wraith-wisp: int
+  craftingMaterials.yeti-fur: int
+  effectivePetMasteryLevel: int
+  gemDust: int
+  gemDustStr: str
+  gemSockets.amulet.active: bool
+  gemSockets.amulet.slot_class: str
+  gemSockets.amulet.sockets: list[1]
+  gemSockets.amulet.sockets[0].can_upgrade: bool
+  gemSockets.amulet.sockets[0].dormant: bool
+  gemSockets.amulet.sockets[0].gem: object
+  gemSockets.amulet.sockets[0].index: int
+  gemSockets.amulet.sockets[0].level_cap: int
+  gemSockets.amulet.sockets[0].multiplier: float
+  gemSockets.amulet.sockets[0].next_cost: int
+  gemSockets.amulet.sockets[0].next_costStr: str
+  gemSockets.amulet.sockets[0].setting_level: int
+  gemSockets.amulet.sockets[0].unlocked: bool
+  gemSockets.amulet.track: str
+  gemSockets.belt.active: bool
+  gemSockets.belt.slot_class: str
+  gemSockets.belt.sockets: list[2]
+  gemSockets.belt.sockets[0].can_upgrade: bool
+  gemSockets.belt.sockets[0].dormant: bool
+  gemSockets.belt.sockets[0].gem: object
+  gemSockets.belt.sockets[0].index: int
+  gemSockets.belt.sockets[0].level_cap: int
+  gemSockets.belt.sockets[0].multiplier: float
+  gemSockets.belt.sockets[0].next_cost: int
+  gemSockets.belt.sockets[0].next_costStr: str
+  gemSockets.belt.sockets[0].setting_level: int
+  gemSockets.belt.sockets[0].unlocked: bool
+  gemSockets.belt.track: str
+  gemSockets.boots.active: bool
+  gemSockets.boots.slot_class: str
+  gemSockets.boots.sockets: list[2]
+  gemSockets.boots.sockets[0].can_upgrade: bool
+  gemSockets.boots.sockets[0].dormant: bool
+  gemSockets.boots.sockets[0].gem: object
+  gemSockets.boots.sockets[0].index: int
+  gemSockets.boots.sockets[0].level_cap: int
+  gemSockets.boots.sockets[0].multiplier: float
+  gemSockets.boots.sockets[0].next_cost: int
+  gemSockets.boots.sockets[0].next_costStr: str
+  gemSockets.boots.sockets[0].setting_level: int
+  gemSockets.boots.sockets[0].unlocked: bool
+  gemSockets.boots.track: str
+  gemSockets.chest_armor.active: bool
+  gemSockets.chest_armor.slot_class: str
+  gemSockets.chest_armor.sockets: list[2]
+  gemSockets.chest_armor.sockets[0].can_upgrade: bool
+  gemSockets.chest_armor.sockets[0].dormant: bool
+  gemSockets.chest_armor.sockets[0].gem: object
+  gemSockets.chest_armor.sockets[0].index: int
+  gemSockets.chest_armor.sockets[0].level_cap: int
+  gemSockets.chest_armor.sockets[0].multiplier: float
+  gemSockets.chest_armor.sockets[0].next_cost: int
+  gemSockets.chest_armor.sockets[0].next_costStr: str
+  gemSockets.chest_armor.sockets[0].setting_level: int
+  gemSockets.chest_armor.sockets[0].unlocked: bool
+  gemSockets.chest_armor.track: str
+  gemSockets.gloves.active: bool
+  gemSockets.gloves.slot_class: str
+  gemSockets.gloves.sockets: list[2]
+  gemSockets.gloves.sockets[0].can_upgrade: bool
+  gemSockets.gloves.sockets[0].dormant: bool
+  gemSockets.gloves.sockets[0].gem: object
+  gemSockets.gloves.sockets[0].index: int
+  gemSockets.gloves.sockets[0].level_cap: int
+  gemSockets.gloves.sockets[0].multiplier: float
+  gemSockets.gloves.sockets[0].next_cost: int
+  gemSockets.gloves.sockets[0].next_costStr: str
+  gemSockets.gloves.sockets[0].setting_level: int
+  gemSockets.gloves.sockets[0].unlocked: bool
+  gemSockets.gloves.track: str
+  gemSockets.helmet.active: bool
+  gemSockets.helmet.slot_class: str
+  gemSockets.helmet.sockets: list[2]
+  gemSockets.helmet.sockets[0].can_upgrade: bool
+  gemSockets.helmet.sockets[0].dormant: bool
+  gemSockets.helmet.sockets[0].gem: object
+  gemSockets.helmet.sockets[0].index: int
+  gemSockets.helmet.sockets[0].level_cap: int
+  gemSockets.helmet.sockets[0].multiplier: float
+  gemSockets.helmet.sockets[0].next_cost: int
+  gemSockets.helmet.sockets[0].next_costStr: str
+  gemSockets.helmet.sockets[0].setting_level: int
+  gemSockets.helmet.sockets[0].unlocked: bool
+  gemSockets.helmet.track: str
+  gemSockets.ring_1.active: bool
+  gemSockets.ring_1.slot_class: str
+  gemSockets.ring_1.sockets: list[1]
+  gemSockets.ring_1.sockets[0].can_upgrade: bool
+  gemSockets.ring_1.sockets[0].dormant: bool
+  gemSockets.ring_1.sockets[0].gem: object
+  gemSockets.ring_1.sockets[0].index: int
+  gemSockets.ring_1.sockets[0].level_cap: int
+  gemSockets.ring_1.sockets[0].multiplier: float
+  gemSockets.ring_1.sockets[0].next_cost: int
+  gemSockets.ring_1.sockets[0].next_costStr: str
+  gemSockets.ring_1.sockets[0].setting_level: int
+  gemSockets.ring_1.sockets[0].unlocked: bool
+  gemSockets.ring_1.track: str
+  gemSockets.ring_2.active: bool
+  gemSockets.ring_2.slot_class: str
+  gemSockets.ring_2.sockets: list[1]
+  gemSockets.ring_2.sockets[0].can_upgrade: bool
+  gemSockets.ring_2.sockets[0].dormant: bool
+  gemSockets.ring_2.sockets[0].gem: object
+  gemSockets.ring_2.sockets[0].index: int
+  gemSockets.ring_2.sockets[0].level_cap: int
+  gemSockets.ring_2.sockets[0].multiplier: float
+  gemSockets.ring_2.sockets[0].next_cost: int
+  gemSockets.ring_2.sockets[0].next_costStr: str
+  gemSockets.ring_2.sockets[0].setting_level: int
+  gemSockets.ring_2.sockets[0].unlocked: bool
+  gemSockets.ring_2.track: str
+  gemSockets.torch.active: bool
+  gemSockets.torch.slot_class: str
+  gemSockets.torch.sockets: list[4]
+  gemSockets.torch.sockets[0].can_upgrade: bool
+  gemSockets.torch.sockets[0].dormant: bool
+  gemSockets.torch.sockets[0].gem: object
+  gemSockets.torch.sockets[0].index: int
+  gemSockets.torch.sockets[0].level_cap: int
+  gemSockets.torch.sockets[0].multiplier: float
+  gemSockets.torch.sockets[0].next_cost: int
+  gemSockets.torch.sockets[0].next_costStr: str
+  gemSockets.torch.sockets[0].setting_level: int
+  gemSockets.torch.sockets[0].unlocked: bool
+  gemSockets.torch.track: str
+  gemSockets.weapon_1.active: bool
+  gemSockets.weapon_1.slot_class: str
+  gemSockets.weapon_1.sockets: list[3]
+  gemSockets.weapon_1.sockets[0].can_upgrade: bool
+  gemSockets.weapon_1.sockets[0].dormant: bool
+  gemSockets.weapon_1.sockets[0].gem: object
+  gemSockets.weapon_1.sockets[0].index: int
+  gemSockets.weapon_1.sockets[0].level_cap: int
+  gemSockets.weapon_1.sockets[0].multiplier: float
+  gemSockets.weapon_1.sockets[0].next_cost: int
+  gemSockets.weapon_1.sockets[0].next_costStr: str
+  gemSockets.weapon_1.sockets[0].setting_level: int
+  gemSockets.weapon_1.sockets[0].unlocked: bool
+  gemSockets.weapon_1.track: str
+  newGems: int
+  skillTreeBatchEnabled: bool

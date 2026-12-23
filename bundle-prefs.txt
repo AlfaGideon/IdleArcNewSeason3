@@ -1,0 +1,203 @@
+== flutter.* prefs literals ==
+== remember/auth literals ==
+"auth_token"
+"session"
+"session_items"
+"session_items_dropped_baseline"
+"session_kills"
+"session_life"
+"session_started_at"
+"session_stats"
+"session_stats_baseline"
+"session_stats_hidden"
+"session_stats_layout"
+"session_stats_tab"
+"sessione"
+== context around auth_token (neighboring pref keys) ==
+l=A.ai(J.h(m.a,"auth_token"))
+return A.i(b.bJ("String","auth_token",p),$async$$0)
+return A.i(b.T(0,"auth_token"),$async$$0)
+== prefs keys read from loaded map J.h(x.a,"key") ==
+J.h(a.a,"app_locale")
+J.h(a.a,"slug")
+J.h(a.a,"targets")
+J.h(h.a,"status_code")
+J.h(i.a,"user_id")
+J.h(j.a,"push_last_registered_app_version")
+J.h(j.a,"push_last_registered_at_ms")
+J.h(j.a,"push_last_registered_token")
+J.h(j.a,"push_last_registered_user_id")
+J.h(j.a,"status")
+J.h(j.a,"user_id")
+J.h(k.a,"token")
+J.h(k.a,"user_id")
+J.h(l.a,"error_code")
+J.h(l.a,"user_id")
+J.h(m.a,"auth_token")
+J.h(m.a,"black_friday_banner_dismissed_event_id")
+J.h(m.a,"black_friday_slim_dismissed_event_id")
+J.h(m.a,"chat_icon_offset_x")
+J.h(m.a,"chat_icon_offset_y")
+J.h(m.a,"chat_tab_height")
+J.h(m.a,"chat_tab_intro_seen")
+J.h(m.a,"chat_tab_previews")
+J.h(m.a,"chat_tab_side")
+J.h(m.a,"convergence_bench_checklist")
+J.h(m.a,"halloween_bench_checklist")
+J.h(m.a,"pet_bonus_swap_last_currency")
+J.h(m.a,"push_last_registered_token")
+J.h(m.a,"user_id")
+J.h(n.a,"chat_announcements_seen_id")
+J.h(n.a,"convergence_lattice_walkthrough_seen")
+J.h(n.a,"global_chat_last_seen_at")
+J.h(n.a,"raid_board_joinable_only")
+J.h(n.a,"raid_board_near_me")
+J.h(n.a,"raid_board_needs_my_class")
+J.h(n.a,"raid_board_sort")
+J.h(n.a,"raid_board_tier")
+J.h(n.a,"raid_seated_lobby")
+J.h(n.a,"rune_words_section_expanded")
+J.h(n.a,"seen_announcement_version")
+J.h(n.a,"ui_customize_hint_seen")
+J.h(n.a,"user_id")
+J.h(o.a,"limit_frame_rate")
+J.h(o.a,"native_image_decode_hints")
+J.h(o.a,"user_id")
+J.h(o.a,"winter_sleigh_seen")
+J.h(p.a,"id")
+J.h(q.a,"environment")
+J.h(q.a,"response")
+J.h(r.a,"id")
+J.h(r.a,"swap")
+J.h(s.a,"app")
+J.h(s.a,"id")
+J.h(this.a,"charms_kept")
+J.h(this.a,"device")
+J.h(this.a,"error")
+J.h(this.a,"friendship_id")
+J.h(this.a,"id")
+J.h(this.a,"kind")
+J.h(this.a,"name")
+J.h(this.a,"runtimes")
+J.h(this.a,"targets")
+J.h(this.a,"type")
+J.h(this.a,"user_id")
+== reads of pref \"user\" ==
+== route enum constructions (dot in class name) ==
+new A.AQ(1,"newest")
+new A.AQ(2,"rarity")
+new A.AQ(3,"quality")
+new A.AT(0,"percentiles")
+new A.AT(2,"top")
+new A.AT(3,"currency")
+new A.AT(4,"activities")
+new A.AT(5,"goblins")
+new A.AT(6,"guilds")
+new A.AT(7,"player")
+new A.Aj(0,"newest")
+new A.Aj(1,"level")
+new A.Aj(2,"power")
+new A.An(0,"tap")
+new A.An(4,"keyboard")
+new A.An(5,"toolbar")
+new A.An(6,"drag")
+new A.Au(2,"retaliation")
+new A.Au(5,"dodge")
+new A.BD(0,"gold")
+new A.BD(1,"ruby")
+new A.BD(2,"arcstone")
+new A.BD(3,"guildstone")
+new A.BF(0,"area")
+new A.BF(1,"focus")
+new A.BF(2,"defense")
+new A.BF(3,"loot")
+new A.BF(4,"pet")
+new A.BF(5,"attack")
+new A.BH(0,"map")
+new A.BH(1,"tracks")
+new A.BM(1,"horizontal")
+new A.BM(4,"up")
+new A.BM(5,"down")
+new A.BM(6,"none")
+new A.Bm(0,"detached")
+new A.Bm(1,"resumed")
+new A.Bm(2,"inactive")
+new A.Bm(3,"hidden")
+new A.Bm(4,"paused")
+new A.Bn(0,"canceled")
+new A.Bn(1,"failed")
+new A.Bn(5,"unknown")
+new A.C9(0,"pre")
+new A.C9(1,"live")
+new A.C9(4,"closed")
+new A.C9(5,"unknown")
+new A.CC(0,"none")
+new A.CC(1,"violet")
+new A.CC(2,"gold")
+new A.CC(3,"prismatic")
+new A.CE(0,"touch")
+new A.CE(1,"mouse")
+new A.CE(2,"stylus")
+new A.CE(4,"trackpad")
+new A.CE(5,"unknown")
+new A.CG(0,"loading")
+new A.CG(1,"unreachable")
+new A.CG(2,"ready")
+new A.CG(3,"chest")
+== wide enter-route context ==
+gcNk(){return"enter"}}
+B.yS=new A.ada(0,"enter")
+== /api/profile call sites ==
+n=$.aH=new A.bK(n==null?new A.bJ(A.a([],t.Z)):n)}m=A.by($.bP()+"/profile",0,null)
+== reads of \user\ key ==
+jlo(a){var s,r,q,p,o,n,m,l,k,j=null,i=J.F(a),h=i.h(a,"user"),g=J.m(i.h(a,"found"),!0),f=i.h(a,"query")
+s=J.h(J.h(i,"user"),"email_verified_at")==null?18:20
+if(n===!0)p.m(0,"user",e)
+if(c.gcRn().ab(0,"user")){b=c.gcRn().h(0,"user")
+== prefs accessor gcEm usages ==
+gcEm(){return"In-App-K\xe4ufe sind im Web nicht verf\xfcgbar."},
+gcEm(){return"In-app purchases are not available on web."},
+gcEm(){return"Las compras dentro de la app no est\xe1n disponibles en la web."},
+gcEm(){return"Les achats int\xe9gr\xe9s ne sont pas disponibles sur le web."},
+gcEm(){return"Gli acquisti in-app non sono disponibili sul web."},
+gcEm(){return"\u30a2\u30d7\u30ea\u5185\u8cfc\u5165\u306f\u30a6\u30a7\u30d6\u3067\u306f\u5229\u7528\u3067\u304d\u307e
+gcEm(){return"\uc778\uc571 \uad6c\ub9e4\ub294 \uc6f9\uc5d0\uc11c \uc0ac\uc6a9\ud560 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4.
+gcEm(){return"W przegl\u0105darce nie mo\u017cna robi\u0107 zakup\xf3w."},
+gcEm(){return"Compras dentro do aplicativo n\xe3o est\xe3o dispon\xedveis na web."},
+gcEm(){return"\u041f\u043e\u043a\u0443\u043f\u043a\u0438 \u0432 \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u04
+gcEm(){return"Web s\xfcr\xfcm\xfcnde uygulama i\xe7i sat\u0131n alma yok."},
+gcEm(){return"\u7f51\u9875\u7248\u4e0d\u652f\u6301\u5e94\u7528\u5185\u8d2d\u4e70\u3002"},
+b.push(A.d1(new A.y(B.b0,A.w(A.a([B.bZm,B.A,A.b(p.gcEm(),d,d,d,d,d,d,d,B.B,d,d,d)],k),B.h,d,B.c,B.f,0,B.j),d),d,r,d,d,d,d))
+== enter-route enum reads B.xE ==
+A:{if(B.xE===a){s=B.M
+if(!m||l===B.xE)return B.M
+return s==null?B.xE:s},
+if(B.xE===m)return B.M
+s,s),A.L(s,t.yp),A.L(s,r),A.L(s,t.ze),A.L(s,s),A.L(s,s),A.L(s,r),$.cvW(),!0,!0,!0,B.yl,!0,B.xE,!1,!1,0,$.aD())
+$0(){return B.xE},
+B.xE=new A.m6(0,"hidden")
+B.a2X=s([B.xE,B.Kj,B.Vw,B.Ez],A.aP("a3<m6>"))
+== a9_ (route type) reads ==
+return A.a9_(s)},
+return A.i(A.a9_(o),$async$df2)
+$0(){return A.a9_(this.a)},
+$0(){return A.a9_(this.a)},
+== WIDE user-pref parse context ==
+== WIDE navigate-to-enter d_o(B.xE) conditions ==
+== session/auth English identifiers ==
+== FLAT contexts (python, быстрый поиск якорей) ==
+== FLAT context around: J.h(m.a,"auth_token") ==
+for(;;)switch(s){case 0:p=3 s=6 return A.i(A.cr(),$async$cCx) case 6:m=b l=A.ai(J.h(m.a,"auth_token")) $.IU=l n=[1] s=4 break n.push(5) s=4 break case 3:n=[2] case 4:p=2 $.ily=!0 $.ilz=null s=n.pop() break case 5:case 1:return A.t(q,r) case 2:return A.r(o.at(-1),r)}}) return A.u($async$cCx,r)}, aa7(a){return A.jkI(a)}, jkI(a){var s=0,r=A.v(t.H),q=1,p=[],o=[],n,m var $async$aa7=A.q(function(b,c){if(b===1){p.push(c) s=q}for(;;)switch(s){case 0:m=$.cCw case 2:if(!(m!=null)){s=4 break}s=5 return A.i(m,$async$aa7) case 5:case 3:m=$.cCw s=2 break case 4:n=new A.dl(new A.cf($.cd,t.D4),t.gR) $.cCw=n.a 
+---
+== FLAT context around: gcEm().h(0,"user") ==
+(no matches)
+== FLAT context around: d_o(B.xE) ==
+(no matches)
+== FLAT context around: email_verified_at")==null?18:20 ==
+) $.Bk=$.Bk+1 s=15 return A.i(A.bhX(h),$async$cKE) case 15:s=16 return A.i(A.cr(),$async$cKE) case 16:f=a3 s=17 return A.i(f.bJ("Int","user_id",g),$async$cKE) case 17:c=m.c if(c==null){n=[1] s=5 break}c=A.D(c,!1,t.E) c.d=g c.D() s=J.h(J.h(i,"user"),"email_verified_at")==null?18:20 break case 18:s=21 return A.i(f.bJ("Bool","email_verified",!1),$async$cKE) case 21:if(m.c!=null)m.evg() s=19 break case 20:s=22 return A.i(f.bJ("Bool","email_verified",!0),$async$cKE) case 22:c=m.a c.toString c=c.p_(A.bhf(j),h,g) s=23 return A.i(t.L0.b(c)?c:A.hd(c,t.z),$async$cKE) case 23:c=m.c if(c!=null)A.X(c,!1).cLU(new A.f1m()) case 19:s=13 br
+---
+== FLAT context around: new A.aPH( ==
+ $S:894} A.d4d.prototype={ $0(){if(this.a.e!=null)this.b.$1(this.c)}, $S:0} A.d4j.prototype={ $2(a,b){var s,r,q=A.jJI(b) if(q==null){s=A.d(a,B.b,t.t) s.toString return new A.aox(A.bd(s,B.nV),null)}r=J.h(b,"stance") s=typeof r=="string"?r:null return new A.aPH(this.a,q,this.b,s,this.c,null)}, $S:894} A.d4c.prototype={ $1(a){var s=this return new A.a66(new A.d4b(s.a,s.b,s.c),s.d,null)}, $S:2507} A.d4b.prototype={ $0(){return A.d48(this.a,this.b,this.c)}, $S:11} A.apa.prototype={} A.a66.prototype={ E(){return new A.c3D()}, dL(a){return this.c.$0()}, ht(a,b){return this.d.$2(a,b)}} A.c3D.prototype={ W(){thi
+---
+== FLAT context around: gcEm().aa(0,"user") ==
+(no matches)
