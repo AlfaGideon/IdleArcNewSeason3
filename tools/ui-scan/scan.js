@@ -284,6 +284,11 @@ const EX = SECRET ? extractToken(SECRET) : null;
       }
       const x = Math.round((VPW * (Number(c.x) || 0)) / 100);
       const y = Math.round((VPH * (Number(c.y) || 0)) / 100);
+      if (c.key) {
+        await page.keyboard.press(c.key);
+        await page.waitForTimeout(1500);
+        continue;
+      }
       // {wheel:dy} — прокрутка в точке x/y вместо клика
       if (c.wheel) {
         await page.mouse.move(x, y);
