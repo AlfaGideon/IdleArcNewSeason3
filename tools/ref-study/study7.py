@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Волна 7: RU-названия рунных слов (24) из бандла."""
+"""Волна 7: RU-названия рунных слов (24) из бандла. Отказоустойчивая."""
 import io
 import re
 import sys
+import traceback
 import urllib.request
 from pathlib import Path
 
@@ -15,24 +16,35 @@ def deesc(s):
 
 
 def main():
-    data = urllib.request.urlopen(
+    raw = urllib.request.urlopen(
         urllib.request.Request('https://idlearc.com/app/main.dart.js', headers=UA),
         timeout=180).read().decode('utf-8', 'replace')
+    print('bundle bytes:', len(raw))
+    text = deesc(raw)
+    print('decoded chars:', len(text))
 
-    print('===== вхождения «Королевский выкуп» =====')
-    target = 'Королевский выкуп'
-    enc = ''.join('\\u%04x' % ord(c) for c in target)
-    for pat in (target, enc, target.lower()):
-        for m in list(re.finditer(re.escape(pat), data, re.I))[:5]:
-            a, b = max(0, m.start() - 700), min(len(data), m.end() + 700)
-            print(f'--- [{pat[:20]}…] ---')
-            print(deesc(data[a:b]).replace('\n', ' ')[:1400], '\n')
+    print('===== RU-слово в бандле =====')
+    for needle in ['Королевский выкуп', 'Прикосновение Мидаса', 'Охотничий инстинкт', 'Аватар войны']:
+        i = text.find(needle)
+        print(f'--- {needle!r} idx={i} ---')
+        if i >= 0:
+            print(text[max(0, i - 800):i + 800].replace('\n', ' ')[:1600], '\n')
 
-    print('===== ключи слов рядом с кириллицей =====')
-    for m in list(re.finditer(r'kings_ransom|midas_touch|hunters_instinct', data))[:8]:
-        a, b = max(0, m.start() - 300), min(len(data), m.end() + 400)
-        print('---', data[m.group()][:30], '---')
-        print(deesc(data[a:b]).replace('\n', ' ')[:700], '\n')
+    print('===== все кандидаты: ключ рядом с кириллицей =====')
+    # карта key -> RU: ищем шаблон "key"..."кириллица" вблизи
+    for m in list(re.finditer(r'kings_ransom|midas_touch|hunters_instinct|grand_menagerie|world_spirit|trinity_of_blood', text))[:12]:
+        a, b = max(0, m.start() - 400), min(len(text), m.end() + 500)
+        seg = text[a:b].replace('\n', ' ')
+        print('---', m.group(), '---')
+        print(seg[:900], '\n')
+
+    print('===== явные RU-строки слов (по ключевым словам из скринов) =====')
+    for needle in ['Королевский', 'Мидаса', 'Охотничий инстинкт', 'Аватар войны', 'Великий зверинец',
+                   'Дух мира', 'Троица крови']:
+        for m in list(re.finditer(re.escape(needle), text))[:2]:
+            a, b = max(0, m.start() - 350), min(len(text), m.end() + 350)
+            print('---', needle, '---')
+            print(text[a:b].replace('\n', ' ')[:750], '\n')
 
 
 if __name__ == '__main__':
@@ -46,10 +58,15 @@ if __name__ == '__main__':
         def flush(self):
             real.flush()
     sys.stdout = Tee()
+    code = 0
     try:
         main()
+    except Exception:
+        traceback.print_exc()
+        code = 1
     finally:
         sys.stdout = real
-    out = Path(__file__).parent / 'out7.md'
-    out.write_text(buf.getvalue(), encoding='utf-8')
-    print(f'written {out}')
+        out = Path(__file__).parent / 'out7.md'
+        out.write_text(buf.getvalue(), encoding='utf-8')
+        print(f'written {out}')
+    sys.exit(code)
