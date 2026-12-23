@@ -16,7 +16,7 @@
   };
   const pct = (v) => loc(v, 1) + '%';
   const plus = (v) => '+' + loc(v) + '%';
-  const range = (o) => big(o.min) + '–' + big(o.max);
+  const range = (o) => (+o.min === +o.max ? big(o.min) : big(o.min) + '–' + big(o.max));
 
   /* названия строк разбора — те же соответствия ключ → строка, что в клиенте */
   const ATK = { weapon: 'gbr2', jewelryFlat: 'gbqT', equipAffix: 'gbqP', classSkill: 'gGc', strength: 'gbqZ', intelligence: 'gbqS', talisman: 'gbr_', petPct: 'gbqW', treePct: 'gEX', runePct: 'gbqY', guildPct: 'gbqR', echoPct: 'gqD', gearSetPct: 'gq5', gemPct: 'gq6', trinketPct: 'glb', windfall: 'gaiQ', ascentPct: 'gvH', ascentFlat: 'gvH', combinedStr: 'gbqM', combinedInt: 'gbqK', petIncStr: 'gbqV', petIncInt: 'gbqU', dropPct: 'ga1_', boostPct: 'ga0Z', treeFlat: 'gXk', starFlat: 'gXk', runeFlat: 'gbqX', guildFlat: 'gbqQ', stance: 'gt3', talismanInscription: 'gbr0', druidConversion: 'gbqO', constellation: 'glg' };
