@@ -987,67 +987,143 @@ button.gtag.head-tag { cursor: pointer; font-family: inherit; }
 .sv-cell.orange { background: #a4581c; } .sv-cell.purple { background: #67389c; } .sv-cell.red { background: #9c3434; }
 .sv-cell.blue { background: #2f5c9c; } .sv-cell.green { background: #2f7a45; } .sv-cell.yellow { background: #8f7a1f; } .sv-cell.cyan { background: #1f7f8f; }
 
-/* ===== Руны: дословная копия игрового экрана (эталон 183517) ===== */
+/* ===== Руны: дословная копия игрового экрана (эталон скриншотов 2026-12-24) ===== */
 .runes-page { display: grid; gap: 12px; padding-bottom: 28px; }
+.spacer { flex: 1; }
 
-/* активное рунное слово — золотая светящаяся панель */
-.rw, .rw-empty { display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 14px; border-radius: 14px; cursor: pointer; text-align: left; animation: rwIn .35s ease; }
-.rw { border: 1px solid #785008; background: linear-gradient(135deg, #403810, #241f0a 55%, #191712); box-shadow: 0 0 26px rgba(245, 197, 66, .14), inset 0 1px 0 rgba(255, 225, 140, .28); color: #ffe9ad; }
-.rw-empty { border: 1px dashed #4a4436; background: #1b1a16; color: #e8dcc0; flex-direction: column; align-items: flex-start; gap: 4px; }
-.rw-empty-t { font-weight: 700; font-size: 14px; }
-@keyframes rwIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-.rw-ico { width: 44px; height: 44px; border-radius: 12px; flex: 0 0 auto; display: grid; place-items: center; font-weight: 800; font-size: 20px; color: #fff; background: radial-gradient(circle at 30% 25%, #f5c542, #785008 72%); box-shadow: 0 0 16px rgba(245, 197, 66, .5); }
-.rw-main { display: flex; flex-direction: column; gap: 5px; min-width: 0; flex: 1; }
-.rw-name { font-weight: 800; font-size: 15px; }
-.rw-bon { display: flex; flex-wrap: wrap; gap: 6px; }
-.rw-bon i { font-style: normal; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(24, 80, 120, .55); border: 1px solid rgba(120, 180, 235, .4); color: #bfe3ff; }
-.rw-chev { font-size: 26px; line-height: 1; opacity: .85; }
-.rw-opt { border: 1px solid #33333f; background: #1d1d26; border-radius: 12px; padding: 10px 12px; margin-top: 8px; display: grid; gap: 5px; }
-.rw-opt.on { border-color: #785008; background: linear-gradient(160deg, #33290e, #1d1d26); }
+/* --- строка пресетов --- */
+.pr-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pr-label { font-size: 13.5px; font-weight: 700; color: #c9c9d6; }
+.pr-chips { display: flex; gap: 7px; }
+.prp { min-width: 40px; height: 38px; padding: 0 12px; border-radius: 10px; border: 1.5px solid #3a3a46; background: #1b1b24; color: #d6d6e2; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: .15s; }
+.prp:hover { border-color: #565666; }
+.prp.on { border-color: #8d4cb8; background: linear-gradient(160deg, #6b3390, #472064); color: #fff; box-shadow: 0 0 12px rgba(141, 76, 184, .45); }
+.prp.add { border-color: #c99a2e; color: #f0c05a; background: #171410; font-size: 18px; line-height: 1; }
+.pr-pill { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 10px; font-size: 13px; font-weight: 800; }
+.pr-pill.dust { background: linear-gradient(160deg, #472064, #2b1340); border: 1.5px solid #8d4cb8; color: #eddcff; }
+.pr-pill.core { background: linear-gradient(160deg, #403810, #241f0a); border: 1.5px solid #c99a2e; color: #ffe9ad; }
+.pr-pill .gicon { width: 17px; height: 17px; }
 
-/* сетка рун */
-.rg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-.rg-head h4 { margin: 0; }
-.rg-meta { display: flex; gap: 6px; }
-.rg-presets { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-.rgp { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 58px; padding: 6px 10px; border-radius: 10px; border: 1px solid #3a3a46; background: #232330; color: #cfcfe0; cursor: pointer; transition: .18s; }
-.rgp b { font-size: 15px; }
-.rgp i { font-style: normal; font-size: 9px; text-transform: uppercase; letter-spacing: .6px; opacity: .7; }
-.rgp:hover { border-color: #565666; }
-.rgp.on { border-color: #f5c542; background: linear-gradient(160deg, #403810, #241f0a); color: #ffe9ad; box-shadow: 0 0 14px rgba(245, 197, 66, .3); }
-.rgp.locked { opacity: .55; border-style: dashed; }
-.rg { display: grid; gap: 4px; max-width: 460px; margin: 0 auto; aspect-ratio: 1; }
-.rg-cell { border-radius: 8px; background: #14141c; border: 1px dashed #2c2c3a; transition: .15s; }
-.rg-cell.drop-hot { border-color: #f5c542; background: rgba(245, 197, 66, .12); box-shadow: inset 0 0 10px rgba(245, 197, 66, .35); }
-.rg-hint { margin: 8px 0 0; font-size: 11.5px; color: #8b8b99; text-align: center; }
+/* --- карточка «Сетка рун» --- */
+.rgc { background: linear-gradient(180deg, #12121a, #0e0e14); }
+.rgc.has { border: 1.5px solid #c99a2e; box-shadow: 0 0 18px rgba(201, 154, 46, .12); }
+.rgc-head { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
+.rgc-head h4 { margin: 0; font-size: 15.5px; }
+.help { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #6b6b7a; background: transparent; color: #9a9aab; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+.help:hover { border-color: #c9c9d6; color: #e8e8f2; }
+.pick { padding: 7px 14px; border-radius: 9px; border: 1.5px solid #d98a2b; background: #17120a; color: #ffce8a; font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; transition: .15s; }
+.pick.on { background: linear-gradient(160deg, #c97a1a, #8a4a08); color: #fff; box-shadow: 0 0 12px rgba(217, 138, 43, .4); }
+.rgc-size { font-size: 12.5px; font-weight: 700; color: #8b8b99; }
+
+/* сетка: видимые квадратные клетки, правильные пропорции (aspect = w/h) */
+.rg { display: grid; gap: 7px; max-width: 480px; margin: 0 auto; }
+.rg-cell { border-radius: 10px; background: #1a1a22; border: 1px solid #2a2a34; transition: .15s; }
+.rg-cell.drop-hot { border-color: #f5c542; background: rgba(245, 197, 66, .14); box-shadow: inset 0 0 10px rgba(245, 197, 66, .35); }
+.rg-hint { margin: 9px 0 0; font-size: 11.5px; color: #8b8b99; text-align: center; }
 
 /* плитка руны */
-.rt { position: relative; display: block; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .16); background: linear-gradient(160deg, var(--g1, #555), var(--g2, #222)); color: #fff; cursor: pointer; min-height: 54px; padding: 0; overflow: hidden; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 2px 6px rgba(0, 0, 0, .35); transition: transform .15s, box-shadow .15s, opacity .15s; touch-action: none; -webkit-user-select: none; user-select: none; }
-.rt:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 4px 12px rgba(0, 0, 0, .45); }
+.rt { position: relative; display: block; border-radius: 12px; border: 1.5px solid rgba(255, 255, 255, .16); background: linear-gradient(160deg, var(--g1, #555), var(--g2, #222)); color: #fff; cursor: pointer; padding: 0; overflow: hidden; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 2px 6px rgba(0, 0, 0, .35); transition: transform .15s, box-shadow .15s, opacity .15s; touch-action: none; -webkit-user-select: none; user-select: none; }
+.rt:hover { transform: translateY(-2px); }
 .rt:active { transform: scale(.97); }
-.rt.placed { min-height: 0; }
+.rt.placed { border-color: #d9a63a; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 0 8px rgba(217, 166, 58, .28); }
 .rt.dragging { opacity: .3; }
-.rt.ghost { position: fixed; z-index: 9999; pointer-events: none; transform: translate(-50%, -50%) scale(1.08); opacity: .95; box-shadow: 0 8px 24px rgba(0, 0, 0, .6), 0 0 18px rgba(245, 197, 66, .35); }
-.rt-in { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; height: 100%; min-height: 54px; padding: 4px 2px; }
+.rt.ghost { position: fixed; z-index: 9999; pointer-events: none; transform: translate(-50%, -50%) scale(1.06); opacity: .95; box-shadow: 0 8px 24px rgba(0, 0, 0, .6), 0 0 18px rgba(245, 197, 66, .4); }
+.rt-in { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 100%; min-height: 52px; padding: 6px 3px; }
 .rt-letter { font-size: 21px; font-weight: 800; line-height: 1; text-shadow: 0 2px 4px rgba(0, 0, 0, .55); }
-.rt-lvl { font-size: 9.5px; font-weight: 700; opacity: .92; letter-spacing: .3px; }
-.rt-lock { position: absolute; top: 4px; right: 4px; width: 9px; height: 7px; border-radius: 2px; background: #ffe9ad; box-shadow: 0 -4px 0 -1px #ffe9ad; opacity: .9; }
-.rt-aw { position: absolute; top: 3px; left: 4px; font-style: normal; font-size: 8.5px; font-weight: 800; color: #ffd76e; text-shadow: 0 1px 2px #000; }
-.rune-bag { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 7px; }
-.rune-bag .rt { aspect-ratio: 1; min-height: 0; }
-.rune-bag .rt-in { min-height: 0; }
-.rune-bag.bulk .rt.on { outline: 3px solid #f5c542; outline-offset: -3px; box-shadow: 0 0 14px rgba(245, 197, 66, .55); transform: scale(1.04); }
+.rt-lvl { font-size: 12px; font-weight: 700; line-height: 1; opacity: .95; }
+.rt-star { position: absolute; top: 4px; left: 5px; font-style: normal; font-size: 10px; font-weight: 800; color: #ffd76e; background: rgba(10, 10, 14, .72); border-radius: 6px; padding: 1px 5px; line-height: 1.3; }
+.rt-lock { position: absolute; top: 5px; right: 5px; width: 9px; height: 7px; border-radius: 2px; background: #ffe9ad; box-shadow: 0 -4px 0 -1px #ffe9ad; opacity: .9; }
+.rt.sel { outline: 3px solid #8d4cb8; outline-offset: -3px; box-shadow: 0 0 14px rgba(141, 76, 184, .6); }
+.rt.big { width: 92px; height: 92px; border-radius: 18px; }
+.rt.big .rt-in { min-height: 0; }
+.rt.big .rt-letter { font-size: 40px; }
 
-/* заголовок и панель сумки */
-.bg-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-.bg-head h4 { margin: 0; }
-.bg-head .spacer, .spacer { flex: 1; }
-.bg-bulk { border: 1px solid #e8a13c; background: linear-gradient(160deg, #c97a1a, #8a4a08); color: #fff; font-weight: 800; font-size: 12.5px; padding: 9px 14px; border-radius: 10px; cursor: pointer; box-shadow: 0 0 14px rgba(230, 150, 40, .3); transition: .15s; }
-.bg-bulk:hover { filter: brightness(1.1); }
+/* действия сетки:2×2 как в игре */
+.rgc-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 11px; }
+.gact { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 11px 8px; border-radius: 999px; border: 1.5px solid #33333f; background: #14141c; color: #d6d6e2; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: .15s; min-width: 0; }
+.gact .gicon { width: 16px; height: 16px; }
+.gact.drain { border-color: #d98a2b; color: #ffd9a0; }
+.gact.drain:hover { background: #1d150a; }
+.gact.up { border-color: #4caf50; color: #b9f6c5; }
+.gact.up:hover { background: #0e1a10; }
+.gact.up .arr { font-style: normal; font-size: 15px; font-weight: 800; }
+.gact.aw { border-color: #26262f; color: #5a5a66; opacity: .75; }
+.rgc-acts.off .gact:not(.slider) { border-color: #33333f; color: #5a5a66; opacity: .7; cursor: default; }
+.rgc-acts.off .gact:not(.slider):hover { transform: none; filter: none; }
+.gact.slider { justify-content: space-between; padding: 8px 14px; border-color: #4caf50; cursor: default; }
+.sl-label { font-size: 12.5px; font-weight: 800; color: #4caf50; min-width: 38px; text-align: left; }
+.gact.slider input[type=range] { flex: 1; accent-color: #4caf50; height: 22px; cursor: pointer; }
+.rgc-sub { display: flex; justify-content: flex-end; gap: 14px; margin-top: 8px; }
+.rgc-sub .link { background: none; border: none; color: #8b8b99; font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.rgc-sub .link:hover { color: #c9c9d6; }
+
+/* --- раздел «Рунные слова» --- */
+.rwc { border: 1.5px solid #33333f; }
+.rwc.has { border-color: #c99a2e; background: linear-gradient(180deg, #14120c, #101018); box-shadow: 0 0 16px rgba(201, 154, 46, .1); }
+.rwc-head { display: flex; align-items: center; gap: 10px; }
+.rwc-head h4 { margin: 0; font-size: 15.5px; }
+.rwc-head .spacer { flex: 1; }
+.book { width: 30px; height: 26px; position: relative; background: none; border: none; cursor: pointer; }
+.book::before { content: ''; position: absolute; inset: 3px 4px; border: 2px solid #e8b93c; border-radius: 3px 6px 6px 3px; background: linear-gradient(90deg, #e8b93c 0 2px, transparent 2px calc(50% - 2px), #e8b93c calc(50% - 2px) calc(50% + 1px), transparent calc(50% + 1px)); box-sizing: border-box; }
+.chev { background: none; border: none; color: #e8b93c; font-size: 17px; font-weight: 800; cursor: pointer; transition: transform .2s; transform: rotate(0deg); }
+.chev.up { transform: rotate(180deg); }
+.rwc-desc { margin: 10px 0 2px; font-size: 12.5px; line-height: 1.55; color: #9a9aab; }
+.pick-words { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; margin-top: 11px; padding: 13px; border-radius: 12px; border: 1.5px solid #3d3d4a; background: #17171f; color: #e8e8f2; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: .15s; }
+.pick-words:hover { border-color: #c99a2e; color: #ffe9ad; }
+.pw-ic { font-style: normal; font-size: 16px; color: #e8b93c; }
+
+/* рамочная карточка слова (как в игре) */
+.wcard { display: flex; flex-direction: column; gap: 8px; width: 100%; text-align: left; margin-top: 10px; padding: 13px; border-radius: 12px; border: 1.5px solid #c99a2e; background: linear-gradient(160deg, #2a230f, #1a1710); color: #f2e7c8; font: inherit; cursor: pointer; transition: .15s; }
+.wcard:hover { box-shadow: 0 0 14px rgba(201, 154, 46, .3); }
+.wcard.off { border-color: #33333f; background: #1d1d26; color: #d6d6e2; }
+.wcard-top { display: flex; align-items: center; gap: 9px; }
+.wcard-name { font-size: 14.5px; font-weight: 800; color: #f0c05a; }
+.wcard.off .wcard-name { color: #e8e8f2; }
+.wbadge { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #3a2f10; border: 1px solid #c99a2e; color: #f0c05a; letter-spacing: .3px; }
+.wgo { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #232330; border: 1px solid #3d3d4a; color: #9a9aab; }
+.wlock { width: 11px; height: 9px; border-radius: 2px; background: #e8b93c; box-shadow: 0 -6px 0 -1px #e8b93c; position: relative; top: -3px; }
+.wbon { display: flex; flex-wrap: wrap; gap: 6px; }
+.wbp { font-style: normal; font-size: 11.5px; padding: 4px 10px; border-radius: 999px; background: #171410; border: 1px solid #6b5a2a; color: #e8dcc0; }
+.wcard.off .wbp { background: #17171f; border-color: #3d3d4a; color: #b9b9c9; }
+
+/* мозаика слова и чипы типов */
+.wm { display: grid; grid-template-columns: repeat(2, 11px); grid-auto-rows: 11px; gap: 2.5px; flex: 0 0 auto; }
+.wm.h { grid-template-columns: repeat(2, 13px); grid-auto-rows: 13px; }
+.wm i { border-radius: 3px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3); }
+.tchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tchip { font-style: normal; font-size: 11.5px; font-weight: 700; padding: 4px 11px; border-radius: 8px; border: 1.5px solid var(--tc, #666); color: var(--tc, #ccc); background: rgba(0, 0, 0, .25); }
+.wd-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+
+/* кодекс рунных слов */
+.codex { display: flex; flex-direction: column; gap: 7px; width: 100%; text-align: left; margin-top: 10px; padding: 13px; border-radius: 12px; border: 1.5px solid #2a2a35; background: #17171f; color: #d6d6e2; font: inherit; cursor: pointer; transition: .15s; }
+.codex.on { border-color: #c99a2e; background: linear-gradient(160deg, #2a230f, #17171f); }
+.codex .wcard-name { color: #e8e8f2; }
+.codex.on .wcard-name { color: #f0c05a; }
+.ccheck { width: 20px; height: 20px; border-radius: 50%; background: #e8b93c; color: #17120a; font-style: normal; font-size: 13px; font-weight: 900; display: grid; place-items: center; flex: 0 0 auto; }
+.cmult { font-size: 14px; font-weight: 800; color: #f0c05a; }
+.cx-bon { font-size: 12.5px; color: #9a9aab; line-height: 1.45; }
+.cx-hint { font-size: 11.5px; font-style: italic; color: #e8b93c; }
+.head-tag { font-size: 12px; font-weight: 800; padding: 4px 11px; border-radius: 999px; background: #3a2f10; border: 1px solid #c99a2e; color: #f0c05a; }
+
+/* --- сумка рун --- */
+.bg-head { display: flex; align-items: center; gap: 9px; margin-bottom: 9px; }
+.bg-head h4 { margin: 0; font-size: 15.5px; }
+.bg-count { font-style: normal; font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #232330; border: 1px solid #3d3d4a; color: #b9b9c9; }
+.bg-plus { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #8d4cb8; background: #17171f; color: #c79ae6; font: inherit; font-size: 15px; font-weight: 700; line-height: 1; cursor: pointer; }
+.bg-plus:hover { background: #241430; }
+.salv { padding: 10px 15px; border-radius: 10px; border: 1.5px solid #d84a58; background: linear-gradient(160deg, #b02a37, #7d1c26); color: #fff; font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; box-shadow: 0 0 12px rgba(176, 42, 55, .35); transition: .15s; }
+.salv:hover { filter: brightness(1.12); }
+.salv:disabled { opacity: .45; box-shadow: none; cursor: default; }
 .bg-tool { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-.bg-sort { flex: 1; position: relative; }
-.bg-sort select { width: 100%; appearance: none; background: #232330; border: 1px solid #3a3a46; color: #d6d6e2; border-radius: 10px; padding: 8px 30px 8px 12px; font: inherit; font-size: 13px; cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, #8b8b99 50%), linear-gradient(135deg, #8b8b99 50%, transparent 50%); background-position: calc(100% - 16px) 55%, calc(100% - 11px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
-.bg-empty { text-align: center; color: #8b8b99; padding: 18px 8px; margin: 0; }
+.bg-sort { flex: 0 1 auto; min-width: 148px; position: relative; }
+.bg-sort select { width: 100%; appearance: none; background: #17171f; border: 1.5px solid #3d3d4a; color: #d6d6e2; border-radius: 10px; padding: 9px 30px 9px 34px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, #8b8b99 50%), linear-gradient(135deg, #8b8b99 50%, transparent 50%); background-position: calc(100% - 16px) 55%, calc(100% - 11px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
+.bg-sort::before { content: '≡'; position: absolute; left: 12px; top: 50%; transform: translateY(-52%); color: #8b8b99; font-size: 15px; font-weight: 800; pointer-events: none; }
+.dir { width: 40px; height: 40px; border-radius: 10px; border: 1.5px solid #3d3d4a; background: #17171f; color: #d6d6e2; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+.dir:hover { border-color: #565666; }
+.st-chip { padding: 9px 13px; border-radius: 10px; border: 1.5px solid #3d3d4a; background: #17171f; color: #d6d6e2; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: .15s; }
+.st-chip:hover { border-color: #565666; }
+.st-chip.on { border-color: #c99a2e; background: #241d0e; color: #f0c05a; }
+.bg-empty { text-align: center; color: #8b8b99; padding: 20px 8px; margin: 0; }
 .bg-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; }
 .bg-foot .btn.small:first-child { background: #232330; border-color: #3a3a46; color: #c9c9d6; }
 .bg-foot .btn.small:last-child { background: linear-gradient(160deg, #502058, #301838); border-color: #7a3d8a; color: #f0d9ff; box-shadow: 0 0 12px rgba(122, 61, 138, .35); }
@@ -1055,15 +1131,16 @@ button.gtag.head-tag { cursor: pointer; font-family: inherit; }
 .bg-fgroup h5 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .7px; color: #8b8b99; }
 .bg-fchips { display: flex; flex-wrap: wrap; gap: 6px; }
 
-/* действия и модалка руны */
+/* сетка сумки: крупные плитки как в игре */
+.rune-bag { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+.rune-bag .rt { aspect-ratio: 1; border-radius: 14px; border-color: rgba(255, 255, 255, .18); }
+.rune-bag .rt-in { min-height: 0; }
+.rune-bag.bulk .rt.on { outline: 3px solid #f5c542; outline-offset: -3px; box-shadow: 0 0 14px rgba(245, 197, 66, .55); transform: scale(1.04); }
+
+/* детали и действия руны */
 .rt-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.rt-acts.wrap { margin-top: 10px; }
 .rt-acts .btn.red { background: #57202a; border-color: #a9323a; color: #ffc9cf; }
 .rt-hero { display: grid; place-items: center; padding: 8px 0 4px; }
-.rt.big { width: 92px; height: 92px; border-radius: 18px; transform: none; }
-.rt.big .rt-in { min-height: 0; }
-.rt.big .rt-letter { font-size: 40px; }
-.rt-big-lvl, .rt.big .rt-lvl { font-size: 12px; }
 .rt-tag { align-self: start; justify-self: start; margin: 6px 0 0; font-size: 11px; padding: 3px 10px; border-radius: 999px; background: #33290e; border: 1px solid #785008; color: #ffe9ad; }
 
 /* бонусы рун — синие пилюли */
