@@ -12,6 +12,7 @@
   const RARITY = { 1: ['Обычный', 'Common'], 2: ['Необычный', 'Uncommon'], 3: ['Редкий', 'Rare'], 4: ['Эпический', 'Epic'], 5: ['Легендарный', 'Legendary'], 6: ['Адский', 'Infernal'] };
   const rarity = (t) => (RARITY[t] ? tx(...RARITY[t]) : 'T' + t);
   const SLOTS = [['main_hand', 'Оружие'], ['off_hand', 'Вторая рука'], ['torch', 'Факел'], ['head', 'Шлем'], ['chest', 'Броня'], ['hands', 'Перчатки'], ['feet', 'Сапоги'], ['belt', 'Пояс'], ['amulet', 'Амулет'], ['ring', 'Кольцо']];
+  let dropCfg = {}; // бонусы дропа из конфига игры
   const DROPS = { fierce: 'Свирепый', precise: 'Точный', brutal: 'Жестокий', relentless: 'Неумолимый', devastating: 'Сокрушительный', companions: 'Спутника', slayers: 'Истребителя', lucky: 'Удачливый', scavengers: 'Старателя', thorned: 'Отражающий' };
   const dropName = (k) => (IA.lang === 'ru' && DROPS[k]) || (dropCfg[k] && dropCfg[k].name) || cap(k);
   /* значок категории бонуса дропа — картинка игры по категории, без эмодзи */

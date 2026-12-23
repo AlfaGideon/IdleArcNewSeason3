@@ -528,6 +528,6 @@ window.IA = (function () {
     lang: 'ru', data: {}, t, clsName, statName, titleCase,
     el, clear, toast, fmtNum, fmtPct, lsGet, lsSet, getJSON, setJSON,
     profile, setProfile, loadData, fetchLiveConfig, clearLiveConfig,
-    registerView, activate, updateHero, start, applyLang, updateSnapshotLine, setLang, gicon,
+    CLASS_IMG, registerView, activate, updateHero, start, applyLang, updateSnapshotLine, setLang, gicon,
   };
 })();
