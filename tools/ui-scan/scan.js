@@ -240,7 +240,7 @@ const EX = SECRET ? extractToken(SECRET) : null;
             const r = await fetch('/api/' + u, { headers: { Authorization: 'Bearer ' + tk, Accept: 'application/json' } });
             const t = await r.text();
             let keys = null; try { keys = Object.keys(JSON.parse(t)); } catch (e) {}
-            out.push({ u, status: r.status, size: t.length, keys, head: t.replace(/"(email|token)[^,]*,/g, '').slice(0, 700) });
+            out.push({ u, status: r.status, size: t.length, keys, head: t.replace(/"(email|token)[^,]*,/g, '').slice(0, 60000) });
           }
           return out;
         }, run.probes);
