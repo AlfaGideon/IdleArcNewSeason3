@@ -1,16 +1,10 @@
 {
- "nonce": "full-16",
+ "nonce": "dump-5",
  "paths": "/app/",
  "wait_ms": "9000",
  "viewport": "430x932",
  "reload": false,
  "click_wait_ms": "3000",
- "clicks": [
-  {
-   "name": "w",
-   "x": 50,
-   "y": 1,
-   "hold": 50
-  }
- ]
+ "clicks": [],
+ "probes": []
 }
