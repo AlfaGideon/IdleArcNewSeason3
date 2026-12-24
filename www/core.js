@@ -7,7 +7,7 @@ window.IA = (function () {
     ru: {
       'app.title': 'IdleArc · Советник S3',
       'tab.advice': 'Советы', 'tab.runes': 'Руны', 'tab.gems': 'Самоцветы', 'tab.materials': 'Материалы', 'tab.items': 'Предметы', 'tab.talents': 'Навыки', 'tab.talents1': 'Звёздная карта', 'tab.classes': 'Класс', 'tab.mastery': 'Мастерство', 'tab.plans': 'Планы', 'tab.skills': 'Навыки', 'tab.starmap': 'Карта звёзд',
-      'tab.gear': 'Справочник', 'tab.forge': 'Кузница', 'tab.progress': 'Прогресс',
+      'tab.gear': 'Справочник', 'tab.forge': 'Кузница', 'tab.progress': 'Прогресс', 'tab.now': 'Сейчас',
       'tab.account': 'Данные', 'nav.hero': 'Персонаж', 'nav.battle': 'Бой', 'nav.guild': 'Гильдия', 'nav.pets': 'Питомцы', 'nav.acts': 'Активности', 'tab.battle': 'Бой', 'tab.equip': 'Снаряжение', 'tab.storage': 'Хранилище', 'tab.guild': 'Гильдия', 'tab.pets': 'Питомцы', 'tab.acts': 'Обзор', 'nav.stats': 'Характеристики',
       'foot': 'Данные: официальный конфиг игры idlearc.com/api/config/game и официальные планировщики. Неофициальное приложение-помощник.',
       'snap': 'снапшот', 'live': 'сервер игры',
@@ -71,7 +71,7 @@ window.IA = (function () {
     en: {
       'app.title': 'IdleArc · S3 Advisor',
       'tab.advice': 'Advice', 'tab.runes': 'Runes', 'tab.gems': 'Gems', 'tab.materials': 'Materials', 'tab.items': 'Items', 'tab.talents': 'Skills', 'tab.talents1': 'Star Map', 'tab.classes': 'Class', 'tab.mastery': 'Mastery', 'tab.plans': 'Planners', 'tab.skills': 'Skills', 'tab.starmap': 'Star Map',
-      'tab.gear': 'Catalog', 'tab.forge': 'Forge', 'tab.progress': 'Progress',
+      'tab.gear': 'Catalog', 'tab.forge': 'Forge', 'tab.progress': 'Progress', 'tab.now': 'Now',
       'tab.account': 'Data', 'nav.hero': 'Character', 'nav.battle': 'Battle', 'nav.guild': 'Guild', 'nav.pets': 'Pets', 'nav.acts': 'Activities', 'tab.battle': 'Battle', 'tab.equip': 'Equipment', 'tab.storage': 'Storage', 'tab.guild': 'Guild', 'tab.pets': 'Pets', 'tab.acts': 'Overview', 'nav.stats': 'Stats',
       'foot': 'Data: official game config idlearc.com/api/config/game and official planners. Unofficial helper app.',
       'snap': 'snapshot', 'live': 'game server',
@@ -296,7 +296,7 @@ window.IA = (function () {
   let current = null;
   // разделы нижней панели — как в игре; функции приложения разложены по ним
   const SECTIONS = [
-    { id: 'battle', views: ['battle', 'advice'] },
+    { id: 'battle', views: ['now', 'battle', 'advice'] },
     // как в игре: 4 вкладки, у «Хранилища» и «Навыков» — второй ряд;
     // наши планировщики — отдельной вкладкой
     { id: 'hero', views: ['equip', 'runes', 'storage', 'gems', 'materials', 'talents', 'classes', 'mastery', 'skills', 'starmap', 'forge', 'gear'],
@@ -504,7 +504,7 @@ window.IA = (function () {
       await loadData();
       updateSnapshotLine();
       registerSW();
-      activate(location.hash.slice(1) || (IA.live.hasToken() ? 'battle' : 'advice'));
+      activate(location.hash.slice(1) || (IA.live.hasToken() ? 'now' : 'advice'));
       // шапка сразу из аккаунта и далее раз в 30 с, пока приложение на экране
       const sync = () => { if (IA.live.hasToken() && !document.hidden) IA.live.dashboard().catch(() => {}); };
       sync();
