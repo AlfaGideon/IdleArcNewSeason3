@@ -272,6 +272,99 @@
       p.is_equipped && g.step_cost ? actBtn(tx('Накормить · эссенции: ', 'Feed · essence: ') + g.step_cost, () => confirmAct(p.custom_name || p.name,
         tx('Потратить эссенцию на кормление?', 'Spend essence to feed this pet?'), '/api/pet-growth/' + p.character_pet_id + '/feed', null, reopen('pets'))) : null);
   }
+  /* Калькулятор питомцев (B6): вылупление, кормление/ранги, XP, reforge,
+     compound, Evolutions-слоты. Чистая математика — IA.petCalc (pet-engine.js),
+     цены и формулы — из конфига игры (systems). */
+  function petsCalcCard(pd) {
+    const PC = IA.petCalc;
+    const sy = IA.data.systems || {};
+    const essenceNow = pd && pd.pet_growth ? pd.pet_growth.essence : null;
+    const st = {
+      rankFrom: 1, rankTo: 11,
+      xpFrom: Math.max(1, pd.petLevel || 1), xpTo: Math.max(1, pd.petLevel || 1) + 10,
+      rfFrom: 'common', rfTo: 'epic', rfCount: 1,
+      cpRarity: 'rare', cpRank: 6, slFrom: 2, slTo: 4,
+    };
+    const host = el('div', {});
+    const numIn = (v, min, fn) => el('input', { type: 'number', min, value: v, style: 'width:64px', onchange: (e) => { fn(e.target.value === '' ? v : +e.target.value); draw(); } });
+    const sel = (opts, v, fn) => el('select', { onchange: (e) => { fn(e.target.value); draw(); } },
+      opts.map((o) => el('option', { value: o.v, selected: o.v === v }, o.t)));
+    const rarOpts = PC.RARITIES.map((r) => ({ v: r, t: cap(r) }));
+    function draw() {
+      clear(host);
+      const parts = [el('h3', { text: tx('Калькулятор питомцев', 'Pet calculator') })];
+      /* вылупление */
+      for (const t of PC.hatchTables(sy)) {
+        const rows = [...t.rows].sort((a, b) => PC.RARITIES.indexOf(a.rarity) - PC.RARITIES.indexOf(b.rarity));
+        parts.push(line(t.id === 'eggs' ? tx('Яйца: шансы редкостей', 'Eggs: rarity odds') : tx('Evolutions: шансы при вылуплении', 'Evolutions: hatch odds'),
+          rows.map((r) => `${cap(r.rarity)} ${r.pct}%`).join(' · ')));
+        const pity = [];
+        if (t.pity.epic) pity.push(`${tx('пити Epic', 'Epic pity')} ${t.pity.epic}`);
+        if (t.pity.legendary) pity.push(`${tx('Legendary', 'Legendary')} ${t.pity.legendary}`);
+        if (Object.keys(t.unlockAfterEggs || {}).length) pity.push(`${tx('Epic с яйца №', 'Epic from egg #')}${t.unlockAfterEggs.epic} · Legendary №${t.unlockAfterEggs.legendary || '—'}`);
+        if (pity.length) parts.push(el('p', { class: 'small muted', text: pity.join(' · ') }));
+      }
+      /* кормление: эссенция за ранги */
+      const needEss = PC.essenceForRanks(sy, st.rankFrom, st.rankTo);
+      parts.push(el('h4', { text: tx('Кормление: эссенция по рангам', 'Feeding: essence by rank') }),
+        el('div', { class: 'row' },
+          el('label', { class: 'field' }, tx('Ранг от', 'Rank from'), numIn(st.rankFrom, 1, (v) => { st.rankFrom = Math.max(1, v || 1); })),
+          el('label', { class: 'field' }, tx('до', 'to'), numIn(st.rankTo, 1, (v) => { st.rankTo = Math.max(st.rankFrom, v || st.rankFrom); })),
+          el('span', { class: 'small' }, tx('итого эссенции: ', 'total essence: ') + num(needEss)),
+          essenceNow == null ? null : needEss <= essenceNow
+            ? el('span', { class: 'chip good' }, tx('хватает', 'enough'))
+            : el('span', { class: 'chip bad' }, tx('не хватает ', 'missing ') + num(needEss - essenceNow))),
+        el('p', { class: 'small muted', text: tx(`Цикл ранга: 50×1.5^(R−1) до ранга 10, дальше +38/ранг; шаг = ceil(цикл/5). У вас эссенции: ${essenceNow == null ? '—' : num(essenceNow)}.`, `Rank cycle: 50×1.5^(R−1) up to rank 10, then +38/rank; step = ceil(cycle/5). Your essence: ${essenceNow == null ? '—' : num(essenceNow)}.`) }));
+      /* XP-кривая питомца */
+      const xpTot = PC.xpBetween(sy, st.xpFrom, st.xpTo);
+      const killRate = (((sy.pet_xp || {}).curve) && sy.pet_xp.kill_xp_rate) || sy.pet_xp?.kill_xp_rate;
+      parts.push(el('h4', { text: tx('Опыт питомца', 'Pet XP') }),
+        el('div', { class: 'row' },
+          el('label', { class: 'field' }, tx('Уровень от', 'Level from'), numIn(st.xpFrom, 1, (v) => { st.xpFrom = Math.max(1, v || 1); })),
+          el('label', { class: 'field' }, tx('до', 'to'), numIn(st.xpTo, 1, (v) => { st.xpTo = Math.max(st.xpFrom, v || st.xpFrom); })),
+          el('span', { class: 'small' }, tx('всего XP: ', 'total XP: ') + (xpTot == null ? '—' : num(xpTot)))),
+        el('p', { class: 'small muted', text: tx(`XP шага = 50×уровень²; питомец получает ${killRate != null ? Math.round(killRate * 100) + '% опыта' : ''} убийств игрока (pet_xp).`, `Step XP = 50×level²; the pet gains ${killRate != null ? Math.round(killRate * 100) + '% of' : ''} player kill XP (pet_xp).`) }));
+      /* reforge-цепочка */
+      const rp = PC.reforgePlan(sy, st.rfFrom, st.rfTo, st.rfCount);
+      parts.push(el('h4', { text: tx('Reforge: цепочка редкости', 'Reforge: rarity chain') }),
+        el('div', { class: 'row' },
+          sel(rarOpts, st.rfFrom, (v) => { st.rfFrom = v; if (PC.RARITIES.indexOf(st.rfTo) < PC.RARITIES.indexOf(v)) st.rfTo = v; }),
+          el('span', {}, '→'),
+          sel(rarOpts, st.rfTo, (v) => { st.rfTo = v; }),
+          el('label', { class: 'field' }, tx('цель, шт', 'target, pcs'), numIn(st.rfCount, 1, (v) => { st.rfCount = Math.max(1, v || 1); }))),
+        el('p', { class: 'small' }, rp ? Object.entries(rp.need).sort((a, b) => PC.RARITIES.indexOf(b[0]) - PC.RARITIES.indexOf(a[0]))
+          .map(([r, c]) => `${num(c)}× ${cap(r)}`).join(' + ') + `  →  ${rp.count}× ${cap(rp.toRarity)}  (${rp.input}:1)` : '—'));
+      /* compound → ранг */
+      const cpLvl = PC.minCompoundLevel(sy, st.cpRarity, st.cpRank);
+      const cpCap = PC.compoundCap(sy, st.cpRarity);
+      const points = PC.compoundPoints(sy) || {};
+      parts.push(el('h4', { text: tx('Compound → ранг', 'Compound → rank') }),
+        el('div', { class: 'row' },
+          sel(rarOpts, st.cpRarity, (v) => { st.cpRarity = v; }),
+          el('label', { class: 'field' }, tx('целевой ранг', 'target rank'), numIn(st.cpRank, 1, (v) => { st.cpRank = Math.max(1, v || 1); })),
+          el('span', { class: 'small' }, tx('compound-уровень: ', 'compound level: ') + (cpLvl === 0 ? tx('уже стартовый ранг', 'already starting rank') : cpLvl))),
+        el('p', { class: 'small muted' }, `${tx('Кап compound по редкости: ', 'Compound cap by rarity: ')}${cpCap == null ? tx('не задан в конфиге', 'not in config') : cpCap}. ${tx('Очки за жертву: ', 'Points per sacrifice: ')}${Object.entries(points).map(([r, p]) => `${cap(r)} ${p}`).join(' · ')}. R = индекс редкости + floor(0.85×√уровень).`));
+      /* Evolutions-слоты */
+      const ev = PC.evolveInfo(sy);
+      if (ev.enabled) {
+        const rub = PC.slotsCost(sy, st.slFrom, st.slTo);
+        parts.push(el('h4', { text: tx('Evolutions: слоты команды', 'Evolutions: team slots') }),
+          el('div', { class: 'row' },
+            el('label', { class: 'field' }, tx('слотов от', 'slots from'), numIn(st.slFrom, ev.defaultSlots, (v) => { st.slFrom = Math.min(ev.maxSlots, Math.max(ev.defaultSlots, v || ev.defaultSlots)); })),
+            el('label', { class: 'field' }, tx('до', 'to'), numIn(st.slTo, ev.defaultSlots, (v) => { st.slTo = Math.min(ev.maxSlots, Math.max(st.slFrom, v || st.slFrom)); })),
+            el('span', { class: 'small' }, tx('рубинов: ', 'rubies: ') + num(rub))),
+          el('p', { class: 'small muted', text: `${tx('Слот 3 — ', 'Slot 3 — ')}${ev.slotCosts[3]} ◆ · ${tx('слот 4 — ', 'slot 4 — ')}${ev.slotCosts[4]} ◆ · ${tx('гейт уровня питомца ', 'pet level gate ')}${ev.levelGate} · ${tx('новый аффикс ', 'new affix ')}${ev.addAffixCost} ◆ · ${tx('реролл аффикса ', 'affix reroll ')}${ev.rerollAffixCost} ◆ · ${tx('все навыки +1 ур. ', 'all skills +1 lv ')}${ev.allSkillsUpgradeCost} ◆` }));
+      }
+      /* релиз: эссенция за питомца */
+      const yield_ = PC.releaseYield(sy);
+      if (yield_) parts.push(el('p', { class: 'small muted' },
+        tx('Эссенция за релиз (по редкости вылупления): ', 'Release essence (by hatch rarity): ') +
+        PC.RARITIES.map((r) => `${cap(r)} ${yield_[r] ?? '—'}`).join(' · ')));
+      host.append(card(...parts));
+    }
+    draw();
+    return host;
+  }
   liveView('pets', ['/api/dashboard', '/api/pets'], (root, d, pd) => {
     const all = pd.characterPets || d.characterPets || [];
     const team = all.filter((p) => p.is_equipped), rest = all.filter((p) => !p.is_equipped);
@@ -286,7 +379,8 @@
         bar(pd.petXpProgress, pd.xpToNextLevel, 'violet', num(pd.petXpProgress) + '/' + num(pd.xpToNextLevel)),
         line(tx('Мастерство', 'Mastery'), String(pd.effectivePetMasteryLevel ?? '—'))),
       el('h4', { class: 'sect', text: tx('Запас', 'Storage') + ' · ' + all.length + '/' + (pd.maxPetSlots ?? '—') }),
-      el('div', { class: 'pets' }, rest.map(petCard)));
+      el('div', { class: 'pets' }, rest.map(petCard)),
+      petsCalcCard(pd));
   });
 
   /* ------------------------------ Гильдия ------------------------------ */
