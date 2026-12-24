@@ -184,15 +184,22 @@
         line('+' + x.slots_per_level + tx(' слотов', ' slots'), x.price_per_level + ' Arcstone'),
         line(tx('Набор из двух', 'Bundle of two'), x.bundle_price + ' Arcstone'));
     };
+    let lastKey = null;
     async function load(fresh) {
       try {
         const [all, c] = await Promise.all([allItems(fresh), L.get('/api/config/game', 3600000).catch(() => ({}))]);
-        items = all.items; meta = all.meta; cfg = c.config || c;
-        dropCfg = (cfg.itemization || {}).drop_bonuses || {};
-        picked.clear(); draw();
-      } catch (e) { body.replaceChildren(card(el('div', { class: 'note bad', text: e.message }), btn('btn', () => load(true), tx('Повторить', 'Retry')))); }
+        const k = L.key([all.items, all.meta]);
+        if (!fresh && k === lastKey) return;
+        const ok = IA.keepScroll(() => {
+          items = all.items; meta = all.meta; cfg = c.config || c;
+          dropCfg = (cfg.itemization || {}).drop_bonuses || {};
+          picked.clear(); draw();
+        });
+        if (ok) lastKey = k;
+      } catch (e) { if (lastKey == null) body.replaceChildren(card(el('div', { class: 'note bad', text: e.message }), btn('btn', () => load(true), tx('Повторить', 'Retry')))); }
     }
     await load(false);
+    L.watch(body, 12000, () => load(false));
   });
 
   /* ---------------------------- самоцветы ---------------------------- */
@@ -252,18 +259,27 @@
           : card(el('p', { class: 'muted', text: tx('Пусто', 'Empty') })));
       [...body.querySelectorAll('.st-grid .tile')].forEach((t, i) => { t.style.borderColor = (GEMS[list[i].family] || [])[1] || ''; });
     };
-    try {
-      const [g, c] = await Promise.all([L.get('/api/gems'), L.get('/api/config/game', 3600000)]);
-      d = g; cfg = c.config || c; draw();
-    } catch (e) { body.append(card(el('div', { class: 'note bad', text: e.message }))); }
+    let gemKey = null;
+    const reloadGems = async () => {
+      const [g, c] = await Promise.all([L.get('/api/gems', 0), L.get('/api/config/game', 3600000).catch(() => ({}))]);
+      const k = L.key(g);
+      if (k === gemKey) return;
+      if (IA.keepScroll(() => { d = g; cfg = c.config || c; draw(); })) gemKey = k;
+    };
+    try { await reloadGems(); }
+    catch (e) { body.append(card(el('div', { class: 'note bad', text: e.message }))); }
+    L.watch(body, 8000, () => reloadGems().catch(() => {}));
   });
 
   /* ---------------------------- материалы ---------------------------- */
   const MAT = { 'iron-fragment': 'Железный фрагмент', 'steel-fragment': 'Стальной фрагмент', 'mithril-fragment': 'Мифриловый фрагмент', 'adamantine-fragment': 'Адамантиновый фрагмент', 'celestial-fragment': 'Небесный фрагмент', 'infernal-fragment': 'Инфернальный фрагмент', 'uncommon-essence': 'Необычная эссенция', 'rare-essence': 'Редкая эссенция', 'epic-essence': 'Эпическая эссенция', 'legendary-essence': 'Легендарная эссенция', 'chaos-stone': 'Камень хаоса', 'shifting-stone': 'Камень перемен', 'anchor-stone': 'Камень якоря', 'prism-stone': 'Камень призмы' };
   IA.registerView('materials', async (root) => {
     if (!L.hasToken()) return needAccount(root);
-    try {
-      const [dash, c] = await Promise.all([L.dashboard(), L.get('/api/config/game', 3600000)]);
+    const box = el('div', {});
+    root.append(box);
+    let matKey = null;
+    const reload = async () => {
+      const [dash, c] = await Promise.all([L.dashboard(0), L.get('/api/config/game', 3600000)]);
       const cfg = c.config || c, have = dash.craftingMaterials || {};
       const info = new Map((cfg.materials || []).map((m) => [m.slug, m]));
       const name = (s) => (IA.lang === 'ru' && MAT[s]) || (info.get(s) || {}).name || cap(s.replace(/-/g, ' '));
@@ -287,13 +303,19 @@
       const monsterList = owned.filter((s) => kind(s) === 'monster_material');
       const byBiome = new Map();
       monsterList.forEach((s) => { const n = (biome(s) || {}).name || tx('Редкие материалы', 'Rare materials'); byBiome.set(n, [...(byBiome.get(n) || []), s]); });
-      add(root,
+      const k = L.key(have);
+      if (k === matKey) return;
+      const parts = [
         sect(tx('Фрагменты', 'Fragments'), tx('Для улучшения уровня (+0 до +30)', 'For level upgrades'), owned.filter((s) => kind(s) === 'fragment')),
         sect(tx('Эссенции тира', 'Tier essences'), tx('Для улучшения тира и новых аффиксов', 'For tier and affixes'), owned.filter((s) => kind(s) === 'essence')),
         sect(tx('Камни крафта', 'Crafting stones'), tx('Для операций с аффиксами', 'For affixes'), owned.filter((s) => kind(s) === 'stone' || /-stone$/.test(s)), swap(tx('Обменять камни', 'Exchange stones'))),
         [...byBiome].flatMap(([n, list]) => sect(n, '', list)),
         sect(tx('Прочие материалы', 'Other materials'), '', owned.filter((s) => !['fragment', 'essence', 'stone', 'monster_material'].includes(kind(s)) && !/-stone$/.test(s))),
-        btn('btn small refresh', () => IA.activate('materials'), '⟳ ' + tx('Обновить', 'Refresh')));
-    } catch (e) { root.append(card(el('div', { class: 'note bad', text: e.message }))); }
+        btn('btn small refresh', () => reload(), '⟳ ' + tx('Обновить', 'Refresh'))];
+      if (IA.keepScroll(() => box.replaceChildren(...parts.flat().filter(Boolean)))) matKey = k;
+    };
+    try { await reload(); }
+    catch (e) { box.append(card(el('div', { class: 'note bad', text: e.message }))); }
+    L.watch(box, 8000, () => reload().catch(() => {}));
   });
 })();

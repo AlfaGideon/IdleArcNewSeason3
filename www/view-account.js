@@ -109,12 +109,14 @@
         el('button', { class: 'btn small', onclick: () => { try { localStorage.removeItem(AKEY); localStorage.removeItem('ia3:hero'); localStorage.removeItem('ia3:active-char'); localStorage.removeItem('ia3:roster:v2'); } catch {} IA.updateHero(); if (IA.updateSeasonBtn) IA.updateSeasonBtn(); clear(root); render(root); } }, t('ac.logout'))));
       accCard.append(dashBox);
       await onSync(true);
+      IA.live.watch(dashBox, 15000, () => onSync(true));
     }
 
+    let dashKey = null;
     async function onSync(silent) {
       const acc2 = getJSON(AKEY, null);
       if (!acc2 || !acc2.token) return;
-      dashBox.replaceChildren(el('p', { class: 'muted small' }, '…'));
+      if (!silent || dashKey == null) dashBox.replaceChildren(el('p', { class: 'muted small' }, '…'));
       try {
         const dash = await apiGet('/api/dashboard', acc2.token);
         // Остальные официальные read-эндпоинты — параллельно, каждый независимо:
@@ -129,9 +131,12 @@
         ]);
         IA.live.ingest(dash);
         IA.saveRoster(realm);
-        drawDash(dash, { inv, gems, dungeon, guild, constell, realm });
+        const k = IA.live.key([dash, inv, gems, dungeon, guild, constell, realm]);
+        if (silent && k === dashKey) return;
+        if (IA.keepScroll(() => drawDash(dash, { inv, gems, dungeon, guild, constell, realm }))) dashKey = k;
         if (!silent) toast(IA.lang === 'ru' ? 'Данные обновлены' : 'Data synced');
       } catch (e) {
+        if (silent && dashKey != null) return; // поллинг: не затираем хороший экран ошибкой сети
         dashBox.replaceChildren(el('div', { class: 'note bad' },
           (IA.lang === 'ru' ? 'Не удалось прочитать аккаунт: ' : 'Failed to read account: ') + e.message,
           el('div', { class: 'small' }, IA.lang === 'ru'

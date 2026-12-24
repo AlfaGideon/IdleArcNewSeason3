@@ -617,5 +617,13 @@
     }
     page = root;
     await render();
+    // Живая синхронизация: свежие руны каждые 8 с, перерисовка — только при изменениях
+    // и без открытого окна/модалки (иначе отложится до следующего тика).
+    L.watch(root, 8000, async () => {
+      if (!page || !page.isConnected || document.querySelector('.gmodal')) return;
+      const nd = await L.get('/api/runes', 0).catch(() => null);
+      if (!nd || L.key(nd) === L.key(D)) return;
+      IA.keepScroll(() => { D = nd; render(false); });
+    });
   });
 })();

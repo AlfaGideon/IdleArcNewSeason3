@@ -138,14 +138,17 @@
     }
     const body = el('div', {});
     root.append(body);
+    let lastKey = null;
 
-    async function load() {
+    async function load(force) {
       let dash;
       try { dash = await L.dashboard(0); }
       catch (e) {
-        body.replaceChildren(el('div', { class: 'card' },
-          el('div', { class: 'note bad' }, e.message),
-          el('button', { class: 'btn small', onclick: () => load() }, tx('Повторить', 'Retry'))));
+        if (lastKey == null) {
+          body.replaceChildren(el('div', { class: 'card' },
+            el('div', { class: 'note bad' }, e.message),
+            el('button', { class: 'btn small', onclick: () => load(true) }, tx('Повторить', 'Retry'))));
+        }
         return;
       }
       IA.recordHistory(dash);
@@ -155,6 +158,8 @@
         L.get('/api/dungeon').catch(() => null),
         loadInventoryPages(),
       ]);
+      const k = L.key([dash, cons, skills, dungeon, invItems]);
+      if (!force && k === lastKey) return;
       const sy = IA.data.systems || {}, fg = IA.data.forge || {};
       const ml = dash.monsterLevel || IA.profile().ml || 1;
       const clsNow = dash.characterClassId || IA.profile().cls;
@@ -199,7 +204,7 @@
       const head = el('div', { class: 'card' },
         el('div', { class: 'row between' },
           el('h3', {}, (dash.characterName || t('tab.now')) + (dash.characterClassName ? ' · ' + dash.characterClassName : '')),
-          el('button', { class: 'btn small', onclick: () => load() }, '⟳ ' + tx('Обновить', 'Refresh'))),
+          el('button', { class: 'btn small', onclick: () => load(true) }, '⟳ ' + tx('Обновить', 'Refresh'))),
         el('div', { class: 'row' },
           el('span', { class: 'chip gold' }, 'ML ' + ml),
           dash.level != null ? el('span', { class: 'chip plain' }, tx('Уровень ', 'Level ') + dash.level) : null,
@@ -212,9 +217,10 @@
       else stepsCard.append(el('p', { class: 'small muted' }, tx(
         'Конкретных шагов по текущим данным не нашлось — прогресс идёт по плану.',
         'No concrete steps from current data — progress is on track.')));
-      body.replaceChildren(head, stepsCard, historyCard(dash));
+      if (IA.keepScroll(() => body.replaceChildren(head, stepsCard, historyCard(dash)))) lastKey = k;
     }
-    await load();
+    await load(true);
+    L.watch(body, 10000, () => load(false));
   }
 
   IA.registerView('now', render);

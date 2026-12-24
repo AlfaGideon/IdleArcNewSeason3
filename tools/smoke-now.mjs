@@ -69,8 +69,11 @@ globalThis.IA = {
   } },
   ui: { needAccount(root) { root.append(fakeEl('div', {}, 'NEED_ACCOUNT')); } },
   activate() {},
+  keepScroll(fn) { fn(); return true; },
   live: {
     hasToken: () => tokenOn,
+    key: (d) => JSON.stringify(d),
+    watch: () => () => {},
     dashboard: async () => fakeDash,
     get: async (p) => {
       if (p.includes('constellations')) return { level: 42, map: { current: 1, chapters: [{ stars: 'f', beacons: [1], power: 'steady.attack' }] } };
