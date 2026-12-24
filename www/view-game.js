@@ -56,10 +56,9 @@
       el('p', { class: 'muted', text: tx('Этот экран показывает ваши игровые данные из официального API.', 'This screen shows your game data from the official API.') }),
       el('button', { class: 'btn primary', onclick: () => IA.activate('account') }, tx('Подключить', 'Link'))));
   }
-  // Общий каркас живого экрана: свежие данные при открытии, далее поллинг
-  // (по умолчанию 5 с — как клиент игры). Перерисовка — только когда ответ
-  // изменился (ключ L.key), с сохранением скролла и без срыва ввода:
-  // экран не мигает «кадрами», а плавно показывает новые значения.
+  // Общий каркас живого экрана — как в официальном клиенте: свежий запрос
+  // при входе на экран (mount) и после действий; периодического поллинга
+  // в игре нет (живёт только боевой тик). Ручное «Обновить» — на месте.
   function liveView(name, paths, draw, every) {
     IA.registerView(name, async (root) => {
       if (!L.hasToken()) return needAccount(root);
@@ -85,7 +84,6 @@
         if (IA.keepScroll(() => body.replaceChildren(next))) lastKey = k;
       };
       await load(true);
-      L.watch(root, every || 5000, () => load(false));
     });
   }
 
@@ -439,15 +437,6 @@
     lastKey = L.key(PATHS.map((p) => raw[p] || null));
     }
     await build();
-    // Живая синхронизация активностей: поллинг 15 с, перестройка — только при
-    // изменившихся статусах и без открытого окна (модалки не прерываем).
-    L.watch(root, 15000, async () => {
-      if (document.querySelector('.gmodal')) return;
-      const data = await Promise.all(PATHS.map((p) => L.get(p, 0).catch(() => null)));
-      const k = L.key(data);
-      if (k === lastKey) return;
-      if (IA.keepScroll(() => { build(); })) lastKey = k;
-    });
   });
 
 })();

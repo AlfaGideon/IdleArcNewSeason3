@@ -109,7 +109,6 @@
         el('button', { class: 'btn small', onclick: () => { try { localStorage.removeItem(AKEY); localStorage.removeItem('ia3:hero'); localStorage.removeItem('ia3:active-char'); localStorage.removeItem('ia3:roster:v2'); } catch {} IA.updateHero(); if (IA.updateSeasonBtn) IA.updateSeasonBtn(); clear(root); render(root); } }, t('ac.logout'))));
       accCard.append(dashBox);
       await onSync(true);
-      IA.live.watch(dashBox, 15000, () => onSync(true));
     }
 
     let dashKey = null;

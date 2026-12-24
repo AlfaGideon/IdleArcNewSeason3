@@ -220,7 +220,6 @@
       if (IA.keepScroll(() => body.replaceChildren(head, stepsCard, historyCard(dash)))) lastKey = k;
     }
     await load(true);
-    L.watch(body, 10000, () => load(false));
   }
 
   IA.registerView('now', render);

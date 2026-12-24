@@ -274,6 +274,14 @@
 
       if (a.monster_killed) {
         const w = a.rewards || {};
+        // Шапка/ресурсы — из наград этого тика, как в официальном клиенте:
+        // золото дельтой, рубины/яйца абсолютом, ML-прогресс из killProgress.
+        try {
+          if (w.goldStr != null || w.gold != null || w.rubyAmount != null || w.petEggsAmount != null || w.killProgress) {
+            IA.setJSON('ia3:hero', L.applyRewards(IA.getJSON('ia3:hero', {}), w));
+            IA.updateHero();
+          }
+        } catch {}
         if (!quick) await sleep(260);
         if (target) { target.dead = true; restart(target.box, 'dead'); sparks(at); }
         const low = { x: stage.clientWidth / 2, y: stage.clientHeight - 62 };
@@ -322,7 +330,6 @@
     stopBtn.onclick = () => toggle(false);
 
     let busy = false;
-    let lastDashAt = 0; // троттлинг синка золота после убийств
     async function tick() {
       clearTimeout(timer);
       if (!on || !alive() || busy) return;
@@ -334,20 +341,16 @@
         if (!alive() || !on) return;
         stats = r.session_stats || stats;
         interval = (r.timing && +r.timing.attack_interval_ms) || interval;
-        const next = r.timing ? +r.timing.ms_until_next_attack : NaN;
-        wait = next >= 0 ? Math.min(6000, Math.max(350, next + 120)) : interval;
+        // Как официальный клиент: следующий тик — ровно по серверному timing
+        // (ms_until_next_attack / attack_interval_ms), без собственных клампов.
+        wait = L.nextTickWait(r.timing, interval);
         const list = (r.attacks || []).slice(-3);
         if (r.respawning) { cover.hidden = false; cover.replaceChildren(el('b', { text: tx('Возрождение… ', 'Respawning… ') + Math.ceil((r.respawn_remaining_ms || 0) / 1000) })); wait = Math.min(wait, 1000); } else cover.hidden = true;
         for (const a of list) hits.push(a.damage_dealt || 0);
         hits.splice(0, hits.length - 12);
         if (hits.length) dps.textContent = num(Math.round(hits.reduce((s, v) => s + v, 0) / hits.length / interval * 1000));
         renderSession();
-        // Золото/рубины живут в dashboard, а не в combat-tick: после убийств
-        // тянем свежий dashboard (с троттлингом), чтобы шапка не отставала от боя.
-        if (list.some((a) => a.monster_killed) && Date.now() - lastDashAt > 2500) {
-          lastDashAt = Date.now();
-          L.dashboard(0).catch(() => {});
-        }
+        // Ресурсы шапки — из наград тика (как в игре), dashboard в бою не перечитываем.
         if (!list.length) queue = queue.then(() => apply(r));
         else list.forEach((a, i) => {
           backlog++;
