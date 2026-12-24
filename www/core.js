@@ -515,11 +515,12 @@ window.IA = (function () {
       updateSnapshotLine();
       registerSW();
       activate(location.hash.slice(1) || (IA.live.hasToken() ? 'now' : 'advice'));
-      // Шапка вживую: синк dashboard каждые ~5 с (как клиент игры), пока экран виден.
-      // ingest обновляет золото/рубины/яйца/arcstone и профиль без перезагрузки экранов.
-      const sync = () => { if (IA.live.hasToken() && !document.hidden) IA.live.dashboard(1500).catch(() => {}); };
+      // Как официальный клиент: dashboard — при старте и при возврате фокуса/видимости
+      // (resume), без периодического поллинга. В бою ресурсы шапки обновляет тик (награды).
+      const sync = () => { if (IA.live.hasToken() && !document.hidden) IA.live.dashboard(0).catch(() => {}); };
       sync();
-      setInterval(sync, 5000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
+      window.addEventListener('focus', sync);
     } catch (e) {
       clear(root);
       root.append(el('div', { class: 'card' },

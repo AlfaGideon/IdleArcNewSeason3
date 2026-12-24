@@ -81,25 +81,44 @@
   // "static/images/items/x.webp" -> адрес картинки веб-клиента игры
   const img = (p) => (p ? BASE + '/app/assets/assets/images/' + String(p).replace(/^\/?(static\/)?images\//, '') : '');
 
-  /* Живая синхронизация: стабильный ключ ответа (без учёта порядка ключей) —
-     перерисовка только когда данные реально изменились, без мигания «кадрами».
-     watch() — поллинг root-экрана: пропуск при hidden/busy, стоп при отключении root. */
+  /* Стабильный ключ ответа (без учёта порядка ключей) — перерисовка только
+     когда данные реально изменились, без мигания «кадрами».
+     Периодического поллинга экранов нет — как в игре: свежий запрос при входе
+     на экран и после действий; живёт только боевой тик по серверному timing. */
   function stable(v) {
     if (v === null || typeof v !== 'object') return JSON.stringify(v);
     if (Array.isArray(v)) return '[' + v.map(stable).join(',') + ']';
     return '{' + Object.keys(v).sort().map((k) => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}';
   }
   const key = (data) => { try { return stable(data); } catch { return String(Date.now()); } };
-  function watch(root, ms, tick) {
-    let busy = false;
-    const iv = setInterval(async () => {
-      if (!root.isConnected) { clearInterval(iv); return; }
-      if (busy || (typeof document !== 'undefined' && document.hidden)) return;
-      busy = true;
-      try { await tick(); } catch {} finally { busy = false; }
-    }, ms);
-    return () => clearInterval(iv);
-  }
 
-  IA.live = { get, post, dashboard, ingest, img, key, watch, hasToken: () => !!token(), reset: () => mem.clear() };
+  /* Ритм официального клиента (замерено по сетевому логу игры, ui-scan 2026-12-23):
+     следующий combat-tick — ровно через серверные ms_until_next_attack,
+     фолбэк — attack_interval_ms. Никаких собственных клампов/эпсилонов поверх. */
+  function nextTickWait(timing, fallbackMs) {
+    const next = timing && +timing.ms_until_next_attack;
+    if (next != null && isFinite(next) && next >= 0) return next;
+    const iv = timing && +timing.attack_interval_ms;
+    if (iv > 0) return iv;
+    return fallbackMs > 0 ? fallbackMs : 1000;
+  }
+  /* Ресурсы в HUD клиент игры обновляет из наград тика, не перечитывая dashboard:
+     золото — дельта (gold/goldStr), рубины/яйца — абсолютные балансы из rewards,
+     прогресс ML — killProgress. Чистая функция: возвращает новый hero-объект. */
+  function applyRewards(heroIn, w) {
+    const hero = { ...(heroIn || {}) };
+    if (!w) return hero;
+    const goldDelta = w.goldStr != null ? Number(w.goldStr) : (+w.gold || 0);
+    if (goldDelta) hero.gold = (+hero.gold || 0) + goldDelta;
+    if (w.rubyAmount != null) hero.rubies = +w.rubyAmount;
+    if (w.petEggsAmount != null) hero.eggs = +w.petEggsAmount;
+    const kp = w.killProgress;
+    if (kp) {
+      if (kp.current_kills != null) hero.kills = +kp.current_kills;
+      if (kp.required_kills != null) hero.killsReq = +kp.required_kills;
+      if (kp.monster_level != null) hero.ml = +kp.monster_level;
+    }
+    return hero;
+  }
+  IA.live = { get, post, dashboard, ingest, img, key, nextTickWait, applyRewards, hasToken: () => !!token(), reset: () => mem.clear() };
 })();

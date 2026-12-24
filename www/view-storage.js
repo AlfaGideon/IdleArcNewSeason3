@@ -199,7 +199,6 @@
       } catch (e) { if (lastKey == null) body.replaceChildren(card(el('div', { class: 'note bad', text: e.message }), btn('btn', () => load(true), tx('Повторить', 'Retry')))); }
     }
     await load(false);
-    L.watch(body, 12000, () => load(false));
   });
 
   /* ---------------------------- самоцветы ---------------------------- */
@@ -268,7 +267,6 @@
     };
     try { await reloadGems(); }
     catch (e) { body.append(card(el('div', { class: 'note bad', text: e.message }))); }
-    L.watch(body, 8000, () => reloadGems().catch(() => {}));
   });
 
   /* ---------------------------- материалы ---------------------------- */
@@ -316,6 +314,5 @@
     };
     try { await reload(); }
     catch (e) { box.append(card(el('div', { class: 'note bad', text: e.message }))); }
-    L.watch(box, 8000, () => reload().catch(() => {}));
   });
 })();
