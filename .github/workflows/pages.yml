@@ -9,6 +9,7 @@ on:
       - "tools/test-now.mjs"
       - "tools/smoke-now.mjs"
       - "tools/test-live.mjs"
+      - "tools/test-forge.mjs"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 permissions:
@@ -36,6 +37,8 @@ jobs:
           node tools/test-now.mjs
           node tools/smoke-now.mjs
           node tools/test-live.mjs
+          node tools/test-forge.mjs
+          node tools/smoke-forge.mjs
 
       - uses: actions/configure-pages@v5
         id: pages
