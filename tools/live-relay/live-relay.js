@@ -52,12 +52,13 @@ function loadScript() {
 
 let action = 'Запуск…';
 let frameId = 0;
+let pageUrl = '';
 
 function writeStatus() {
   fs.mkdirSync(REPO, { recursive: true });
   fs.writeFileSync(
     path.join(REPO, 'status.json'),
-    JSON.stringify({ action, frameId, at: Date.now() })
+    JSON.stringify({ action, frameId, at: Date.now(), url: pageUrl })
   );
 }
 
@@ -111,7 +112,13 @@ function writeFrame(buf) {
       timeout: 60000,
     })
     .catch(() => {});
-  action = 'Игра загружается и входит в аккаунт…';
+  const sync = () => {
+    try {
+      pageUrl = page.url();
+    } catch (e) {}
+  };
+  sync();
+  action = 'Игра загружается и входит в аккаунт… [' + pageUrl + ']';
   const loadTill = Date.now() + 15000;
   while (Date.now() < loadTill) {
     await page.waitForTimeout(2000);
@@ -155,25 +162,29 @@ function writeFrame(buf) {
   const withinBudget = () => Date.now() - started < SECONDS * 1000;
 
   const runStep = async (st) => {
+    sync();
+    const at = () => (pageUrl ? ' @' + pageUrl.replace(/^https?:\/\//, '') : '');
     if (Array.isArray(st.click)) {
       const [xp, yp] = st.click;
       const x = Math.round((1366 * xp) / 100);
       const y = Math.round((900 * yp) / 100);
-      action = 'Клик: ' + (st.label || '');
+      action = 'Клик: ' + (st.label || '') + at();
       await mark(x, y);
       await shot();
       await page.mouse.click(x, y).catch(() => {});
     } else if (typeof st.scroll === 'number') {
-      action = 'Прокрутка: ' + (st.label || '');
+      action = 'Прокрутка: ' + (st.label || '') + at();
       await shot();
       await page.mouse.wheel(0, st.scroll).catch(() => {});
     } else {
-      action = st.label || 'Пауза…';
+      action = (st.label || 'Пауза…') + at();
       await shot();
     }
+    sync();
     const till = Date.now() + (st.wait || 4) * 1000;
     while (Date.now() < till && withinBudget()) {
       await page.waitForTimeout(2000);
+      sync();
       await shot();
     }
     await shot();
