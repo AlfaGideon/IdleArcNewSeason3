@@ -54,6 +54,8 @@
       kills: kp.kills, killsReq: kp.kills_required,
     });
     applyProfile(d);
+    // История прогресса («Сейчас»): снимок при каждой синхронизации; ошибки не ломают ingest.
+    try { if (IA.recordHistory) IA.recordHistory(d); } catch {}
     IA.updateHero();
   }
   // класс и ML для «Советов» и планировщиков — из аккаунта; ручной выбор

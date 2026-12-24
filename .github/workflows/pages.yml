@@ -6,6 +6,8 @@ on:
     paths:
       - "www/**"
       - "tools/build-data.mjs"
+      - "tools/test-now.mjs"
+      - "tools/smoke-now.mjs"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 permissions:
@@ -26,6 +28,12 @@ jobs:
 
       - name: Rebuild data (снапшот из репозитория)
         run: node tools/build-data.mjs
+
+      - name: Smoke checks (синтаксис, движок «Сейчас», рендер экрана)
+        run: |
+          for f in www/*.js; do node --check "$f"; done
+          node tools/test-now.mjs
+          node tools/smoke-now.mjs
 
       - uses: actions/configure-pages@v5
         id: pages
