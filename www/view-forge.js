@@ -12,18 +12,110 @@
 
     let tier = 3, level = 1, awaken = 0;
 
+    /* ---------------- корзина прокачки (B5) ---------------- */
+    const FP = IA.forgePlan;
+    const ru2 = (a, b) => IA.lang === 'ru' ? a : b;
+    let basket = IA.getJSON('ia3:forge-basket:v1', []);
+    if (!Array.isArray(basket)) basket = [];
+    let dash = null;
+    const basketHost = el('div', {});
+    const saveBasket = () => IA.setJSON('ia3:forge-basket:v1', basket);
+    async function loadDash() {
+      if (!IA.live || !IA.live.hasToken()) return;
+      dash = await IA.live.get('/api/dashboard', 0).catch(() => null);
+    }
+    function haveNow() {
+      const hero = IA.getJSON('ia3:hero', {});
+      return {
+        gold: dash ? (dash.goldAmount ?? hero.gold ?? null) : (hero.gold ?? null),
+        mats: dash ? (dash.craftingMaterials || null) : null,
+      };
+    }
+    function drawBasket() {
+      clear(basketHost);
+      basket = basket.map((e) => FP.clampEntry(fg, e));
+      const card = el('div', { class: 'card' });
+      const head = el('div', { class: 'row' }, el('h3', { style: 'flex:1' }, ru2('Корзина прокачки', 'Upgrade basket')));
+      if (IA.live && IA.live.hasToken()) head.append(el('button', { class: 'btn small', onclick: async () => { await loadDash(); drawBasket(); } }, '⟳ ' + ru2('Баланс', 'Balance')));
+      card.append(head, el('p', { class: 'small muted' }, ru2('План на несколько предметов сразу: общее золото/материалы и баланс «есть/надо» по живому хранилищу. По умолчанию цель — докачать предмет до капа его тира.', 'Plan for several items at once: total gold/materials and a have/need balance against live storage. Default target: level the item to its tier cap.')));
+      const equipped = (dash && dash.characterEquippedItems) || [];
+      if (equipped.length) {
+        const chips = el('div', { class: 'row' }, el('span', { class: 'muted small' }, ru2('Надето:', 'Equipped:')));
+        for (const it of equipped) {
+          const lvl = it.tier_level ?? it.level ?? 1;
+          chips.append(el('button', { class: 'btn small', title: ru2('Добавить в корзину', 'Add to basket'), onclick: () => {
+            basket.push(FP.clampEntry(fg, { name: it.name || it.slot || '', tier: it.tier || 1, lvl, awaken: it.awaken_level || 0, toTier: it.tier || 1, toLvl: FP.maxLevel(fg, it.tier || 1), toAwaken: it.awaken_level || 0 }));
+            saveBasket(); drawBasket();
+          } }, `+ ${it.name || it.slot || ''} · T${it.tier} +${lvl}`));
+        }
+        card.append(chips);
+      }
+      const totals = FP.basketTotals(fg, basket);
+      if (!basket.length) card.append(el('p', { class: 'small muted' }, ru2('Корзина пуста — добавьте надетые вещи или произвольный предмет ниже.', 'Basket is empty — add equipped items or a custom one below.')));
+      basket.forEach((e, i) => {
+        const plan = totals.plans[i];
+        card.append(el('div', { class: 'row' },
+          el('span', { style: 'flex:1;min-width:150px' },
+            el('b', { text: e.name || ru2('Предмет', 'Item') }),
+            el('span', { class: 'muted small' }, ` · T${e.tier} +${e.lvl}${e.awaken ? ' · Aw ' + e.awaken : ''} → `)),
+          el('label', { class: 'field' }, 'T→', el('select', { onchange: (ev) => { basket[i] = FP.clampEntry(fg, { ...e, toTier: +ev.target.value }); saveBasket(); drawBasket(); } },
+            [1, 2, 3, 4, 5, 6].filter((t) => t >= e.tier).map((t) => el('option', { value: t, selected: t === e.toTier }, 'T' + t)))),
+          el('label', { class: 'field' }, ru2('ур. до', 'lv to'), el('input', { type: 'number', min: 1, value: e.toLvl, style: 'width:64px', onchange: (ev) => { basket[i] = FP.clampEntry(fg, { ...e, toLvl: +ev.target.value || e.toLvl }); saveBasket(); drawBasket(); } })),
+          el('label', { class: 'field' }, 'Aw→', el('input', { type: 'number', min: 0, max: 30, value: e.toAwaken, style: 'width:60px', onchange: (ev) => { basket[i] = FP.clampEntry(fg, { ...e, toAwaken: ev.target.value === '' ? e.toAwaken : +ev.target.value }); saveBasket(); drawBasket(); } })),
+          el('span', { class: 'small num' }, plan.gold ? fmtNum(plan.gold) + ' г' : '—'),
+          el('button', { class: 'btn small', onclick: () => { basket.splice(i, 1); saveBasket(); drawBasket(); } }, '✕')));
+      });
+      if (basket.length) {
+        const bal = FP.balance(totals, haveNow());
+        const goldLine = el('p', { class: 'small' }, el('b', {}, ru2('Итого золото: ', 'Total gold: ')), fmtNum(bal.goldNeed) + ' г');
+        goldLine.append(' ');
+        if (bal.goldHave == null) goldLine.append(el('span', { class: 'muted' }, ru2('(подключите аккаунт — увидите баланс)', '(link the account to see the balance)')));
+        else if (bal.goldMissing > 0) goldLine.append(el('span', { class: 'chip bad' }, ru2(`не хватает ${fmtNum(bal.goldMissing)}`, `missing ${fmtNum(bal.goldMissing)}`)));
+        else goldLine.append(el('span', { class: 'chip good' }, ru2('хватает', 'enough')));
+        card.append(goldLine);
+        if (bal.rows.length) {
+          const missCell = (r) => {
+            if (r.missing == null) return '—';
+            return r.missing > 0
+              ? el('span', { class: 'chip bad' }, '−' + fmtNum(r.missing))
+              : el('span', { class: 'chip good' }, '✓');
+          };
+          const rows = bal.rows.map((r) => el('tr', {},
+            el('td', { class: 'small' }, matName(r.slug)),
+            el('td', { class: 'num' }, fmtNum(r.need)),
+            el('td', { class: 'num' }, r.have == null ? '—' : fmtNum(r.have)),
+            el('td', { class: 'num' }, missCell(r))));
+          card.append(el('table', { class: 'tbl' },
+            el('thead', {}, el('tr', {},
+              el('th', {}, ru2('Материал', 'Material')),
+              el('th', { class: 'num' }, ru2('Надо', 'Need')),
+              el('th', { class: 'num' }, ru2('Есть', 'Have')),
+              el('th', { class: 'num' }, ru2('Не хватает', 'Missing')))),
+            el('tbody', {}, rows)));
+        }
+        card.append(el('p', { class: 'small muted' }, ru2('После повышения тира уровень внутри тира начинается с 1. Золото уровней 7+: база ур. 6 ×1.45 за уровень; awaken после 5-го шага ×1.22 за шаг. Цены — из конфига игры (дата снапшота — в «Данных»).', 'After a tier-up the in-tier level restarts at 1. Level gold 7+: level-6 base ×1.45 per level; awaken ×1.22 per step after step 5. Prices from the game config (snapshot date in Data).')));
+      }
+      const actions = el('div', { class: 'row' },
+        el('button', { class: 'btn small', onclick: () => { basket.push(FP.clampEntry(fg, { name: ru2('Предмет', 'Item'), tier: 3, lvl: 1, awaken: 0, toTier: 3, toLvl: FP.maxLevel(fg, 3), toAwaken: 0 })); saveBasket(); drawBasket(); } }, '+ ' + ru2('Произвольный предмет', 'Custom item')));
+      if (basket.length) actions.append(el('button', { class: 'btn small', onclick: () => { basket = []; saveBasket(); drawBasket(); } }, ru2('Очистить корзину', 'Clear basket')));
+      card.append(actions);
+      basketHost.append(card);
+    }
+
     const selTier = el('select', { onchange: (e) => { tier = +e.target.value; draw(); } },
       [1, 2, 3, 4, 5, 6].map((n) => el('option', { value: n, selected: n === tier }, 'T' + n + ' · ' + (forge.rarity_table?.[String(n)]?.name || ''))));
     const inpLevel = el('input', { type: 'number', min: 1, max: 30, value: level, style: 'width:80px', onchange: (e) => { level = Math.max(1, +e.target.value || 1); draw(); } });
     const inpAwaken = el('input', { type: 'number', min: 0, max: 55, value: awaken, style: 'width:80px', onchange: (e) => { awaken = Math.max(0, +e.target.value || 0); draw(); } });
     const body = el('div', {});
-    root.append(el('div', { class: 'card' },
+    root.append(basketHost, el('div', { class: 'card' },
       el('div', { class: 'row' },
         el('label', { class: 'field' }, t('common.tier'), selTier),
         el('label', { class: 'field' }, IA.lang === 'ru' ? 'Уровень предмета' : 'Item level', inpLevel),
         el('label', { class: 'field' }, 'Awaken', inpAwaken))),
       body);
     draw();
+    drawBasket();
+    loadDash().then(drawBasket).catch(() => {});
 
     function matsTable(obj, title, note) {
       const card = el('div', { class: 'card' }, el('h3', {}, title));
