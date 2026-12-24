@@ -95,6 +95,7 @@
         el('label', { class: 'field' }, 'Цель / Goal', selGoal),
         el('label', { class: 'field' }, t('common.ml'), inpML),
         el('span', { class: 'spacer' }),
+        IA.live && IA.live.hasToken() ? el('button', { class: 'btn small primary', onclick: () => IA.activate('now') }, t('tab.now') + ' →') : null,
         el('button', { class: 'btn small', onclick: () => IA.activate('skills') }, t('adv.open_planner') + ' →')));
     root.append(head);
 
