@@ -40,6 +40,7 @@
   let filt = { type: new Set(), color: new Set(), secondary: new Set() };
   let bulk = false, picked = new Set();
   let selectMode = false, gridSel = new Set();
+  let maskTiles = false;        // глаз: скрыть содержимое плиток
   let maxLv = 100;              // слайдер «Макс» → levels_per_rune
   let wordsOpen = true;         // раскрытие раздела «Рунные слова»
   let page = null;
@@ -79,10 +80,24 @@
   }
 
   /* ------------------------------ плитка руны ------------------------------ */
+  /* иконка вторичной характеристики в углу плитки (как в игре) */
+  const SEC_ICON = {
+    attack_damage: 'attack', attack_damage_percent: 'attack',
+    max_health: 'max-life', max_health_percent: 'max-life',
+    defense: 'defense', critical_damage: 'crit-damage', critical_strike_chance: 'crit-chance',
+    gold_gain: 'gold', exp_gain: 'experience',
+    item_drop_chance: 'item-drops', material_drop_chance: 'material-drops', rune_drop_chance: 'rune-drops',
+    strength: 'strength', dexterity: 'dexterity', intelligence: 'intelligence',
+    double_damage_chance: 'double-damage', double_hit_chance: 'extra-hit',
+    life_on_hit: 'life-on-hit', life_on_kill: 'life-on-kill',
+    pet_damage: 'pet', pet_damage_percent: 'pet',
+  };
+
   function runeTile(r, opts) {
     const o = opts || {};
     const [g1, g2] = grad(r.type && r.type.color);
     const sel = gridSel.has(rid(r)) && o.placed;
+    const secIco = SEC_ICON[r.bonus && r.bonus.secondary_stat];
     const t = el('button', {
       class: 'rt' + (o.placed ? ' placed' : '') + (sel ? ' sel' : '') + (picked.has(rid(r)) && bulk && !o.placed ? ' on' : ''),
       style: '--g1:' + g1 + ';--g2:' + g2 + (o.span ? ';grid-column:' + (r.grid_x + 1) + '/span ' + r.shape.width + ';grid-row:' + (r.grid_y + 1) + '/span ' + r.shape.height : ''),
@@ -92,7 +107,8 @@
         r.awaken && r.awaken.rank ? el('i', { class: 'rt-star', text: '★' + r.awaken.rank }) : null,
         el('b', { class: 'rt-letter', text: (r.type && r.type.name || '?').charAt(0) }),
         el('span', { class: 'rt-lvl', text: String(r.level ?? '') }),
-        r.locked ? el('i', { class: 'rt-lock', 'aria-hidden': 'true' }) : null));
+        r.locked ? el('i', { class: 'rt-lock', 'aria-hidden': 'true' }) : null),
+      secIco ? el('i', { class: 'rt-ico', style: 'background-image:url(assets/game/images/icons/stats/' + secIco + '.webp)', 'aria-hidden': 'true' }) : null);
     if (bulk && !o.placed) {
       t.onclick = () => { picked.has(rid(r)) ? picked.delete(rid(r)) : picked.add(rid(r)); render(); };
     } else if (o.placed && selectMode) {
@@ -252,10 +268,14 @@
     const body = { grid_slot: D.active_grid_slot };
     if (useSel) { delete body.grid_slot; body.rune_ids = selIds; }
     const off = (fn) => (has ? fn : null);
+    /* «Улучшить все» серое, когда пыли не хватает (как в игре) */
+    const scopeRunes = useSel ? (g.runes || []).filter((r) => gridSel.has(rid(r))) : (g.runes || []);
+    const upCost = scopeRunes.reduce((s, r) => s + (r.upgrade_cost || 0), 0);
+    const poor = has && upCost > (D.rune_dust || 0);
     const acts = el('div', { class: 'rgc-acts' + (has ? '' : ' off') },
       el('button', { class: 'gact drain', onclick: off(() => confirmBulk(tx('Извлечь пыль из всех рун?', 'Drain dust from all runes?'), 'runes/bulk-drain', { ...body })) },
         gicon('images/icons/stats/rune-drops.webp', 'gicon'), tx('Извлечь пыль', 'Drain dust')),
-      el('button', { class: 'gact up', onclick: off(() => confirmBulk(tx('Улучшить все руны?', 'Upgrade all runes?'), 'runes/bulk-upgrade', { ...body, levels_per_rune: maxLv })) },
+      el('button', { class: 'gact up' + (poor ? ' poor' : ''), onclick: (has && !poor) ? () => confirmBulk(tx('Улучшить все руны?', 'Upgrade all runes?'), 'runes/bulk-upgrade', { ...body, levels_per_rune: maxLv }) : null },
         el('i', { class: 'arr', 'aria-hidden': 'true' }, '↑'), tx('Улучшить все', 'Upgrade all')),
       el('button', { class: 'gact aw', onclick: off(() => confirmBulk(tx('Пробудить все руны?', 'Awaken all runes?'), 'runes/bulk-awaken', { ...body })) },
         gicon('images/icons/runic-core.webp', 'gicon'), tx('Пробудить все', 'Awaken all')),
@@ -266,20 +286,27 @@
       el('button', { class: 'help', onclick: helpModal, 'aria-label': '?' }, '?'),
       el('span', { class: 'spacer' }),
       has ? el('button', { class: 'pick' + (selectMode ? ' on' : ''), onclick: () => { selectMode = !selectMode; gridSel.clear(); render(); } }, tx('Выбрать', 'Select')) : null,
+      has ? el('button', { class: 'eye' + (maskTiles ? ' on' : ''), onclick: () => { maskTiles = !maskTiles; render(); }, 'aria-label': tx('Скрыть руны', 'Hide runes') }) : null,
       el('span', { class: 'rgc-size', text: g.width + '×' + g.height }));
 
-    return el('div', { class: 'card rgc' + (has ? ' has' : '') }, head, grid, acts,
-      el('p', { class: 'rg-hint', text: selectMode
+    /* подсказка — только при пустой сетке или в режиме выбора (как в игре) */
+    const hint = (selectMode || !has)
+      ? el('p', { class: 'rg-hint', text: selectMode
         ? tx('Нажимай на руны в сетке, чтобы выбрать их', 'Tap runes in the grid to select them')
-        : tx('Нажми, чтобы узнать больше. Удерживай и перетащи, чтобы поставить или передвинуть.', 'Tap for details, hold & drag to place or move') }));
+        : tx('Нажми, чтобы узнать больше. Удерживай и перетащи, чтобы поставить или передвинуть.', 'Tap for details, hold & drag to place or move') })
+      : null;
+
+    return el('div', { class: 'card rgc' + (has ? ' has' : '') }, head,
+      el('div', { class: 'rg-wrap' + (maskTiles ? ' masked' : '') }, grid), acts, hint);
   }
 
   function slider() {
+    const lbl = () => (maxLv >= 100 ? tx('Макс', 'Max') : '+' + maxLv);
     const wrap = el('div', { class: 'gact slider' + (maxLv >= 100 ? ' max' : '') },
-      el('span', { class: 'sl-label', text: maxLv >= 100 ? tx('Макс', 'Max') : String(maxLv) }),
+      el('span', { class: 'sl-label', text: lbl() }),
       el('input', {
         type: 'range', min: '1', max: '100', value: String(maxLv),
-        oninput: (e) => { maxLv = +e.target.value; wrap.classList.toggle('max', maxLv >= 100); wrap.querySelector('.sl-label').textContent = maxLv >= 100 ? tx('Макс', 'Max') : String(maxLv); },
+        oninput: (e) => { maxLv = +e.target.value; wrap.classList.toggle('max', maxLv >= 100); wrap.querySelector('.sl-label').textContent = lbl(); },
       }));
     return wrap;
   }
@@ -341,7 +368,8 @@
         el('b', { class: 'wcard-name', text: wordName(w) }),
         el('span', { class: 'spacer' }),
         w.locked || w.is_locked ? el('i', { class: 'wlock', 'aria-hidden': 'true' }) : null,
-        el('span', { class: 'wbadge', text: tx('Активно', 'Active') })),
+        el('span', { class: 'wbadge', text: tx('Активно', 'Active') }),
+        el('span', { class: 'wchev', 'aria-hidden': 'true' }, '›')),
       el('span', { class: 'wbon' }, bonuses));
   }
 
