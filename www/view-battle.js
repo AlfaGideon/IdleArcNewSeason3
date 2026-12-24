@@ -322,6 +322,7 @@
     stopBtn.onclick = () => toggle(false);
 
     let busy = false;
+    let lastDashAt = 0; // троттлинг синка золота после убийств
     async function tick() {
       clearTimeout(timer);
       if (!on || !alive() || busy) return;
@@ -341,6 +342,12 @@
         hits.splice(0, hits.length - 12);
         if (hits.length) dps.textContent = num(Math.round(hits.reduce((s, v) => s + v, 0) / hits.length / interval * 1000));
         renderSession();
+        // Золото/рубины живут в dashboard, а не в combat-tick: после убийств
+        // тянем свежий dashboard (с троттлингом), чтобы шапка не отставала от боя.
+        if (list.some((a) => a.monster_killed) && Date.now() - lastDashAt > 2500) {
+          lastDashAt = Date.now();
+          L.dashboard(0).catch(() => {});
+        }
         if (!list.length) queue = queue.then(() => apply(r));
         else list.forEach((a, i) => {
           backlog++;

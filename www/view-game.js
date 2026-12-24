@@ -56,31 +56,36 @@
       el('p', { class: 'muted', text: tx('Этот экран показывает ваши игровые данные из официального API.', 'This screen shows your game data from the official API.') }),
       el('button', { class: 'btn primary', onclick: () => IA.activate('account') }, tx('Подключить', 'Link'))));
   }
-  // общий каркас живого экрана: загрузка, ошибка, кнопка «обновить»
+  // Общий каркас живого экрана: свежие данные при открытии, далее поллинг
+  // (по умолчанию 5 с — как клиент игры). Перерисовка — только когда ответ
+  // изменился (ключ L.key), с сохранением скролла и без срыва ввода:
+  // экран не мигает «кадрами», а плавно показывает новые значения.
   function liveView(name, paths, draw, every) {
     IA.registerView(name, async (root) => {
       if (!L.hasToken()) return needAccount(root);
       const body = el('div', { class: 'live' });
       root.append(body);
-      const load = async (maxAge) => {
+      let lastKey = null;
+      const load = async (force) => {
+        let data;
         try {
-          const data = await Promise.all(paths.map((p) => (p === '/api/dashboard' ? L.dashboard(maxAge) : L.get(p, maxAge))));
-          const next = el('div', {});
-          draw(next, ...data);
-          next.append(el('button', { class: 'btn small refresh', onclick: () => load(0) }, '⟳ ' + tx('Обновить', 'Refresh')));
-          body.replaceChildren(next);
+          data = await Promise.all(paths.map((p) => (p === '/api/dashboard' ? L.dashboard(0) : L.get(p, 0))));
         } catch (e) {
-          body.replaceChildren(card(el('div', { class: 'note bad', text: e.message }),
-            el('button', { class: 'btn', onclick: () => load(0) }, tx('Повторить', 'Retry'))));
+          if (lastKey == null) {
+            body.replaceChildren(card(el('div', { class: 'note bad', text: e.message }),
+              el('button', { class: 'btn', onclick: () => load(true) }, tx('Повторить', 'Retry'))));
+          }
+          return;
         }
+        const k = L.key(data);
+        if (!force && k === lastKey) return;
+        const next = el('div', {});
+        draw(next, ...data);
+        next.append(el('button', { class: 'btn small refresh', onclick: () => load(true) }, '⟳ ' + tx('Обновить', 'Refresh')));
+        if (IA.keepScroll(() => body.replaceChildren(next))) lastKey = k;
       };
-      await load();
-      if (every) {
-        const timer = setInterval(() => {
-          if (!body.isConnected) return clearInterval(timer);
-          if (!document.hidden) load(every / 2);
-        }, every);
-      }
+      await load(true);
+      L.watch(root, every || 5000, () => load(false));
     });
   }
 
@@ -344,6 +349,11 @@
   }
   IA.registerView('acts', async (root) => {
     if (!L.hasToken()) return needAccount(root);
+    const PATHS = ['/api/tower/status', '/api/dungeon', '/api/boss-fight/status', '/api/season-pass'];
+    let lastKey = null;
+    const raw = {};
+    async function build() {
+    root.replaceChildren();
     /* секции как в игровом листе: СОЛО / ГРУППА / ЗАДАНИЯ И СОБЫТИЯ / ARCSTONE */
     const solo = el('div', { class: 'acts' });
     const group = el('div', { class: 'acts' });
@@ -357,7 +367,7 @@
     const add = async (grid, path, make) => {
       const slot = el('div', { class: 'act wait' }, el('span', { text: '…' }));
       grid.append(slot);
-      try { slot.replaceWith(make(await L.get(path))); }
+      try { const r = await L.get(path, 0); raw[path] = r; slot.replaceWith(make(r)); }
       catch (e) { slot.replaceWith(actCard(path.replace('/api/', ''), e.message, 'bad', null, 'bad')); }
     };
     const jobs = [
@@ -426,6 +436,18 @@
       line(tx('Календарь', 'Calendar'), tx('в игре', 'in game')),
       el('div', { class: 'note', text: tx('Анонсы событий публикуются в игре и в официальных анонсах Season 3.', 'Event announcements are published in the game and in official Season 3 announcements.') })), 'info'));
     await Promise.all(jobs);
+    lastKey = L.key(PATHS.map((p) => raw[p] || null));
+    }
+    await build();
+    // Живая синхронизация активностей: поллинг 15 с, перестройка — только при
+    // изменившихся статусах и без открытого окна (модалки не прерываем).
+    L.watch(root, 15000, async () => {
+      if (document.querySelector('.gmodal')) return;
+      const data = await Promise.all(PATHS.map((p) => L.get(p, 0).catch(() => null)));
+      const k = L.key(data);
+      if (k === lastKey) return;
+      if (IA.keepScroll(() => { build(); })) lastKey = k;
+    });
   });
 
 })();

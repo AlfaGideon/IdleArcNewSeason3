@@ -81,5 +81,25 @@
   // "static/images/items/x.webp" -> адрес картинки веб-клиента игры
   const img = (p) => (p ? BASE + '/app/assets/assets/images/' + String(p).replace(/^\/?(static\/)?images\//, '') : '');
 
-  IA.live = { get, post, dashboard, ingest, img, hasToken: () => !!token(), reset: () => mem.clear() };
+  /* Живая синхронизация: стабильный ключ ответа (без учёта порядка ключей) —
+     перерисовка только когда данные реально изменились, без мигания «кадрами».
+     watch() — поллинг root-экрана: пропуск при hidden/busy, стоп при отключении root. */
+  function stable(v) {
+    if (v === null || typeof v !== 'object') return JSON.stringify(v);
+    if (Array.isArray(v)) return '[' + v.map(stable).join(',') + ']';
+    return '{' + Object.keys(v).sort().map((k) => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}';
+  }
+  const key = (data) => { try { return stable(data); } catch { return String(Date.now()); } };
+  function watch(root, ms, tick) {
+    let busy = false;
+    const iv = setInterval(async () => {
+      if (!root.isConnected) { clearInterval(iv); return; }
+      if (busy || (typeof document !== 'undefined' && document.hidden)) return;
+      busy = true;
+      try { await tick(); } catch {} finally { busy = false; }
+    }, ms);
+    return () => clearInterval(iv);
+  }
+
+  IA.live = { get, post, dashboard, ingest, img, key, watch, hasToken: () => !!token(), reset: () => mem.clear() };
 })();

@@ -205,6 +205,16 @@ window.IA = (function () {
     return node;
   }
   function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); return node; }
+  /* Плавная живая перерисовка: не трогаем экран, пока пользователь печатает
+     в поле ввода; скролл после перерисовки возвращаем на место. false = отложили. */
+  function keepScroll(fn) {
+    const ae = document.activeElement;
+    if (ae && /INPUT|SELECT|TEXTAREA/.test(ae.tagName || '') && document.contains(ae)) return false;
+    const y = window.scrollY;
+    fn();
+    if (window.scrollY !== y) window.scrollTo(0, y);
+    return true;
+  }
   let toastTimer = null;
   function toast(msg, ms = 3200) {
     const n = document.getElementById('toast');
@@ -505,10 +515,11 @@ window.IA = (function () {
       updateSnapshotLine();
       registerSW();
       activate(location.hash.slice(1) || (IA.live.hasToken() ? 'now' : 'advice'));
-      // шапка сразу из аккаунта и далее раз в 30 с, пока приложение на экране
-      const sync = () => { if (IA.live.hasToken() && !document.hidden) IA.live.dashboard().catch(() => {}); };
+      // Шапка вживую: синк dashboard каждые ~5 с (как клиент игры), пока экран виден.
+      // ingest обновляет золото/рубины/яйца/arcstone и профиль без перезагрузки экранов.
+      const sync = () => { if (IA.live.hasToken() && !document.hidden) IA.live.dashboard(1500).catch(() => {}); };
       sync();
-      setInterval(sync, 30000);
+      setInterval(sync, 5000);
     } catch (e) {
       clear(root);
       root.append(el('div', { class: 'card' },
@@ -526,7 +537,7 @@ window.IA = (function () {
 
   return {
     lang: 'ru', data: {}, t, clsName, statName, titleCase,
-    el, clear, toast, fmtNum, fmtPct, lsGet, lsSet, getJSON, setJSON,
+    el, clear, toast, fmtNum, fmtPct, lsGet, lsSet, getJSON, setJSON, keepScroll,
     profile, setProfile, loadData, fetchLiveConfig, clearLiveConfig,
     CLASS_IMG, registerView, activate, updateHero, start, applyLang, updateSnapshotLine, setLang, gicon,
   };

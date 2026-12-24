@@ -8,6 +8,7 @@ on:
       - "tools/build-data.mjs"
       - "tools/test-now.mjs"
       - "tools/smoke-now.mjs"
+      - "tools/test-live.mjs"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 permissions:
@@ -34,6 +35,7 @@ jobs:
           for f in www/*.js; do node --check "$f"; done
           node tools/test-now.mjs
           node tools/smoke-now.mjs
+          node tools/test-live.mjs
 
       - uses: actions/configure-pages@v5
         id: pages
