@@ -365,6 +365,91 @@
     draw();
     return host;
   }
+  /* Сборщик питомцев (B6+): под класс+стойку автоматически подбирает команду
+     из живого ростера, советует мутации, перенос сигнатуры и слияния (pet-build.js). */
+  function petsBuildCard(d, pd) {
+    const PB = IA.petBuild;
+    const sy = IA.data.systems || {};
+    const all = (pd && pd.characterPets) || [];
+    const st = {
+      cls: PB.CLASS_MAP[(d && d.characterClassId) || IA.profile().cls] || 'warrior',
+      stance: (((sy.combat_stances || {}).default) || 'harmony'),
+      slots: Math.min(4, Math.max(2, all.filter((p) => p.is_equipped).length || 2)),
+    };
+    const host = el('div', {});
+    function draw() {
+      clear(host);
+      const prof = PB.profile(sy, st.cls, st.stance);
+      const parts = [el('h3', { text: tx('Сборщик питомцев', 'Pet builder') })];
+      parts.push(el('div', { class: 'row' },
+        el('label', { class: 'field' }, tx('Класс', 'Class'), el('select', { onchange: (e) => { st.cls = e.target.value; draw(); } },
+          PB.CLASS_KEYS.map((k) => el('option', { value: k, selected: k === st.cls }, cap(k))))),
+        el('label', { class: 'field' }, tx('Стойка', 'Stance'), el('select', { onchange: (e) => { st.stance = e.target.value; draw(); } },
+          PB.STANCE_KEYS.map((k) => el('option', { value: k, selected: k === st.stance }, cap(k))))),
+        el('label', { class: 'field' }, tx('Слотов', 'Slots'), el('select', { onchange: (e) => { st.slots = +e.target.value; draw(); } },
+          [2, 3, 4].map((n) => el('option', { value: n, selected: n === st.slots }, String(n)))))));
+      const focus = Object.entries(prof.weights).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k).join(' · ');
+      parts.push(el('p', { class: 'small muted' }, tx('Приоритет профиля: ', 'Profile focus: ') + focus));
+      if (!all.length) {
+        const rows = PB.speciesRanking(sy, prof).slice(0, 8);
+        parts.push(el('p', { class: 'small muted', text: tx('Подключите аккаунт — сборщик подберёт команду из ваших питомцев. Пока — лучшие виды под класс и стойку:', 'Link your account — the builder will pick a team from your pets. For now, the best species for this class and stance:') }));
+        parts.push(el('table', { class: 'tbl' },
+          el('thead', {}, el('tr', {}, el('th', {}, tx('Вид', 'Species')), el('th', {}, tx('Стихия', 'Element')), el('th', {}, tx('Сигнатура', 'Signature')), el('th', { class: 'num' }, tx('Очки', 'Score')))),
+          el('tbody', {}, rows.map((r) => el('tr', {},
+            el('td', {}, r.name || cap(r.slug)),
+            el('td', { class: 'small' }, r.element ? cap(r.element) : '—'),
+            el('td', { class: 'small' }, r.sigLabel ? `${r.sigLabel}: ${r.sigStats.join(' + ')}` : '—'),
+            el('td', { class: 'num' }, num(Math.round(r.score))))))));
+      } else {
+        const rec = PB.recommendTeam(sy, all, prof, st.slots);
+        const teamPets = rec.team.map((t) => t.pet);
+        parts.push(el('h4', { text: tx('Команда', 'Team') }));
+        for (const t of rec.team) {
+          const p = t.pet;
+          const meta = `${cap(p.rarity || '')} · Q${p.quality}${p.stars ? ' ' + '★'.repeat(p.stars) : ''}${p.nature ? ' · ' + cap(p.nature) : ''}`;
+          parts.push(el('div', { class: 'row' },
+            el('b', { text: p.name }),
+            el('span', { class: 'muted small', text: meta }),
+            el('span', { class: 'small num' }, num(Math.round(t.score.total))),
+            t.score.reasons.length ? el('span', { class: 'small muted' }, t.score.reasons.map((r) => r.text).join(' · ')) : null));
+        }
+        const speciesCount = {}, elemSet = new Set();
+        for (const p of teamPets) { if (p.slug) speciesCount[p.slug] = (speciesCount[p.slug] || 0) + 1; if (p.element) elemSet.add(p.element); }
+        parts.push(el('h4', { text: tx('Мутации: что брать в драфте', 'Mutations: what to pick') }));
+        for (const t of rec.team) {
+          const adv = PB.mutationAdvice(sy, t.pet, prof, { speciesCount, distinctElements: elemSet.size });
+          parts.push(line(t.pet.name, adv.map((a) => a.label || a.key).join(' · ') || '—'));
+        }
+        const trs = PB.signatureTransfers(sy, rec.team, rec.pets, prof);
+        parts.push(el('h4', { text: tx('Перенос сигнатуры', 'Signature transfer') }));
+        if (!trs.length) parts.push(el('p', { class: 'small muted', text: tx('Переносы не нужны: сигнатуры команды уже подходят профилю.', 'No transfers needed: team signatures already fit the profile.') }));
+        for (const tr of trs) {
+          parts.push(el('p', { class: 'small' },
+            el('b', { text: `${tr.pet.name}: ` }),
+            `${tr.pet.signatureStats.join(' + ') || '—'} ⇒ ${tr.donor.signatureStats.join(' + ')} (${tr.donor.signatureLabel || ''}, ${tx('донор', 'donor')} ${tr.donor.name}) · ${tr.essence} ${tx('эссенции (или ', 'essence (or ')}${tr.donorsAlone} ${tx('питомца без эссенции)', 'pets without essence)')}`));
+        }
+        const fus = PB.fusionPlan(sy, rec.team, rec.bench);
+        parts.push(el('h4', { text: tx('Кого слить в compound', 'Who to fuse into compound') }));
+        if (!rec.bench.length) parts.push(el('p', { class: 'small muted', text: tx('Запас пуст — сливать некого.', 'No bench pets to fuse.') }));
+        for (const line0 of fus.lines) {
+          if (!line0.sacrifices.length) continue;
+          const p = el('p', { class: 'small' }, el('b', { text: line0.pet.name + ': ' }),
+            line0.sacrifices.map((s) => s.pet.name + (s.warn ? ' ⚠' : '')).join(', ') + ` (+${num(line0.points)})`);
+          parts.push(p);
+        }
+        if (fus.keepSpare) parts.push(el('p', { class: 'small muted' }, tx('Про запас оставляем: ', 'Keep as spare: ') + fus.keepSpare.name + tx(' (стойку можно сменить)', ' (stances can change)')));
+        const inst = PB.teamInstincts(teamPets);
+        if (inst.length) {
+          parts.push(el('h4', { text: tx('Инстинкты команды', 'Team instincts') }));
+          for (const i of inst) parts.push(el('p', { class: 'small muted' }, `${cap(i.key.replace(/_/g, ' '))}: ${i.pets.join(', ')}`));
+        }
+      }
+      parts.push(el('p', { class: 'small muted', text: tx('Очки — эвристика поверх статов конфига: сигнатуры видов и их статы, мутации питомца, природа, качество ×quality/100 (110/120 — до +20% ко всем мутациям), ранг и редкость. Если API не отдаёт у питомца явную сигнатуру, считается его видовая. ⚠ — ценная жертва (legendary или качество 110+).', 'Scores are a heuristic over config stats: species signatures and their stats, pet mutations, nature, quality ×quality/100 (110/120 up to +20% to all mutations), rank and rarity. If the API gives no explicit pet signature, the species signature is assumed. ⚠ — a valuable sacrifice (legendary or quality 110+).') }));
+      host.append(card(...parts));
+    }
+    draw();
+    return host;
+  }
   liveView('pets', ['/api/dashboard', '/api/pets'], (root, d, pd) => {
     const all = pd.characterPets || d.characterPets || [];
     const team = all.filter((p) => p.is_equipped), rest = all.filter((p) => !p.is_equipped);
@@ -380,7 +465,8 @@
         line(tx('Мастерство', 'Mastery'), String(pd.effectivePetMasteryLevel ?? '—'))),
       el('h4', { class: 'sect', text: tx('Запас', 'Storage') + ' · ' + all.length + '/' + (pd.maxPetSlots ?? '—') }),
       el('div', { class: 'pets' }, rest.map(petCard)),
-      petsCalcCard(pd));
+      petsCalcCard(pd),
+      petsBuildCard(d, pd));
   });
 
   /* ------------------------------ Гильдия ------------------------------ */
