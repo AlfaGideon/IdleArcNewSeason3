@@ -110,7 +110,8 @@ write('forge.json', {
 const systems = {};
 for (const k of [
   'gems', 'trinkets', 'pet_rarity_odds', 'pet_evolve', 'pet_bonuses', 'pet_affixes',
-  'pet_team_affixes', 'pet_growth', 'runes', 'rune_words', 'rune_awakening', 'rune_scaling',
+  'pet_team_affixes', 'pet_growth', 'pet_compound', 'pet_xp', 'pet_reforge',
+  'pet_storage', 'pet_batch_hatch', 'runes', 'rune_words', 'rune_awakening', 'rune_scaling',
   'stat_sheet', 'combat_stances', 'retaliation', 'pack_fights', 'mastery', 'experience',
   'guide', 'dungeon_kinds', 'season_pass', 'tower', 'raids', 'convergence',
 ]) systems[k] = config[k];
