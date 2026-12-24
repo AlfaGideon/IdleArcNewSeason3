@@ -78,7 +78,9 @@ globalThis.IA = {
     get: async (p) => {
       if (p.includes('constellations')) return { level: 42, map: { current: 1, chapters: [{ stars: 'f', beacons: [1], power: 'steady.attack' }] } };
       if (p.includes('skills')) return { availableSkillPoints: 3, characterClassSkills: { a: 0 }, classSkillTabs: [{ skills: [{ id: 'a', max_rank: 5 }] }] };
-      if (p.includes('dungeon')) return { isDungeonOnCooldown: false, dungeon_tickets: 2 };
+      if (p.includes('dungeon')) return globalThis.__dungeonCd
+        ? { isDungeonOnCooldown: true, dungeonCooldownExpirationTime: Date.now() / 1000 + 125, dungeon_tickets: 1 }
+        : { isDungeonOnCooldown: false, dungeon_tickets: 2 };
       if (p.includes('items-page')) return { data: [
         { name: 'New Helm', slot: 'head', tier: 2, level: 1 },
         { name: 'Weak Ring', slot: 'ring', tier: 1, level: 1, sale_cost: 50 },
@@ -114,4 +116,15 @@ for (const needle of ['Tester', 'Что делать сейчас', 'Следу�
 const hist = JSON.parse(store.get('ia3:history:7') || '[]');
 assert.ok(hist.length >= 1 && hist[0].ml === 70, 'история: снимок ML70 записан');
 console.log('OK: ветка с токеном (шаги, история)');
+
+/* Ветка с кулдауном подземелья: карточка-напоминание с обратным отсчётом */
+globalThis.__dungeonCd = true;
+root = new Fake('div');
+await rendered(root);
+text = textOf(root);
+assert.ok(text.includes('Подземелье: следующий билет'), 'кулдаун: карточка подземелья есть');
+assert.ok(/0[12]:0[0-9]/.test(text), 'кулдаун: обратный отсчёт ~02:05');
+assert.ok(text.includes('Приложение само в подземелья не ходит'), 'кулдаун: сноска про ручной заход');
+console.log('OK: ветка с кулдауном подземелья (напоминание)');
 console.log('SMOKE OK');
+process.exit(0);

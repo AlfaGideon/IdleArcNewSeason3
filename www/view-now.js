@@ -140,6 +140,39 @@
     root.append(body);
     let lastKey = null;
 
+    /* Напоминание о подземелье: только чтение (/api/dungeon) + локальный таймер.
+       Приложение НЕ заходит в подземелья само — вход только кнопкой пользователя
+       в «Активностях» или в самой игре. */
+    let dgTimer = null, dgCountEl = null;
+    const fmtLeft = (sec) => {
+      sec = Math.max(0, Math.round(sec));
+      const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+      return (h ? h + ':' : '') + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    };
+    function stopDgTimer() { if (dgTimer) { clearInterval(dgTimer); dgTimer = null; } }
+    function startDgTimer(expiresAtSec) {
+      stopDgTimer();
+      if (!expiresAtSec) return;
+      let fired = false;
+      dgTimer = setInterval(async () => {
+        const left = expiresAtSec - Date.now() / 1000;
+        if (left > 0) { if (dgCountEl) dgCountEl.textContent = fmtLeft(left); return; }
+        if (fired) return;
+        fired = true;
+        stopDgTimer();
+        // Кулдаун истёк: перечитываем статус один раз (событийно) и напоминаем, если разрешено.
+        if (IA.getJSON('ia3:dungeon-notify', false) && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+          try {
+            new Notification(tx('Подземелье готово!', 'Dungeon is ready!'), {
+              body: tx('Кулдаун пуст — можно сходить в поход. Хорошей добычи!', 'Cooldown is empty — time for a run. Good loot!'),
+              tag: 'ia3-dungeon',
+            });
+          } catch {}
+        }
+        if (body.isConnected) load(false);
+      }, 1000);
+    }
+
     async function load(force) {
       let dash;
       try { dash = await L.dashboard(0); }
@@ -217,7 +250,30 @@
       else stepsCard.append(el('p', { class: 'small muted' }, tx(
         'Конкретных шагов по текущим данным не нашлось — прогресс идёт по плану.',
         'No concrete steps from current data — progress is on track.')));
-      if (IA.keepScroll(() => body.replaceChildren(head, stepsCard, historyCard(dash)))) lastKey = k;
+      /* Карточка-напоминание о следующем билете подземелья (только чтение). */
+      stopDgTimer();
+      dgCountEl = null;
+      let dgCard = null;
+      const dg = E.dungeonReady(dungeon, Date.now() / 1000);
+      if (dungeon && dg && !dg.ready) {
+        const canNotify = typeof Notification !== 'undefined';
+        const perm = canNotify ? Notification.permission : 'unsupported';
+        const prefOn = IA.getJSON('ia3:dungeon-notify', false);
+        dgCountEl = el('b', { class: 'num', text: fmtLeft(dg.leftSec) });
+        dgCard = el('div', { class: 'card' },
+          el('h3', {}, tx('Подземелье: следующий билет', 'Dungeon: next ticket')),
+          el('div', { class: 'row' },
+            el('span', { class: 'muted small' }, tx('осталось ', 'left ')),
+            dgCountEl,
+            dg.tickets != null ? el('span', { class: 'chip plain' }, tx('билетов: ', 'tickets: ') + dg.tickets) : null,
+            canNotify && perm !== 'granted'
+              ? el('button', { class: 'btn small', onclick: async () => { try { await Notification.requestPermission(); } catch {} IA.setJSON('ia3:dungeon-notify', true); load(true); } }, '🔔 ' + tx('Напоминать', 'Notify me'))
+              : null,
+            canNotify && perm === 'granted' && prefOn ? el('span', { class: 'chip good' }, '🔔 ' + tx('напоминание включено', 'reminder on')) : null),
+          el('p', { class: 'small muted' }, tx('Приложение само в подземелья не ходит — оно только напомнит, когда билет восстановится. Заход — кнопкой в «Активностях» или в самой игре.', 'The app never enters dungeons on its own — it only reminds you when a ticket refills. Enter via the button in Activities or in the game itself.')));
+      }
+      if (IA.keepScroll(() => body.replaceChildren(...[head, stepsCard, dgCard, historyCard(dash)].filter(Boolean)))) lastKey = k;
+      if (dgCard && dungeon) startDgTimer(dungeon.dungeonCooldownExpirationTime);
     }
     await load(true);
   }
