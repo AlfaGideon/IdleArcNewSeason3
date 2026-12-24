@@ -85,6 +85,45 @@ ok(week && week.diff === 600 && week.from === 100, `deltaSince=${JSON.stringify(
 const many = Array.from({ length: 200 }, (_, i) => dash(i * 3600e3, i * 10, 17));
 ok(E.history.series(many, 'gold', 48).length === 48, 'series ужимает до 48 точек');
 
+/* Дифф навыков: ранги vs приоритеты */
+const sd = E.skillDiff(
+  { characterClassSkills: { a: 2, b: 5 } },
+  [{ name: 'Tree', top: [{ id: 'a', name: 'Alpha' }, { id: 'b', name: 'Beta' }, { id: 'c', name: 'Gamma' }] }],
+  { a: 5, b: 5, c: 3 });
+ok(sd && sd.totalMissing === 2 && sd.missing[0].id === 'a' && sd.missing[1].id === 'c', `skillDiff=${JSON.stringify(sd)}`);
+ok(E.skillDiff(null, [], {}) === null, 'skillDiff без живых данных -> null');
+const sdNoMax = E.skillDiff({ characterClassSkills: { a: 1 } }, [{ name: 'T', top: [{ id: 'a', name: 'A' }, { id: 'z', name: 'Z' }] }], null);
+ok(sdNoMax && sdNoMax.totalMissing === 1 && sdNoMax.missing[0].id === 'z', 'skillDiff без maxById: пропуск только нулевых');
+
+/* Дифф карты звёзд vs официальная сборка (slug-резолв как в Советах) */
+const smPowers = { 'steady.attack': { name: 'Steady Edge' }, glory: { name: 'Glory' } };
+const build = { id: 'b1', name_en: 'Build One', steps: [{ keystone: 'steady_edge' }, { keystone: 'glory' }, { keystone: 'one_edge' }] };
+const smDiff = E.starmapDiff({ map: { chapters: [{ power: 'steady.attack' }, { power: 'glory' }] } }, build, smPowers);
+ok(smDiff && smDiff.takenCount === 2 && smDiff.missingCount === 1 && smDiff.missing[0].name === 'One Edge',
+  `starmapDiff=${JSON.stringify(smDiff)}`);
+ok(E.starmapDiff({}, build, smPowers) === null, 'starmapDiff без карты -> null');
+
+/* Триаж инвентаря: апгрейд слота, salvage ниже floor, перековка 3+ */
+const equipped = [
+  { name: 'Old Helm', slot: 'head', tier: 1, level: 3 },
+  { name: 'Sword', slot: 'main_hand', tier: 3, level: 5, two_handed: true },
+];
+const invItems = [
+  { name: 'New Helm', slot: 'head', tier: 2, level: 1 },               // сильнее надетого
+  { name: 'Weak Ring', slot: 'ring', tier: 1, level: 1, sale_cost: 50 },
+  { name: 'Weak Ring', slot: 'ring', tier: 1, level: 1, sale_cost: 50 },
+  { name: 'Weak Ring', slot: 'ring', tier: 1, level: 1, sale_cost: 50 },
+  { name: 'Shield', slot: 'off_hand', tier: 5, level: 9 },              // двуручное оружие — пропуск
+  { name: 'Locked Junk', slot: 'feet', tier: 1, level: 1, locked: true, sale_cost: 999 },
+];
+const tri = E.inventoryTriage(invItems, equipped, 2);
+ok(tri.upgradesCount === 3 && tri.upgrades[0].candidate.name === 'New Helm' && tri.upgrades[0].current.name === 'Old Helm'
+  && tri.upgrades.some((u) => u.slot === 'ring' && !u.current) && tri.upgrades.some((u) => u.slot === 'feet' && !u.current),
+  `triage upgrades: helm сильнее + пустые ring/feet по одному на слот=${JSON.stringify(tri.upgrades)}`);
+ok(tri.salvageCount === 3 && tri.salvageGold === 150, `salvage=${tri.salvageCount}/${tri.salvageGold} (locked и T>=floor исключены)`);
+ok(tri.reforge.length === 1 && tri.reforge[0].count === 3, 'перековка: группа из 3 одинаковых');
+ok(tri.scanned === 6, 'scanned считает весь несоставленный инвентарь');
+
 /* Полный compute на фейковом аккаунте поверх реальных данных */
 const steps = E.compute({
   lang: 'ru',
@@ -110,5 +149,29 @@ ok(steps[0].id === 'ml', 'первый шаг — ML');
 ok(ids.indexOf('gear') < ids.indexOf('gate'), 'gear раньше gate');
 assert.deepEqual(E.compute({ dash: null }), []); n++;
 assert.deepEqual(E.compute({}), []); n++;
+
+/* Интеграция A2+A3 в compute: skills-diff, inventory, starmap-diff */
+const steps2 = E.compute({
+  lang: 'ru',
+  dash: {
+    characterId: 7, characterClassId: 1, monsterLevel: 70,
+    monsterLevelProgress: { kills: 1, kills_required: 2 }, goldAmount: 0, craftingMaterials: {},
+    characterEquippedItems: equipped,
+  },
+  skills: { availableSkillPoints: 0, characterClassSkills: { a: 0 } },
+  skillPriorities: [{ name: 'Warrior', top: [{ id: 'a', name: 'Alpha' }] }],
+  skillMaxById: { a: 5 },
+  constellations: { map: { current: 0, chapters: [{ power: 'steady.attack', stars: '1', beacons: [] }] } },
+  recommendedBuild: build, smPowers,
+  inventoryItems: invItems,
+  guideLocks: systems.guide_locks, guideChapters: systems.guide_chapters,
+  floorTierTable: gear.item_floor_tier_by_level, forge, nowSec: 1000,
+});
+const ids2 = steps2.map((s) => s.id);
+ok(ids2.includes('skills-diff'), `compute2: skills-diff есть (${ids2.join(',')})`);
+ok(ids2.includes('inventory'), 'compute2: inventory есть');
+const smStep = steps2.find((s) => s.id === 'starmap');
+ok(smStep && smStep.text.includes('One Edge') && smStep.facts.some((f) => f.value === 'Build One'),
+  'compute2: starmap-шаг содержит недостающую силу и имя сборки');
 
 console.log(`OK: ${n} проверок «Сейчас» пройдено`);

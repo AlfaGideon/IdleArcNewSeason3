@@ -146,6 +146,111 @@
     };
   }
 
+  /* ---------------- Дифф навыков: живые ранги vs приоритеты планировщика ---------------- */
+  function skillDiff(skillsLive, priorities, maxById) {
+    if (!skillsLive || !priorities) return null;
+    const ranks = skillsLive.characterClassSkills || {};
+    const missing = [];
+    for (const tree of priorities || []) {
+      for (const top of (tree && tree.top) || []) {
+        const rank = +(ranks[top.id] || 0);
+        const max = maxById && maxById[top.id] != null ? +maxById[top.id] : null;
+        if (max != null ? rank < max : rank === 0) {
+          missing.push({ tree: tree.name || '', name: top.name, id: top.id, rank, max });
+        }
+      }
+    }
+    return { missing: missing.slice(0, 6), totalMissing: missing.length };
+  }
+
+  /* ---------------- Дифф карты звёзд: взятые силы vs официальная сборка ---------------- */
+  const slugify = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+  function resolvePower(powers, id) {
+    for (const [k, p] of Object.entries(powers || {})) {
+      if (slugify(p.name) === id) return { key: k, name: p.name };
+    }
+    if (powers && powers[id]) return { key: id, name: powers[id].name };
+    return { key: null, name: titleCase(id) };
+  }
+  function starmapDiff(constellationsData, build, powers) {
+    const map = constellationsData && constellationsData.map;
+    if (!map || !Array.isArray(map.chapters) || !build) return null;
+    const chosen = (map.chapters || []).map((r) => r.power).filter(Boolean);
+    const chosenKeys = new Set(chosen);
+    const chosenSlugs = new Set(chosen.map((id) => slugify((powers && powers[id] && powers[id].name) || id)));
+    const keystones = [];
+    for (const step of build.steps || []) {
+      if (!step.keystone) continue;
+      const r = resolvePower(powers, step.keystone);
+      const taken = (r.key && chosenKeys.has(r.key)) || chosenSlugs.has(slugify(r.name));
+      keystones.push({ id: step.keystone, name: r.name, taken });
+    }
+    const missing = keystones.filter((k) => !k.taken);
+    return {
+      buildName: build.name_en || build.id, buildId: build.id || null,
+      missing: missing.slice(0, 3), missingCount: missing.length,
+      takenCount: keystones.length - missing.length, totalKeystones: keystones.length,
+    };
+  }
+
+  /* ---------------- Триаж инвентаря: надеть / в разбор / на перековку ---------------- */
+  const normItem = (i) => ({
+    name: i.name, slot: i.slot || '', tier: +i.tier || 0,
+    level: +i.level || 0, awaken: +i.awaken_level || 0, tierLevel: +i.tier_level || 0,
+  });
+  const scoreOf = (i) => [+i.tier || 0, +i.level || 0, +i.awaken_level || 0, +i.tier_level || 0];
+  const cmpScore = (a, b) => {
+    const sa = scoreOf(a), sb = scoreOf(b);
+    for (let k = 0; k < 4; k++) { if (sa[k] !== sb[k]) return sa[k] - sb[k]; }
+    return 0;
+  };
+  function saleGold(it) {
+    const s = it.sale_cost;
+    if (typeof s === 'number') return s;
+    if (s && typeof s === 'object') return Object.entries(s).reduce((sum, [k, v]) => (/gold/i.test(k) && typeof v === 'number' ? sum + v : sum), 0);
+    return 0;
+  }
+  function inventoryTriage(items, equipped, floor) {
+    const uneq = (items || []).filter((i) => i && i.name && !i.equipped);
+    const eq = (equipped || []).filter((i) => i && i.name);
+    const eqBySlot = {};
+    for (const e of eq) (eqBySlot[e.slot] ||= []).push(e);
+    const mainTwoHanded = (eqBySlot.main_hand || []).some((e) => e.two_handed);
+    const upgrades = [];
+    for (const cand of uneq) {
+      if (cand.can_equip === false || !cand.slot) continue;
+      if (cand.slot === 'off_hand' && mainTwoHanded) continue;
+      const currents = (eqBySlot[cand.slot] || []).slice().sort(cmpScore);
+      const current = currents[0] || null;
+      if (!current || cmpScore(cand, current) > 0) {
+        upgrades.push({ candidate: normItem(cand), current: current ? normItem(current) : null, slot: cand.slot });
+      }
+    }
+    // По одному лучшему кандидату на слот: иначе пустой слот плодит дубли одного предмета.
+    const bestBySlot = new Map();
+    for (const u of upgrades) {
+      const prev = bestBySlot.get(u.slot);
+      if (!prev || cmpScore(u.candidate, prev.candidate) > 0) bestBySlot.set(u.slot, u);
+    }
+    upgrades.length = 0;
+    upgrades.push(...bestBySlot.values());
+    upgrades.sort((a, b) => cmpScore(b.candidate, a.candidate));
+    const salvage = uneq.filter((i) => !i.locked && +i.tier < floor);
+    const groups = new Map();
+    for (const i of uneq) {
+      if (i.locked) continue;
+      const key = i.name + '|' + i.slot + '|' + i.tier;
+      const g = groups.get(key) || { name: i.name, slot: i.slot || '', tier: +i.tier || 0, count: 0 };
+      g.count++; groups.set(key, g);
+    }
+    return {
+      upgrades: upgrades.slice(0, 3), upgradesCount: upgrades.length,
+      salvageCount: salvage.length, salvageGold: salvage.reduce((s, i) => s + saleGold(i), 0),
+      reforge: [...groups.values()].filter((g) => g.count >= 3).sort((a, b) => b.count - a.count),
+      scanned: uneq.length,
+    };
+  }
+
   /* ---------------- Подземелье ---------------- */
   function dungeonReady(dungeon, nowSec) {
     if (!dungeon) return null;
@@ -230,6 +335,21 @@
       facts: [], chips: [{ text: `★ ${fmt(freePts, lang)}`, cls: 'violet' }],
     });
 
+    /* --- Дифф навыков vs приоритеты --- */
+    const sd = skillDiff(ctx.skills, ctx.skillPriorities, ctx.skillMaxById);
+    if (sd && sd.missing.length) steps.push({
+      id: 'skills-diff', pri: 13, view: 'skills',
+      title: L(lang, `Приоритетные навыки не докачаны: ${sd.totalMissing}`, `Priority skills under-leveled: ${sd.totalMissing}`),
+      text: L(lang,
+        'Топ-навыки деревьев по приоритету планировщика отстают от максимума — докачай в этом порядке.',
+        'Planner top skills lag behind max ranks — level them in this order.'),
+      facts: sd.missing.map((m) => ({
+        label: `${m.name} · ${m.tree}`,
+        value: m.max != null ? `${fmt(m.rank, lang)} / ${fmt(m.max, lang)}` : `${fmt(m.rank, lang)}`,
+      })),
+      chips: [],
+    });
+
     /* --- Слабое снаряжение --- */
     const floor = floorTier(ctx.floorTierTable, ml);
     const weak = weakestGear(dash.characterEquippedItems, floor);
@@ -281,6 +401,36 @@
       }
     }
 
+    /* --- Триаж инвентаря --- */
+    if (ctx.inventoryItems) {
+      const tr = inventoryTriage(ctx.inventoryItems, dash.characterEquippedItems, floor);
+      if (tr.upgradesCount || tr.salvageCount || tr.reforge.length) {
+        const bits = [];
+        if (tr.upgradesCount) bits.push(L(lang, `кандидатов надеть сильнее текущего: ${fmt(tr.upgradesCount, lang)}`, `${fmt(tr.upgradesCount, lang)} upgrade candidates over what you wear`));
+        if (tr.salvageCount) bits.push(L(lang, `в разбор ниже T${floor}: ${fmt(tr.salvageCount, lang)} шт`, `${fmt(tr.salvageCount, lang)} items below T${floor} to salvage`));
+        if (tr.reforge.length) bits.push(L(lang, `групп на перековку (3+ одинаковых): ${fmt(tr.reforge.length, lang)}`, `${fmt(tr.reforge.length, lang)} reforge-ready groups (3+ identical)`));
+        steps.push({
+          id: 'inventory', pri: 38, view: 'storage',
+          title: L(lang, 'Разбор хранилища', 'Storage triage'),
+          text: L(lang,
+            `Просмотрено предметов: ${fmt(tr.scanned, lang)}. Найдено: ${bits.join('; ')}. Проверь в Хранилище перед любыми действиями — приложение ничего не отправляет.`,
+            `Scanned: ${fmt(tr.scanned, lang)} items. Found: ${bits.join('; ')}. Review in Storage before acting — the app sends nothing.`),
+          facts: [
+            ...tr.upgrades.map((u) => ({
+              label: L(lang, `Надеть в слот ${titleCase(u.slot)}`, `Equip into ${titleCase(u.slot)}`),
+              value: `${u.candidate.name} (T${u.candidate.tier}, ур. ${u.candidate.level})` + (u.current ? L(lang, ` вместо ${u.current.name} (T${u.current.tier})`, ` over ${u.current.name} (T${u.current.tier})`) : L(lang, ' — слот пуст', ' — slot empty')),
+            })),
+            ...(tr.salvageCount ? [{ label: L(lang, `В разбор (ниже T${floor})`, `Salvage (below T${floor})`), value: `${fmt(tr.salvageCount, lang)} ${L(lang, 'шт', 'items')}` + (tr.salvageGold ? ` · ~${fmt(tr.salvageGold, lang)} ${L(lang, 'золота', 'gold')}` : '') }] : []),
+            ...tr.reforge.slice(0, 2).map((g) => ({
+              label: L(lang, 'Перековка', 'Reforge'),
+              value: `${g.name} ×${fmt(g.count, lang)} (T${g.tier})`,
+            })),
+          ],
+          chips: [],
+        });
+      }
+    }
+
     /* --- Следующий ML-гейт --- */
     const gate = nextGate(ml, ctx.guideLocks);
     if (gate) steps.push({
@@ -313,20 +463,32 @@
       chips: [{ text: L(lang, 'готово', 'ready'), cls: 'good' }],
     });
 
-    /* --- Карта звёзд --- */
+    /* --- Карта звёзд + дифф с официальной сборкой --- */
     const sm = constellationsSummary(ctx.constellations);
-    if (sm) steps.push({
-      id: 'starmap', pri: 35, view: 'starmap',
-      title: L(lang, `Карта звёзд: глава ${sm.current + 1}`, `Star map: chapter ${sm.current + 1}`),
-      text: L(lang,
-        `Зажжено звёзд: ${fmt(sm.stars, lang)}, маяков: ${fmt(sm.beacons, lang)}. Сверься с официальной сборкой в планировщике.`,
-        `Stars lit: ${fmt(sm.stars, lang)}, beacons: ${fmt(sm.beacons, lang)}. Cross-check the official build in the planner.`),
-      facts: [
-        { label: L(lang, 'Текущая глава', 'Current chapter'), value: String(sm.current + 1) },
-        ...(sm.level != null ? [{ label: L(lang, 'Очки карты', 'Map points'), value: fmt(sm.level, lang) }] : []),
-      ],
-      chips: [],
-    });
+    if (sm) {
+      const diff = starmapDiff(ctx.constellations, ctx.recommendedBuild, ctx.smPowers);
+      const missingTxt = diff && diff.missing.length
+        ? L(lang, ` Не взяты силы официальной сборки: ${diff.missing.map((m) => m.name).join(', ')}.`, ` Missing official-build powers: ${diff.missing.map((m) => m.name).join(', ')}.`)
+        : diff && diff.totalKeystones
+          ? L(lang, ' Все ключевые силы официальной сборки взяты.', ' All official-build keystone powers are taken.')
+          : '';
+      steps.push({
+        id: 'starmap', pri: 35, view: 'starmap',
+        title: L(lang, `Карта звёзд: глава ${sm.current + 1}`, `Star map: chapter ${sm.current + 1}`),
+        text: L(lang,
+          `Зажжено звёзд: ${fmt(sm.stars, lang)}, маяков: ${fmt(sm.beacons, lang)}.`,
+          `Stars lit: ${fmt(sm.stars, lang)}, beacons: ${fmt(sm.beacons, lang)}.`) + missingTxt,
+        facts: [
+          { label: L(lang, 'Текущая глава', 'Current chapter'), value: String(sm.current + 1) },
+          ...(sm.level != null ? [{ label: L(lang, 'Очки карты', 'Map points'), value: fmt(sm.level, lang) }] : []),
+          ...(diff ? [
+            { label: L(lang, 'Официальная сборка', 'Official build'), value: diff.buildName },
+            { label: L(lang, 'Силы пересечения', 'Crossing powers'), value: `${diff.takenCount} / ${diff.totalKeystones}` },
+          ] : []),
+        ],
+        chips: diff && diff.missing.length ? [{ text: L(lang, `нет ${fmt(diff.missingCount, lang)} сил`, `${fmt(diff.missingCount, lang)} powers missing`), cls: 'bad' }] : [],
+      });
+    }
 
     return steps.sort((a, b) => a.pri - b.pri);
   }
@@ -334,7 +496,7 @@
   const api = {
     compute, mlProgress, nextGate, allGates, gateLabel, guideChapter,
     floorTier, weakestGear, nextUpgrade, constellationsSummary, hexPopcount,
-    dungeonReady, history,
+    dungeonReady, history, skillDiff, starmapDiff, resolvePower, inventoryTriage,
   };
   global.IA = global.IA || {};
   global.IA.nextSteps = api;

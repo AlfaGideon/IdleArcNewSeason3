@@ -40,6 +40,21 @@
     return out;
   }
 
+  /* Инвентарь — тот же источник, что у «Хранилища» (/api/items-page/N, только неснаряжённые);
+    cap 10 страниц, чтобы экран не висел на полном stash. */
+  async function loadInventoryPages() {
+    try {
+      const first = await L.get('/api/items-page/1', 30000);
+      const items = [...(first.data || [])];
+      const last = Math.min(first.last_page || 1, 10);
+      for (let p = 2; p <= last; p++) {
+        try { items.push(...((await L.get('/api/items-page/' + p, 30000)).data || [])); }
+        catch { break; }
+      }
+      return items;
+    } catch { return null; }
+  }
+
   function stepCard(s) {
     const kids = [
       el('div', { class: 'row between' },
@@ -114,8 +129,8 @@
       root.append(el('div', { class: 'card' },
         el('h3', {}, t('tab.now')),
         el('p', { class: 'small' }, tx(
-          'Экран «Сейчас» строится по вашим живым данным: ML-гейт, слабые слоты и доступность прокачки, свободные очки навыков, глава гида, подземелье и карта звёзд.',
-          'The Now screen is built from your live data: ML gate, weak gear slots and upgrade affordability, free skill points, guide chapter, dungeon and star map.')),
+          'Экран «Сейчас» строится по вашим живым данным: ML-гейт, слабые слоты и доступность прокачки, свободные очки навыков и их дифф с приоритетами, глава гида, подземелье, карта звёзд vs официальная сборка и разбор хранилища.',
+          'The Now screen is built from your live data: ML gate, weak gear slots and upgrade affordability, free skill points and their priority diff, guide chapter, dungeon, star map vs the official build, and storage triage.')),
         el('p', { class: 'small muted' }, tx(
           'Без аккаунта общие советы по классу — во вкладке «Советы». История прогресса начнёт писаться с первой синхронизации.',
           'Without an account, general class advice is in the Advice tab. Progress history starts at the first sync.'))));
@@ -134,17 +149,34 @@
         return;
       }
       IA.recordHistory(dash);
-      const [cons, skills, dungeon] = await Promise.all([
+      const [cons, skills, dungeon, invItems] = await Promise.all([
         L.get('/api/constellations?stats=0', 30000).catch(() => null),
         L.get('/api/skills').catch(() => null),
         L.get('/api/dungeon').catch(() => null),
+        loadInventoryPages(),
       ]);
       const sy = IA.data.systems || {}, fg = IA.data.forge || {};
       const ml = dash.monsterLevel || IA.profile().ml || 1;
+      const clsNow = dash.characterClassId || IA.profile().cls;
+      const smData = IA.data.starmap || {};
+      const builds = smData.recommended_builds || [];
+      const goalNow = IA.profile().goal
+        || (builds.find((b) => b.class_ids?.includes(clsNow) && b.id !== 'harmony') || {}).goal || 'attack';
+      const recommendedBuild = builds.find((b) => b.class_ids?.includes(clsNow) && b.goal === goalNow)
+        || builds.find((b) => b.class_ids?.includes(clsNow) && b.id !== 'harmony')
+        || builds.find((b) => b.class_ids?.includes(clsNow)) || null;
+      let skillPriorities = null, skillMaxById = null;
+      if (IA.skillPriorities) { try { skillPriorities = IA.skillPriorities(clsNow, goalNow); } catch {} }
+      if (skills && skills.classSkillTabs) {
+        skillMaxById = {};
+        for (const tree of skills.classSkillTabs) for (const sk of tree.skills || []) {
+          if (sk.id && sk.max_rank != null) skillMaxById[sk.id] = sk.max_rank;
+        }
+      }
       let recommendBySlot = null;
       if (IA.gearAdvice) {
         try {
-          const adv = IA.gearAdvice(dash.characterClassId || IA.profile().cls, ml, IA.profile().goal || 'attack');
+          const adv = IA.gearAdvice(clsNow, ml, goalNow);
           recommendBySlot = {};
           for (const s of adv.slots || []) {
             const slot = TRACK_SLOT[s.track];
@@ -154,6 +186,8 @@
       }
       const steps = E.compute({
         dash, skills, constellations: cons, dungeon,
+        skillPriorities, skillMaxById, inventoryItems: invItems,
+        recommendedBuild, smPowers: smData.powers,
         guideLocks: sy.guide_locks, guideChapters: sy.guide_chapters,
         floorTierTable: (IA.data.gear || {}).item_floor_tier_by_level,
         recommendBySlot,
@@ -161,7 +195,7 @@
         farmBySlug: farmBySlug(),
         forge: fg, lang: IA.lang,
       });
-      const missed = [!cons && '/api/constellations', !skills && '/api/skills', !dungeon && '/api/dungeon'].filter(Boolean);
+      const missed = [!cons && '/api/constellations', !skills && '/api/skills', !dungeon && '/api/dungeon', invItems == null && '/api/items-page'].filter(Boolean);
       const head = el('div', { class: 'card' },
         el('div', { class: 'row between' },
           el('h3', {}, (dash.characterName || t('tab.now')) + (dash.characterClassName ? ' · ' + dash.characterClassName : '')),
