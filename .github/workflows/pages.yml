@@ -12,6 +12,7 @@ on:
       - "tools/test-forge.mjs"
       - "tools/smoke-forge.mjs"
       - "tools/test-pets.mjs"
+      - "tools/test-petbuild.mjs"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 permissions:
@@ -42,6 +43,7 @@ jobs:
           node tools/test-forge.mjs
           node tools/smoke-forge.mjs
           node tools/test-pets.mjs
+          node tools/test-petbuild.mjs
 
       - uses: actions/configure-pages@v5
         id: pages
