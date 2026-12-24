@@ -62,16 +62,24 @@ globalThis.IA = {
   profile: () => ({ cls: 1, ml: 70, goal: 'attack' }),
   setProfile() {},
   gearAdvice: () => ({ slots: [{ track: 'helmet', slot: 'head', item: 'Better Helm', tier: 2 }], floorTier: 2 }),
-  data: { systems, forge, gear },
+  skillPriorities: () => [{ name: 'WarriorTree', top: [{ id: 'a', name: 'Alpha' }] }],
+  data: { systems, forge, gear, starmap: {
+    powers: { 'steady.attack': { name: 'Steady Edge' } },
+    recommended_builds: [{ id: 'b1', name_en: 'Build One', class_ids: [1], goal: 'attack', steps: [{ keystone: 'steady_edge' }, { keystone: 'one_edge' }] }],
+  } },
   ui: { needAccount(root) { root.append(fakeEl('div', {}, 'NEED_ACCOUNT')); } },
   activate() {},
   live: {
     hasToken: () => tokenOn,
     dashboard: async () => fakeDash,
     get: async (p) => {
-      if (p.includes('constellations')) return { level: 42, map: { current: 1, chapters: [{ stars: 'f', beacons: [1] }] } };
-      if (p.includes('skills')) return { availableSkillPoints: 3 };
+      if (p.includes('constellations')) return { level: 42, map: { current: 1, chapters: [{ stars: 'f', beacons: [1], power: 'steady.attack' }] } };
+      if (p.includes('skills')) return { availableSkillPoints: 3, characterClassSkills: { a: 0 }, classSkillTabs: [{ skills: [{ id: 'a', max_rank: 5 }] }] };
       if (p.includes('dungeon')) return { isDungeonOnCooldown: false, dungeon_tickets: 2 };
+      if (p.includes('items-page')) return { data: [
+        { name: 'New Helm', slot: 'head', tier: 2, level: 1 },
+        { name: 'Weak Ring', slot: 'ring', tier: 1, level: 1, sale_cost: 50 },
+      ], last_page: 1 };
       return null;
     },
   },
@@ -97,7 +105,7 @@ tokenOn = true;
 root = new Fake('div');
 await rendered(root);
 text = textOf(root);
-for (const needle of ['Tester', 'Что делать сейчас', 'Следующий ML 71', 'Свободны 3 очк.', 'Прогресс']) {
+for (const needle of ['Tester', 'Что делать сейчас', 'Следующий ML 71', 'Свободны 3 очк.', 'Приоритетные навыки не докачаны', 'One Edge', 'Разбор хранилища', 'New Helm', 'Прогресс']) {
   assert.ok(text.includes(needle), `с токеном: есть «${needle}»`);
 }
 const hist = JSON.parse(store.get('ia3:history:7') || '[]');
