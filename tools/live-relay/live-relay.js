@@ -35,14 +35,30 @@ function loadLogin() {
   return { token: raw };
 }
 
+/* Скрипт шагов агента: tools/live-relay/script.json (та же папка в раннере).
+ * Формат: { "steps": [ {"click":[x%,y%],"label":"…","wait":с},
+ *                      {"scroll":px,"label":"…","wait":с},
+ *                      {"label":"осмотр","wait":с} ] }
+ * Если файла нет — работает прежний встроенный тур. */
+function loadScript() {
+  try {
+    const p = path.join(__dirname, 'script.json');
+    if (!fs.existsSync(p)) return null;
+    const s = JSON.parse(fs.readFileSync(p, 'utf8'));
+    if (Array.isArray(s.steps) && s.steps.length) return s;
+  } catch (e) {}
+  return null;
+}
+
 let action = 'Запуск…';
 let frameId = 0;
+let pageUrl = '';
 
 function writeStatus() {
   fs.mkdirSync(REPO, { recursive: true });
   fs.writeFileSync(
     path.join(REPO, 'status.json'),
-    JSON.stringify({ action, frameId, at: Date.now() })
+    JSON.stringify({ action, frameId, at: Date.now(), url: pageUrl })
   );
 }
 
@@ -96,7 +112,13 @@ function writeFrame(buf) {
       timeout: 60000,
     })
     .catch(() => {});
-  action = 'Игра загружается и входит в аккаунт…';
+  const sync = () => {
+    try {
+      pageUrl = page.url();
+    } catch (e) {}
+  };
+  sync();
+  action = 'Игра загружается и входит в аккаунт… [' + pageUrl + ']';
   const loadTill = Date.now() + 15000;
   while (Date.now() < loadTill) {
     await page.waitForTimeout(2000);
@@ -136,25 +158,71 @@ function writeFrame(buf) {
   };
 
   const started = Date.now();
-  while (Date.now() - started < SECONDS * 1000) {
-    for (const [label, xp, yp] of CLICKS) {
-      if (Date.now() - started >= SECONDS * 1000) break;
+  const script = loadScript();
+  const withinBudget = () => Date.now() - started < SECONDS * 1000;
+
+  const runStep = async (st) => {
+    sync();
+    const at = () => (pageUrl ? ' @' + pageUrl.replace(/^https?:\/\//, '') : '');
+    if (Array.isArray(st.click)) {
+      const [xp, yp] = st.click;
       const x = Math.round((1366 * xp) / 100);
       const y = Math.round((900 * yp) / 100);
-      action = 'Клик: ' + label;
+      action = 'Клик: ' + (st.label || '') + at();
       await mark(x, y);
       await shot();
       await page.mouse.click(x, y).catch(() => {});
-      const till = Date.now() + 6000;
-      while (Date.now() < till && Date.now() - started < SECONDS * 1000) {
-        await page.waitForTimeout(2000);
-        await shot();
-      }
+    } else if (typeof st.scroll === 'number') {
+      action = 'Прокрутка: ' + (st.label || '') + at();
+      await shot();
+      await page.mouse.wheel(0, st.scroll).catch(() => {});
+    } else {
+      action = (st.label || 'Пауза…') + at();
       await shot();
     }
-    action = 'Цикл завершён — повторяю';
-    await page.waitForTimeout(4000);
+    sync();
+    const till = Date.now() + (st.wait || 4) * 1000;
+    while (Date.now() < till && withinBudget()) {
+      await page.waitForTimeout(2000);
+      sync();
+      await shot();
+    }
     await shot();
+  };
+
+  if (script) {
+    action = 'Скрипт: ' + script.steps.length + ' шагов';
+    writeStatus();
+    for (const st of script.steps) {
+      if (!withinBudget()) break;
+      await runStep(st);
+    }
+    action = 'Шаги скрипта завершены — держу финальный кадр';
+    writeStatus();
+    await shot();
+    await page.waitForTimeout(8000);
+    await shot();
+  } else {
+    while (withinBudget()) {
+      for (const [label, xp, yp] of CLICKS) {
+        if (!withinBudget()) break;
+        const x = Math.round((1366 * xp) / 100);
+        const y = Math.round((900 * yp) / 100);
+        action = 'Клик: ' + label;
+        await mark(x, y);
+        await shot();
+        await page.mouse.click(x, y).catch(() => {});
+        const till = Date.now() + 6000;
+        while (Date.now() < till && withinBudget()) {
+          await page.waitForTimeout(2000);
+          await shot();
+        }
+        await shot();
+      }
+      action = 'Цикл завершён — повторяю';
+      await page.waitForTimeout(4000);
+      await shot();
+    }
   }
 
   action = 'Сессия завершена (запустите новый прогон для продолжения)';

@@ -992,31 +992,43 @@ button.gtag.head-tag { cursor: pointer; font-family: inherit; }
 .spacer { flex: 1; }
 
 /* --- строка пресетов --- */
-.pr-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.pr-label { font-size: 13.5px; font-weight: 700; color: #c9c9d6; }
-.pr-chips { display: flex; gap: 7px; }
-.prp { min-width: 40px; height: 38px; padding: 0 12px; border-radius: 10px; border: 1.5px solid #3a3a46; background: #1b1b24; color: #d6d6e2; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: .15s; }
+.pr-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.pr-label { font-size: 13px; font-weight: 700; color: #c9c9d6; }
+.pr-chips { display: flex; gap: 6px; }
+.prp { min-width: 34px; height: 34px; padding: 0 9px; border-radius: 9px; border: 1.5px solid #3a3a46; background: #1b1b24; color: #d6d6e2; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: .15s; }
 .prp:hover { border-color: #565666; }
 .prp.on { border-color: #8d4cb8; background: linear-gradient(160deg, #6b3390, #472064); color: #fff; box-shadow: 0 0 12px rgba(141, 76, 184, .45); }
-.prp.add { border-color: #c99a2e; color: #f0c05a; background: #171410; font-size: 18px; line-height: 1; }
-.pr-pill { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 10px; font-size: 13px; font-weight: 800; }
+.prp.add { border-color: #c99a2e; color: #f0c05a; background: #171410; font-size: 17px; line-height: 1; }
+.pr-pill { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 800; }
 .pr-pill.dust { background: linear-gradient(160deg, #472064, #2b1340); border: 1.5px solid #8d4cb8; color: #eddcff; }
 .pr-pill.core { background: linear-gradient(160deg, #403810, #241f0a); border: 1.5px solid #c99a2e; color: #ffe9ad; }
-.pr-pill .gicon { width: 17px; height: 17px; }
+.pr-pill .gicon { width: 15px; height: 15px; }
 
-/* --- карточка «Сетка рун» --- */
-.rgc { background: linear-gradient(180deg, #12121a, #0e0e14); }
-.rgc.has { border: 1.5px solid #c99a2e; box-shadow: 0 0 18px rgba(201, 154, 46, .12); }
+/* --- карточка «Сетка рун» (как в игре: светло-серая рамка, не золотая) --- */
+.rgc { background: linear-gradient(180deg, #12121a, #0e0e14); border-color: #4a4a55; }
 .rgc-head { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
-.rgc-head h4 { margin: 0; font-size: 15.5px; }
-.help { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #6b6b7a; background: transparent; color: #9a9aab; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
-.help:hover { border-color: #c9c9d6; color: #e8e8f2; }
-.pick { padding: 7px 14px; border-radius: 9px; border: 1.5px solid #d98a2b; background: #17120a; color: #ffce8a; font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; transition: .15s; }
-.pick.on { background: linear-gradient(160deg, #c97a1a, #8a4a08); color: #fff; box-shadow: 0 0 12px rgba(217, 138, 43, .4); }
-.rgc-size { font-size: 12.5px; font-weight: 700; color: #8b8b99; }
+.rgc-head h4 { margin: 0; font-size: 15.5px; text-transform: none; letter-spacing: 0; color: #fff; font-weight: 800; }
+.help { width: 21px; height: 21px; border-radius: 50%; border: none; background: #e9e9f1; color: #1b1b23; font: inherit; font-size: 12px; font-weight: 900; cursor: pointer; transition: .15s; }
+.help:hover { background: #fff; transform: scale(1.06); }
+.pick { padding: 7px 14px; border-radius: 9px; border: 1.5px solid #d9a62e; background: linear-gradient(180deg, #e8b93c, #c99a2e); color: #241a05; font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; transition: .15s; box-shadow: 0 2px 8px rgba(217, 166, 58, .25); }
+.pick:hover { filter: brightness(1.08); }
+.pick.on { background: linear-gradient(180deg, #8a5a10, #6b4508); color: #ffe9ad; border-color: #f0c05a; box-shadow: 0 0 12px rgba(240, 192, 90, .4); }
+/* глаз — скрыть содержимое плиток */
+.eye { position: relative; width: 24px; height: 22px; border: none; background: none; cursor: pointer; padding: 0; }
+.eye::before { content: ''; position: absolute; left: 2px; top: 5px; width: 20px; height: 13px; border: 2px solid #c9c9d6; border-radius: 50% / 62%; box-sizing: border-box; transition: .15s; }
+.eye::after { content: ''; position: absolute; left: 9px; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: #c9c9d6; transition: .15s; }
+.eye { background: linear-gradient(to bottom right, transparent calc(50% - 1.1px), #c9c9d6 calc(50% - 1.1px), #c9c9d6 calc(50% + 1.1px), transparent calc(50% + 1.1px)); }
+.eye:hover::before { border-color: #f0c05a; }
+.eye:hover::after { background: #f0c05a; }
+.eye.on::before, .eye.on::after { border-color: #f0c05a; background: #f0c05a; }
+.eye.on::after { background: #f0c05a; }
+.rgc-size { font-size: 12.5px; font-weight: 700; color: #e8e8f2; }
 
-/* сетка: видимые квадратные клетки, правильные пропорции (aspect = w/h) */
-.rg { display: grid; gap: 7px; max-width: 480px; margin: 0 auto; }
+/* сетка: золотая рамка-обвязка вокруг клеток (как в игре), видимые квадратные клетки */
+.rg-wrap { max-width: 480px; margin: 0 auto; padding: 5px; border: 1.5px solid #c99a2e; border-radius: 13px; }
+.rg-wrap.masked .rt-in { filter: blur(5px); }
+.rg-wrap.masked .rt-ico { opacity: .2; }
+.rg { display: grid; gap: 6px; }
 .rg-cell { border-radius: 10px; background: #1a1a22; border: 1px solid #2a2a34; transition: .15s; }
 .rg-cell.drop-hot { border-color: #f5c542; background: rgba(245, 197, 66, .14); box-shadow: inset 0 0 10px rgba(245, 197, 66, .35); }
 .rg-hint { margin: 9px 0 0; font-size: 11.5px; color: #8b8b99; text-align: center; }
@@ -1046,6 +1058,8 @@ button.gtag.head-tag { cursor: pointer; font-family: inherit; }
 .gact.drain:hover { background: #1d150a; }
 .gact.up { border-color: #4caf50; color: #b9f6c5; }
 .gact.up:hover { background: #0e1a10; }
+.gact.up.poor { border-color: #33333f; color: #5a5a66; opacity: .75; cursor: default; }
+.gact.up.poor:hover { background: #14141c; transform: none; }
 .gact.up .arr { font-style: normal; font-size: 15px; font-weight: 800; }
 .gact.aw { border-color: #26262f; color: #5a5a66; opacity: .75; }
 .rgc-acts.off .gact:not(.slider) { border-color: #33333f; color: #5a5a66; opacity: .7; cursor: default; }
@@ -1061,15 +1075,15 @@ button.gtag.head-tag { cursor: pointer; font-family: inherit; }
 .rwc { border: 1.5px solid #33333f; }
 .rwc.has { border-color: #c99a2e; background: linear-gradient(180deg, #14120c, #101018); box-shadow: 0 0 16px rgba(201, 154, 46, .1); }
 .rwc-head { display: flex; align-items: center; gap: 10px; }
-.rwc-head h4 { margin: 0; font-size: 15.5px; }
+.rwc-head h4 { margin: 0; font-size: 15.5px; text-transform: none; letter-spacing: 0; color: #fff; font-weight: 800; }
 .rwc-head .spacer { flex: 1; }
 .book { width: 30px; height: 26px; position: relative; background: none; border: none; cursor: pointer; }
 .book::before { content: ''; position: absolute; inset: 3px 4px; border: 2px solid #e8b93c; border-radius: 3px 6px 6px 3px; background: linear-gradient(90deg, #e8b93c 0 2px, transparent 2px calc(50% - 2px), #e8b93c calc(50% - 2px) calc(50% + 1px), transparent calc(50% + 1px)); box-sizing: border-box; }
 .chev { background: none; border: none; color: #e8b93c; font-size: 17px; font-weight: 800; cursor: pointer; transition: transform .2s; transform: rotate(0deg); }
 .chev.up { transform: rotate(180deg); }
 .rwc-desc { margin: 10px 0 2px; font-size: 12.5px; line-height: 1.55; color: #9a9aab; }
-.pick-words { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; margin-top: 11px; padding: 13px; border-radius: 12px; border: 1.5px solid #3d3d4a; background: #17171f; color: #e8e8f2; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: .15s; }
-.pick-words:hover { border-color: #c99a2e; color: #ffe9ad; }
+.pick-words { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; margin-top: 11px; padding: 13px; border-radius: 12px; border: 1.5px solid #c99a2e; background: #14120c; color: #f2f2f7; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: .15s; }
+.pick-words:hover { border-color: #f0c05a; color: #ffe9ad; box-shadow: 0 0 12px rgba(201, 154, 46, .25); }
 .pw-ic { font-style: normal; font-size: 16px; color: #e8b93c; }
 
 /* рамочная карточка слова (как в игре) */
@@ -1077,13 +1091,15 @@ button.gtag.head-tag { cursor: pointer; font-family: inherit; }
 .wcard:hover { box-shadow: 0 0 14px rgba(201, 154, 46, .3); }
 .wcard.off { border-color: #33333f; background: #1d1d26; color: #d6d6e2; }
 .wcard-top { display: flex; align-items: center; gap: 9px; }
-.wcard-name { font-size: 14.5px; font-weight: 800; color: #f0c05a; }
+.wcard-name { font-size: 14.5px; font-weight: 800; color: #fff; }
 .wcard.off .wcard-name { color: #e8e8f2; }
 .wbadge { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #3a2f10; border: 1px solid #c99a2e; color: #f0c05a; letter-spacing: .3px; }
 .wgo { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #232330; border: 1px solid #3d3d4a; color: #9a9aab; }
 .wlock { width: 11px; height: 9px; border-radius: 2px; background: #e8b93c; box-shadow: 0 -6px 0 -1px #e8b93c; position: relative; top: -3px; }
 .wbon { display: flex; flex-wrap: wrap; gap: 6px; }
-.wbp { font-style: normal; font-size: 11.5px; padding: 4px 10px; border-radius: 999px; background: #171410; border: 1px solid #6b5a2a; color: #e8dcc0; }
+.wbp { font-style: normal; font-size: 11.5px; padding: 4px 10px; border-radius: 999px; background: #171410; border: 1px solid #6b5a2a; color: #f7f2e6; }
+.wchev { margin-left: auto; color: #e8b93c; font-size: 16px; font-weight: 800; line-height: 1; }
+.rt-ico { position: absolute; left: 4px; bottom: 3px; width: 13px; height: 13px; background-size: contain; background-repeat: no-repeat; background-position: center; opacity: .95; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); }
 .wcard.off .wbp { background: #17171f; border-color: #3d3d4a; color: #b9b9c9; }
 
 /* мозаика слова и чипы типов */
@@ -1107,7 +1123,7 @@ button.gtag.head-tag { cursor: pointer; font-family: inherit; }
 
 /* --- сумка рун --- */
 .bg-head { display: flex; align-items: center; gap: 9px; margin-bottom: 9px; }
-.bg-head h4 { margin: 0; font-size: 15.5px; }
+.bg-head h4 { margin: 0; font-size: 15.5px; text-transform: none; letter-spacing: 0; color: #fff; font-weight: 800; }
 .bg-count { font-style: normal; font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #232330; border: 1px solid #3d3d4a; color: #b9b9c9; }
 .bg-plus { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #8d4cb8; background: #17171f; color: #c79ae6; font: inherit; font-size: 15px; font-weight: 700; line-height: 1; cursor: pointer; }
 .bg-plus:hover { background: #241430; }
