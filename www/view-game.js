@@ -515,6 +515,9 @@
     pass: ['images/icons/achievements/star.webp', 'images/season_pass/star-chest.webp'],
     raid: ['images/bosses/rift-titan-1.webp', 'images/raid/lair.webp'],
     events: ['images/icons/achievements/calendar.webp'],
+    season: ['images/icons/achievements/calendar.webp', 'images/season_pass/star-chest.webp'],
+    shop: ['images/icons/arcstone.webp'],
+    ascent: ['images/icons/arcstone-ascent.webp'],
     bad: [],
   };
   const actIc = (kind) => IA.gicon(ACT_IC[kind] || [], 'gicon');
@@ -525,7 +528,7 @@
       el('span', { class: 'act-sub' }, el('span', { class: 'k-ic' }, actIc(kind)), el('span', { text: sub })),
       el('span', { class: 'act-art', 'aria-hidden': 'true' }, actIc(kind)));
   }
-  IA.registerView('acts', async (root) => {
+  const actsRenderImpl = async (root) => {
     if (!L.hasToken()) return needAccount(root);
     const PATHS = ['/api/tower/status', '/api/dungeon', '/api/boss-fight/status', '/api/season-pass'];
     let lastKey = null;
@@ -650,8 +653,32 @@
     const solo = el('div', { class: 'acts' });
     const group = el('div', { class: 'acts' });
     const tasks = el('div', { class: 'acts' });
-    const arc = el('div', { class: 'acts' });
-    root.append(
+    const arc = el('div', { class: 'acts c3' });
+    /* как в игре: сверху широкий баннер сезона, секции — Соло/Группа/Задания/Arcstone */
+    const openEvents = () => {
+      const ev = IA.ref.eventInfo(IA.data.systems);
+      const evRow = el('div', { class: 'row' });
+      ev.buffTypes.forEach((b) => evRow.append(tag(cap(b.replace(/_/g, ' ')))));
+      return modal(tx('События', 'Events'),
+        line(tx('Календарь', 'Calendar'), tx('в игре', 'in game')),
+        line(tx('Текущая тема', 'Current theme'), ev.themeKey || '—'),
+        el('p', { class: 'small muted' }, tx(`Размеры событийных баффов: ${ev.minPct}–${ev.maxPct}%.`, `Event buff sizes: ${ev.minPct}–${ev.maxPct}%.`)),
+        evRow,
+        el('div', { class: 'note', text: tx('Анонсы событий публикуются в игре и в официальных анонсах Season 3.', 'Event announcements are published in the game and in official Season 3 announcements.') }));
+    };
+    const evInfo = IA.ref.eventInfo(IA.data.systems);
+    const SEASON_NAME = { winter: [tx('Зимний фестиваль', 'Winter festival')], halloween: [tx('Хэллоуин', 'Halloween')], new_year: [tx('Новый год', 'New Year')], summer: [tx('Летний фестиваль', 'Summer festival')] };
+    const banner = evInfo.themeKey ? actCard((SEASON_NAME[evInfo.themeKey] || [cap(evInfo.themeKey)])[0],
+      tx(`Событийные баффы ${evInfo.minPct}–${evInfo.maxPct}%`, `Event buffs ${evInfo.minPct}–${evInfo.maxPct}%`), 'season', openEvents, 'info wide') : null;
+    /* плитки ряда Arcstone — до живой Arc Pass (порядок как в игре: Магазин / Восхождение / Arc Pass) */
+    const heroSnap = IA.getJSON ? IA.getJSON('ia3:hero', null) : null;
+    const ascNow = IA.ref.ascentAt(IA.data.systems, heroSnap && heroSnap.arcstone);
+    arc.append(
+      actCard(tx('Магазин', 'Shop'), heroSnap && heroSnap.arcstone != null ? '◆ ' + num(heroSnap.arcstone) : 'Arcstone', 'shop',
+        () => IA.showPremium && IA.showPremium(), 'info'),
+      actCard(tx('Восхождение', 'Ascent'), ascNow.current ? tx(`Тир ${ascNow.current.tier}`, `Tier ${ascNow.current.tier}`) : tx('Бонус за arcstone', 'Arcstone bonus'), 'ascent',
+        () => { closeActsSheet(); IA.activate('progress'); }, 'info'));
+    root.append(banner,
       el('h4', { class: 'sect', text: tx('Соло', 'Solo') }), solo,
       el('h4', { class: 'sect', text: tx('Группа', 'Group') }), group,
       el('h4', { class: 'sect', text: tx('Задания и события', 'Tasks & events') }), tasks,
@@ -666,7 +693,7 @@
       add(solo, '/api/tower/status', (r) => {
         const b = r.boss || {};
         const ready = r.can_attempt !== false && !(r.seconds_until_retry > 0);
-        return actCard(tx('Башня', 'Tower'), tx('Этаж ', 'Floor ') + (b.floor ?? r.current_floor), 'tower', () => modal(tx('Башня', 'Tower'),
+        return actCard(tx('Башня', 'Tower'), r.seconds_until_retry > 0 ? '⏳ ' + dur(r.seconds_until_retry) : tx('Этаж ', 'Floor ') + (b.floor ?? r.current_floor), 'tower', () => modal(tx('Башня', 'Tower'),
           el('div', { class: 'mon-art' }, art(b.image, b.name)),
           line(tx('Этаж', 'Floor'), String(b.floor)), line(tx('Босс', 'Boss'), b.name || '—'), line('HP', num(b.hp)),
           line(tx('Слаб к', 'Weak to'), elem(b.weakness)), line(tx('Рекорд', 'Best floor'), String(r.highest_floor)),
@@ -719,7 +746,7 @@
             '/api/season-pass/claim-all', null, reopen('acts'))) : null), claim ? 'ready' : null);
       }),
     ];
-    group.append(actCard(tx('Босс гильдии', 'Guild boss'), tx('Атаковать', 'Attack'), 'guild', () => confirmAct(tx('Босс гильдии', 'Guild boss'),
+    solo.append(actCard(tx('Босс гильдии', 'Guild boss'), tx('Атаковать', 'Attack'), 'guild', () => confirmAct(tx('Босс гильдии', 'Guild boss'),
       tx('Начать ежедневный бой с боссом гильдии?', 'Start the daily guild boss fight?'), '/api/guild-boss/start')));
     /* ГРУППА — Рейд Разлома (живого API рида нет; подпись как в игре) */
     group.append(actCard(tx('Рейд Разлома', 'Rift raid'), tx('Кооперативный Титан · 2 раза в день', 'Co-op Titan · 2/day'), 'raid', () => {
@@ -732,23 +759,43 @@
         line(tx('Баннеры', 'Banners'), rd.banners.map((b) => cap(b.key.replace(/_/g, ' '))).join(' · ') || '—'),
         el('div', { class: 'note', text: tx('Живой статус рейда и вход в бой — в самой игре. Здесь — справка по активности.', 'Live raid status and joining are in the game itself. This is a reference card.') }));
     }, 'info wide'));
-    tasks.append(actCard(tx('Задания', 'Goals'), tx('Открытия по ML и чек-лист', 'ML unlocks & checklist'), 'quests', () => IA.activate('progress'), 'info'));
-    tasks.append(actCard(tx('События', 'Events'), tx('Предстоящие события', 'Upcoming events'), 'events', () => {
-      const ev = IA.ref.eventInfo(IA.data.systems);
-      const evRow = el('div', { class: 'row' });
-      ev.buffTypes.forEach((b) => evRow.append(tag(cap(b.replace(/_/g, ' ')))));
-      return modal(tx('События', 'Events'),
-        line(tx('Календарь', 'Calendar'), tx('в игре', 'in game')),
-        line(tx('Текущая тема', 'Current theme'), ev.themeKey || '—'),
-        el('p', { class: 'small muted' }, tx(`Размеры событийных баффов: ${ev.minPct}–${ev.maxPct}%.`, `Event buff sizes: ${ev.minPct}–${ev.maxPct}%.`)),
-        evRow,
-        el('div', { class: 'note', text: tx('Анонсы событий публикуются в игре и в официальных анонсах Season 3.', 'Event announcements are published in the game and in official Season 3 announcements.') }));
-    }, 'info'));
+    tasks.append(actCard(tx('Задания', 'Goals'), tx('Ежедневные / Еженедельные', 'Daily / Weekly'), 'quests', () => { closeActsSheet(); IA.activate('progress'); }, 'info'));
+    tasks.append(actCard(tx('События', 'Events'), tx('Предстоящие события', 'Upcoming events'), 'events', openEvents, 'info'));
     await Promise.all(jobs);
     root.append(refCards());
     lastKey = L.key(PATHS.map((p) => raw[p] || null));
     }
     await build();
-  });
+  };
+  IA.registerView('acts', actsRenderImpl);
+
+  /* Всплывающая шторка «Активности» — как в игре: поверх текущего экрана,
+     закрывается крестиком, кликом по фону или Escape. Повторное открытие
+     при открытой шторке перерисовывает её содержимое (после действий). */
+  let actsSheetWrap = null;
+  let actsSheetBody = null;
+  let actsKeyHandler = null;
+  function closeActsSheet() {
+    if (actsSheetWrap) { actsSheetWrap.remove(); actsSheetWrap = null; actsSheetBody = null; }
+    if (actsKeyHandler) { removeEventListener('keydown', actsKeyHandler); actsKeyHandler = null; }
+    document.querySelector('button[data-section="acts"]')?.classList.remove('active');
+  }
+  IA.closeActsSheet = closeActsSheet;
+  IA.openActsSheet = async () => {
+    if (actsSheetWrap) { clear(actsSheetBody); await actsRenderImpl(actsSheetBody); return; }
+    actsSheetBody = el('div', { class: 'acts-sheet-body' });
+    actsKeyHandler = (e) => { if (e.key === 'Escape') closeActsSheet(); };
+    actsSheetWrap = el('div', { class: 'acts-sheet-wrap', onclick: (e) => { if (e.target === actsSheetWrap) closeActsSheet(); } },
+      el('div', { class: 'acts-sheet', role: 'dialog', 'aria-label': tx('Активности', 'Activities') },
+        el('div', { class: 'acts-sheet-head' },
+          el('span', { class: 'acts-sheet-grab', 'aria-hidden': 'true' }),
+          el('b', {}, tx('Активности', 'Activities')),
+          el('button', { class: 'icon-btn', onclick: () => closeActsSheet(), 'aria-label': t('common.close') }, '✕')),
+        actsSheetBody));
+    document.body.append(actsSheetWrap);
+    document.querySelector('button[data-section="acts"]')?.classList.add('active');
+    addEventListener('keydown', actsKeyHandler);
+    await actsRenderImpl(actsSheetBody);
+  };
 
 })();

@@ -77,6 +77,7 @@ let tokenOn = true;
 let failTower = false;
 const posts = [];
 const activated = [];
+let premiumOpened = 0;
 const MOCK = {
   '/api/tower/status': { boss: { floor: 12, name: 'Hydra', hp: 1000, weakness: 'fire', image: '', rewards: { gold: 5, rubies: 2, pet_eggs: 0 } }, highest_floor: 20, seconds_until_retry: 0, can_attempt: true },
   '/api/dungeon': {
@@ -99,7 +100,7 @@ const MOCK = {
 globalThis.window = globalThis;
 globalThis.addEventListener = () => {};
 globalThis.removeEventListener = () => {};
-globalThis.document = { body: new Fake('body'), querySelectorAll: () => [], createElement: (t) => new Fake(t) };
+globalThis.document = { body: new Fake('body'), querySelectorAll: () => [], querySelector: () => null, createElement: (t) => new Fake(t) };
 const clearModals = () => { globalThis.document.body.children = []; };
 const lastModal = () => globalThis.document.body.children.at(-1);
 
@@ -113,6 +114,7 @@ globalThis.IA = {
   profile: () => ({ ml: 88, cls: 3, goal: 'attack' }),
   gicon: () => fakeEl('span', { class: 'gicon' }),
   activate: (name) => { activated.push(name); },
+  showPremium: () => { premiumOpened++; },
   keepScroll: (fn) => { fn(); return true; },
   lsGet: (k) => store.get(k) ?? null,
   lsSet: (k, v) => store.set(k, v),
@@ -153,14 +155,14 @@ root = new Fake('div');
 await views.acts(root);
 await tick();
 let text = textOf(root);
-for (const h of ['Соло', 'Группа', 'Задания и события', 'Arcstone', 'Справочники', 'Башня', 'Подземелье', 'Бой с боссом', 'Arc Pass', 'Рейд Разлома', 'Задания', 'События', 'Ежедневные задания', 'Достижения', 'Starbreaker'])
+for (const h of ['Соло', 'Группа', 'Задания и события', 'Arcstone', 'Справочники', 'Хэллоуин', 'Магазин', 'Восхождение', 'Башня', 'Подземелье', 'Бой с боссом', 'Arc Pass', 'Рейд Разлома', 'Задания', 'События', 'Ежедневные задания', 'Достижения', 'Starbreaker'])
   assert.ok(text.includes(h), `экран содержит «${h}»`);
 const grids = findAll(root, (n) => (n.className || '').split(/\s+/).includes('acts'));
 assert.ok(grids.length >= 4, 'четыре игровые секции активностей');
 const gridText = (g) => textOf(g);
-assert.ok(gridText(grids[1]).includes('Босс гильдии'), 'босс гильдии — в секции «Группа»');
-assert.ok(!gridText(grids[0]).includes('Босс гильдии'), 'босса гильдии нет в «Соло»');
-console.log('OK: структура секций (босс гильдии в «Группе»)');
+assert.ok(gridText(grids[0]).includes('Босс гильдии'), 'босс гильдии — в секции «Соло» (как в игре)');
+assert.ok(!gridText(grids[1]).includes('Босс гильдии'), 'босса гильдии нет в «Группе»');
+console.log('OK: структура секций (босс гильдии в «Соло», как в игре)');
 
 /* --- кликаем каждую карточку и кнопки внутри --- */
 const card = (title) => findBtn(root, title);
@@ -253,6 +255,22 @@ const badCard = findBtn(root, 'tower/status');
 assert.ok(badCard && badCard.attrs.disabled === '', 'карточка ошибки отключена (disabled)');
 assert.ok(!badCard._on.click, 'у карточки ошибки нет обработчика клика');
 console.log('OK: ошибочная карточка не кликабельна');
+
+/* --- всплывающая шторка «Активности» поверх экрана --- */
+clearModals();
+await IA.openActsSheet();
+const sheet = findAll(globalThis.document.body, (n) => (n.className || '').split(/\s+/).includes('acts-sheet-wrap'))[0];
+assert.ok(sheet, 'шторка активностей открыта поверх экрана');
+const sheetText = textOf(sheet);
+assert.ok(sheetText.includes('Хэллоуин'), 'шторка: сезонный баннер сверху');
+await click(findBtn(sheet, 'Магазин'), 'Магазин в шторке');
+assert.ok(premiumOpened === 1, 'Магазин открывает премиум/магазин');
+activated.length = 0;
+await click(findBtn(sheet, 'Восхождение'), 'Восхождение в шторке');
+assert.ok(activated.includes('progress'), 'Восхождение ведёт в «Прогресс»');
+const closeBtn = findAll(sheet, (n) => n.tag === 'button' && textOf(n).trim() === '✕')[0];
+assert.ok(closeBtn && closeBtn._on.click, 'у шторки есть кнопка закрытия');
+console.log('OK: всплывающая шторка «Активности» (баннер, магазин, восхождение)');
 
 /* --- вторая страничка раздела: «Обзор» (progress) и его чекбоксы --- */
 require('../www/view-progress.js');

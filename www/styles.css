@@ -817,6 +817,22 @@ button.mat { font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .act.raid { background: linear-gradient(115deg, rgba(22, 54, 96, .9), rgba(34, 30, 52, .55) 60%), #1a1822; }
 .act.quests { background: linear-gradient(115deg, rgba(64, 54, 24, .8), rgba(26, 24, 34, .4) 62%), #1a1822; }
 .act.events { background: linear-gradient(115deg, rgba(84, 46, 16, .8), rgba(26, 24, 34, .4) 62%), #1a1822; }
+.act.season { background: linear-gradient(115deg, rgba(28, 66, 96, .9), rgba(26, 32, 52, .55) 60%), #1a1822; }
+.act.shop { background: linear-gradient(115deg, rgba(16, 66, 64, .85), rgba(26, 24, 34, .45) 62%), #1a1822; }
+.act.ascent { background: linear-gradient(115deg, rgba(64, 34, 96, .85), rgba(26, 24, 34, .45) 62%), #1a1822; }
+.acts.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* «Активности» — всплывающая шторка поверх экрана, как в игре */
+.acts-sheet-wrap { position: fixed; inset: 0; z-index: 60; background: rgba(5, 4, 8, .66); backdrop-filter: blur(3px);
+  display: flex; align-items: flex-end; justify-content: center; }
+.acts-sheet { width: min(var(--col), 100%); max-height: 88vh; overflow-y: auto; background: #1b1822;
+  border: 1px solid var(--line2); border-bottom: 0; border-radius: 20px 20px 0 0;
+  padding: 6px 14px calc(14px + env(safe-area-inset-bottom, 0px)); animation: sheetUp .22s ease-out; }
+@keyframes sheetUp { from { transform: translateY(26px); opacity: .55; } to { transform: none; opacity: 1; } }
+.acts-sheet-head { display: flex; align-items: center; gap: 10px; padding: 2px 0 6px; }
+.acts-sheet-head b { flex: 1; font-size: 18px; font-weight: 800; }
+.acts-sheet-grab { flex: 1 0 100%; display: flex; justify-content: center; padding: 2px 0 4px; }
+.acts-sheet-grab::before { content: ''; width: 44px; height: 4px; border-radius: 99px; background: #4a4658; }
+.acts-sheet .act { min-height: 64px; }
 .act.wait { opacity: .96; }
 .act.wait b { color: #cfcbe0; }
 
