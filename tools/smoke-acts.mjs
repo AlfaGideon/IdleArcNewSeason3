@@ -339,6 +339,22 @@ bRoot = new Fake('div');
 await views.broadcast(bRoot);
 assert.ok(textOf(bRoot).includes('онлайн'), 'трансляция показывает онлайн-статус после входа');
 assert.ok(textOf(bRoot).includes('Журнал кликов'), 'трансляция показывает журнал кликов');
+/* окно записи экрана: нейросеть сама кликает по разделам и записывает экран */
+assert.ok(findAll(bRoot, (n) => (n.className || '').split(/\s+/).includes('bc-screen')).length === 1, 'трансляция: окно записи экрана есть');
+IA._bcFastTour = true;
+await click(findBtn(bRoot, 'Запись обхода'), 'Запись обхода экранов (нейросеть кликает сама)');
+await tick();
+const recMeta = JSON.parse(store.get('ia3:bcrecord:v1') || 'null');
+assert.ok(recMeta && Array.isArray(recMeta.steps) && recMeta.steps.length >= 5, 'запись экрана: шаги обхода сохранены');
+assert.ok(IA._bcState().frames >= 5, 'запись экрана: кадры записаны');
+const pulses = findAll(bRoot, (n) => (n.className || '').split(/\s+/).includes('bc-pulse'));
+assert.ok(pulses.length >= 1, 'запись экрана: метка клика нейросети в окне');
+const capEl = findAll(bRoot, (n) => (n.className || '').split(/\s+/).includes('bc-screen-caption'))[0];
+assert.ok(capEl, 'запись экрана: подпись шага есть');
+assert.ok(/Клик/.test(textOf(capEl)), 'запись экрана: подпись показывает клик нейросети');
+IA._bcStopPlay();
+IA._bcFastTour = false;
 console.log('OK: раздел «Трансляция» (онлайн-сеанс, токен, журнал кликов)');
+console.log('OK: трансляция — окно записи экрана, обход нейросети и метки её кликов');
 
 console.log('SMOKE ACTS OK');
