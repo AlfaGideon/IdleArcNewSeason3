@@ -105,11 +105,34 @@
   async function render(root) {
     const ge = IA.data.gear, sy = IA.data.systems, fg = IA.data.forge;
     const p = IA.profile();
-    let tab = 'slots';
+    const tx2 = (r, e) => (IA.lang === 'ru' ? r : e);
+    const SLOT_NAME = {
+      main_hand: ['Оружие', 'Weapon'], off_hand: ['Вторая рука', 'Off-hand'], torch: ['Факел', 'Torch'],
+      head: ['Шлем', 'Helm'], chest: ['Грудь', 'Chest'], hands: ['Перчатки', 'Gloves'], feet: ['Ботинки', 'Boots'],
+      belt: ['Пояс', 'Belt'], amulet: ['Амулет', 'Amulet'], ring: ['Кольцо', 'Ring'],
+    };
+    const slotName = (s) => (SLOT_NAME[s] ? tx2(SLOT_NAME[s][0], SLOT_NAME[s][1]) : IA.titleCase(s));
+    const itemLabel = (ref) => {
+      if (!ref) return '—';
+      const bits = [ref.name, 'T' + ref.tier];
+      if (ref.level) bits.push(tx2('ур. ', 'lv. ') + ref.level);
+      if (ref.awaken) bits.push('Awaken ' + ref.awaken);
+      bits.push(tx2('аффиксы ', 'affixes ') + ref.affixesFilled + (ref.affixSlots != null ? '/' + ref.affixSlots : ''));
+      return bits.join(' · ');
+    };
+    const runeLabel = (r) => {
+      if (!r) return '—';
+      const bits = [(r.typeName || '?') + (r.shapeName ? ' ' + r.shapeName : ''), tx2('ур.', 'lv.') + r.level];
+      if (r.primaryStat) bits.push(IA.statName(r.primaryStat) + ' +' + fmtNum(r.primaryValue));
+      if (r.secondaryStat) bits.push(IA.statName(r.secondaryStat) + ' +' + fmtNum(r.secondaryValue));
+      if (r.awakenRank) bits.push('★' + r.awakenRank);
+      return bits.join(' · ');
+    };
+    let tab = 'opt';
 
     const tabsRow = el('div', { class: 'row seg', style: 'margin-bottom:12px' });
     const body = el('div', {});
-    const TABS = [['slots', 'Слоты / Slots'], ['affixes', 'Аффиксы / Affixes'], ['gems', 'Гемы / Gems'], ['trinkets', 'Тринкеты / Trinkets'], ['pets', 'Питомцы / Pets']];
+    const TABS = [['opt', 'Автоподбор / Optimizer'], ['slots', 'Слоты / Slots'], ['affixes', 'Аффиксы / Affixes'], ['gems', 'Гемы / Gems'], ['trinkets', 'Тринкеты / Trinkets'], ['pets', 'Питомцы / Pets']];
     for (const [k, label] of TABS) {
       const b = el('button', { class: 'btn small' + (k === tab ? ' primary' : ''), text: label, onclick: () => { tab = k; draw(); } });
       tabsRow.append(b);
@@ -135,11 +158,221 @@
     function draw() {
       for (const b of tabsRow.querySelectorAll('button')) b.classList.toggle('primary', b.textContent === (TABS.find((x) => x[0] === tab) || [])[1]);
       clear(body);
-      if (tab === 'slots') drawSlots();
+      if (tab === 'opt') drawOpt();
+      else if (tab === 'slots') drawSlots();
       else if (tab === 'affixes') drawAffixes();
       else if (tab === 'gems') drawGems();
       else if (tab === 'trinkets') drawTrinkets();
       else drawPets();
+    }
+
+    /* ---------------- автоподбор (opt-engine) ---------------- */
+    async function loadInvPagesOpt() {
+      try {
+        const first = await IA.live.get('/api/items-page/1', 30000);
+        const items = [...(first.data || [])];
+        const last = Math.min(first.last_page || 1, 10);
+        for (let p = 2; p <= last; p++) {
+          try { items.push(...((await IA.live.get('/api/items-page/' + p, 30000)).data || [])); }
+          catch { break; }
+        }
+        return items;
+      } catch { return []; }
+    }
+    async function drawOpt() {
+      const E = IA.optimizer;
+      const pr = IA.profile();
+      const goal = pr.goal || 'attack';
+      if (!E) {
+        body.append(el('div', { class: 'card' }, el('p', { class: 'small muted' }, tx2('Движок автоподбора не загрузился.', 'Optimizer engine failed to load.'))));
+        return;
+      }
+      const hasLive = !!(IA.live && IA.live.hasToken && IA.live.hasToken());
+      if (!hasLive) {
+        /* Офлайн: каталог — лучший предмет слота под ML/класс + аффиксы цели. */
+        const adv = gearAdvice(pr.cls, pr.ml || 1, goal);
+        const cardEl = el('div', { class: 'card' },
+          el('h3', {}, '🧭 ' + tx2('Автоподбор: что надевать и какие аффиксы', 'Optimizer: what to wear and which affixes')),
+          equipGrid(adv.slots));
+        cardEl.append(el('h4', { text: tx2('Аффиксы под цель — по слотам', 'Goal affixes by slot') }));
+        for (const slot of E.SLOT_ORDER) {
+          if (slot === 'off_hand') continue;
+          const targets = E.targetAffixes({ slot, goal, cls: pr.cls, cfgAffixes: ge.affixes || [], limit: 3 });
+          if (!targets.length) continue;
+          const row = el('div', { class: 'row', style: 'margin:4px 0' }, el('span', { class: 'chip plain', text: slotName(slot) }));
+          for (const t of targets) row.append(el('span', { class: 'chip', title: IA.statName(t.stat), text: t.name }));
+          cardEl.append(row);
+        }
+        cardEl.append(el('p', { class: 'small muted' }, tx2(
+          'Это каталог официального конфига. Подключите аккаунт (раздел «Трансляция») — и автоподбор начнёт выбирать лучшую комбинацию именно из ваших предметов, рун и материалов.',
+          'This is the official config catalog. Connect your account (Broadcast section) and the optimizer will pick the best combination from your own items, runes and materials.')),
+          el('button', { class: 'btn small', onclick: () => IA.activate('broadcast') }, tx2('Подключить аккаунт', 'Connect account') + ' →'));
+        body.append(cardEl);
+        return;
+      }
+      body.append(el('div', { class: 'card' }, el('p', { class: 'small muted' }, tx2('Автоподбор считает по вашим предметам, рунам и материалам…', 'Optimizer is scoring your items, runes and materials…'))));
+      let dash, inv, runes;
+      try {
+        dash = await IA.live.dashboard(0);
+        [inv, runes] = await Promise.all([loadInvPagesOpt(), IA.live.get('/api/runes', 30000).catch(() => null)]);
+      } catch (e) {
+        if (tab !== 'opt') return;
+        clear(body);
+        body.append(el('div', { class: 'card' },
+          el('div', { class: 'note bad' }, e.message),
+          el('button', { class: 'btn small', onclick: () => draw() }, tx2('Повторить', 'Retry'))));
+        return;
+      }
+      if (tab !== 'opt') return;
+      clear(body);
+      const cls = (dash && dash.characterClassId) || pr.cls;
+      const build = E.bestBuild({
+        equipped: dash.characterEquippedItems || [], inventory: inv || [],
+        goal, cls, cfgAffixes: ge.affixes || [],
+      });
+      const upg = E.upgradePlan({
+        equipped: dash.characterEquippedItems || [], forge: fg,
+        matsHave: dash.craftingMaterials || {}, goldHave: dash.goldAmount,
+        goal, cls, cfgAffixes: ge.affixes || [],
+      });
+      const rp = runes ? E.runePlan({ runesData: runes, cfgWords: (sy.rune_words && sy.rune_words.words) || [], goal, cls }) : null;
+
+      /* --- что надеть --- */
+      const c1 = el('div', { class: 'card' },
+        el('h3', {}, '👕 ' + tx2('Что надеть из ваших предметов', 'What to wear from your items')),
+        el('p', { class: 'small' }, tx2(
+          `Оценка набора: сейчас ${fmtNum(build.currentScore)} → с автоподбором ${fmtNum(build.chosenScore)}. Цель определяет, какие аффиксы ценнее (селектор «Goal» сверху).`,
+          `Set score: now ${fmtNum(build.currentScore)} → with the optimizer ${fmtNum(build.chosenScore)}. The goal (selector above) decides which affixes count more.`)));
+      const verdictChip = (v) => ({
+        already: el('span', { class: 'chip good', text: tx2('уже надето', 'worn') }),
+        equip: el('span', { class: 'chip gold', text: tx2('надеть', 'equip') }),
+        'equip-empty': el('span', { class: 'chip gold', text: tx2('надеть (пусто)', 'equip (empty)') }),
+        blocked: el('span', { class: 'chip plain', text: tx2('занято 2H-оружием', 'taken by 2H weapon') }),
+        keep: el('span', { class: 'chip plain', text: tx2('оставлено', 'kept') }),
+        empty: el('span', { class: 'chip plain', text: '—' }),
+      }[v] || el('span', { class: 'chip plain', text: v }));
+      const tbl = el('table', { class: 'tbl' },
+        el('thead', {}, el('tr', {},
+          el('th', { text: tx2('Слот', 'Slot') }), el('th', { text: tx2('Сейчас', 'Worn') }),
+          el('th', { text: tx2('Лучшее у вас', 'Best you own') }), el('th', { class: 'num', text: 'Δ' }),
+          el('th', { text: tx2('Вердикт', 'Verdict') }))),
+        el('tbody', {}, build.rows.map((r) => el('tr', {},
+          el('td', { text: slotName(r.slot) + (r.slotIndex ? ' ' + r.slotIndex : '') }),
+          el('td', { class: 'small' }, itemLabel(r.current)),
+          el('td', { class: 'small' }, itemLabel(r.chosen),
+            r.alternatives && r.alternatives.length
+              ? el('div', { class: 'muted small' }, tx2('запас: ', 'alts: ') + r.alternatives.map((a) => `${a.name} (T${a.tier})`).join(', '))
+              : null),
+          el('td', { class: 'num' }, r.delta > 0 ? '+' + fmtNum(r.delta) : '—'),
+          el('td', {}, verdictChip(r.verdict))))));
+      c1.append(tbl);
+      body.append(c1);
+
+      /* --- аффиксы по слотам --- */
+      const c2 = el('div', { class: 'card' }, el('h3', {}, tx2('Какие аффиксы нужны', 'Which affixes you need')));
+      for (const r of build.rows) {
+        if (r.verdict === 'blocked') continue;
+        const targets = E.targetAffixes({ slot: r.slot, goal, cls, cfgAffixes: ge.affixes || [], limit: 3 });
+        if (!targets.length) continue;
+        const row = el('div', { class: 'row', style: 'margin:4px 0' },
+          el('span', { class: 'chip plain', text: slotName(r.slot) + (r.slotIndex ? ' ' + r.slotIndex : '') }));
+        for (const t of targets) row.append(el('span', { class: 'chip', title: IA.statName(t.stat), text: t.name }));
+        c2.append(row);
+      }
+      c2.append(el('p', { class: 'small muted' }, tx2(
+        'Охотьтесь и перековывайте под эти аффиксы в слотах выше; пустые аффикс-слоты ждут именно их.',
+        'Hunt and reforge for these affixes in the slots above; empty affix slots want exactly them.')));
+      body.append(c2);
+
+      /* --- прокачка --- */
+      const c3 = el('div', { class: 'card' }, el('h3', {}, '⚒ ' + tx2('Прокачка: что качать первым', 'Upgrades: what to level first')));
+      if (upg.length) {
+        const actLabel = (u) => u.action === 'level'
+          ? tx2(`уровень ${u.from.level} → ${u.from.level + 1}`, `level ${u.from.level} → ${u.from.level + 1}`)
+          : u.action === 'tier'
+            ? tx2(`тир T${u.from.tier} → T${u.from.tier + 1}`, `tier T${u.from.tier} → T${u.from.tier + 1}`)
+            : `Awaken ${u.from.awaken} → ${u.from.awaken + 1}`;
+        const utbl = el('table', { class: 'tbl' },
+          el('thead', {}, el('tr', {},
+            el('th', { text: tx2('Предмет', 'Item') }), el('th', { text: tx2('След. шаг', 'Next step') }),
+            el('th', { text: tx2('Золото', 'Gold') }), el('th', { text: tx2('Материалы', 'Materials') }),
+            el('th', { text: tx2('Доступно', 'Ready') }))),
+          el('tbody', {}, upg.map((u) => el('tr', {},
+            el('td', { class: 'small' }, `${u.name} · T${u.tier} · ${tx2('ур.', 'lv.')} ${u.level}${u.awaken ? ' · Awaken ' + u.awaken : ''}`),
+            el('td', { class: 'small' }, actLabel(u)),
+            el('td', { class: 'small num' }, `${fmtNum(u.goldHave)} / ${u.goldCost != null ? fmtNum(u.goldCost) : '—'}`),
+            el('td', { class: 'small' }, u.mats.length ? u.mats.map((m) => `${fmtNum(m.have)}/${fmtNum(m.need)}× ${IA.titleCase(m.slug)}`).join(', ') : '—'),
+            el('td', {}, el('span', { class: 'chip ' + (u.affordable ? 'good' : 'bad'), text: u.affordable ? tx2('можно качать', 'affordable') : tx2('не хватает', 'short') }))))));
+        c3.append(utbl);
+        c3.append(el('p', { class: 'small muted' }, tx2('Порядок — от самого слабого слота набора. Прокачка делается в Кузнице; автоподбор только советует.', 'Order is weakest set slot first. Upgrading happens in the Forge; the optimizer only advises.')));
+      } else {
+        c3.append(el('p', { class: 'small muted' }, tx2('Все надетые предметы уже на максимуме по доступным данным.', 'All worn items are maxed out per available data.')));
+      }
+      body.append(c3);
+
+      /* --- руны --- */
+      const c4 = el('div', { class: 'card' }, el('h3', {}, '🔮 ' + tx2('Руны: расстановка и прокачка', 'Runes: placement and upgrades')));
+      if (!rp) {
+        c4.append(el('p', { class: 'small muted' }, tx2('Руны не загрузились — откройте вкладку «Руны» и повторите.', 'Runes failed to load — open the Runes tab and retry.')));
+      } else {
+        c4.append(el('p', { class: 'small' }, tx2(
+          `Сетка ${rp.gridW}×${rp.gridH}: на сетке ${rp.placedCount}, в сумке ${rp.inventoryCount}. Свободной пыли: ${fmtNum(rp.dustBudget)}, рунных ядер: ${fmtNum(rp.cores)}.`,
+          `Grid ${rp.gridW}×${rp.gridH}: ${rp.placedCount} placed, ${rp.inventoryCount} in bag. Free dust: ${fmtNum(rp.dustBudget)}, runic cores: ${fmtNum(rp.cores)}.`)));
+        if (rp.additions.length) {
+          c4.append(el('h4', { text: tx2('Поставить в пустые клетки', 'Place into free cells') }));
+          for (const a of rp.additions) {
+            c4.append(el('div', { class: 'row', style: 'margin:3px 0' },
+              el('span', { class: 'chip good', text: tx2('поставить', 'place') }),
+              el('span', { class: 'small' }, `${runeLabel(a.rune)} → (${a.x + 1}, ${a.y + 1})`)));
+          }
+        }
+        if (rp.swaps.length) {
+          c4.append(el('h4', { text: tx2('Заменить на сетке', 'Swap on the grid') }));
+          for (const s of rp.swaps) {
+            c4.append(el('div', { class: 'row', style: 'margin:3px 0' },
+              el('span', { class: 'chip gold', text: '+' + fmtNum(s.gain) }),
+              el('span', { class: 'small' }, `${runeLabel(s.inn)} ${tx2('вместо', 'over')} ${runeLabel(s.out)} → (${s.x + 1}, ${s.y + 1})`)));
+          }
+        }
+        if (rp.awaken.length) {
+          c4.append(el('h4', { text: tx2('Пробуждение доступно', 'Awakening ready') }));
+          for (const a of rp.awaken) {
+            c4.append(el('div', { class: 'row', style: 'margin:3px 0' },
+              el('span', { class: 'chip violet', text: '★' }),
+              el('span', { class: 'small' }, `${runeLabel(a.rune)}${a.placed ? tx2(' (на сетке)', ' (placed)') : ''} · ${tx2('ядер', 'cores')} ${a.nextCoreCost != null ? fmtNum(a.nextCoreCost) : '—'} · ${fmtNum(a.nextGoldCost || 0)} ${tx2('золота', 'gold')}`)));
+          }
+        }
+        if (rp.upgradeSteps.length) {
+          c4.append(el('h4', { text: tx2('Куда вкладывать пыль', 'Where to spend dust') }));
+          rp.upgradeSteps.slice(0, 8).forEach((s, i) => {
+            const row = el('div', { class: 'row', style: 'margin:3px 0' },
+              el('span', { class: 'chip plain', text: String(i + 1) }),
+              el('span', { class: 'small' }, `${runeLabel(s.rune)} · ${fmtNum(s.cost)} ${tx2('пыли', 'dust')}`));
+            if (s.wordMin) row.append(el('span', { class: 'chip gold', text: tx2('слабая руна слова', 'word’s weakest') }));
+            else if (s.inWord) row.append(el('span', { class: 'chip violet', text: tx2('в рунном слове', 'in a rune word') }));
+            c4.append(row);
+          });
+          c4.append(el('p', { class: 'small muted' }, tx2(
+            `План потратит ~${fmtNum(rp.dustSpent)} из ${fmtNum(rp.dustBudget)} свободной пыли. Руны слов подняты в приоритете: бонус слова растёт со слабой руной.`,
+            `Plan spends ~${fmtNum(rp.dustSpent)} of ${fmtNum(rp.dustBudget)} free dust. Word runes are prioritized: word bonuses grow with the weakest rune.`)));
+        }
+        if (rp.words.length) {
+          c4.append(el('h4', { text: tx2('Рунные слова: цели', 'Rune words: targets') }));
+          for (const w of rp.words) {
+            const chips = el('span', { class: 'row' });
+            if (w.active) chips.append(el('span', { class: 'chip good', text: tx2('активно', 'active') }));
+            else if (w.feasible) chips.append(el('span', { class: 'chip gold', text: tx2(`можно сложить · мин. ур. ${w.minLevel}`, `can form · min lv ${w.minLevel}`) }));
+            for (const m of w.missing) chips.append(el('span', { class: 'chip bad', text: tx2('нет типа: ', 'missing: ') + IA.titleCase(m) }));
+            c4.append(el('div', { class: 'row', style: 'margin:3px 0' },
+              el('b', { class: 'small', text: w.name }), chips,
+              el('span', { class: 'small muted' }, (w.bonuses || []).map((b) => `+${fmtNum(b.value)}${b.is_percentage || b.is_percent ? '%' : ''} ${IA.statName(b.stat)}`).join(' · '))));
+          }
+        }
+      }
+      body.append(c4);
+      body.append(el('p', { class: 'small muted' }, tx2(
+        'Автоподбор только читает ваши данные и советует — он ничего не надевает, не переставляет и не прокачивает сам. Все действия подтверждаете вы в игре.',
+        'The optimizer only reads your data and advises — it equips, rearranges and upgrades nothing by itself. Every action is confirmed by you in-game.')));
     }
 
     /* ---------------- слоты ---------------- */

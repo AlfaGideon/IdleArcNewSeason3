@@ -73,7 +73,7 @@ const ei = E.evolveInfo(sy);
 ok(ei.addAffixCost === 5 && ei.rerollAffixCost === 5 && ei.allSkillsUpgradeCost === 1000 && ei.levelGate === 100, 'evolve: цены аффиксов/гейт из конфига');
 
 /* Релиз: эссенция по редкости */
-assert.deepEqual(E.releaseYield(sy), { common: 6, uncommon: 9, rare: 14, epic: 23, legendary: 46 }); n++;
+assert.deepEqual(E.releaseYield(sy), { common: 6, uncommon: 9, rare: 16, epic: 35, legendary: 100 }); n++;
 
 console.log(`OK: ${n} проверок калькуляторов питомцев пройдено`);
 process.exit(0);

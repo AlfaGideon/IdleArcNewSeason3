@@ -390,4 +390,52 @@ assert.ok(bcVid.currentTime === 0, 'трансляция: клик по кадр
 console.log('OK: раздел «Трансляция» (онлайн-сеанс, токен, журнал кликов)');
 console.log('OK: трансляция — окно с видео, манифест шагов и перемотка по кадрам');
 
+/* --- «Подбор снаряжения»: автоподбор офлайн (каталог + аффиксы цели) --- */
+IA.clsName = (id) => 'Class ' + id;
+IA.statName = (k) => String(k);
+IA.setProfile = (p) => { IA._profile = p; };
+IA.data.gear = JSON.parse(readFileSync(new URL('../www/data/gear.json', import.meta.url), 'utf8'));
+IA.data.forge = JSON.parse(readFileSync(new URL('../www/data/forge.json', import.meta.url), 'utf8'));
+require('../www/opt-engine.js');
+require('../www/view-gear.js');
+assert.ok(views.gear, 'view-gear зарегистрировал экран gear');
+tokenOn = false;
+let gRoot = new Fake('div');
+await views.gear(gRoot);
+await tick();
+const gText = textOf(gRoot);
+assert.ok(gText.includes('Автоподбор'), 'автоподбор: вкладка открыта по умолчанию в подборе снаряжения');
+assert.ok(gText.includes('Аффиксы под цель'), 'автоподбор офлайн: аффиксы по слотам из каталога');
+assert.ok(gText.includes('Подключить аккаунт'), 'автоподбор офлайн: приглашение подключить аккаунт для личных предметов');
+console.log('OK: автоподбор снаряжения (офлайн-каталог)');
+/* автоподбор онлайн: dashboard-заглушка пустая, но /api/runes отдаёт мок сетки */
+MOCK['/api/runes'] = {
+  grid: { width: 2, height: 2, runes: [{
+    id: 901, level: 10, grid_x: 0, grid_y: 0, is_equipped: true, locked: false,
+    type: { slug: 'fury', name: 'Fury', primary_stat: 'attack_damage_percent' },
+    shape: { name: 'Single', width: 1, height: 1 },
+    bonus: { primary_value: 12, secondary_stat: null, secondary_value: 0 },
+    upgrade_cost: 100, awaken: { rank: 0 },
+  }] },
+  equipped_runes: [], rune_dust: 500, runic_cores: 1, active_rune_words: [],
+  inventory_runes: [{
+    id: 902, level: 3, grid_x: null, grid_y: null, is_equipped: false, locked: false,
+    type: { slug: 'wisdom', name: 'Wisdom', primary_stat: 'exp_gain' },
+    shape: { name: 'Single', width: 1, height: 1 },
+    bonus: { primary_value: 8, secondary_stat: null, secondary_value: 0 },
+    upgrade_cost: 50, awaken: { rank: 0 },
+  }],
+};
+tokenOn = true;
+let gLive = new Fake('div');
+await views.gear(gLive);
+await tick();
+await tick();
+const glText = textOf(gLive);
+assert.ok(glText.includes('Что надеть из ваших предметов'), 'автоподбор онлайн: таблица надевания по своим предметам');
+assert.ok(glText.includes('Куда вкладывать пыль'), 'автоподбор онлайн: план прокачки рун пылью');
+assert.ok(glText.includes('Поставить в пустые клетки'), 'автоподбор онлайн: постановка рун в пустые клетки');
+console.log('OK: автоподбор снаряжения (онлайн по аккаунту)');
+tokenOn = false;
+
 console.log('SMOKE ACTS OK');

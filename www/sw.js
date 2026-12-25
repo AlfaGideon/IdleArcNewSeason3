@@ -1,11 +1,11 @@
 /* Офлайн-кэш PWA: статика + данные (данные кэшируются отдельно, обновляются fetch'ем).
    v15: кэшируются ТОЛЬКО успешные ответы (r.ok) — иначе 404 из окна деплоя
    навсегда «ломал» картинки в cache-first; старые кэши удаляются при activate. */
-const VERSION = 'ia3-v47';
+const VERSION = 'ia3-v48';
 const STATIC = [
   './', './index.html', './styles.css', './core.js', './live.js', './view-game.js', './view-battle.js', './data/battle.js', './view-hero.js', './view-runes.js', './view-storage.js', './view-harmony.js',
   './view-stats.js', './view-switch.js', './data/stat-info.js', './view-premium.js',
-  './view-advice.js', './builds-engine.js', './view-skills.js', './view-starmap.js', './now-engine.js', './view-now.js',
+  './view-advice.js', './builds-engine.js', './view-skills.js', './view-starmap.js', './now-engine.js', './view-now.js', './opt-engine.js',
   './view-gear.js', './forge-engine.js', './view-forge.js', './view-progress.js', './view-account.js', './view-broadcast.js', './pet-engine.js', './pet-build.js', './ref-engine.js',
   './manifest.webmanifest', './icon.svg', './assets/game/manifest.js',
   ...['latin', 'cyrillic'].flatMap((s) => [400, 500, 700, 800].map((w) => `./fonts/roboto-${s}-${w}-normal.woff2`)),

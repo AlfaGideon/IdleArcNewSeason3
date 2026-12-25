@@ -1,0 +1,208 @@
+#!/usr/bin/env node
+/* Тесты движка «Автоподбора» (www/opt-engine.js) на фикстурах в форме живых
+   ответов /api/dashboard, /api/items-page, /api/runes.
+   Запуск: node tools/test-opt.mjs */
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+
+const require = createRequire(import.meta.url);
+const E = require('../www/opt-engine.js');
+
+let n = 0;
+const ok = (cond, msg) => { assert.ok(cond, msg); n++; };
+
+const CFG = [
+  { name: 'of Pet Damage', stat: 'pet_damage_bonus', type: 'prefix', base_max: 8, applicable_to: ['all'] },
+  { name: 'of Crit Chance', stat: 'critical_strike_chance', type: 'suffix', base_max: 2, applicable_to: ['all'] },
+  { name: 'of Crit Damage', stat: 'crit_damage', type: 'suffix', base_max: 3, applicable_to: ['all'] },
+  { name: 'of Wealth', stat: 'gold_gain', type: 'suffix', base_max: 5, applicable_to: ['all'] },
+  { name: 'of Warding', stat: 'damage_reduction', type: 'prefix', base_max: 3, applicable_to: ['chest_armor', 'helmet', 'boots', 'gloves', 'shield', 'torch'] },
+  { name: 'of Ambulance', stat: 'max_health', type: 'prefix', base_max: 50, applicable_to: ['chest_armor', 'helmet', 'boots', 'gloves', 'amulet', 'ring', 'belt'] },
+  { name: 'Earthen', stat: 'damage_conversion_earth', type: 'prefix', base_max: 5, applicable_to: ['weapon'] },
+];
+const aff = (name, value, rangeMax) => ({ name, value, range_max: rangeMax, type: 'suffix', readable_bonus_name: name });
+const item = (id, name, slot, tier, level, affixes, two) => ({
+  id, name, slot, type: slot, tier, level, awaken_level: 0, tier_level: 0,
+  two_handed: !!two, affixes: affixes || [], affix_slots: 4, affix_slots_filled: (affixes || []).length,
+});
+
+/* --- цель меняет выбор: крит vs пет на одинаковых предметах --- */
+const critChest = item(1, 'Crit Chest', 'chest', 3, 10, [aff('of Crit Chance', 2, 2), aff('of Crit Damage', 3, 3)]);
+const petChest = item(2, 'Pet Chest', 'chest', 3, 10, [aff('of Pet Damage', 8, 8), aff('of Pet Damage', 8, 8)]);
+let b = E.bestBuild({ equipped: [critChest], inventory: [petChest], goal: 'attack', cls: 1, cfgAffixes: CFG });
+let row = b.rows.find((r) => r.slot === 'chest');
+ok(row.chosen.id === 1 && row.verdict === 'already', 'цель attack: критовый предмет оставлен');
+b = E.bestBuild({ equipped: [critChest], inventory: [petChest], goal: 'pet', cls: 1, cfgAffixes: CFG });
+row = b.rows.find((r) => r.slot === 'chest');
+ok(row.chosen.id === 2 && row.verdict === 'equip' && row.delta > 0, 'цель pet: питомцу нужен пет-предмет из сумки');
+
+/* --- пустой слот --- */
+b = E.bestBuild({ equipped: [], inventory: [item(3, 'Helm', 'head', 2, 5, [])], goal: 'attack', cls: 1, cfgAffixes: CFG });
+row = b.rows.find((r) => r.slot === 'head');
+ok(row.verdict === 'equip-empty' && row.chosen.name === 'Helm', 'пустой слот: предмет из сумки надеть');
+
+/* --- два кольца — разные предметы --- */
+const ringA = item(10, 'Ring A', 'ring', 2, 5, []);
+b = E.bestBuild({
+  equipped: [ringA],
+  inventory: [item(11, 'Ring B', 'ring', 5, 50, []), item(12, 'Ring C', 'ring', 4, 40, [])],
+  goal: 'attack', cls: 1, cfgAffixes: CFG,
+});
+const rings = b.rows.filter((r) => r.slot === 'ring');
+ok(rings.length === 2 && rings[0].chosen.id === 11 && rings[1].chosen.id === 12, 'кольца: два лучших разных предмета');
+
+/* --- двуручное оружие vs 1H + вторая рука --- */
+const twoH = item(20, 'Big 2H', 'main_hand', 6, 50, [], true);
+b = E.bestBuild({
+  equipped: [],
+  inventory: [
+    twoH,
+    item(21, '1H Sword', 'main_hand', 4, 50, []),
+    item(22, 'Shield', 'off_hand', 4, 50, []),
+  ],
+  goal: 'attack', cls: 1, cfgAffixes: CFG,
+});
+row = b.rows.find((r) => r.slot === 'off_hand');
+ok(row.verdict !== 'blocked' && row.chosen && row.chosen.id === 22, '1H+щит сильнее слабого 2H: вторая рука не заблокирована');
+b = E.bestBuild({
+  equipped: [],
+  inventory: [twoH, item(23, 'Weak 1H', 'main_hand', 1, 1, []), item(24, 'Weak Shield', 'off_hand', 1, 1, [])],
+  goal: 'attack', cls: 1, cfgAffixes: CFG,
+});
+row = b.rows.find((r) => r.slot === 'off_hand');
+ok(row.chosen === null && row.verdict === 'blocked', 'сильный 2H: вторая рука честно заблокирована');
+
+/* --- целевые аффиксы по слотам --- */
+let targets = E.targetAffixes({ slot: 'chest', goal: 'sustain', cls: 1, cfgAffixes: CFG, limit: 4 });
+ok(targets[0].bucket === 'max_health' && targets[1].bucket === 'damage_reduction', 'sustain на грудь: здоровье и снижение урона первыми');
+ok(new Set(targets.map((t) => t.bucket)).size === targets.length, 'целевые аффиксы без дублей бакета');
+targets = E.targetAffixes({ slot: 'main_hand', goal: 'attack', cls: 1, cfgAffixes: CFG, limit: 8 });
+ok(targets.some((t) => t.bucket === 'damage_conversion'), 'оружие: конверсия применима');
+ok(!targets.some((t) => t.bucket === 'damage_reduction'), 'оружие: нагрудный аффикс не предлагается');
+ok(E.statKeyOfAffix({ readable_bonus_name: 'Critical Chance' }, {}) === 'critical_strike_chance', 'фолбэк readable_bonus_name -> стат');
+
+/* --- план прокачки: слабейший первым, доступность по материалам --- */
+const forgeFx = {
+  itemization: {
+    tiers: { '2': { max_level: 2 }, '4': { max_level: 19 } },
+    level_upgrade_costs: { '10': 1000 },
+    tier_upgrade_costs: { '2': 5000 },
+    tier_upgrade_materials: { '2': { slug: 'frag2', quantity: 2 } },
+    fragment_cost_multipliers: { '2': 1 },
+    monster_material_requirements: {},
+  },
+  materials: [{ type: 'fragment', tier: 2, slug: 'frag2' }],
+  gold: { fixed_prices: { awaken: 12000 } },
+};
+const plan = E.upgradePlan({
+  equipped: [
+    item(30, 'Strong', 'chest', 4, 10, []),
+    item(31, 'Weak', 'head', 2, 2, []),
+  ],
+  forge: forgeFx, matsHave: { frag2: 1 }, goldHave: 10000, goal: 'attack', cls: 1, cfgAffixes: CFG,
+});
+ok(plan.length === 2 && plan[0].name === 'Weak' && plan[0].action === 'tier', 'прокачка: слабейший предмет первым, следующий шаг — тир');
+ok(plan[0].affordable === false && plan[0].goldOk === true, 'прокачка: золота хватает, материала нет -> недоступно');
+ok(plan[1].action === 'level' && plan[1].affordable === true, 'прокачка: сильный предмет качается уровнем и по карману');
+
+/* --- каталог офлайн --- */
+const catItems = [
+  { name: 'Big Sword', type: 'weapon', min_monster_level: 10, allowed_classes: [1], base_value: 5, implicit_by_tier: { '3': { min: 100, max: 200, affix_slots: 2 } } },
+  { name: 'Small Sword', type: 'weapon', min_monster_level: 0, allowed_classes: [1], base_value: 50, implicit_by_tier: { '3': { min: 10, max: 20, affix_slots: 0 } } },
+];
+let cat = E.catalogBest({ cls: 1, ml: 50, goal: 'attack', items: catItems, floorTierVal: 3 });
+ok(cat.main_hand && cat.main_hand.name === 'Big Sword', 'каталог: на ML50 лучший — меч с большим имплицитом T3');
+cat = E.catalogBest({ cls: 1, ml: 5, goal: 'attack', items: catItems, floorTierVal: 3 });
+ok(cat.main_hand && cat.main_hand.name === 'Small Sword', 'каталог: ML5 ещё не открывает большой меч');
+
+/* --- руны --- */
+const rune = (id, slug, typeName, pStat, pVal, w, h, level, extra) => ({
+  id, level, grid_x: null, grid_y: null, is_equipped: false, locked: false,
+  type: { slug, name: typeName, primary_stat: pStat, color: 'red' },
+  shape: { name: 'S', width: w, height: h },
+  bonus: { primary_value: pVal, secondary_stat: null, secondary_value: 0 },
+  upgrade_cost: 100, awaken: { rank: 0 },
+  ...(extra || {}),
+});
+const placedRune = rune(1, 'fury', 'Fury', 'attack_damage_percent', 10, 1, 1, 10, { grid_x: 0, grid_y: 0, is_equipped: true, upgrade_cost: 5000 });
+const expRune = rune(2, 'wisdom', 'Wisdom', 'exp_gain', 45, 2, 1, 1, {});
+let rp = E.runePlan({
+  runesData: {
+    grid: { width: 3, height: 2, runes: [placedRune] },
+    equipped_runes: [placedRune], inventory_runes: [expRune],
+    rune_dust: 100, runic_cores: 0, active_rune_words: [],
+  },
+  cfgWords: [], goal: 'economy', cls: 3,
+});
+ok(rp.additions.length === 1 && rp.additions[0].rune.id === 2 && rp.additions[0].x === 1 && rp.additions[0].y === 0,
+  'руны: широкая руна встала в пустые клетки рядом (без поворота)');
+
+/* замена на сетке без поворота фигур */
+const bigWeak = rune(5, 'fortitude', 'Fortitude', 'defense', 5, 2, 1, 1, { grid_x: 0, grid_y: 0, is_equipped: true });
+const widePet = rune(6, 'bond', 'Bond', 'pet_damage_percent', 50, 2, 1, 1, {});
+const tallExp = rune(7, 'wisdom', 'Wisdom', 'exp_gain', 45, 1, 2, 1, {});
+rp = E.runePlan({
+  runesData: {
+    grid: { width: 2, height: 1, runes: [bigWeak] },
+    equipped_runes: [bigWeak], inventory_runes: [tallExp, widePet],
+    rune_dust: 0, runic_cores: 0, active_rune_words: [],
+  },
+  cfgWords: [], goal: 'pet', cls: 1,
+});
+ok(rp.swaps.length === 1 && rp.swaps[0].inn.id === 6 && rp.swaps[0].out.id === 5,
+  'руны: замена — широкая пет-руна вместо слабой; высокая руна без поворота не влезла');
+
+/* рунные слова: не хватает типа */
+const wordsCfg = [{ key: 'test_word', name: 'Test Word', types: ['fury', 'precision'], bonuses: [{ stat: 'attack_damage_percent', value: 8, is_percentage: true }] }];
+const precRune = rune(8, 'precision', 'Precision', 'critical_damage', 20, 1, 1, 7, {});
+rp = E.runePlan({
+  runesData: {
+    grid: { width: 3, height: 2, runes: [placedRune] },
+    equipped_runes: [placedRune], inventory_runes: [],
+    rune_dust: 0, runic_cores: 0, active_rune_words: [],
+  },
+  cfgWords: wordsCfg, goal: 'attack', cls: 1,
+});
+ok(rp.words.length === 1 && !rp.words[0].feasible && rp.words[0].missing.includes('precision'),
+  'слова: без руны точности слово не собрать, тип назван');
+rp = E.runePlan({
+  runesData: {
+    grid: { width: 3, height: 2, runes: [placedRune] },
+    equipped_runes: [placedRune], inventory_runes: [precRune],
+    rune_dust: 0, runic_cores: 0, active_rune_words: [],
+  },
+  cfgWords: wordsCfg, goal: 'attack', cls: 1,
+});
+ok(rp.words[0].feasible && rp.words[0].minLevel === 7, 'слова: с руной точности слово собирается, мин. уровень 7');
+
+/* бюджет пыли не превышается */
+const cheap1 = rune(11, 'fury', 'Fury', 'attack_damage_percent', 10, 1, 1, 1, { grid_x: 0, grid_y: 0, is_equipped: true, upgrade_cost: 60 });
+const cheap2 = rune(12, 'wisdom', 'Wisdom', 'exp_gain', 10, 1, 1, 1, { grid_x: 1, grid_y: 0, is_equipped: true, upgrade_cost: 60 });
+rp = E.runePlan({
+  runesData: {
+    grid: { width: 2, height: 1, runes: [cheap1, cheap2] },
+    equipped_runes: [cheap1, cheap2], inventory_runes: [],
+    rune_dust: 100, runic_cores: 0, active_rune_words: [],
+  },
+  cfgWords: [], goal: 'attack', cls: 1,
+});
+ok(rp.dustSpent <= 100 && rp.upgradeSteps.length >= 1
+  && rp.upgradeSteps.reduce((s, x) => s + x.cost, 0) === rp.dustSpent,
+  'пыль: план влезает в бюджет свободной пыли');
+
+/* пробуждение */
+const awakable = rune(20, 'fury', 'Fury', 'attack_damage_percent', 30, 1, 1, 25, {
+  awaken: { rank: 0, can_awaken: true, next_core_cost: 1, next_gold_cost: 2506 },
+});
+rp = E.runePlan({
+  runesData: {
+    grid: { width: 2, height: 2, runes: [] },
+    equipped_runes: [], inventory_runes: [awakable],
+    rune_dust: 0, runic_cores: 2, active_rune_words: [],
+  },
+  cfgWords: [], goal: 'attack', cls: 1,
+});
+ok(rp.awaken.length === 1 && rp.awaken[0].rune.id === 20 && rp.awaken[0].nextCoreCost === 1,
+  'пробуждение: готовая руна найдена с ценой в ядрах');
+
+console.log(`OK: ${n} проверок автоподбора пройдено`);
