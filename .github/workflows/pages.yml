@@ -14,6 +14,7 @@ on:
       - "tools/test-pets.mjs"
       - "tools/test-petbuild.mjs"
       - "tools/test-builds.mjs"
+      - "tools/test-ref.mjs"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 permissions:
@@ -46,6 +47,7 @@ jobs:
           node tools/test-pets.mjs
           node tools/test-petbuild.mjs
           node tools/test-builds.mjs
+          node tools/test-ref.mjs
 
       - uses: actions/configure-pages@v5
         id: pages

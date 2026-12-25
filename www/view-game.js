@@ -530,6 +530,72 @@
     const PATHS = ['/api/tower/status', '/api/dungeon', '/api/boss-fight/status', '/api/season-pass'];
     let lastKey = null;
     const raw = {};
+    /* Справочники Фазы 3 (только конфиг, ничего не отправляем): ежедневки с целями
+       под ML, достижения по категориям, событийные баффы. */
+    const OBJ_RU = {
+      kill_any: 'Убить любых монстров', kill_frontier: 'Убить монстров на границе',
+      salvage: 'Разобрать предметы', hatch_egg: 'Вылупить яйца питомцев',
+      upgrade_item: 'Улучшить предметы', enter_dungeon: 'Сходить в подземелье',
+      attack_solo_boss: 'Атаковать соло-босса', attack_guild_boss: 'Атаковать босса гильдии',
+      tower_climb: 'Пройти этажи башни', tower_clear: 'Пройти этажи башни',
+    };
+    function refCards() {
+      const sy = IA.data.systems || {};
+      const RF = IA.ref;
+      const wrap = el('div', {});
+      /* --- ежедневные задания --- */
+      let dailyMl = Math.max(1, IA.profile().ml || 1);
+      const dailyHost = el('div', {});
+      const drawDaily = () => {
+        clear(dailyHost);
+        const d = RF.dailyAt(sy, dailyMl);
+        const tiersLine = d.tiers.map((t) => `${tx('Тир', 'Tier')} ${t.tier} ${cap(t.key)}: ML ${t.unlockMl}${t.unlocked ? '' : ' 🔒'}`).join(' · ');
+        dailyHost.append(el('p', { class: 'small muted' }, `${tiersLine} · ${tx('слотов', 'slots')}: ${d.slots}`));
+        dailyHost.append(el('table', { class: 'tbl' },
+          el('thead', {}, el('tr', {}, el('th', {}, tx('Задание', 'Mission')), el('th', { class: 'num' }, tx('Лёгк.', 'Easy')), el('th', { class: 'num' }, tx('Сред.', 'Med')), el('th', { class: 'num' }, tx('Слож.', 'Hard')))),
+          el('tbody', {}, d.families.map((f) => el('tr', { style: f.unlocked ? '' : 'opacity:.45' },
+            el('td', { class: 'small' }, `${ru() && OBJ_RU[f.objective] ? OBJ_RU[f.objective] : cap(f.slug.replace(/_/g, ' '))}${f.unlocked ? '' : ` · ML ${f.unlockMl}`}`),
+            [1, 2, 3].map((t) => el('td', { class: 'num' }, num(f.targets[t] ?? '—'))))))));
+        dailyHost.append(el('p', { class: 'small' },
+          `${tx('Награда за задание: ', 'Per-mission reward: ')}◆ ${d.rubies[1] ?? '—'}/${d.rubies[2] ?? '—'}/${d.rubies[3] ?? '—'} · arcstone ${d.arcstone[1] ?? '—'}/${d.arcstone[2] ?? '—'}/${d.arcstone[3] ?? '—'} · ${tx('яйца', 'eggs')} ${d.petEggs[1] ?? '—'}/${d.petEggs[2] ?? '—'}/${d.petEggs[3] ?? '—'}`,
+          el('br', {}),
+          tx(`Мгновенное выполнение: ${d.instant[1] ?? '—'}/${d.instant[2] ?? '—'}/${d.instant[3] ?? '—'} ◆ · реролл: ${d.reroll.free_per_day ?? '—'} бесплатно/день, дальше ${d.reroll.arcstone_cost ?? '—'} arcstone`,
+            `Instant finish: ${d.instant[1] ?? '—'}/${d.instant[2] ?? '—'}/${d.instant[3] ?? '—'} ◆ · reroll: ${d.reroll.free_per_day ?? '—'} free/day, then ${d.reroll.arcstone_cost ?? '—'} arcstone`)));
+      };
+      drawDaily();
+      const dailyCard = el('div', { class: 'card' },
+        el('h3', {}, tx('Ежедневные задания', 'Daily missions')),
+        el('div', { class: 'row' },
+          el('label', { class: 'field' }, 'ML', el('input', { type: 'number', min: 1, value: dailyMl, style: 'width:80px', onchange: (e) => { dailyMl = Math.max(1, +e.target.value || 1); drawDaily(); } })),
+          el('span', { class: 'muted small' }, tx('цели: ceil(base + coef×ML), с капом из конфига; рубины — скобка по ML', 'targets: ceil(base + coef×ML), capped per config; rubies by ML bracket'))),
+        dailyHost);
+      wrap.append(el('h4', { class: 'sect', text: tx('Справочники', 'Reference') }), dailyCard);
+      /* --- достижения --- */
+      const achCard = el('div', { class: 'card' }, el('h3', {}, tx('Достижения', 'Achievements')),
+        el('p', { class: 'small muted' }, tx('Справочник по конфигу; живой прогресс отдаёт только сама игра. Очки: common 2 · uncommon 4 · rare 8 · epic 15 · legendary 30 · infernal 50.', 'Config reference; live progress is in the game itself. Points: common 2 · uncommon 4 · rare 8 · epic 15 · legendary 30 · infernal 50.')));
+      for (const g of RF.achievementGroups(sy)) {
+        const det = el('details', {}, el('summary', {}, `${cap(g.category)} · ${g.items.length} · max ${num(g.totalPoints)} ${tx('очк.', 'pts')}`));
+        for (const it of g.items) {
+          const nm = it.name[IA.lang] || it.name.en || it.slug;
+          const ds = it.desc[IA.lang] || it.desc.en || '';
+          det.append(el('div', { class: 'row' },
+            el('span', { style: 'flex:1;min-width:180px' }, el('b', { text: nm }), el('span', { class: 'muted small' }, ` — ${ds}`)),
+            tag(cap(it.rarity), 'plain'),
+            el('span', { class: 'small muted num' }, it.tiers.map((t) => num(t.threshold)).join(' · '))));
+        }
+        achCard.append(det);
+      }
+      wrap.append(achCard);
+      /* --- события --- */
+      const ev = RF.eventInfo(sy);
+      const evRow = el('div', { class: 'row' });
+      ev.buffTypes.forEach((b) => evRow.append(tag(cap(b.replace(/_/g, ' ')))));
+      wrap.append(el('div', { class: 'card' },
+        el('h3', {}, tx('События: баффы', 'Events: buffs')),
+        evRow,
+        el('p', { class: 'small muted' }, tx(`Размер баффа в событиях: ${ev.minPct}–${ev.maxPct}%. Текущая тема: ${ev.themeKey || '—'}. Календарь и анонсы — в игре и официальных анонсах сезона.`, `Event buff size: ${ev.minPct}–${ev.maxPct}%. Current theme: ${ev.themeKey || '—'}. Calendar and announcements are in the game and official season posts.`))));
+      return wrap;
+    }
     async function build() {
     root.replaceChildren();
     /* секции как в игровом листе: СОЛО / ГРУППА / ЗАДАНИЯ И СОБЫТИЯ / ARCSTONE */
@@ -614,6 +680,7 @@
       line(tx('Календарь', 'Calendar'), tx('в игре', 'in game')),
       el('div', { class: 'note', text: tx('Анонсы событий публикуются в игре и в официальных анонсах Season 3.', 'Event announcements are published in the game and in official Season 3 announcements.') })), 'info'));
     await Promise.all(jobs);
+    root.append(refCards());
     lastKey = L.key(PATHS.map((p) => raw[p] || null));
     }
     await build();
