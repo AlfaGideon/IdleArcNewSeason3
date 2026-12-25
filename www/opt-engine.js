@@ -278,6 +278,9 @@
     }
     const setB = setBonusesFor(list, ctx && ctx.setThresholds);
     for (const [b, v] of Object.entries(setB)) totals[b] = (totals[b] || 0) + v;
+    /* сценарий навыков (v4): дельта эффектов поверх якоря, до конверсии атрибутов */
+    const scenAdds = (ctx && ctx.scenarioAdds) || {};
+    for (const [b, v] of Object.entries(scenAdds)) totals[b] = (totals[b] || 0) + (+v || 0);
     const g0 = (b) => Math.max(0, +totals[b] || 0);
     const ps = (ctx && ctx.primaryStats) || {};
     totals.attack_percent = g0('attack_percent')
@@ -308,12 +311,139 @@
     return (1 + g('pet_damage') / 100) * (1 + .3 * Math.min(300, g('double_damage')) / 100);
   }
 
+  /* ---------------- Модель навыков класса (v4): эффекты, конверсии, сценарии ---------------- */
+  const SHARED_BUCKET = {
+    attack_pet_conversion: 'attack_pet_conversion', boss_damage_bonus: 'boss_damage',
+    execute_threshold: 'execute_threshold', area_damage: 'area_damage', focus_damage: 'focus_damage',
+    trap_damage: 'trap_damage', pet_egg_drop: 'pet_egg_drop', shadow_echo_chance: 'shadow_echo_chance',
+    shadow_echo_damage: 'shadow_echo_damage', magic_blast_chance: 'magic_blast_chance',
+    pyroclasm_damage: 'pyroclasm_damage', alpha_strike_chance: 'alpha_strike_chance',
+    first_strike_damage: 'first_strike_damage', first_strike_boss_damage: 'boss_damage',
+    counterstrike_block_bonus: 'block_chance', titanic_blow_chance: 'triple_chance',
+    lucky_hands_duplicate: 'extra_kill_chance', lucky_tier: 'lucky', wild_attunement_amp: 'pet_damage',
+    deep_roots_pet_xp: 'exp', arcane_surge_execute_threshold: 'execute_threshold',
+  };
+  function skillNumberValue(num, rank) {
+    if (!num || !(rank > 0)) return 0;
+    if (Array.isArray(num.ranks)) return +num.ranks[Math.min(rank, num.ranks.length) - 1] || 0;
+    let v = (+num.per_rank || 0) * rank;
+    if (num.limit != null) v = Math.min(v, +num.limit);
+    return v;
+  }
+  /* Бакет для i-го числа навыка — по клаузе строки вокруг плейсхолдера {a}/{b}/… */
+  function lineBucketForNumber(line, idx) {
+    const txt = String(line || '');
+    const re = /\{[a-z]\}/gi;
+    let m, pos = -1, count = 0;
+    while ((m = re.exec(txt))) { if (count === idx) { pos = m.index; break; } count++; }
+    const from = pos >= 0 ? pos : 0;
+    const start = Math.max(txt.lastIndexOf('.', from - 1), txt.lastIndexOf(',', from - 1)) + 1;
+    let end = txt.length;
+    const dot = txt.indexOf('.', from);
+    if (dot >= 0) end = dot;
+    const clause = txt.slice(start, end).toLowerCase();
+    if (clause.includes('no single hit')) return ''; /* Iron Hide — кап входящего, не прирост здоровья */
+    const has = (...ws) => ws.some((w) => clause.includes(w));
+    if (has('pet damage', "pet's damage", 'pet deals', 'weak to your pet', 'monster you are attacking', 'pet also bites', 'active pet')) return 'pet_damage';
+    if (has('crit chance', 'critical strike chance')) return 'crit_chance';
+    if (has('crit damage', 'critical damage')) return 'crit_damage';
+    if (has('double damage')) return 'double_damage';
+    if (has('extra hit', 'double hit')) return 'double_hit';
+    if (has('attack damage')) return 'attack_percent';
+    if (has('focus damage')) return 'focus_damage';
+    if (has('area damage')) return 'area_damage';
+    if (has('boss', 'rare monsters')) return 'boss_damage';
+    if (has('retaliation', 'thorns')) return 'retaliation';
+    if (has('block chance')) return 'block_chance';
+    if (has('dodge')) return 'dodge';
+    if (has('max life', 'maximum life', 'max health')) return clause.includes('%') ? 'max_health_pct' : 'max_health';
+    if (has('life on kill')) return 'life_on_kill';
+    if (has('life on hit')) return 'life_on_hit';
+    if (has('damage reduction', 'less damage taken')) return 'damage_reduction';
+    if (has('defense')) return clause.includes('%') ? 'defense_pct' : 'defense_flat';
+    if (has('material')) return 'material_drop';
+    if (has('item drop')) return 'item_drop';
+    if (has('rune drop')) return 'rune_drop';
+    if (has('pet egg')) return 'pet_egg_drop';
+    if (has('gold')) return 'gold';
+    if (has('experience', 'pet xp')) return 'exp';
+    if (has('bloodthirst')) return 'bloodthirst';
+    if (has('lucky')) return 'lucky';
+    if (has('strength')) return 'strength';
+    if (has('dexterity')) return 'dexterity';
+    if (has('intelligence')) return 'intelligence';
+    if (has('damage conversion')) return 'damage_conversion';
+    return '';
+  }
+  /* Эффекты навыков при заданной функции ранга: аддитивные бакеты + конверсия атака→питомец (%) */
+  function skillEffectsAt(entry, rankFor) {
+    const adds = {}; let conv = 0;
+    if (!entry || !rankFor) return { adds, conv };
+    for (const tree of entry.trees || []) for (const sk of tree.skills || []) {
+      const r = +rankFor(sk) || 0;
+      if (!(r > 0)) continue;
+      (sk.numbers || []).forEach((num, i) => {
+        const v = skillNumberValue(num, r);
+        if (!v) return;
+        const bucket = num.shared ? (SHARED_BUCKET[num.shared] || num.shared) : lineBucketForNumber(sk.line || '', i);
+        if (!bucket) return;
+        if (bucket === 'attack_pet_conversion') conv += v;
+        else adds[bucket] = (adds[bucket] || 0) + v;
+      });
+    }
+    return { adds, conv };
+  }
+  /* Текущая конверсия из живого разбора атаки (druidConversion: −35% → 35) */
+  function convFromDash(dash) {
+    const mult = dash && dash.attackDamageBreakdown && dash.attackDamageBreakdown.multiplicative;
+    if (Array.isArray(mult)) for (const mm of mult) {
+      if (mm && /conversion/i.test(String(mm.key || '')) && mm.pct != null && +mm.pct < 0) return Math.min(100, -(+mm.pct));
+    }
+    return null;
+  }
+  /* Сценарии навыков: текущий билд / середина / потенциал (все навыки на максимуме,
+     ранги увеличены бонусом «все навыки», конверсия ограничена капом из конфига).
+     adds в сценариях — дельта к якорю dashboard (текущие эффекты уже сидят в нём). */
+  function skillScenarios(input) {
+    const entry = input && input.clsEntry;
+    if (!entry) return null;
+    const limits = (input && input.skillLimits) || {};
+    const capConv = limits.attack_pet_conversion && limits.attack_pet_conversion.cap != null ? +limits.attack_pet_conversion.cap : 75;
+    const bonus = Math.max(0, Math.round(+((input && input.allSkillsBonus) || 0)));
+    const maxRankFor = (sk) => (+sk.max || 0) + (sk.ultimate ? 0 : bonus);
+    const curRanks = (input && input.skillRanks) || null;
+    /* непромапленные навыки: средний достигнутый ранг по очкам пресета (все навыки класса) */
+    let skillCount = 0;
+    for (const tr of entry.trees || []) skillCount += (tr.skills || []).length;
+    const avgRank = input.currentPoints != null && skillCount > 0 ? Math.max(0, +input.currentPoints || 0) / skillCount : 0;
+    const curRankFor = (sk) => (curRanks && curRanks[sk.id] != null ? (+curRanks[sk.id] || 0) : Math.min(avgRank, maxRankFor(sk)));
+    const effMax = skillEffectsAt(entry, (sk) => maxRankFor(sk));
+    const effCur = skillEffectsAt(entry, curRankFor);
+    const effMid = skillEffectsAt(entry, (sk) => { const c = curRankFor(sk); return c + (maxRankFor(sk) - c) * .5; });
+    const convNow = Math.max(0, Math.min(capConv, input.dashConv != null ? +input.dashConv : effCur.conv));
+    const convMax = Math.max(convNow, Math.min(capConv, effMax.conv));
+    const deltaOf = (eff) => {
+      const d = {};
+      for (const [bk, v] of Object.entries(eff.adds)) { const dv = v - (effCur.adds[bk] || 0); if (dv > 0.001) d[bk] = dv; }
+      return d;
+    };
+    const scenarios = [{ key: 'current', weight: .45, conv: convNow, adds: {} }];
+    const dMax = deltaOf(effMax);
+    if (convMax > convNow + 0.01 || Object.keys(dMax).length) {
+      scenarios.push({ key: 'mid', weight: .2, conv: (convNow + convMax) / 2, adds: deltaOf(effMid) });
+      scenarios.push({ key: 'potential', weight: .35, conv: convMax, adds: dMax });
+    }
+    const wsum = scenarios.reduce((a, s) => a + s.weight, 0) || 1;
+    for (const s of scenarios) s.weight /= wsum;
+    return { scenarios, convNow, convMax, capConv, addsMax: effMax.adds, addsCur: effCur.adds };
+  }
+
   /* ---------------- Объективная функция набора (v2 + стойка и класс) ---------------- */
   function objectiveOf(items, ctx) {
     const goal = (ctx && ctx.goal) || 'attack';
     const cls = ctx && ctx.cls;
     const list = (items || []).filter(Boolean);
-    const totals = totalsOf(list, ctx || {});
+    let totals = totalsOf(list, ctx || {});
     const g = (b) => Math.max(0, +totals[b] || 0);
     const mods = (ctx && ctx.classMods) || {};
     const W = (b) => weightOf(b, goal, cls) * (mods[b] != null ? mods[b] : 1);
@@ -323,22 +453,57 @@
     const stanceAnchored = !!(stance && ctx && ctx.dashAttackAvg > 0 && ctx.dashPetAvg > 0);
     let u = 0;
     if (stanceAnchored) {
-      /* Урон команды по формуле стойки от абсолютных сторон (якорь dashboard) */
-      const refA = ctx.refAIdx > 0 ? ctx.refAIdx : 1;
-      const refP = ctx.refPIdx > 0 ? ctx.refPIdx : 1;
-      const A = ctx.dashAttackAvg * (attackIdxOf(totals, ctx) / refA);
-      const P = ctx.dashPetAvg * (petIdxOf(totals) / refP);
+      /* Урон команды по формуле стойки от абсолютных сторон (якорь dashboard).
+         v4: взвешенная сумма по сценариям навыков (текущий/средний/потенциальный билд).
+         Конверсия атака→питомец в сценарии: атака умножается на (1−c)/(1−c0), а разница
+         конверсии добавляет питомцу плоский урон атаки с рычагом petLeverage из разбора. */
+      const scenarios = (ctx.scenarios && ctx.scenarios.length) ? ctx.scenarios : [{ weight: 1, conv: ctx.convNow || 0, adds: {} }];
+      const convNow = ctx.convNow != null ? +ctx.convNow : 0;
       const bonusPct = ctx.stanceBonusPct != null ? ctx.stanceBonusPct : 25;
-      let D;
-      if (stance === 'harmony') {
-        const bonus = (ctx.harmonyMax || 50) * Math.pow(A + P > 0 ? 2 * Math.min(A, P) / (A + P) : 0, ctx.harmonyExp || 1);
-        D = (A + P) * (1 + bonus / 100);
-      } else if (stance === 'aggressive') D = A * (1 + bonusPct / 100) + P;
-      else if (stance === 'beastmaster') D = A + P * (1 + bonusPct / 100);
-      else D = A + P;
       const goalW = goal === 'economy' ? .35 : goal === 'sustain' ? .45 : goal === 'retaliation' ? .35 : 1;
-      u += 60 * Math.log1p(Math.max(0, D) / (ctx.dashAttackAvg + ctx.dashPetAvg)) * goalW;
+      const useEq = Array.isArray(ctx.eqItems);
+      let scenU = 0, wsum = 0;
+      for (const sc of scenarios) {
+        const scCtx = { ...ctx, scenarioAdds: sc.adds || {} };
+        const tS = totalsOf(list, scCtx);
+        const eqS = useEq ? totalsOf(ctx.eqItems, scCtx) : null;
+        const refA = eqS ? (attackIdxOf(eqS, ctx) || 1) : (ctx.refAIdx > 0 ? ctx.refAIdx : 1);
+        const refP = eqS ? (petIdxOf(eqS) || 1) : (ctx.refPIdx > 0 ? ctx.refPIdx : 1);
+        let A = ctx.dashAttackAvg * (attackIdxOf(tS, ctx) / refA);
+        let P = ctx.dashPetAvg * (petIdxOf(tS) / refP);
+        const c = Math.max(0, Math.min(100, +sc.conv || 0));
+        if (convNow < 100) A *= (1 - c / 100) / (1 - convNow / 100);
+        const flatNow = Math.max(0, (+tS.weapon_damage || 0) + (+tS.jewelry_flat || 0));
+        const flatRef = eqS ? Math.max(0, (+eqS.weapon_damage || 0) + (+eqS.jewelry_flat || 0)) : (ctx.refFlat || flatNow || 1);
+        const flatAbs = (ctx.dashFlatAvg > 0 ? ctx.dashFlatAvg : 0) * (flatRef > 0 ? flatNow / flatRef : 1);
+        P += ((c - convNow) / 100) * flatAbs * (ctx.petLeverage || 0);
+        if (A < 0) A = 0;
+        if (P < 0) P = 0;
+        let D;
+        if (stance === 'harmony') {
+          const bonus = (ctx.harmonyMax || 50) * Math.pow(A + P > 0 ? 2 * Math.min(A, P) / (A + P) : 0, ctx.harmonyExp || 1);
+          D = (A + P) * (1 + bonus / 100);
+        } else if (stance === 'aggressive') D = A * (1 + bonusPct / 100) + P;
+        else if (stance === 'beastmaster') D = A + P * (1 + bonusPct / 100);
+        else D = A + P;
+        const wSc = sc.weight != null ? +sc.weight : 1;
+        scenU += wSc * 60 * Math.log1p(Math.max(0, D) / (ctx.dashAttackAvg + ctx.dashPetAvg)) * goalW;
+        wsum += wSc;
+      }
+      u += wsum > 0 ? scenU / wsum : 0;
     } else {
+      /* без якоря: сценарии навыков применяются взвешенной дельтой эффектов */
+      if (ctx.scenarios && ctx.scenarios.length) {
+        const wAdds = {};
+        let ws = 0;
+        for (const sc of ctx.scenarios) {
+          const wSc = sc.weight != null ? +sc.weight : 1;
+          ws += wSc;
+          for (const [bk, v] of Object.entries(sc.adds || {})) wAdds[bk] = (wAdds[bk] || 0) + (+v || 0) * wSc;
+        }
+        if (ws > 0) for (const bk of Object.keys(wAdds)) wAdds[bk] /= ws;
+        totals = totalsOf(list, { ...ctx, scenarioAdds: wAdds });
+      }
       u += logU('attack_percent');
       u += logU('pet_damage');
       const { capped, critD, ev } = critEVOf(totals, ctx);
@@ -389,6 +554,7 @@
       stanceBonusPct: (input && input.stanceBonusPct != null) ? input.stanceBonusPct : null,
       classMods: (input && input.classMods) || null,
       dashAttackAvg: 0, dashPetAvg: 0, refAIdx: 0, refPIdx: 0,
+      scenarios: null, convNow: 0, dashFlatAvg: 0, petLeverage: 0, eqItems: null, refFlat: 0,
     };
     const dash = (input && input.dash) || null;
     if (dash) {
@@ -407,6 +573,40 @@
     const eqTotals = totalsOf(equippedItems, ctx);
     ctx.refAIdx = attackIdxOf(eqTotals, ctx);
     ctx.refPIdx = petIdxOf(eqTotals);
+    ctx.eqItems = equippedItems;
+    ctx.refFlat = Math.max(0, (+eqTotals.weapon_damage || 0) + (+eqTotals.jewelry_flat || 0));
+    /* v4: сценарии навыков (текущий билд → потенциал) и рычаг конверсии из разбора питомца */
+    let skillMeta = null;
+    if (input && input.skillScenarios) skillMeta = input.skillScenarios;
+    else if (input && input.clsEntry) {
+      skillMeta = skillScenarios({
+        clsEntry: input.clsEntry, skillLimits: input.skillLimits || null,
+        dashConv: convFromDash(dash), currentRanks: input.skillRanks || null,
+        currentPoints: input.skillPointsNow != null ? input.skillPointsNow : null,
+        budgetPoints: dash && dash.level ? 1 + Math.floor(((+dash.level || 1) - 1) / 3) : null,
+        allSkillsBonus: Math.round(+eqTotals.all_skills || 0),
+      });
+    }
+    if (skillMeta) { ctx.scenarios = skillMeta.scenarios; ctx.convNow = skillMeta.convNow || 0; }
+    if (dash) {
+      const bd = dash.attackDamageBreakdown || {};
+      const bs = dash.bonusStats || {};
+      ctx.dashFlatAvg = bd.baseMin != null ? ((+bd.baseMin || 0) + (+bd.baseMax || 0)) / 2 : (bd.weapon && bd.weapon.max ? +bd.weapon.max : 0);
+      let pool = 0;
+      for (const f of bs.petDamageFlatBreakdown || []) pool += +f.amount || 0;
+      if (!(pool > 0)) pool = ctx.dashFlatAvg * 2;
+      pool = Math.max(pool, ctx.dashFlatAvg * .25, 1);
+      ctx.petLeverage = ctx.dashPetAvg > 0 ? Math.max(0, Math.min(5000, ctx.dashPetAvg / pool)) : 0;
+    }
+    /* быстрый скор предметов тоже видит потенциал конверсии: атака/оружие дороже для друида с пет-целью */
+    if (skillMeta && skillMeta.convMax > skillMeta.convNow) {
+      const boost = (skillMeta.convMax - skillMeta.convNow) / 100;
+      const mods = { ...((ctx.classMods) || {}) };
+      mods.attack_percent = (mods.attack_percent != null ? mods.attack_percent : 1) * (1 + boost * .9);
+      mods.weapon_damage = (mods.weapon_damage != null ? mods.weapon_damage : 1) * (1 + boost * .9);
+      mods.pet_damage = (mods.pet_damage != null ? mods.pet_damage : 1) * (1 + boost * .3);
+      ctx.classMods = mods;
+    }
 
     const all = []
       .concat(equippedItems.map((i) => ({ i, eq: true })))
@@ -542,6 +742,11 @@
       currentScore: Math.round(curObj * 1000),
       chosenScore: Math.round(finalObj * 1000),
       goal: goal || 'attack',
+      skillMeta: skillMeta ? {
+        convNow: Math.round(skillMeta.convNow * 10) / 10, convMax: Math.round(skillMeta.convMax * 10) / 10,
+        capConv: skillMeta.capConv,
+        scenarios: skillMeta.scenarios.map((sc) => ({ key: sc.key, weight: Math.round(sc.weight * 100) / 100, conv: Math.round(sc.conv * 10) / 10 })),
+      } : null,
     };
   }
 
@@ -876,6 +1081,7 @@
     bucketOf, statWeight, statKeyOfAffix, cfgAffixIndex,
     scoreItem, bestBuild, catalogBest, targetAffixes,
     contributionsOf, anchorTotals, objectiveOf, totalsOf, attackIdxOf, petIdxOf, setTierOf, setBonusesFor, weightOf,
+    skillEffectsAt, skillScenarios, convFromDash,
     nextUpgrade, upgradePlan,
     runeScore, runePlan,
     GOAL_WEIGHTS,
