@@ -480,17 +480,35 @@
     if (!g) return root.append(card(el('p', { class: 'muted', text: tx('Вы не состоите в гильдии.', 'You are not in a guild.') })));
     const nx = g.next_level_cost || {}, boost = g.bonus_boost || {}, b = g.bonuses || {};
     const need = (label, have, cost, kind) => el('div', { class: 'need' }, el('span', { class: 'muted small', text: label + ' · ' + num(have) + '/' + num(cost) }), bar(have, cost, kind));
-    if (g.announcement) root.append(card(el('div', { class: 'announce', text: g.announcement })));
+    /* Обзор гильдии — как в игре: анонс, карточка уровня с барами следующего
+       уровня, строка главных бонусов, усиление гильдии, посты в Зале. */
+    if (g.announcement) root.append(card(el('div', { class: 'announce', text: '📢 ' + g.announcement })));
+    const topBonus = (k, icon, label) => (+b[k] ? el('span', { class: 'small' }, icon + ' ' + label + ' +' + pct(Math.round(b[k] * 100) / 100)) : null);
+    const posts = Array.isArray(g.posts) ? g.posts : (Array.isArray(g.my_posts) ? g.my_posts : (Array.isArray(g.hall_posts) ? g.hall_posts : null));
     root.append(
       card(el('h3', { text: (g.tag ? '[' + g.tag + '] ' : '') + g.name }),
         el('div', { class: 'row' }, el('span', { class: 'big', text: tx('Уровень ', 'Level ') + g.level }), tag(g.member_count + '/' + g.max_members)),
-        el('h4', { text: tx('Следующий уровень: ', 'Next level: ') + (g.level + 1) }),
+        el('div', { class: 'small muted', style: 'text-transform:uppercase;letter-spacing:.05em;margin:6px 0 4px', text: tx('Следующий уровень: ', 'Next level: ') + (g.level + 1) }),
         need(tx('Золото', 'Gold'), g.gold_pool, nx.gold, 'gold'),
         need(tx('Рубины', 'Rubies'), g.ruby_pool, nx.rubies, 'ruby'),
         need(tx('Камни гильдии', 'Guildstones'), g.guildstone_pool, nx.guildstone, 'violet')),
-      card(el('h4', { text: tx('Ваши бонусы гильдии', 'Your guild bonuses') }),
-        boost.remaining_seconds > 0 ? tag('+' + Math.round((boost.multiplier - 1) * 100) + '% · ' + dur(boost.remaining_seconds), 'teal') : null,
+      card(el('div', { class: 'row' },
+          el('h4', { style: 'margin:0', text: tx('Твои бонусы гильдии', 'Your guild bonuses') }),
+          el('span', { class: 'spacer' }),
+          boost.remaining_seconds > 0 ? tag('+' + Math.round((boost.multiplier - 1) * 100) + '%', 'teal') : null),
+        el('div', { class: 'row' },
+          topBonus('attack_damage', '⚔', tx('к урону', 'damage')),
+          topBonus('exp_gain', '✦', tx('Опыт', 'XP')),
+          topBonus('gold_gain', '🪙', tx('Золото', 'Gold'))),
         GB.filter(([k]) => +b[k]).map(([k, r_, e]) => line(tx(r_, e), '+' + pct(Math.round(b[k] * 100) / 100), 'good-t'))),
+      boost.remaining_seconds > 0 ? card(
+        el('div', { class: 'row' },
+          el('h4', { style: 'margin:0', text: '⚡ ' + tx('Усиление гильдии', 'Guild boost') }),
+          tag('+' + Math.round((boost.multiplier - 1) * 100) + '%', 'teal')),
+        line(tx('Камней гильдии', 'Guildstones'), num(g.guildstone_pool)),
+        line(tx('Осталось', 'Remaining'), dur(boost.remaining_seconds)),
+        el('p', { class: 'small muted' }, tx('Увеличивает все бонусы гильдии для каждого участника. Лидер и офицеры активируют его за Arcstone гильдии на 24 часа с продлением до 7 дней.', 'Increases all guild bonuses for every member. The leader and officers activate it with guild Arcstone for 24 hours, extendable to 7 days.'))) : null,
+      posts && posts.length ? card(line(tx('Твои посты в Зале', 'Your Hall posts'), String(posts.length))) : null,
       card(el('h4', { text: tx('Ваш вклад', 'Your donations') }),
         line(tx('Золото', 'Gold'), num(g.my_gold_donated)), line(tx('Рубины', 'Rubies'), num(g.my_rubies_donated)),
         line('Arcstone', num(g.my_arcstone_donated)), line(tx('Камни гильдии', 'Guildstones'), num(g.my_guildstone_earned))));
@@ -1327,8 +1345,45 @@
     };
     const evInfo = IA.ref.eventInfo(IA.data.systems);
     const SEASON_NAME = { winter: [tx('Зимний фестиваль', 'Winter festival')], halloween: [tx('Хэллоуин', 'Halloween')], new_year: [tx('Новый год', 'New Year')], summer: [tx('Летний фестиваль', 'Summer festival')] };
-    const banner = evInfo.themeKey ? actCard((SEASON_NAME[evInfo.themeKey] || [cap(evInfo.themeKey)])[0],
-      tx(`Событийные баффы ${evInfo.minPct}–${evInfo.maxPct}%`, `Event buffs ${evInfo.minPct}–${evInfo.maxPct}%`), 'season', openEvents, 'info wide') : null;
+    /* Баннер сезона как в игре: у зимнего фестиваля — зимний арт, чип снежков
+       и обратный отсчёт до новогодней части из живого /api/winter/hub. */
+    const winterBanner = () => {
+      const subEl = el('div', { class: 'scr-sub', text: tx('Событийные баффы ' + evInfo.minPct + '–' + evInfo.maxPct + '%', 'Event buffs ' + evInfo.minPct + '–' + evInfo.maxPct + '%') });
+      const snowEl = el('span', { class: 'tag snow-tag', text: '❄ —' });
+      const ban = el('div', { class: 'scr-banner act-winter', onclick: () => openEvents() },
+        scrImg('images/winter/hub-banner.webp'),
+        el('div', { class: 'scr-ol' },
+          el('div', { class: 'scr-title', text: tx('Зимний фестиваль', 'Winter Festival') }),
+          subEl,
+          el('div', { class: 'scr-chips' }, snowEl,
+            el('span', { class: 'tag', text: tx('24ч офлайн-прогресс', '24h offline progress') }))));
+      try {
+        if (L.hasToken && L.hasToken()) {
+          L.get('/api/winter/hub', 0).then((h) => {
+            if (!h || !h.success) return;
+            const bal = h.snowballs && h.snowballs.balance;
+            if (bal != null) snowEl.textContent = '❄ ' + num(bal);
+            const c = h.clock || {};
+            const dates = c.dates || {};
+            const leftTo = (iso) => {
+              const ms = Date.parse(iso || '') - Date.now();
+              if (!(ms > 0)) return '';
+              const d = Math.floor(ms / 86400000);
+              const hh = Math.floor(ms % 86400000 / 3600000);
+              return d > 0 ? d + tx('д ', 'd ') + hh + tx('ч', 'h') : hh + tx('ч', 'h');
+            };
+            let sub = '';
+            if (c.phase === 'christmas') sub = tx('Новогодняя часть через ', 'New Year part in ') + leftTo(dates.new_year_at);
+            else if (c.phase === 'newyear' || c.phase === 'new_year') sub = tx('Новогодняя часть · снежки до 3 янв', 'New Year part · snowballs until Jan 3');
+            else if (dates.closes_at) sub = tx('Осталось: ', 'Ends in ') + leftTo(dates.closes_at);
+            if (sub) subEl.textContent = sub;
+          }).catch(() => {});
+        }
+      } catch (e) { /* без токена баннер статичный */ }
+      return ban;
+    };
+    const banner = evInfo.themeKey === 'winter' ? winterBanner() : (evInfo.themeKey ? actCard((SEASON_NAME[evInfo.themeKey] || [cap(evInfo.themeKey)])[0],
+      tx(`Событийные баффы ${evInfo.minPct}–${evInfo.maxPct}%`, `Event buffs ${evInfo.minPct}–${evInfo.maxPct}%`), 'season', openEvents, 'info wide') : null);
     /* Магазин как в игре: вкладки Наборы / Arc Pass / Скины / Имена / Утилиты.
        Покупки в игре доступны только в мобильном приложении — здесь справочник. */
     const openShop = () => {
