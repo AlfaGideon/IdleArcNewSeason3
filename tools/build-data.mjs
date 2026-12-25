@@ -117,6 +117,7 @@ for (const k of [
   'achievements', 'achievement_points', 'achievement_medals', 'daily_missions',
   'events', 'event_theme',
   'arcstone_milestones', 'arcstone_ascent', 'torch_slot', 'gear_set_bonuses', 'starbreaker',
+  'guild_boss_retry',
 ]) systems[k] = config[k];
 /* Достижения: оставляем только ru/en тексты и пороги тиров (полный конфиг — 12 локалей). */
 if (systems.achievements && Array.isArray(systems.achievements.definitions)) {
