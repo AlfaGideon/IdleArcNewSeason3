@@ -591,4 +591,29 @@ ok(E.gildOf({ gild_level: 3 }).label === 'Mythic' && E.gildOf({ gild_level: 2 })
   ok(bAtk10.rows.find((r) => r.slot === 'amulet').chosen.id === 602, 'v10 друид: амулет атаки (переключаемый) выигрывает у бронированного');
 }
 
+/* --- v11: пара колец раскладывается по под-слотам (нет вечного «надеть» и свап-круга) --- */
+{
+  const ringA11 = { ...item(700, 'RingA', 'ring', 4, 100, [aff('of Pet Damage', 30, 30)]), equipped_sub_slot: '2' };
+  const ringB11 = { ...item(701, 'RingB', 'ring', 4, 100, [aff('of Pet Damage', 10, 10)]), equipped_sub_slot: '1' };
+  const ringC11 = item(702, 'RingC', 'ring', 4, 100, [aff('of Pet Damage', 50, 50)]);
+  const base11 = { goal: 'pet', cls: 5, cfgAffixes: CFG, dash: convDash, stance: 'harmony', harmonyMax: 300, harmonyExp: 1 };
+  /* оптимальная пара уже надета, но в обратных пальцах: обе строки «уже надето» */
+  const b11a = E.bestBuild({ ...base11, equipped: [eqWand, ringA11, ringB11], inventory: [] });
+  const rows11a = b11a.rows.filter((r) => r.slot === 'ring');
+  ok(rows11a[0].verdict === 'already' && rows11a[1].verdict === 'already' && rows11a[0].delta === 0 && rows11a[1].delta === 0,
+    'v11 кольца: оптимальная пара в «обратных» пальцах не показывает вечное «надеть»');
+  /* лучшее кольцо из сумки: уходит в под-слот 1, надетое сильное кольцо остаётся уже надетым */
+  const b11b = E.bestBuild({ ...base11, equipped: [eqWand, ringA11, ringB11], inventory: [ringC11] });
+  const rows11b = b11b.rows.filter((r) => r.slot === 'ring');
+  ok(rows11b[0].verdict === 'equip' && rows11b[0].chosen.id === 702 && rows11b[0].slotIndex === 1
+    && rows11b[1].verdict === 'already' && rows11b[1].chosen.id === 700,
+    'v11 кольца: новое кольцо — в свободный под-слот, надетое не гоняется по пальцам');
+  /* надето одно кольцо (во 2-м пальце): сумка заполняет 1-й, надетое — уже надето */
+  const b11c = E.bestBuild({ ...base11, equipped: [eqWand, ringA11], inventory: [ringB11] });
+  const rows11c = b11c.rows.filter((r) => r.slot === 'ring');
+  ok(rows11c[0].verdict === 'equip-empty' && rows11c[0].chosen.id === 701
+    && rows11c[1].verdict === 'already' && rows11c[1].chosen.id === 700,
+    'v11 кольца: одно надетое кольцо не пересортировывается, второе — в пустой палец');
+}
+
 console.log(`OK: ${n} проверок автоподбора пройдено`);
