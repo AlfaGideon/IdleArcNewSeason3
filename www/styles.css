@@ -141,6 +141,9 @@ code { background: var(--tile); padding: 1px 6px; border-radius: 6px; font-size:
 .tabs svg { width: 22px; height: 22px; fill: currentColor; }
 .tabs button.active { color: var(--violet); font-weight: 700; }
 .tabs button.active .pill { background: #4a4060; color: #fff; box-shadow: 0 0 14px rgba(167,139,250,.25); }
+/* как в игре: неактивные иконки — серый монохром, активная — светлая на фиолетовой таблетке */
+.tabs .pill img { filter: grayscale(1) brightness(.72) contrast(1.05); opacity: .8; }
+.tabs button.active .pill img { filter: grayscale(1) brightness(1.9) contrast(1.05); opacity: 1; }
 .tabs .lbl { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ============================================================

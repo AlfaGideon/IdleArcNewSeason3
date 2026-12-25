@@ -85,7 +85,92 @@
     };
   }
 
-  const api = { pointsFor, achievementGroups, rubyBracket, slotsAt, dailyAt, eventInfo };
+  /* ---- C11–C12: башня / рейды / starbreaker / arcstone / факел / сеты ---- */
+
+  /* Вехи arcstone-подъёма (arcstone_ascent): текущий тир по балансу и следующая веха. */
+  function ascentAt(sy, arcstone) {
+    const asc = (sy || {}).arcstone_ascent || {};
+    const tiers = [...(asc.tiers || [])].sort((a, b) => (a.threshold || 0) - (b.threshold || 0));
+    const bal = Math.max(0, +arcstone || 0);
+    let cur = null;
+    for (const t of tiers) if (bal >= (t.threshold || 0)) cur = t;
+    const next = tiers.find((t) => (t.threshold || 0) > bal) || null;
+    return {
+      balance: bal, tiers,
+      current: cur,
+      next,
+      toNext: next ? (next.threshold || 0) - bal : 0,
+      carryoverPct: asc.carryover_pct, resetUtc: asc.reset_utc_time || null,
+      milestones: (sy || {}).arcstone_milestones || [],
+    };
+  }
+
+  /* Рубины за этаж башни: ruby_base + 1 за каждые ruby_floors_per_increment этажей, с капом. */
+  function towerRubiesAt(sy, floor) {
+    const r = ((((sy || {}).tower || {}).rewards) || {});
+    const f = Math.max(0, Math.floor(+floor || 0));
+    const raw = (+r.ruby_base || 1) + Math.floor(f / (+r.ruby_floors_per_increment || 10));
+    return r.ruby_per_floor_cap ? Math.min(raw, +r.ruby_per_floor_cap) : raw;
+  }
+
+  function towerInfo(sy) {
+    const tw = (sy || {}).tower || {};
+    const r = tw.rewards || {};
+    return {
+      enabled: !!tw.enabled, unlockLevel: tw.unlock_level,
+      fightSec: tw.fight_duration, deathCdMin: tw.death_cooldown_minutes,
+      skipCost: tw.skip_cooldown_cost,
+      milestoneEvery: tw.reward_milestone_interval,
+      weaknesses: tw.weakness_rotation || [],
+      rubiesAt: (floor) => towerRubiesAt(sy, floor),
+      milestone: r.milestone || {},
+    };
+  }
+
+  function raidInfo(sy) {
+    const rd = (sy || {}).raids || {};
+    return {
+      enabled: !!rd.enabled, perDay: rd.limit_per_day,
+      minMembers: rd.min_members, maxMembers: rd.max_members,
+      strikeSec: rd.strike_seconds,
+      tiers: Object.entries(rd.tiers || {}).map(([tier, mult]) => ({ tier: +tier, mult: +mult })),
+      banners: Object.values(rd.banners || {}).map((b) => ({ key: b.key, mults: b.mults || {} })),
+      formations: (((rd.formations || {}).table) || []).length,
+      fullParty: rd.full_party || null,
+    };
+  }
+
+  function starbreakerInfo(sy) {
+    const sb = (sy || {}).starbreaker || {};
+    return {
+      enabled: !!sb.enabled, levelGate: sb.level_gate,
+      parts: (sb.parts || []).map((p) => ({ part: p.part, lifeShare: p.life_share, chestShare: p.chest_share, breaker: p.breaker })),
+      elements: sb.elements || [], weakMult: sb.weak_multiplier,
+      strengths: sb.strengths || {},
+      fightSec: sb.fight_seconds,
+      charges: sb.charges || {},
+      retryCost: sb.retry?.cost,
+      charms: (((sb.charms || {}).kinds) || []).map((c) => c.kind),
+      meteoritesPerStrike: sb.meteorites_per_strike,
+    };
+  }
+
+  function setInfo(sy) {
+    const gs = (sy || {}).gear_set_bonuses || {};
+    return {
+      enabled: !!gs.enabled,
+      requiredSlots: gs.required_slots || {},
+      thresholds: [...(gs.tier_thresholds || [])].sort((a, b) => (a.threshold || 0) - (b.threshold || 0))
+        .map((t) => ({ threshold: t.threshold, bonuses: t.bonuses || {} })),
+    };
+  }
+
+  function torchInfo(sy) {
+    const ts = (sy || {}).torch_slot || {};
+    return { enabled: !!ts.enabled, stashFilter: !!ts.stash_filter };
+  }
+
+  const api = { pointsFor, achievementGroups, rubyBracket, slotsAt, dailyAt, eventInfo, ascentAt, towerRubiesAt, towerInfo, raidInfo, starbreakerInfo, setInfo, torchInfo };
   global.IA = global.IA || {};
   global.IA.ref = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

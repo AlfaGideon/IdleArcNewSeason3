@@ -110,7 +110,52 @@
       misc.append(sCard);
     }
 
-    root.append(gatesCard, listCard, bioCard, misc);
+    /* ---------- C12: arcstone-подъём, факел, сет-бонусы ---------- */
+    const RF = IA.ref;
+    const fmtN = (v) => IA.fmtNum ? IA.fmtNum(v) : v;
+    const bonusText = (b) => Object.entries(b || {}).map(([k, v]) => `${IA.titleCase(k.replace(/_pct$/, '').replace(/_/g, ' '))} +${v}%`).join(' · ');
+    const c12 = el('div', { class: 'grid c2' });
+    if (RF) {
+      const hero = getJSON('ia3:hero', null) || {};
+      const asc = RF.ascentAt(sy, hero.arcstone);
+      const locked = hero.arcstone == null;
+      const aCard = el('div', { class: 'card' }, el('h3', {}, tx('Arcstone-подъём', 'Arcstone ascent')));
+      if (locked) {
+        aCard.append(el('p', { class: 'small muted' }, tx('Баланс arcstone появится после синхронизации аккаунта — пока справочник вех.', 'Arcstone balance appears after account sync — milestones reference for now.')));
+      } else if (asc.current) {
+        aCard.append(el('p', { class: 'small' },
+          el('b', {}, `${tx('Тир', 'Tier')} ${asc.current.tier}`),
+          asc.next ? el('span', { class: 'muted' }, ` · ${tx('до следующего', 'to next')}: ${fmtN(asc.toNext)} (${fmtN(asc.next.threshold)})`) : el('span', { class: 'chip good' }, tx('макс.', 'max'))));
+        aCard.append(el('p', { class: 'small muted' }, bonusText(asc.current.bonuses)));
+      } else {
+        aCard.append(el('p', { class: 'small' }, `${tx('Сейчас тира нет · до 1-го', 'No tier yet · to tier 1')}: ${fmtN(asc.toNext)}`));
+      }
+      aCard.append(el('p', { class: 'small muted' }, `${tx('Перенос между сезонами', 'Season carryover')}: ${asc.carryoverPct ?? '—'}% · ${tx('сброс', 'reset')} ${asc.resetUtc || '—'} UTC · ${tx('вех всего', 'tiers total')}: ${asc.tiers.length}`));
+      const msRow = el('div', { class: 'row' });
+      asc.milestones.forEach((m) => msRow.append(el('span', { class: 'chip ' + (asc.balance >= m ? 'good' : 'plain'), text: fmtN(m) })));
+      aCard.append(el('p', { class: 'small muted' }, tx('Вехи за всё время (arcstone):', 'Lifetime arcstone milestones:')), msRow);
+      c12.append(aCard);
+
+      const si = RF.setInfo(sy);
+      const sCard = el('div', { class: 'card' }, el('h3', {}, tx('Сеты снаряжения', 'Gear sets')));
+      sCard.append(el('p', { class: 'small muted' }, `${tx('Нужны слоты:', 'Required slots: ')}${Object.entries(si.requiredSlots).map(([k, v]) => `${IA.titleCase(k)} ×${v}`).join(' · ')}`));
+      sCard.append(el('table', { class: 'tbl' },
+        el('thead', {}, el('tr', {}, el('th', { class: 'num' }, tx('Предм.', 'Pieces')), el('th', {}, tx('Бонусы', 'Bonuses')))),
+        el('tbody', {}, si.thresholds.map((t) => el('tr', {},
+          el('td', { class: 'num' }, el('b', { text: String(t.threshold) })),
+          el('td', { class: 'small' }, bonusText(t.bonuses)))))));
+      c12.append(sCard);
+
+      const ti = RF.torchInfo(sy);
+      const tCard = el('div', { class: 'card' }, el('h3', {}, tx('Факел', 'Torch')));
+      tCard.append(el('p', { class: 'small' }, ti.enabled
+        ? tx('Слот факела включён; фильтр склада по факелу: ' + (ti.stashFilter ? tx('вкл.', 'on') : tx('выкл.', 'off')) + '. Факел — обычный слот экипировки (см. «Снаряжение»).',
+             'Torch slot enabled; stash torch filter: ' + (ti.stashFilter ? 'on' : 'off') + '. The torch is a regular equipment slot (see Gear).')
+        : tx('Слот факела выключен в конфиге сезона.', 'Torch slot is disabled in the season config.')));
+      c12.append(tCard);
+    }
+
+    root.append(gatesCard, listCard, bioCard, misc, c12);
 
     function render2() { clear(root); render(root); }
   }

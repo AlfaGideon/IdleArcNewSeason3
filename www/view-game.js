@@ -594,6 +594,54 @@
         el('h3', {}, tx('События: баффы', 'Events: buffs')),
         evRow,
         el('p', { class: 'small muted' }, tx(`Размер баффа в событиях: ${ev.minPct}–${ev.maxPct}%. Текущая тема: ${ev.themeKey || '—'}. Календарь и анонсы — в игре и официальных анонсах сезона.`, `Event buff size: ${ev.minPct}–${ev.maxPct}%. Current theme: ${ev.themeKey || '—'}. Calendar and announcements are in the game and official season posts.`))));
+      /* --- башня --- */
+      const tw = RF.towerInfo(sy);
+      if (tw.enabled) {
+        const samples = [10, 50, 100, 200, 500].map((f) => tx(`этаж ${f}`, `floor ${f}`) + ': ◆' + tw.rubiesAt(f)).join(' · ');
+        const weakRow = el('div', { class: 'row' });
+        tw.weaknesses.forEach((w) => weakRow.append(tag(cap(w))));
+        wrap.append(el('div', { class: 'card' },
+          el('h3', {}, tx('Башня', 'Tower')),
+          el('p', { class: 'small' }, tx(`Открыта с ML ${tw.unlockLevel} · бой ${tw.fightSec} с · перерыв после смерти ${tw.deathCdMin} мин (пропуск ${tw.skipCost} ◆) · веха каждые ${tw.milestoneEvery} этажей: ${tw.milestone.pet_eggs ?? '—'} ${tx('яйцо', 'egg')}, предмет, руна, +${tw.milestone.bonus_rubies ?? '—'} ◆ и ×${tw.milestone.material_multiplier ?? '—'} материалов.`,
+            `Unlocks at ML ${tw.unlockLevel} · fight ${tw.fightSec}s · death cooldown ${tw.deathCdMin} min (skip ${tw.skipCost} ◆) · milestone every ${tw.milestoneEvery} floors: ${tw.milestone.pet_eggs ?? '—'} egg, item, rune, +${tw.milestone.bonus_rubies ?? '—'} ◆ and ×${tw.milestone.material_multiplier ?? '—'} materials.`)),
+          el('p', { class: 'small muted' }, `${tx('Рубины за этаж:', 'Rubies per floor:')} ${samples}`),
+          el('p', { class: 'small muted' }, tx('Ротация слабостей этажей:', 'Floor weakness rotation:')),
+          weakRow));
+      }
+      /* --- рейды --- */
+      const rd = RF.raidInfo(sy);
+      if (rd.enabled) {
+        const tierRow = el('div', { class: 'row' });
+        rd.tiers.forEach((t) => tierRow.append(tag(`${tx('Тир', 'Tier')} ${t.tier} ×${t.mult}`, 'plain')));
+        const banRow = el('div', { class: 'row' });
+        rd.banners.forEach((b) => banRow.append(tag(cap(b.key.replace(/_/g, ' ')) + ': ' + Object.entries(b.mults).map(([k, v]) => `${k} ×${v}`).join(', '))));
+        wrap.append(el('div', { class: 'card' },
+          el('h3', {}, tx('Рейды', 'Raids')),
+          el('p', { class: 'small' }, tx(`${rd.perDay} захода в день · пати ${rd.minMembers}–${rd.maxMembers} · удар ${rd.strikeSec} с · формаций ${rd.formations} · полная пати: ×${rd.fullParty?.mult ?? '—'}.`,
+            `${rd.perDay} runs/day · party ${rd.minMembers}–${rd.maxMembers} · strike ${rd.strikeSec}s · ${rd.formations} formations · full party: ×${rd.fullParty?.mult ?? '—'}.`)),
+          tierRow,
+          el('p', { class: 'small muted' }, tx('Баннеры:', 'Banners:')),
+          banRow));
+      }
+      /* --- starbreaker --- */
+      const sb = RF.starbreakerInfo(sy);
+      if (sb.enabled) {
+        const charmRow = el('div', { class: 'row' });
+        sb.charms.forEach((c) => charmRow.append(tag(cap(c.replace(/_/g, ' ')))));
+        wrap.append(el('div', { class: 'card' },
+          el('h3', {}, 'Starbreaker'),
+          el('p', { class: 'small' }, tx(`Гейт уровня ${sb.levelGate} · бой ${sb.fightSec} с · зарядов: старт ${sb.charges.at_start ?? '—'}, +1 каждые ${sb.charges.every_minutes ?? '—'} мин, кап ${sb.charges.cap ?? '—'} · повтор ${sb.retryCost ?? '—'} ◆ · метеоритов за удар: ${sb.meteoritesPerStrike ?? '—'}. Слабость элемента ×${sb.weakMult ?? '—'}; сопротивления: ${Object.entries(sb.strengths).map(([k, v]) => `${k} ×${v}`).join(' · ')}.`,
+            `Level gate ${sb.levelGate} · fight ${sb.fightSec}s · charges: start ${sb.charges.at_start ?? '—'}, +1 every ${sb.charges.every_minutes ?? '—'} min, cap ${sb.charges.cap ?? '—'} · retry ${sb.retryCost ?? '—'} ◆ · meteorites per strike: ${sb.meteoritesPerStrike ?? '—'}. Element weakness ×${sb.weakMult ?? '—'}; strengths: ${Object.entries(sb.strengths).map(([k, v]) => `${k} ×${v}`).join(' · ')}.`)),
+          el('table', { class: 'tbl' },
+            el('thead', {}, el('tr', {}, el('th', {}, tx('Часть', 'Part')), el('th', { class: 'num' }, tx('Жизнь, %', 'Life %')), el('th', { class: 'num' }, tx('Сундук, %', 'Chest %')), el('th', {}, tx('Ломает', 'Breaker')))),
+            el('tbody', {}, sb.parts.map((p) => el('tr', {},
+              el('td', { class: 'small' }, cap(p.part)),
+              el('td', { class: 'num' }, Math.round((p.lifeShare || 0) * 100)),
+              el('td', { class: 'num' }, Math.round((p.chestShare || 0) * 100)),
+              el('td', { class: 'small muted' }, cap(String(p.breaker).replace(/_/g, ' '))))))),
+          el('p', { class: 'small muted' }, tx('Шармы:', 'Charms:')),
+          charmRow));
+      }
       return wrap;
     }
     async function build() {
