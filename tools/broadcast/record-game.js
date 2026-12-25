@@ -150,6 +150,27 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await page.waitForSelector('canvas, flutter-view, #host, #app', { timeout: 30000 }).catch(() => {});
   await sleep(7000);
 
+  /* После обновления игры первым экраном идёт модалка «Список изменений»:
+     прокручиваем список до конца и закрываем её (нижняя кнопка + скрим),
+     иначе все клики обхода уйдут в модалку. */
+  const tDismiss = elapsed();
+  for (let i = 0; i < 5; i++) {
+    await page.mouse.move(VPW / 2, Math.round(VPH * 0.6)).catch(() => {});
+    await page.mouse.wheel(0, 650).catch(() => {});
+    await sleep(450);
+  }
+  const dismissShot = await shot('changelog-end');
+  steps.push({ t: tDismiss, view: 'changelog', ru: 'Закрываю «Список изменений»', en: 'Closing the changelog', shot: dismissShot });
+  await mark(VPW / 2, Math.round(VPH * 0.94));
+  await page.mouse.click(VPW / 2, Math.round(VPH * 0.94)).catch(() => {});
+  await sleep(1800);
+  await mark(VPW / 2, Math.round(VPH * 0.10));
+  await page.mouse.click(VPW / 2, Math.round(VPH * 0.10)).catch(() => {});
+  await sleep(1800);
+  await mark(VPW / 2, Math.round(VPH * 0.94));
+  await page.mouse.click(VPW / 2, Math.round(VPH * 0.94)).catch(() => {});
+  await sleep(1500);
+
   const posterShot = await shot('boot');
   try { fs.copyFileSync(path.join(SHOTS, posterShot), path.join(OUT, 'game-poster.jpg')); } catch (e) {}
   steps.push({ t: elapsed(), view: 'boot', ru: 'Игра загрузилась', en: 'Game loaded', shot: posterShot });
