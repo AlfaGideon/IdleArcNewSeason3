@@ -310,4 +310,29 @@ const saved = JSON.parse(store.get('ia3:progress:v1') || '{}');
 assert.ok(Object.values(saved).some(Boolean), 'Обзор: отметка чек-листа сохраняется');
 console.log('OK: страничка «Обзор» (progress) — карточки и чекбоксы');
 
+/* --- панель авторизации на кружке уровня (view-account IA.openAuthPanel) --- */
+IA.toast = () => {};
+IA.updateHero = () => {};
+require('../www/view-account.js');
+clearModals();
+store.delete('ia3:account:v1');
+IA.openAuthPanel();
+let pm = lastModal();
+assert.ok(pm && textOf(pm).includes('Сохранить токен'), 'панель авторизации с полем токена');
+const tokInp = findAll(pm, (n) => n.tag === 'input' && n.attrs.type === 'text')[0];
+assert.ok(tokInp, 'поле ввода токена в панели');
+tokInp.value = 'x'.repeat(48);
+await click(findBtn(pm, 'Сохранить токен'), 'Сохранить токен');
+await tick();
+const savedAcc = JSON.parse(store.get('ia3:account:v1') || 'null');
+assert.ok(savedAcc && savedAcc.token === 'x'.repeat(48), 'токен из панели сохранён');
+clearModals();
+IA.openAuthPanel();
+pm = lastModal();
+assert.ok(textOf(pm).includes('✓ token'), 'панель показывает подключённый аккаунт');
+globalThis.localStorage = { removeItem: (k) => store.delete(k), getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
+await click(findBtn(pm, 'ac.logout'), 'Выйти из панели');
+assert.ok(!store.get('ia3:account:v1'), 'токен удалён из панели');
+console.log('OK: панель авторизации (кружок уровня)');
+
 console.log('SMOKE ACTS OK');

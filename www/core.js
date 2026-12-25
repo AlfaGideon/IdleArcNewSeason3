@@ -488,6 +488,16 @@ window.IA = (function () {
     document.getElementById('btn-season').addEventListener('click', () => IA.showSeasonSwitch && IA.showSeasonSwitch());
     document.getElementById('btn-settings').addEventListener('click', () => activate('account'));
     document.getElementById('btn-stats').addEventListener('click', () => IA.showStats());
+    /* Кружок уровня слева сверху — оборотная сторона аватара: панель авторизации
+       (ввод токена/логин), как экран аккаунта, но в один тап из любого раздела. */
+    const avaEl = document.querySelector('.avatar');
+    if (avaEl) {
+      const openAuth = () => { if (IA.openAuthPanel) IA.openAuthPanel(); else activate('account'); };
+      avaEl.addEventListener('click', openAuth);
+      avaEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAuth(); } });
+      avaEl.title = t('ac.account');
+      avaEl.setAttribute('aria-label', t('ac.account'));
+    }
     for (const id of ['subtabs', 'subtabs2']) document.getElementById(id).addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-view]');
       if (btn) activate(btn.dataset.view);

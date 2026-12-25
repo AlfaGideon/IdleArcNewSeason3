@@ -5,6 +5,28 @@
 
   const AKEY = 'ia3:account:v1';
 
+  // Пользователь может вставить либо голый токен, либо весь JSON ответа
+  // логина ({"token":...}) — приводим к голому токену.
+  function normalizeToken(raw) {
+    const v = String(raw || '').trim();
+    if (!v) return '';
+    try {
+      const o = JSON.parse(v);
+      if (o && typeof o === 'object' && !Array.isArray(o)) {
+        const keys = ['token', 'auth_token', 'access_token', 'jwt', 'api_token'];
+        for (const k of keys) if (typeof o[k] === 'string' && o[k].length > 20) return o[k];
+        if (o.data && typeof o.data === 'object') {
+          for (const k of keys) if (typeof o.data[k] === 'string' && o.data[k].length > 20) return o.data[k];
+        }
+        for (const k of Object.keys(o)) {
+          const s = o[k];
+          if (typeof s === 'string' && s.length > 40 && !/\s/.test(s)) return s;
+        }
+      }
+    } catch (e) { /* не JSON — считаем голым токеном */ }
+    return v;
+  }
+
   async function render(root) {
     const meta = IA.data.meta || {};
     const live = IA.data.live || null;
@@ -37,27 +59,6 @@
     }
 
     /* ---------- аккаунт ---------- */
-    // Пользователь может вставить либо голый токен, либо весь JSON ответа
-    // логина ({"token":...}) — приводим к голому токену.
-    function normalizeToken(raw) {
-      const v = String(raw || '').trim();
-      if (!v) return '';
-      try {
-        const o = JSON.parse(v);
-        if (o && typeof o === 'object' && !Array.isArray(o)) {
-          const keys = ['token', 'auth_token', 'access_token', 'jwt', 'api_token'];
-          for (const k of keys) if (typeof o[k] === 'string' && o[k].length > 20) return o[k];
-          if (o.data && typeof o.data === 'object') {
-            for (const k of keys) if (typeof o.data[k] === 'string' && o.data[k].length > 20) return o.data[k];
-          }
-          for (const k of Object.keys(o)) {
-            const s = o[k];
-            if (typeof s === 'string' && s.length > 40 && !/\s/.test(s)) return s;
-          }
-        }
-      } catch (e) { /* не JSON — считаем голым токеном */ }
-      return v;
-    }
     const accCard = el('div', { class: 'card' }, el('h3', {}, t('ac.account')));
     accCard.append(el('p', { class: 'small muted', text: t('ac.link_hint') }));
     const acc = getJSON(AKEY, null);
@@ -231,6 +232,81 @@
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
   }
+
+  /* Панель авторизации на кружке уровня в шапке: вход по email/паролю или
+     вставкой токена — та же логика, что на экране аккаунта, но в один тап. */
+  IA.openAuthPanel = () => {
+    const ru = IA.lang === 'ru';
+    if (!IA.ui || !IA.ui.modal) { IA.activate('account'); return; }
+    const closePanel = () => { if (document.querySelectorAll) document.querySelectorAll('.gmodal').forEach((m) => m.remove()); };
+    const refresh = () => { if (IA.updateHero) IA.updateHero(); if (IA.updateSeasonBtn) IA.updateSeasonBtn(); };
+    const afterAuth = async (msg) => {
+      try { if (IA.live.reset) IA.live.reset(); await IA.live.dashboard(0); } catch (e) { /* токен сохранён, синк позже */ }
+      refresh();
+      closePanel();
+      toast(msg);
+    };
+    const acc = getJSON(AKEY, null);
+    const hero = getJSON('ia3:hero', null) || {};
+    const kids = [];
+    if (acc && acc.token) {
+      const ml = hero.ml != null ? hero.ml : (IA.profile ? IA.profile().ml : null);
+      kids.push(el('div', { class: 'row' },
+        el('span', { class: 'chip good', text: '✓ ' + (acc.email || 'token') }),
+        hero.name ? el('span', { class: 'small muted', text: hero.name + (hero.level != null ? ' · lvl ' + hero.level : '') + (ml != null ? ' · ML ' + ml : '') }) : null));
+      kids.push(el('p', { class: 'small muted', text: ru
+        ? 'Аккаунт подключён: приложение читает только ваши данные официальным API по вашему токену. Действия в игре — только по вашим кнопкам.'
+        : 'Account linked: the app only reads your data via the official API with your token. In-game actions happen only via your buttons.' }));
+      kids.push(el('div', { class: 'row' },
+        el('button', { class: 'btn primary small', onclick: async (e) => {
+          if (e.currentTarget) e.currentTarget.disabled = true;
+          try { await IA.live.dashboard(0); refresh(); toast(ru ? 'Данные обновлены' : 'Data synced'); }
+          catch (err) { toast((ru ? 'Ошибка: ' : 'Error: ') + err.message, 4500); }
+        } }, '⟳ ' + t('ac.sync')),
+        el('button', { class: 'btn small', onclick: () => { closePanel(); IA.activate('account'); } }, ru ? 'Экран аккаунта' : 'Account screen'),
+        el('button', { class: 'btn small', onclick: () => {
+          try { localStorage.removeItem(AKEY); localStorage.removeItem('ia3:hero'); localStorage.removeItem('ia3:active-char'); localStorage.removeItem('ia3:roster:v2'); } catch {}
+          refresh(); closePanel(); toast(ru ? 'Аккаунт отключён на этом устройстве' : 'Account unlinked on this device');
+        } }, t('ac.logout'))));
+    } else {
+      const inpEmail = el('input', { type: 'email', placeholder: 'you@mail.com', style: 'width:100%' });
+      const inpPass = el('input', { type: 'password', placeholder: '••••••••', style: 'width:100%' });
+      const loginBtn = el('button', { class: 'btn primary', style: 'width:100%', onclick: onLogin }, t('ac.login'));
+      const inpToken = el('input', { type: 'text', placeholder: 'token…', style: 'width:100%' });
+      kids.push(
+        el('p', { class: 'small muted', text: t('ac.link_hint') }),
+        el('label', { class: 'field' }, t('ac.email'), inpEmail),
+        el('label', { class: 'field' }, t('ac.password'), inpPass),
+        loginBtn,
+        el('label', { class: 'field' }, t('ac.token'), inpToken),
+        el('button', { class: 'btn', style: 'width:100%', onclick: () => {
+          const v = normalizeToken(inpToken.value);
+          if (!v) { toast(ru ? 'Вставьте токен' : 'Paste a token', 3000); return; }
+          setJSON(AKEY, { token: v, at: Date.now() });
+          afterAuth(ru ? 'Токен сохранён — аккаунт подключён' : 'Token saved — account linked');
+        } }, ru ? 'Сохранить токен' : 'Save token'),
+        el('p', { class: 'small muted', text: t('ac.token_hint') }));
+      async function onLogin() {
+        loginBtn.disabled = true;
+        try {
+          const r = await fetch('https://idlearc.com/api/login', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ email: inpEmail.value.trim(), password: inpPass.value, device_name: 'IdleArc Advisor PWA' }),
+          });
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          const j = await r.json();
+          const token = j.token || j.access_token || j.auth_token ||
+            (j.data && (j.data.token || j.data.auth_token || j.data.access_token));
+          if (!token) throw new Error('no token in response');
+          setJSON(AKEY, { token, email: inpEmail.value.trim(), at: Date.now() });
+          afterAuth(ru ? 'Аккаунт подключён' : 'Account linked');
+        } catch (e) {
+          toast((ru ? 'Ошибка входа: ' : 'Login failed: ') + e.message + (e.message.includes('Failed to fetch') ? ' (CORS/сеть — попробуйте APK)' : ''), 5000);
+        } finally { loginBtn.disabled = false; }
+      }
+    }
+    IA.ui.modal(ru ? 'Авторизация IdleArc' : 'IdleArc authorization', ...kids);
+  };
 
   IA.registerView('account', render);
 })();
