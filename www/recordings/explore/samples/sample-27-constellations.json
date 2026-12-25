@@ -60,8 +60,8 @@
    "unit": 101,
    "unitStr": "101"
   },
-  "gold": 426711,
-  "goldStr": "426711",
+  "gold": 431975,
+  "goldStr": "431975",
   "was_reset": false
  },
  "summary": {
@@ -193,5 +193,5 @@
   "ruby_cost": 7
  },
  "conversion": null,
- "balance_updated_ms": 1798177210230
+ "balance_updated_ms": 1798177465174
 }

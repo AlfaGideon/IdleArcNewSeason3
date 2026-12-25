@@ -1,149 +1,149 @@
 {
-  "at": "2026-12-25T05:40:47.630Z",
+  "at": "2026-12-25T05:45:03.477Z",
   "target": "https://idlearc.com/app/",
   "authInjected": true,
   "blockedWrites": 4,
-  "durationSec": 103.1,
+  "durationSec": 106,
   "steps": [
     {
       "name": "boot",
       "ru": "Игра загрузилась",
       "en": "Game loaded",
       "shot": "shot-01-boot.jpg",
-      "t": 38.7
+      "t": 40.6
     },
     {
       "name": "battle",
       "ru": "Бой",
       "en": "Battle",
       "shot": "shot-02-battle.jpg",
-      "t": 38.7
+      "t": 40.6
     },
     {
       "name": "monster",
       "ru": "Тап по монстру",
       "en": "Tap monster",
       "shot": "shot-03-monster.jpg",
-      "t": 42.3
+      "t": 44.3
     },
     {
       "name": "person",
       "ru": "Персонаж · снаряжение",
       "en": "Character · gear",
       "shot": "shot-04-person.jpg",
-      "t": 45.5
+      "t": 47.4
     },
     {
       "name": "runes",
       "ru": "Руны",
       "en": "Runes",
       "shot": "shot-05-runes.jpg",
-      "t": 49.2
+      "t": 51.2
     },
     {
       "name": "storage",
       "ru": "Хранилище",
       "en": "Storage",
       "shot": "shot-06-storage.jpg",
-      "t": 52.7
+      "t": 54.7
     },
     {
       "name": "storage-gems",
       "ru": "Хранилище · самоцветы",
       "en": "Storage · gems",
       "shot": "shot-07-storage-gems.jpg",
-      "t": 56.1
+      "t": 58
     },
     {
       "name": "storage-mats",
       "ru": "Хранилище · материалы",
       "en": "Storage · materials",
       "shot": "shot-08-storage-mats.jpg",
-      "t": 59
+      "t": 61
     },
     {
       "name": "storage-items",
       "ru": "Хранилище · предметы",
       "en": "Storage · items",
       "shot": "shot-09-storage-items.jpg",
-      "t": 62
+      "t": 64
     },
     {
       "name": "skills",
       "ru": "Навыки",
       "en": "Skills",
       "shot": "shot-10-skills.jpg",
-      "t": 65
+      "t": 67
     },
     {
       "name": "pets",
       "ru": "Питомцы",
       "en": "Pets",
       "shot": "shot-11-pets.jpg",
-      "t": 68.6
+      "t": 70.5
     },
     {
       "name": "pet-card",
       "ru": "Карточка питомца",
       "en": "Pet card",
       "shot": "shot-12-pet-card.jpg",
-      "t": 72.1
+      "t": 74.5
     },
     {
       "name": "guild",
       "ru": "Гильдия",
       "en": "Guild",
       "shot": "shot-13-guild.jpg",
-      "t": 75.3
+      "t": 78.2
     },
     {
       "name": "activities",
       "ru": "Активности (шторка)",
       "en": "Activities sheet",
       "shot": "shot-14-activities.jpg",
-      "t": 78.9
+      "t": 81.9
     },
     {
       "name": "tower",
       "ru": "Активности · Башня",
       "en": "Activities · Tower",
       "shot": "shot-15-tower.jpg",
-      "t": 82.5
+      "t": 85.7
     },
     {
       "name": "back1",
       "ru": "Назад (Escape)",
       "en": "Back (Escape)",
       "shot": "shot-16-back1.jpg",
-      "t": 86.1
+      "t": 89.3
     },
     {
       "name": "activities2",
       "ru": "Активности снова",
       "en": "Activities again",
       "shot": "shot-17-activities2.jpg",
-      "t": 88
+      "t": 91.1
     },
     {
       "name": "dungeon",
       "ru": "Активности · Подземелье",
       "en": "Activities · Dungeon",
       "shot": "shot-18-dungeon.jpg",
-      "t": 91.6
+      "t": 94.6
     },
     {
       "name": "back2",
       "ru": "Назад (Escape)",
       "en": "Back (Escape)",
       "shot": "shot-19-back2.jpg",
-      "t": 95.1
+      "t": 98.2
     },
     {
       "name": "battle-final",
       "ru": "Возврат в бой",
       "en": "Back to battle",
       "shot": "shot-20-battle-final.jpg",
-      "t": 97
+      "t": 100
     }
   ],
   "endpoints": [
@@ -281,7 +281,8 @@
         "session_stats",
         "attack_speed",
         "respawning",
-        "respawn_remaining_ms"
+        "respawn_remaining_ms",
+        "pack"
       ],
       "sample": "sample-05-combat_tick_status.json"
     },
@@ -298,7 +299,7 @@
         "active_pet_type",
         "in_special_zone",
         "current_biome_id",
-        "materials_omitted",
+        "pack",
         "success",
         "active",
         "max_health",
@@ -321,6 +322,41 @@
       "sample": "sample-06-combat_tick.json"
     },
     {
+      "path": "/api/time-boosts",
+      "status": 200,
+      "keys": [
+        "boosts",
+        "gold",
+        "goldStr",
+        "balance_updated_ms",
+        "arcstone",
+        "arcstone_options",
+        "pricing"
+      ],
+      "sample": "sample-07-time-boosts.json"
+    },
+    {
+      "path": "/api/guide",
+      "status": 200,
+      "keys": [
+        "message",
+        "error_code",
+        "guide",
+        "marks",
+        "reward_chapters",
+        "unlock_goals",
+        "owns",
+        "goals",
+        "chapters",
+        "holds_active",
+        "reward_season_id",
+        "reward_character_id",
+        "reward_invite",
+        "supports_chapter_claim"
+      ],
+      "sample": "sample-08-guide.json"
+    },
+    {
       "path": "/api/season-pass",
       "status": 200,
       "keys": [
@@ -329,22 +365,7 @@
         "balances",
         "gift"
       ],
-      "sample": "sample-07-season-pass.json"
-    },
-    {
-      "path": "/api/winter/hub",
-      "status": 200,
-      "keys": [
-        "success",
-        "error_code",
-        "event_key",
-        "clock",
-        "snowballs",
-        "first_visit_snowballs",
-        "today",
-        "blocks"
-      ],
-      "sample": "sample-08-winter_hub.json"
+      "sample": "sample-09-season-pass.json"
     },
     {
       "path": "/api/halloween/hub",
@@ -358,7 +379,7 @@
         "today",
         "blocks"
       ],
-      "sample": "sample-09-halloween_hub.json"
+      "sample": "sample-10-halloween_hub.json"
     },
     {
       "path": "/api/runes",
@@ -386,59 +407,7 @@
         "grid_expansion_milestones",
         "balance_updated_ms"
       ],
-      "sample": "sample-10-runes.json"
-    },
-    {
-      "path": "/api/guide",
-      "status": 200,
-      "keys": [
-        "message",
-        "error_code",
-        "guide",
-        "marks",
-        "reward_chapters",
-        "unlock_goals",
-        "owns",
-        "goals",
-        "chapters",
-        "holds_active",
-        "reward_season_id",
-        "reward_character_id",
-        "reward_invite",
-        "supports_chapter_claim"
-      ],
-      "sample": "sample-11-guide.json"
-    },
-    {
-      "path": "/api/items-page/#/",
-      "status": 200,
-      "keys": [
-        "current_page",
-        "data",
-        "first_page_url",
-        "from",
-        "last_page",
-        "last_page_url",
-        "links",
-        "next_page_url",
-        "path",
-        "per_page",
-        "prev_page_url",
-        "to",
-        "total",
-        "item_counts",
-        "max_stash_items"
-      ],
-      "sample": "sample-12-items-page_.json"
-    },
-    {
-      "path": "/api/inventory",
-      "status": 200,
-      "keys": [
-        "talismans",
-        "talismanPity"
-      ],
-      "sample": "sample-13-inventory.json"
+      "sample": "sample-11-runes.json"
     },
     {
       "path": "/api/events",
@@ -446,54 +415,7 @@
       "keys": [
         "events"
       ],
-      "sample": "sample-14-events.json"
-    },
-    {
-      "path": "/api/goblin-invasion/status",
-      "status": 200,
-      "keys": [
-        "window",
-        "joined",
-        "tally",
-        "last_summary",
-        "series",
-        "auto_joined",
-        "opted_out"
-      ],
-      "sample": "sample-15-goblin-invasion_status.json"
-    },
-    {
-      "path": "/api/starbreaker",
-      "status": 200,
-      "keys": [
-        "success",
-        "error_code",
-        "starbreaker"
-      ],
-      "sample": "sample-16-starbreaker.json"
-    },
-    {
-      "path": "/api/pet-costumes",
-      "status": 200,
-      "keys": [
-        "success",
-        "error_code",
-        "owned",
-        "glows",
-        "effects",
-        "worn",
-        "worn_species"
-      ],
-      "sample": "sample-17-pet-costumes.json"
-    },
-    {
-      "path": "/api/notices/pending",
-      "status": 200,
-      "keys": [
-        "notices",
-        "notices_version"
-      ],
-      "sample": "sample-18-notices_pending.json"
+      "sample": "sample-12-events.json"
     },
     {
       "path": "/api/tower/status",
@@ -511,7 +433,7 @@
         "server_record_floor",
         "boss"
       ],
-      "sample": "sample-19-tower_status.json"
+      "sample": "sample-13-tower_status.json"
     },
     {
       "path": "/api/boss-fight/status",
@@ -535,21 +457,30 @@
         "practice_cooldown_seconds",
         "practice_seconds_until_available"
       ],
-      "sample": "sample-20-boss-fight_status.json"
+      "sample": "sample-14-boss-fight_status.json"
     },
     {
-      "path": "/api/time-boosts",
+      "path": "/api/pet-costumes",
       "status": 200,
       "keys": [
-        "boosts",
-        "gold",
-        "goldStr",
-        "balance_updated_ms",
-        "arcstone",
-        "arcstone_options",
-        "pricing"
+        "success",
+        "error_code",
+        "owned",
+        "glows",
+        "effects",
+        "worn",
+        "worn_species"
       ],
-      "sample": "sample-21-time-boosts.json"
+      "sample": "sample-15-pet-costumes.json"
+    },
+    {
+      "path": "/api/inventory",
+      "status": 200,
+      "keys": [
+        "talismans",
+        "talismanPity"
+      ],
+      "sample": "sample-16-inventory.json"
     },
     {
       "path": "/api/skills",
@@ -596,7 +527,77 @@
         "constellationsActive",
         "constellationsGeometry"
       ],
-      "sample": "sample-22-skills.json"
+      "sample": "sample-17-skills.json"
+    },
+    {
+      "path": "/api/starbreaker",
+      "status": 200,
+      "keys": [
+        "success",
+        "error_code",
+        "starbreaker"
+      ],
+      "sample": "sample-18-starbreaker.json"
+    },
+    {
+      "path": "/api/winter/hub",
+      "status": 200,
+      "keys": [
+        "success",
+        "error_code",
+        "event_key",
+        "clock",
+        "snowballs",
+        "first_visit_snowballs",
+        "today",
+        "blocks"
+      ],
+      "sample": "sample-19-winter_hub.json"
+    },
+    {
+      "path": "/api/notices/pending",
+      "status": 200,
+      "keys": [
+        "notices",
+        "notices_version"
+      ],
+      "sample": "sample-20-notices_pending.json"
+    },
+    {
+      "path": "/api/goblin-invasion/status",
+      "status": 200,
+      "keys": [
+        "window",
+        "joined",
+        "tally",
+        "last_summary",
+        "series",
+        "auto_joined",
+        "opted_out"
+      ],
+      "sample": "sample-21-goblin-invasion_status.json"
+    },
+    {
+      "path": "/api/items-page/#/",
+      "status": 200,
+      "keys": [
+        "current_page",
+        "data",
+        "first_page_url",
+        "from",
+        "last_page",
+        "last_page_url",
+        "links",
+        "next_page_url",
+        "path",
+        "per_page",
+        "prev_page_url",
+        "to",
+        "total",
+        "item_counts",
+        "max_stash_items"
+      ],
+      "sample": "sample-22-items-page_.json"
     },
     {
       "path": "/api/trinkets",
@@ -731,6 +732,61 @@
         "members"
       ],
       "sample": "sample-29-guilds_.json"
+    },
+    {
+      "path": "/api/dungeon/recent",
+      "status": 200,
+      "keys": [
+        "runs"
+      ],
+      "sample": "sample-30-dungeon_recent.json"
+    },
+    {
+      "path": "/api/dungeon",
+      "status": 200,
+      "keys": [
+        "goldAmount",
+        "goldAmountStr",
+        "level",
+        "userId",
+        "characterId",
+        "levelProgress",
+        "availableMonsters",
+        "availablePassivePoints",
+        "isDungeonOnCooldown",
+        "dungeonPossibleGoldMin30min",
+        "dungeonPossibleGoldMin30minStr",
+        "dungeonPossibleGoldMax30min",
+        "dungeonPossibleGoldMax30minStr",
+        "dungeonPossibleGoldMin2hr",
+        "dungeonPossibleGoldMin2hrStr",
+        "dungeonPossibleGoldMax2hr",
+        "dungeonPossibleGoldMax2hrStr",
+        "dungeonPossibleGoldMin8hr",
+        "dungeonPossibleGoldMin8hrStr",
+        "dungeonPossibleGoldMax8hr",
+        "dungeonPossibleGoldMax8hrStr",
+        "dungeonRewards30min",
+        "dungeonRewards2hr",
+        "dungeonRewards8hr",
+        "dungeonCooldownExpirationTime",
+        "rubyAmount",
+        "petEggsAmount",
+        "newLoot",
+        "newGems",
+        "is2hrDungeonLocked",
+        "dungeon2hrUnlockRequirement",
+        "is8hrDungeonLocked",
+        "dungeon8hrUnlockRequirement",
+        "dailyDungeonResetUsed",
+        "dungeonResetCost",
+        "dungeon_tickets",
+        "auto_dungeon_enabled",
+        "auto_dungeon_duration",
+        "daily_auto_dungeon_count",
+        "daily_auto_dungeon_cap"
+      ],
+      "sample": "sample-31-dungeon.json"
     }
   ],
   "lsKeys": [
@@ -745,6 +801,10 @@
     {
       "k": "flutter.launch_last_hero_20544",
       "len": 80
+    },
+    {
+      "k": "flutter.dungeon_kinds_seen_76406_crypt",
+      "len": 4
     },
     {
       "k": "flutter.patch_notes_auto_opened_at_ms",

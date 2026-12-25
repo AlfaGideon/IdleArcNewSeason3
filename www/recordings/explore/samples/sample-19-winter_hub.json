@@ -10,7 +10,7 @@
   "new_year_day": 8,
   "visible": true,
   "override": false,
-  "server_time": "2026-12-25T05:39:09Z",
+  "server_time": "2026-12-25T05:43:23Z",
   "dates": {
    "starts_at": "2026-12-23T00:00:00Z",
    "new_year_at": "2026-12-30T00:00:00Z",
@@ -45,7 +45,7 @@
     "earned": 51,
     "allowance": 60,
     "catching_up": false,
-    "progress_seconds": 567,
+    "progress_seconds": 821,
     "seconds_per_snowball": 1800
    },
    "presents": {

@@ -3,9 +3,9 @@
  "current_monster": {
   "id": 8790499,
   "monster_id": 440,
-  "current_health": 41617913,
-  "max_health": 41617913,
-  "rarity": "Magic",
+  "current_health": 14230645.034483,
+  "max_health": 27745275,
+  "rarity": "Normal",
   "monster": {
    "id": 440,
    "name": "Sandstorm Djinn",
@@ -24,17 +24,51 @@
  "active_pet_type": "earth",
  "in_special_zone": false,
  "current_biome_id": 5,
- "materials_omitted": {
-  "stalker-claw": 3,
-  "djinn-essence": 2,
-  "steel-fragment": 3,
-  "windswept-shard": 1,
-  "assassins-mark": 1,
-  "celestial-fragment": 1,
-  "leech-gland": 1,
-  "ogre-bone": 1,
-  "iron-fragment": 2,
-  "mithril-fragment": 1
+ "pack": {
+  "seq": 46318,
+  "size": 2,
+  "target_slot": 0,
+  "picked_slot": null,
+  "members": [
+   {
+    "slot": 0,
+    "alive": true,
+    "current_health": 14230645.034483,
+    "max_health": 27745275,
+    "rarity": "Normal",
+    "monster": {
+     "id": 440,
+     "name": "Sandstorm Djinn",
+     "monster_type": "balanced",
+     "image": "static/images/monsters/sandstorm-djinn.webp",
+     "weakness": [
+      "earth",
+      "mystery"
+     ],
+     "biome_id": 2
+    },
+    "execute_immune": false
+   },
+   {
+    "slot": 1,
+    "alive": false,
+    "current_health": 0,
+    "max_health": 53270927,
+    "rarity": "Normal",
+    "monster": {
+     "id": 454,
+     "name": "Void Assassin",
+     "monster_type": "glass_cannon",
+     "image": "static/images/monsters/void-assassin.webp",
+     "weakness": [
+      "fire",
+      "physical"
+     ],
+     "biome_id": 5
+    },
+    "execute_immune": false
+   }
+  ]
  },
  "success": true,
  "active": true,
@@ -44,18 +78,18 @@
  "newRunes": 0,
  "isDungeonOnCooldown": true,
  "dungeonCooldownExpirationTime": 1798178490,
- "bossFightSecondsUntilAvailable": 953,
- "character_snapshot_ms": 1798177149351,
+ "bossFightSecondsUntilAvailable": 699,
+ "character_snapshot_ms": 1798177403028,
  "monster_level": 101,
- "monster_level_ms": 1798177149352,
- "rate_xp_per_sec": "537.207839",
- "rate_kills_per_sec": 3.0310337814848,
- "rate_sample_age_sec": 0.5713670253753662,
+ "monster_level_ms": 1798177403029,
+ "rate_xp_per_sec": "522.878465",
+ "rate_kills_per_sec": 2.9972181750845,
+ "rate_sample_age_sec": 0.26734304428100586,
  "timing": {
   "attack_speed": "1.00",
   "attack_interval_ms": 1000,
-  "ms_until_next_attack": 428.6329746246338,
-  "server_time": 1798177149.332367
+  "ms_until_next_attack": 732.6569557189941,
+  "server_time": 1798177403.028343
  },
  "constellationsActive": true,
  "constellationsGeometry": "map"

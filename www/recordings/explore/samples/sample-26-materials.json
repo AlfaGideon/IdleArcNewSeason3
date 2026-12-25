@@ -7,7 +7,7 @@
    "type": "stone",
    "tier": 0,
    "icon": "chaos-stone.webp",
-   "quantity": 241,
+   "quantity": 242,
    "ever_obtained": true
   },
   {
@@ -17,7 +17,7 @@
    "type": "fragment",
    "tier": 1,
    "icon": "iron-fragment.webp",
-   "quantity": 13011,
+   "quantity": 13030,
    "ever_obtained": true
   },
   {
@@ -27,7 +27,7 @@
    "type": "fragment",
    "tier": 2,
    "icon": "steel-fragment.webp",
-   "quantity": 9361,
+   "quantity": 9375,
    "ever_obtained": true
   }
  ],
@@ -39,7 +39,7 @@
    "type": "monster_material",
    "tier": 0,
    "icon": "grubs-eye.webp",
-   "quantity": 238,
+   "quantity": 239,
    "monster_id": 433,
    "monster_name": "Forest Grub",
    "ever_obtained": true
@@ -51,7 +51,7 @@
    "type": "monster_material",
    "tier": 0,
    "icon": "spider-fang.webp",
-   "quantity": 349,
+   "quantity": 350,
    "monster_id": 434,
    "monster_name": "Venomous Spider",
    "ever_obtained": true
@@ -63,7 +63,7 @@
    "type": "monster_material",
    "tier": 0,
    "icon": "boar-tusk.webp",
-   "quantity": 238,
+   "quantity": 239,
    "monster_id": 435,
    "monster_name": "Wild Boar",
    "ever_obtained": true
@@ -78,7 +78,7 @@
     "type": "fragment",
     "tier": 1,
     "icon": "iron-fragment.webp",
-    "quantity": 13011,
+    "quantity": 13030,
     "ever_obtained": true
    },
    {
@@ -88,7 +88,7 @@
     "type": "fragment",
     "tier": 2,
     "icon": "steel-fragment.webp",
-    "quantity": 9361,
+    "quantity": 9375,
     "ever_obtained": true
    },
    {
@@ -98,7 +98,7 @@
     "type": "fragment",
     "tier": 3,
     "icon": "mithril-fragment.webp",
-    "quantity": 10811,
+    "quantity": 10833,
     "ever_obtained": true
    }
   ],
@@ -110,7 +110,7 @@
     "type": "essence",
     "tier": 2,
     "icon": "uncommon-essence.webp",
-    "quantity": 929,
+    "quantity": 930,
     "ever_obtained": true
    },
    {
@@ -120,7 +120,7 @@
     "type": "essence",
     "tier": 3,
     "icon": "rare-essence.webp",
-    "quantity": 807,
+    "quantity": 809,
     "ever_obtained": true
    },
    {
@@ -142,7 +142,7 @@
     "type": "stone",
     "tier": 0,
     "icon": "chaos-stone.webp",
-    "quantity": 241,
+    "quantity": 242,
     "ever_obtained": true
    },
    {
@@ -174,7 +174,7 @@
     "type": "monster_material",
     "tier": 0,
     "icon": "grubs-eye.webp",
-    "quantity": 238,
+    "quantity": 239,
     "monster_id": 433,
     "monster_name": "Forest Grub",
     "ever_obtained": true
@@ -186,7 +186,7 @@
     "type": "monster_material",
     "tier": 0,
     "icon": "spider-fang.webp",
-    "quantity": 349,
+    "quantity": 350,
     "monster_id": 434,
     "monster_name": "Venomous Spider",
     "ever_obtained": true
@@ -198,7 +198,7 @@
     "type": "monster_material",
     "tier": 0,
     "icon": "boar-tusk.webp",
-    "quantity": 238,
+    "quantity": 239,
     "monster_id": 435,
     "monster_name": "Wild Boar",
     "ever_obtained": true

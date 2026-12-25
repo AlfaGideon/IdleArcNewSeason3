@@ -5,8 +5,8 @@
  "fight_duration": 30,
  "highest_floor": 99,
  "current_floor": 100,
- "can_attempt": true,
- "seconds_until_retry": 0,
+ "can_attempt": false,
+ "seconds_until_retry": 597,
  "skip_cooldown_cost": 10,
  "server_record_floor": 204,
  "boss": {

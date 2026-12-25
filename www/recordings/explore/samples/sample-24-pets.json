@@ -1,12 +1,12 @@
 {
- "goldAmount": 425757,
- "goldAmountStr": "425757",
+ "goldAmount": 431100,
+ "goldAmountStr": "431100",
  "level": 70,
  "userId": 20544,
  "characterId": 76406,
- "levelProgress": 87,
+ "levelProgress": 88,
  "availablePassivePoints": 160,
- "rubyAmount": 37,
+ "rubyAmount": 39,
  "petShardsAmount": 953,
  "allPets": [
   {
@@ -599,8 +599,8 @@
  "petLevelUpCost": 180000,
  "petLevelUpMaterials": [],
  "petMasteryMaxLevel": null,
- "petRubyProgress": 72425,
- "petXpProgress": 72425,
+ "petRubyProgress": 76898,
+ "petXpProgress": 76898,
  "xpToNextLevel": 180000,
  "petXpRate": 1.02,
  "newLoot": 0,

@@ -1,0 +1,407 @@
+{
+ "goldAmount": 432491,
+ "goldAmountStr": "432491",
+ "level": 70,
+ "userId": 20544,
+ "characterId": 76406,
+ "levelProgress": 89,
+ "availableMonsters": {
+  "433": {
+   "id": 433,
+   "biome_id": 1,
+   "monster_type": "minion",
+   "base_hp": 150,
+   "base_damage": 1,
+   "hp_multiplier": "1.00",
+   "damage_multiplier": "1.00",
+   "loot_bias": "nature_damage",
+   "difficulty_id": null,
+   "name": "Forest Grub",
+   "cost": 1,
+   "level": 1,
+   "experience": "15",
+   "gold": "[5, 9]",
+   "health": 75,
+   "attack": 1,
+   "defense": 30,
+   "weakness": "[\"fire\", \"earth\"]",
+   "image": "static/images/monsters/forest-grub.webp",
+   "created_at": "2026-02-13 15:33:09",
+   "updated_at": "2026-06-26 13:04:56",
+   "next_monster_id": null,
+   "kills_to_unlock_next": null
+  }
+ },
+ "availablePassivePoints": 160,
+ "isDungeonOnCooldown": true,
+ "dungeonPossibleGoldMin30min": 4949,
+ "dungeonPossibleGoldMin30minStr": "4949",
+ "dungeonPossibleGoldMax30min": 9900,
+ "dungeonPossibleGoldMax30minStr": "9900",
+ "dungeonPossibleGoldMin2hr": 19799,
+ "dungeonPossibleGoldMin2hrStr": "19799",
+ "dungeonPossibleGoldMax2hr": 39600,
+ "dungeonPossibleGoldMax2hrStr": "39600",
+ "dungeonPossibleGoldMin8hr": 79199,
+ "dungeonPossibleGoldMin8hrStr": "79199",
+ "dungeonPossibleGoldMax8hr": 158400,
+ "dungeonPossibleGoldMax8hrStr": "158400",
+ "dungeonRewards30min": {
+  "id": 7,
+  "name": "dungeon_reward_chances_30min",
+  "value": {
+   "ruby": [
+    [
+     3,
+     11
+    ],
+    [
+     12,
+     7
+    ],
+    [
+     36,
+     3
+    ]
+   ],
+   "pet_eggs": [
+    [
+     3,
+     3
+    ],
+    [
+     13,
+     2
+    ],
+    [
+     37,
+     1
+    ]
+   ]
+  },
+  "description": "dungeon reward chances",
+  "created_at": "2024-10-21T10:32:13.000000Z",
+  "updated_at": "2026-10-05T19:09:07.000000Z"
+ },
+ "dungeonRewards2hr": {
+  "id": 12,
+  "name": "dungeon_reward_chances_2hr",
+  "value": {
+   "ruby": [
+    [
+     25,
+     12
+    ],
+    [
+     50,
+     8
+    ],
+    [
+     75,
+     4
+    ]
+   ],
+   "pet_eggs": [
+    [
+     14,
+     3
+    ],
+    [
+     33,
+     2
+    ],
+    [
+     61,
+     1
+    ]
+   ]
+  },
+  "description": "dungeon reward chances for 2hr dungeon",
+  "created_at": "2026-01-24T17:39:56.000000Z",
+  "updated_at": "2026-10-05T19:09:07.000000Z"
+ },
+ "dungeonRewards8hr": {
+  "id": 8,
+  "name": "dungeon_reward_chances_8hr",
+  "value": {
+   "ruby": [
+    [
+     25,
+     20
+    ],
+    [
+     50,
+     17
+    ],
+    [
+     75,
+     14
+    ]
+   ],
+   "pet_eggs": [
+    [
+     25,
+     6
+    ],
+    [
+     50,
+     5
+    ],
+    [
+     75,
+     4
+    ]
+   ]
+  },
+  "description": "dungeon reward chances",
+  "created_at": "2024-10-21T10:32:13.000000Z",
+  "updated_at": "2024-10-21T10:32:13.000000Z"
+ },
+ "dungeonCooldownExpirationTime": 1798178490,
+ "rubyAmount": 39,
+ "petEggsAmount": 0,
+ "newLoot": 0,
+ "newGems": 0,
+ "is2hrDungeonLocked": false,
+ "dungeon2hrUnlockRequirement": 5,
+ "is8hrDungeonLocked": false,
+ "dungeon8hrUnlockRequirement": 10,
+ "dailyDungeonResetUsed": false,
+ "dungeonResetCost": 9,
+ "dungeon_tickets": 79,
+ "auto_dungeon_enabled": true,
+ "auto_dungeon_duration": "30min",
+ "daily_auto_dungeon_count": 12,
+ "daily_auto_dungeon_cap": 16,
+ "dungeon_ticket_cost": 20,
+ "manual_locked_by_auto": true,
+ "premium_dungeon_daily_grant": 2,
+ "kinds": [
+  {
+   "key": "crypt",
+   "unlock_ml": 1,
+   "locked": false,
+   "gives": [
+    "gold",
+    "rubies",
+    "pet_eggs"
+   ],
+   "durations": {
+    "30min": {
+     "rewards": [
+      {
+       "ref": "…",
+       "guaranteed": "…",
+       "min": "…",
+       "minStr": "…",
+       "max": "…",
+       "maxStr": "…"
+      },
+      {
+       "ref": "…",
+       "guaranteed": "…",
+       "min": "…",
+       "max": "…",
+       "avg": "…"
+      },
+      {
+       "ref": "…",
+       "guaranteed": "…",
+       "min": "…",
+       "max": "…",
+       "avg": "…"
+      }
+     ]
+    },
+    "2hr": {
+     "rewards": [
+      {
+       "ref": "…",
+       "guaranteed": "…",
+       "min": "…",
+       "minStr": "…",
+       "max": "…",
+       "maxStr": "…"
+      },
+      {
+       "ref": "…",
+       "guaranteed": "…",
+       "min": "…",
+       "max": "…",
+       "avg": "…"
+      },
+      {
+       "ref": "…",
+       "guaranteed": "…",
+       "min": "…",
+       "max": "…",
+       "avg": "…"
+      }
+     ]
+    },
+    "8hr": {
+     "rewards": [
+      {
+       "ref": "…",
+       "guaranteed": "…",
+       "min": "…",
+       "minStr": "…",
+       "max": "…",
+       "maxStr": "…"
+      },
+      {
+       "ref": "…",
+       "guaranteed": "…",
+       "min": "…",
+       "max": "…",
+       "avg": "…"
+      },
+      {
+       "ref": "…",
+       "guaranteed": "…",
+       "min": "…",
+       "max": "…",
+       "avg": "…"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "hoard",
+   "unlock_ml": 12,
+   "locked": false,
+   "gives": [
+    "gold"
+   ],
+   "durations": {
+    "30min": {
+     "rewards": [
+      {
+       "ref": "…",
+       "guaranteed": "…",
+       "min": "…",
+       "minStr": "…",
+       "max": "…",
+       "maxStr": "…"
+      }
+     ]
+    },
+    "2hr": {
+     "rewards": [
+      {
+       "ref": "…",
+       "guaranteed": "…",
+       "min": "…",
+       "minStr": "…",
+       "max": "…",
+       "maxStr": "…"
+      }
+     ]
+    },
+    "8hr": {
+     "rewards": [
+      {
+       "ref": "…",
+       "guaranteed": "…",
+       "min": "…",
+       "minStr": "…",
+       "max": "…",
+       "maxStr": "…"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "key": "den",
+   "unlock_ml": 15,
+   "locked": false,
+   "gives": [
+    "pet_eggs",
+    "pet_shards"
+   ],
+   "durations": {
+    "30min": {
+     "rewards": [
+      {
+       "ref": "…",
+       "guaranteed": "…",
+       "min": "…",
+       "minStr": "…",
+       "max": "…",
+       "maxStr": "…"
+      },
+      {
+       "ref": "…",
+       "guaranteed": "…",
+       "min": "…",
+       "max": "…",
+       "avg": "…"
+      },
+      {
+       "ref": "…",
+       "guaranteed": "…",
+       "min": "…",
+       "max": "…",
+       "avg": "…"
+      }
+     ]
+    },
+    "2hr": {
+     "rewards": [
+      {
+       "ref": "…",
+       "guaranteed": "…",
+       "min": "…",
+       "minStr": "…",
+       "max": "…",
+       "maxStr": "…"
+      },
+      {
+       "ref": "…",
+       "guaranteed": "…",
+       "min": "…",
+       "max": "…",
+       "avg": "…"
+      },
+      {
+       "ref": "…",
+       "guaranteed": "…",
+       "min": "…",
+       "max": "…",
+       "avg": "…"
+      }
+     ]
+    },
+    "8hr": {
+     "rewards": [
+      {
+       "ref": "…",
+       "guaranteed": "…",
+       "min": "…",
+       "minStr": "…",
+       "max": "…",
+       "maxStr": "…"
+      },
+      {
+       "ref": "…",
+       "guaranteed": "…",
+       "min": "…",
+       "max": "…",
+       "avg": "…"
+      },
+      {
+       "ref": "…",
+       "guaranteed": "…",
+       "min": "…",
+       "max": "…",
+       "avg": "…"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "auto_dungeon_kind": "crypt"
+}

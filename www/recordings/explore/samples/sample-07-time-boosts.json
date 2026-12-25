@@ -12,7 +12,7 @@
    "level_cap": 0,
    "next_cap": null,
    "active_until": "2026-12-25T18:14:00+00:00",
-   "remaining_seconds": 45290,
+   "remaining_seconds": 45036,
    "has_run": true,
    "available_durations": [
     "8h"
@@ -59,7 +59,7 @@
    "level_cap": 0,
    "next_cap": null,
    "active_until": "2026-12-25T18:14:00+00:00",
-   "remaining_seconds": 45290,
+   "remaining_seconds": 45036,
    "has_run": true,
    "available_durations": [
     "8h"
@@ -102,7 +102,7 @@
    "level_cap": 0,
    "next_cap": null,
    "active_until": "2026-12-25T18:14:00+00:00",
-   "remaining_seconds": 45290,
+   "remaining_seconds": 45036,
    "has_run": true,
    "available_durations": [
     "8h"
@@ -134,9 +134,9 @@
    "upgrade_locked_until": null
   }
  ],
- "gold": 425690,
- "goldStr": "425690",
- "balance_updated_ms": 1798177149766,
+ "gold": 431027,
+ "goldStr": "431027",
+ "balance_updated_ms": 1798177403244,
  "arcstone": 1286,
  "arcstone_options": [
   {

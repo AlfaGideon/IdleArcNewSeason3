@@ -1,0 +1,43 @@
+{
+ "runs": [
+  {
+   "id": 1731453,
+   "dungeon_type": "30min",
+   "gold_gained": 5636,
+   "gold_gainedStr": "5636",
+   "rubies_gained": 3,
+   "pet_eggs_gained": 0,
+   "was_auto": true,
+   "completed_at": "2026-12-25T05:31:29+00:00",
+   "kind": "crypt",
+   "pet_shards_gained": 0,
+   "materials_summary": null
+  },
+  {
+   "id": 1731266,
+   "dungeon_type": "30min",
+   "gold_gained": 6894,
+   "gold_gainedStr": "6894",
+   "rubies_gained": 0,
+   "pet_eggs_gained": 0,
+   "was_auto": true,
+   "completed_at": "2026-12-25T05:01:24+00:00",
+   "kind": "crypt",
+   "pet_shards_gained": 0,
+   "materials_summary": null
+  },
+  {
+   "id": 1731103,
+   "dungeon_type": "30min",
+   "gold_gained": 8018,
+   "gold_gainedStr": "8018",
+   "rubies_gained": 2,
+   "pet_eggs_gained": 0,
+   "was_auto": true,
+   "completed_at": "2026-12-25T04:31:19+00:00",
+   "kind": "crypt",
+   "pet_shards_gained": 0,
+   "materials_summary": null
+  }
+ ]
+}

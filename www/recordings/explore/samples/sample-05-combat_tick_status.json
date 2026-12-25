@@ -2,8 +2,54 @@
  "active": true,
  "success": true,
  "started_at": 1797624236.2428,
- "server_time": 1798177149.153508,
+ "server_time": 1798177402.818023,
  "attack_speed": "1.00",
  "respawning": false,
- "respawn_remaining_ms": 0
+ "respawn_remaining_ms": 0,
+ "pack": {
+  "seq": 46318,
+  "size": 2,
+  "target_slot": 1,
+  "picked_slot": null,
+  "members": [
+   {
+    "slot": 0,
+    "alive": true,
+    "current_health": 27745275,
+    "max_health": 27745275,
+    "rarity": "Normal",
+    "monster": {
+     "id": 440,
+     "name": "Sandstorm Djinn",
+     "monster_type": "balanced",
+     "image": "static/images/monsters/sandstorm-djinn.webp",
+     "weakness": [
+      "earth",
+      "mystery"
+     ],
+     "biome_id": 2
+    },
+    "execute_immune": false
+   },
+   {
+    "slot": 1,
+    "alive": true,
+    "current_health": 53270927,
+    "max_health": 53270927,
+    "rarity": "Normal",
+    "monster": {
+     "id": 454,
+     "name": "Void Assassin",
+     "monster_type": "glass_cannon",
+     "image": "static/images/monsters/void-assassin.webp",
+     "weakness": [
+      "fire",
+      "physical"
+     ],
+     "biome_id": 5
+    },
+    "execute_immune": false
+   }
+  ]
+ }
 }

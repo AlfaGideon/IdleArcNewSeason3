@@ -164,26 +164,26 @@
   ]
  },
  "balances": {
-  "ruby": 37,
-  "gold": 425375,
-  "goldStr": "425375",
+  "ruby": 39,
+  "gold": 430760,
+  "goldStr": "430760",
   "elemental_shards": 100,
   "arcstone": 1286,
   "pet_eggs": 0,
   "boss_tickets": 16,
   "dungeon_tickets": 79,
-  "rune_dust": 52527,
+  "rune_dust": 55467,
   "runic_cores": 0,
-  "rune_dust_total": 5314474,
+  "rune_dust_total": 5317414,
   "runic_cores_total": 13,
   "rune_dust_committed": 5261947,
   "runic_cores_committed": 13,
-  "rune_dust_craftable": 52527,
+  "rune_dust_craftable": 55467,
   "runic_cores_spendable": 0,
   "gem_dust": 6,
   "gem_dustStr": "6",
   "new_gems": 0,
-  "balance_updated_ms": 1798177149543
+  "balance_updated_ms": 1798177403239
  },
  "gift": {
   "enabled": true,

@@ -1,12 +1,12 @@
 {
- "goldAmount": 425690,
- "goldAmountStr": "425690",
+ "goldAmount": 431027,
+ "goldAmountStr": "431027",
  "level": 70,
  "userId": 20544,
  "characterId": 76406,
- "levelProgress": 87,
+ "levelProgress": 88,
  "availablePassivePoints": 160,
- "rubyAmount": 37,
+ "rubyAmount": 39,
  "allSkills": [
   {
    "id": 1,
@@ -342,7 +342,7 @@
  },
  "allSkillsBonus": 3,
  "treePoints": 0,
- "balance_updated_ms": 1798177149788,
+ "balance_updated_ms": 1798177403535,
  "skillTreeAllocations": [],
  "skillTreeUnlockedRow": 0,
  "skillTreeUnlockedTier": 0,
