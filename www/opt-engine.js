@@ -88,6 +88,28 @@
     return w != null ? w : .15;
   }
 
+  /* Броня/выживаемость для уроновых целей почти не ценится: игра строится на уроне.
+     Фактор по цели и классу (друид живёт за счёт лайфстила питомца и Twin Heart — броня ему не нужна;
+     воин-танк и цели sustain/retaliation/Бастион — броня в полный рост). */
+  function defenseFactorOf(goal, cls, stance) {
+    if (stance === 'bulwark') return 1;
+    if (goal === 'sustain' || goal === 'retaliation') return 1;
+    if (goal === 'hybrid') return .55;
+    const byCls = { 1: .6, 2: .35, 3: .3, 4: .35, 5: .15 };
+    return byCls[cls] != null ? byCls[cls] : .4;
+  }
+  const DEFENSE_BUCKETS = new Set(['defense_flat', 'defense_pct', 'damage_reduction', 'max_health', 'max_health_pct', 'dodge']);
+  /* Стихии: конверсия сама по себе нейтральна (тот же урон, другой элемент) — ценность даёт
+     только связка с элементом питомца (+ amp на этой доле). Маг играет стихиями всегда;
+     если в dashboard elementalConversions пуст, персонаж стихиями не играет — фактор срезается. */
+  function elementalFactorOf(cls, dashLike) {
+    const base = { 1: .3, 2: .45, 3: 1, 4: .3, 5: .6 }[cls];
+    let f = base != null ? base : .4;
+    const conv = dashLike && dashLike.elementalConversions;
+    if (Array.isArray(conv)) f *= conv.length ? 1 : .35;
+    return f;
+  }
+
   /* Имя живого аффикса → конфиг-стат (имена совпадают: «of Pet Damage»…).
      Фолбэк — по readable_bonus_name. */
   const READABLE_STAT = {
@@ -144,6 +166,9 @@
       const b = bucketOf(stat);
       if (!b || !isFinite(val)) return;
       out[b] = (out[b] || 0) + val;
+      /* рядом с обобщённым damage_conversion держим подбакет по элементу — объектив различает
+         конверсию в элемент питомца и чужую стихию */
+      if (b === 'damage_conversion' && String(stat).startsWith('damage_conversion_')) out[stat] = (out[stat] || 0) + val;
     };
     for (const af of item.affixes || []) {
       if (!af || af.value == null) continue;
@@ -182,8 +207,11 @@
     let affixPoints = 0;
     const contrib = contributionsOf(item, ctx || {});
     const classMods = (ctx && ctx.classMods) || {};
+    const defFItem = defenseFactorOf(goal, cls, ctx && ctx.stance);
     for (const [b, val] of Object.entries(contrib)) {
-      const w = weightOf(b, goal, cls) * (classMods[b] != null ? classMods[b] : 1);
+      if (b.startsWith('damage_conversion_')) continue; /* обобщённый бакет уже посчитан выше */
+      const w = weightOf(b, goal, cls) * (classMods[b] != null ? classMods[b] : 1)
+        * (DEFENSE_BUCKETS.has(b) ? defFItem : 1);
       const scale = BUCKET_SCALE[b] != null ? BUCKET_SCALE[b] : 1;
       const pts = w * 8 * Math.log1p(Math.max(0, val) * scale);
       affixPoints += pts;
@@ -514,18 +542,42 @@
       const weaponRef = (ctx && ctx.weaponRef) || 500;
       u += W('weapon_damage') * 8 * Math.min(2.5, (g('weapon_damage') + g('jewelry_flat')) / weaponRef);
     }
-    u += W('damage_conversion') * 4 * Math.sqrt(Math.min(100, g('damage_conversion')));
-    u += logU('defense_flat', 500);
-    u += satU('defense_pct', 60);
-    u += satU('damage_reduction', 20);
-    u += logU('max_health', 200);
-    u += W('max_health_pct') * 6 * Math.log1p(g('max_health_pct') / 25);
-    if (stance !== 'bulwark') u += satU('dodge', 25); /* Бастион отключает уклонение */
+    /* стихии (v5): конверсия ценна только в элемент питомца; amp работает на совпадшей доле */
+    {
+      const petEl = ctx.petElement || null;
+      const elF = ctx.elementalFactor != null ? ctx.elementalFactor : elementalFactorOf(cls, ctx);
+      let elU = 0, convSum = 0, matchedSum = 0, hasSuffixed = false;
+      for (const [bk, v] of Object.entries(totals)) {
+        if (bk.startsWith('damage_conversion_')) hasSuffixed = true;
+      }
+      for (const [bk, v] of Object.entries(totals)) {
+        const val = Math.max(0, +v || 0);
+        if (bk.startsWith('damage_conversion_')) {
+          convSum += val;
+          const matched = !petEl || bk === 'damage_conversion_' + petEl;
+          if (matched) matchedSum += val;
+          elU += 4 * Math.sqrt(Math.min(100, val)) * (matched ? 1 : .1);
+        } else if (bk === 'damage_conversion' && !hasSuffixed) {
+          convSum += val; matchedSum += val * .7;
+          elU += 4 * Math.sqrt(Math.min(100, val)) * .7;
+        }
+      }
+      const amp = Math.max(0, +totals.elemental_amp || 0);
+      const matchedShare = convSum > 0 ? matchedSum / convSum : 0;
+      u += elF * elU + elF * 6 * Math.log1p(amp * matchedShare * 2);
+    }
+    const defF = defenseFactorOf(goal, cls, stance);
+    u += defF * logU('defense_flat', 500);
+    u += defF * satU('defense_pct', 60);
+    u += defF * satU('damage_reduction', 20);
+    u += defF * logU('max_health', 200);
+    u += defF * W('max_health_pct') * 6 * Math.log1p(g('max_health_pct') / 25);
+    if (stance !== 'bulwark') u += defF * satU('dodge', 25); /* Бастион отключает уклонение */
     u += logU('gold') + logU('exp');
     u += satU('item_drop', 50) + satU('material_drop', 50) + satU('rune_drop', 50) + satU('lucky', 50);
-    const handled = new Set(['attack_percent', 'pet_damage', 'crit_chance', 'crit_damage', 'double_hit', 'double_damage', 'weapon_damage', 'jewelry_flat', 'damage_conversion', 'defense_flat', 'defense_pct', 'damage_reduction', 'max_health', 'max_health_pct', 'dodge', 'gold', 'exp', 'item_drop', 'material_drop', 'rune_drop', 'lucky', 'strength', 'dexterity', 'intelligence']);
+    const handled = new Set(['attack_percent', 'pet_damage', 'crit_chance', 'crit_damage', 'double_hit', 'double_damage', 'weapon_damage', 'jewelry_flat', 'damage_conversion', 'defense_flat', 'defense_pct', 'damage_reduction', 'max_health', 'max_health_pct', 'dodge', 'gold', 'exp', 'item_drop', 'material_drop', 'rune_drop', 'lucky', 'strength', 'dexterity', 'intelligence', 'elemental_amp']);
     for (const b of Object.keys(totals)) {
-      if (handled.has(b)) continue;
+      if (handled.has(b) || b.startsWith('damage_conversion_')) continue;
       const boost = stance === 'bulwark' && b === 'retaliation' ? 1.6 : 1;
       u += W(b) * 6 * Math.log1p(Math.max(0, +totals[b] || 0)) * boost;
     }
@@ -555,6 +607,7 @@
       classMods: (input && input.classMods) || null,
       dashAttackAvg: 0, dashPetAvg: 0, refAIdx: 0, refPIdx: 0,
       scenarios: null, convNow: 0, dashFlatAvg: 0, petLeverage: 0, eqItems: null, refFlat: 0,
+      petElement: null, elementalFactor: null,
     };
     const dash = (input && input.dash) || null;
     if (dash) {
@@ -568,6 +621,9 @@
       if (!ctx.stance) ctx.stance = dash.activeCombatStance || (dash.bonusStats || {}).combatStance || null;
       if (!ctx.harmonyMax) ctx.harmonyMax = dash.activeCombatStanceHarmonyMax || null;
     }
+    ctx.petElement = (input && input.petElement) || null;
+    ctx.elementalFactor = (input && input.elementalFactor != null) ? input.elementalFactor
+      : elementalFactorOf(cls, dash || input || null);
     const equippedItems = (equipped || []).filter((i) => i && i.name && i.slot);
     ctx.baseTotals = anchorTotals(dash, equippedItems, ctx);
     const eqTotals = totalsOf(equippedItems, ctx);
@@ -742,6 +798,8 @@
       currentScore: Math.round(curObj * 1000),
       chosenScore: Math.round(finalObj * 1000),
       goal: goal || 'attack',
+      defenseFactor: defenseFactorOf(goal || 'attack', cls, ctx.stance),
+      elementalFactor: ctx.elementalFactor, petElement: ctx.petElement || null,
       skillMeta: skillMeta ? {
         convNow: Math.round(skillMeta.convNow * 10) / 10, convMax: Math.round(skillMeta.convMax * 10) / 10,
         capConv: skillMeta.capConv,
@@ -1081,7 +1139,7 @@
     bucketOf, statWeight, statKeyOfAffix, cfgAffixIndex,
     scoreItem, bestBuild, catalogBest, targetAffixes,
     contributionsOf, anchorTotals, objectiveOf, totalsOf, attackIdxOf, petIdxOf, setTierOf, setBonusesFor, weightOf,
-    skillEffectsAt, skillScenarios, convFromDash,
+    skillEffectsAt, skillScenarios, convFromDash, defenseFactorOf, elementalFactorOf,
     nextUpgrade, upgradePlan,
     runeScore, runePlan,
     GOAL_WEIGHTS,
