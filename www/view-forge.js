@@ -218,12 +218,52 @@
 
       /* fill / transmute / salvage */
       const misc = el('div', { class: 'grid c2' });
-      misc.append(matsTable(it.transmute_costs || forge.transmute_costs || {}, t('fo.transmute'), 'Соотношения: ' + JSON.stringify(it.transmutation || {}).slice(0, 200)));
+      misc.append(matsTable(it.transmute_costs || forge.transmute_costs || {}, t('fo.transmute')));
       const salv = el('div', { class: 'card' }, el('h3', {}, t('fo.salvage')));
       const sv = it.salvage || {};
-      salv.append(el('p', { class: 'small muted' }, 'base_fragments T1–T6: ' + JSON.stringify(sv.base_fragments || {}) + ' · ruby_per_tier: ' + JSON.stringify(sv.ruby_per_tier || {}) + ' · gild: ' + JSON.stringify(sv.gild_multipliers || {})));
+      salv.append(el('table', { class: 'tbl' },
+        el('thead', {}, el('tr', {},
+          el('th', { text: IA.lang === 'ru' ? 'Тир' : 'Tier' }),
+          el('th', { class: 'num', text: IA.lang === 'ru' ? 'Фрагментов' : 'Fragments' }),
+          el('th', { class: 'num', text: IA.lang === 'ru' ? 'Возврат ур.' : 'Level refund' }),
+          el('th', { class: 'num', text: IA.lang === 'ru' ? 'Золото/ур.' : 'Gold/level' }),
+          el('th', { class: 'num', text: IA.lang === 'ru' ? 'Рубины' : 'Rubies' }),
+          el('th', { class: 'num', text: IA.lang === 'ru' ? 'Фикс. золото' : 'Fixed gold' }))),
+        el('tbody', {}, [1, 2, 3, 4, 5, 6].map((tt) => {
+          const k = String(tt);
+          return el('tr', {},
+            el('td', {}, 'T' + tt),
+            el('td', { class: 'num' }, sv.base_fragments?.[k] ?? '—'),
+            el('td', { class: 'num' }, sv.level_return_rate?.[k] != null ? Math.round(sv.level_return_rate[k] * 100) + '%' : '—'),
+            el('td', { class: 'num' }, fmtNum(sv.gold_per_tier_level?.[k] ?? 0)),
+            el('td', { class: 'num' }, sv.ruby_per_tier?.[k] ?? '—'),
+            el('td', { class: 'num' }, fmtNum(sv.fixed_gold?.[k] ?? 0)));
+        }))));
+      if (sv.gild_multipliers && Object.keys(sv.gild_multipliers).length) {
+        salv.append(el('p', { class: 'small muted' }, (IA.lang === 'ru' ? 'Множители позолоты по тирам: ' : 'Gild multipliers by tier: ') +
+          Object.entries(sv.gild_multipliers).map(([k, v]) => `T${k} ×${v}`).join(' · ')));
+      }
       misc.append(salv);
       body.append(misc);
+
+      /* превращение материалов — таблицей вместо сырого JSON */
+      const trRows = [];
+      for (const group of ['fragments', 'essences']) {
+        for (const [from, v] of Object.entries(it.transmutation?.[group] || {})) trRows.push([from, v]);
+      }
+      if (trRows.length) {
+        body.append(el('div', { class: 'card' },
+          el('h3', {}, IA.lang === 'ru' ? 'Превращение материалов' : 'Material transmutation'),
+          el('table', { class: 'tbl' },
+            el('thead', {}, el('tr', {},
+              el('th', { text: IA.lang === 'ru' ? 'Обмен' : 'Exchange' }),
+              el('th', { class: 'num', text: IA.lang === 'ru' ? 'Нужно' : 'Cost' }),
+              el('th', { class: 'num', text: t('common.gold') }))),
+            el('tbody', {}, trRows.map(([from, v]) => el('tr', {},
+              el('td', { class: 'small' }, `${matName(from)} → ${matName(v.to)}`),
+              el('td', { class: 'num' }, fmtNum(v.ratio)),
+              el('td', { class: 'num' }, fmtNum(v.gold))))))));
+      }
 
       /* rarity + fill costs */
       const rare = el('div', { class: 'card' }, el('h3', {}, 'Редкость и заполнение / Rarity & fill'));
@@ -241,8 +281,21 @@
 
       /* фиксированные цены */
       const fp = fg.gold?.fixed_prices;
-      if (fp) body.append(el('div', { class: 'card' }, el('h3', {}, 'Fixed prices / Фиксированные цены'),
-        el('p', { class: 'small', text: 'tier: ' + JSON.stringify(fp.tier || {}) + ' · tier_up: ' + JSON.stringify(fp.tier_up || {}) + ' · awaken: ' + fmtNum(fp.awaken || 0) + ' · growth×' + (fp.awaken_growth ?? '—') })));
+      if (fp) {
+        const fpCard = el('div', { class: 'card' }, el('h3', {}, IA.lang === 'ru' ? 'Фиксированные цены' : 'Fixed prices'),
+          el('table', { class: 'tbl' },
+            el('thead', {}, el('tr', {},
+              el('th', { text: IA.lang === 'ru' ? 'Тир' : 'Tier' }),
+              el('th', { class: 'num', text: IA.lang === 'ru' ? 'Создание' : 'Create' }),
+              el('th', { class: 'num', text: IA.lang === 'ru' ? 'Ап тира' : 'Tier up' }))),
+            el('tbody', {}, [1, 2, 3, 4, 5, 6].map((tt) => el('tr', {},
+              el('td', {}, 'T' + tt),
+              el('td', { class: 'num' }, fmtNum((fp.tier || {})[String(tt)] ?? 0)),
+              el('td', { class: 'num' }, tt < 6 ? fmtNum((fp.tier_up || {})[String(tt)] ?? 0) : '—'))))));
+        fpCard.append(el('p', { class: 'small muted' },
+          `Awaken: ${fmtNum(fp.awaken || 0)} ${IA.lang === 'ru' ? 'г · рост' : 'g · growth'} ×${fp.awaken_growth?.rate ?? '—'} ${IA.lang === 'ru' ? 'после шага' : 'after step'} ${fp.awaken_growth?.from ?? '—'}`));
+        body.append(fpCard);
+      }
     }
   }
 
