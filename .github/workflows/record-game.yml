@@ -15,6 +15,12 @@ on:
         description: "Метка записи (напр. tour, battle-check)"
         required: false
         default: "tour"
+  # Кнопка пуска для агента: правка RUN.json в main запускает запись
+  # (как ui-scan: dispatch из рабочей ветки недоступен, а push — работает).
+  push:
+    branches: [main]
+    paths:
+      - "tools/broadcast/RUN.json"
 
 permissions:
   contents: write
@@ -50,6 +56,9 @@ jobs:
           REC_LABEL: ${{ inputs.label }}
         run: |
           set -euo pipefail
+          if [ -z "${REC_LABEL:-}" ] && [ -f "$GITHUB_WORKSPACE/tools/broadcast/RUN.json" ]; then
+            export REC_LABEL=$(node -p "try{JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).label||'tour'}catch{'tour'}" "$GITHUB_WORKSPACE/tools/broadcast/RUN.json")
+          fi
           cp "$GITHUB_WORKSPACE/tools/broadcast/record-game.js" "$RUNNER_TEMP/recgame/"
           cd "$RUNNER_TEMP/recgame"
           node record-game.js 2>&1 | tee "$RUNNER_TEMP/record-log.txt"
@@ -77,6 +86,8 @@ jobs:
           if git diff --cached --quiet; then
             echo "Ничего нового для коммита (запись не создалась?)"
           else
-            git commit -m "chore(broadcast): запись игры агентом (${{ inputs.label }}, run ${GITHUB_RUN_ID})"
+            LABEL="${{ inputs.label }}"
+            if [ -z "$LABEL" ]; then LABEL=$(node -p "try{JSON.parse(require('fs').readFileSync('tools/broadcast/RUN.json','utf8')).label||'tour'}catch{'tour'}"); fi
+            git commit -m "chore(broadcast): запись игры агентом (${LABEL}, run ${GITHUB_RUN_ID})"
             git push
           fi
