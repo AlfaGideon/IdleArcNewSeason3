@@ -309,4 +309,48 @@ const scCtx = { goal: 'attack', cls: 1, cfgByName: E.cfgAffixIndex(CFG) };
 ok(E.scoreItem(t6fresh, scCtx).total > E.scoreItem(t4old, scCtx).total,
   'v3 тир: T6 ур.21 не проигрывает голому T4 ур.101 только из-за уровня дропа');
 
+/* --- v4: сценарии навыков и потенциал конверсии друида --- */
+const DRUID_FX = { trees: [
+  { name: 'Lodge', skills: [{ id: 'gnaw', name: 'Gnaw', line: '+{a}% Pet Damage', max: 10, numbers: [{ per_rank: 8 }] }] },
+  { name: 'Symbiosis', skills: [
+    { id: 'kin', name: 'Kinship', line: '{a}% of your attack becomes pet damage', max: 10, numbers: [{ per_rank: 3, shared: 'attack_pet_conversion' }] },
+    { id: 'feral', name: 'Feral Bond', line: '{a}% of your attack becomes pet damage. +{b}% Area Damage.', max: 5, numbers: [{ per_rank: 4, shared: 'attack_pet_conversion' }, { per_rank: 1, shared: 'area_damage' }] },
+  ] },
+] };
+const LIM_FX = { attack_pet_conversion: { cap: 75 } };
+let sc = E.skillScenarios({ clsEntry: DRUID_FX, skillLimits: LIM_FX, dashConv: 0, currentRanks: {} });
+ok(sc.convNow === 0 && sc.convMax === 50, 'v4 потенциал конверсии: 10×3 + 5×4 = 50%');
+sc = E.skillScenarios({ clsEntry: DRUID_FX, skillLimits: LIM_FX, dashConv: 0, currentRanks: {}, allSkillsBonus: 5 });
+ok(sc.convMax === 75, 'v4 потенциал с бонусом «все навыки» упирается в кап 75%');
+ok(E.convFromDash({ attackDamageBreakdown: { multiplicative: [{ key: 'druidConversion', pct: -35, mult: .65 }] } }) === 35,
+  'v4 текущая конверсия читается из разбора атаки dashboard');
+const effMax = E.skillEffectsAt(DRUID_FX, (sk) => sk.max);
+ok(effMax.adds.pet_damage === 80 && effMax.adds.area_damage === 5 && effMax.conv === 50,
+  'v4 эффекты на максимум: Gnaw +80% питомца, Feral Bond +5% площади, конверсия 50%');
+
+/* без прокачанной конверсии при Гармонии лучше пет-предмет; с потенциалом — плоская атака */
+const convDash = {
+  criticalStrikeChance: 0, criticalDamage: 0,
+  attackDamage: { min: 1000, max: 1000 },
+  attackDamageBreakdown: { weapon: { max: 500 }, baseMin: 500, baseMax: 500, multiplicative: [] },
+  bonusStats: { petDamagePercent: 0, petDamageFinalAvg: 1000, combatStance: 'harmony', petDamageFlatBreakdown: [{ key: 'tree', amount: 100 }] },
+  activeCombatStance: 'harmony', activeCombatStanceHarmonyMax: 300,
+};
+const eqWand = { ...item(200, 'Wand', 'main_hand', 4, 20, []), implicit_bonus: { type: 'magic_damage', value: 500 } };
+const flatChest = { ...item(202, 'FlatChest', 'chest', 4, 20, []), implicit_bonus: { type: 'magic_damage', value: 400 } };
+const petChest2 = item(203, 'PetChest2', 'chest', 4, 20, [aff('of Pet Damage', 100, 100)]);
+const convInput = {
+  equipped: [eqWand, item(201, 'OldChest', 'chest', 4, 20, [])],
+  inventory: [flatChest, petChest2],
+  goal: 'pet', cls: 5, cfgAffixes: CFG, dash: convDash,
+  stance: 'harmony', harmonyMax: 300, harmonyExp: 1,
+};
+b = E.bestBuild(convInput);
+row = b.rows.find((r) => r.slot === 'chest');
+ok(row.chosen.id === 203, 'v4 без сценариев: пет-предмет лучше плоской атаки');
+b = E.bestBuild({ ...convInput, clsEntry: DRUID_FX, skillLimits: LIM_FX, skillRanks: {} });
+row = b.rows.find((r) => r.slot === 'chest');
+ok(row.chosen.id === 202, 'v4 с потенциалом конверсии 50%: плоская атака кормит питомца и выигрывает');
+ok(b.skillMeta && b.skillMeta.convNow === 0 && b.skillMeta.convMax === 50, 'v4 skillMeta: сейчас 0% → потенциал 50%');
+
 console.log(`OK: ${n} проверок автоподбора пройдено`);

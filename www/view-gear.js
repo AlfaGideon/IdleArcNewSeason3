@@ -204,11 +204,52 @@
       for (const [b, c] of Object.entries(counts)) mods[b] = 1 + Math.min(.6, c * .07);
       return Object.keys(mods).length ? mods : null;
     }
+    /* Ранги навыков из живого пресета dashboard: числовые id игры мапятся в строковые
+       id наших данных через caps/limits (shared-навыки, включая конверсию друида 85/87);
+       планировщик приложения дополняет карту по строковым id. */
+    function dashSkillInfo(dash) {
+      const out = { ranks: {}, points: null };
+      try {
+        const slots = (dash && dash.classSkillPresetSlots) || [];
+        const preset = slots.find((x) => x.slot === dash.activeClassSkillPresetSlot) || slots[0];
+        if (preset && preset.ranks) {
+          out.points = preset.point_count != null ? +preset.point_count
+            : Object.values(preset.ranks).reduce((a, b) => a + (+b || 0), 0);
+          const cl = IA.data.classes || {};
+          const caps = cl.caps || [];
+          const limits = cl.limits || {};
+          const num2str = {};
+          for (const cap of caps) {
+            const lim = limits[cap.key];
+            if (!lim || !Array.isArray(lim.parts) || !Array.isArray(cap.contributions)) continue;
+            const used = new Set();
+            for (const c of cap.contributions) {
+              const pi = lim.parts.findIndex((p, i) => !used.has(i)
+                && ((p.per_rank != null && c.per_rank != null && +p.per_rank === +c.per_rank)
+                  || (Array.isArray(p.ranks) && Array.isArray(c.ranks))));
+              if (pi >= 0) { used.add(pi); num2str[String(c.skill_id)] = lim.parts[pi].id; }
+            }
+          }
+          for (const [numId, r] of Object.entries(preset.ranks)) {
+            const sid = num2str[String(numId)];
+            if (sid) out.ranks[sid] = +r || 0;
+          }
+        }
+        const plan = IA.getJSON ? IA.getJSON('ia3:skills:v1', null) : null;
+        if (plan && plan.ranks) for (const [sid, r] of Object.entries(plan.ranks)) {
+          if (out.ranks[sid] == null && +r > 0) out.ranks[sid] = +r;
+        }
+      } catch (e) { /* ранги необязательны: сценарии оценят долю прокачки по очкам */ }
+      return (out.points != null || Object.keys(out.ranks).length) ? out : null;
+    }
     /* Контекст объективной модели: якорь dashboard + стойка + конфиги */
     function optCtx(dash, goal, cls) {
       const stances = (sy.combat_stances && sy.combat_stances.stances) || {};
       const stName = dash.activeCombatStance || (dash.bonusStats || {}).combatStance || null;
       const stCfg = (stName && stances[stName]) || {};
+      const clsKeys = ['warrior', 'archer', 'mage', 'rogue', 'druid'];
+      const clsEntry = IA.data.classes && IA.data.classes.classes && IA.data.classes.classes[clsKeys[cls - 1] || ''];
+      const skInfo = dashSkillInfo(dash);
       return {
         equipped: dash.characterEquippedItems || [],
         goal, cls, cfgAffixes: ge.affixes || [],
@@ -222,6 +263,10 @@
         harmonyExp: stCfg.harmony_exponent || 1,
         stanceBonusPct: stCfg.bonus_pct != null ? stCfg.bonus_pct : 25,
         classMods: classModsOf(cls),
+        clsEntry: clsEntry || null,
+        skillLimits: (IA.data.classes && IA.data.classes.limits) || null,
+        skillRanks: skInfo ? skInfo.ranks : null,
+        skillPointsNow: skInfo ? skInfo.points : null,
       };
     }
 
@@ -516,7 +561,11 @@
               + ' · ' + tx2('бонус Гармонии сейчас +', 'Harmony bonus now +') + fmtNum(Math.round(bonusNow)) + '%';
           }
         }
-        c1.append(el('p', { class: 'small muted' }, stanceTxt + tx2('. Автоподбор считает урон по формуле стойки и профилю класса.', '. The optimizer scores damage by the stance formula and the class profile.')));
+        if (build.skillMeta && build.skillMeta.convMax > 0) {
+          stanceTxt += ' · ' + tx2('конверсия атака→питомец сейчас ', 'attack→pet conversion now ') + fmtNum(build.skillMeta.convNow)
+            + '% → ' + tx2('потенциал ', 'potential ') + fmtNum(build.skillMeta.convMax) + '%';
+        }
+        c1.append(el('p', { class: 'small muted' }, stanceTxt + tx2('. Автоподбор считает урон по формуле стойки, профилю класса и сценариям навыков (текущий билд и потенциал прокачки).', '. The optimizer scores damage by the stance formula, the class profile and skill-build scenarios (current build and upgrade potential).')));
       }
       const applyBtn = el('button', {
         class: 'btn primary small', style: 'margin-bottom:10px',
