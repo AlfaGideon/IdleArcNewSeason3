@@ -1,0 +1,197 @@
+{
+ "version": 5,
+ "geometry": "map",
+ "slot": 1,
+ "level": 70,
+ "points": {
+  "total": 70,
+  "cost": 70,
+  "unspent": 0
+ },
+ "map": {
+  "version": 18,
+  "cells": {
+   "wide": 61,
+   "narrow": 60
+  },
+  "narrow_chapters": "odd",
+  "rev": "8625fecc",
+  "pack": true,
+  "current": 2,
+  "chapters": [
+   {
+    "c": 0,
+    "stars": "04624bb44e1052ca",
+    "beacons": [
+     25,
+     40
+    ],
+    "power": "steady.pet"
+   },
+   {
+    "c": 1,
+    "stars": "0e1d90de9084209c",
+    "beacons": [
+     3,
+     33,
+     51
+    ],
+    "power": "marked_prey"
+   },
+   {
+    "c": 2,
+    "stars": "00000108a31bd597",
+    "beacons": [
+     2,
+     15,
+     24
+    ],
+    "power": null
+   }
+  ],
+  "beacons": {
+   "earned": 3,
+   "placed": 3,
+   "next_level": null,
+   "ever_made": true
+  },
+  "fee": {
+   "free": false,
+   "unit": 101,
+   "unitStr": "101"
+  },
+  "gold": 426711,
+  "goldStr": "426711",
+  "was_reset": false
+ },
+ "summary": {
+  "bucket": {
+   "pet_damage_flat": 143,
+   "dexterity": 7,
+   "intelligence": 11,
+   "defense": 89,
+   "life_on_hit": 8,
+   "max_hp_flat": 59,
+   "area_damage_pct": 13,
+   "strength": 1,
+   "life_on_kill": 6,
+   "attack_damage_flat": 12
+  },
+  "layer": {
+   "pt_pet": 1.15,
+   "pt_focus": 1.1
+  },
+  "crit_factors": {
+   "attack": 1,
+   "pet": 1,
+   "retaliation": 1
+  },
+  "lines": {
+   "crossing_area": 0,
+   "crossing_attack": 0,
+   "crossing_crit_damage": 0,
+   "crossing_double": 0,
+   "crossing_drops": 0,
+   "crossing_eggs": 0,
+   "crossing_focus": 10,
+   "crossing_gold": 0,
+   "crossing_life": 0,
+   "crossing_max_hp": 0,
+   "crossing_pack_extra": 0,
+   "crossing_pack_rarity": 0,
+   "crossing_pet": 15,
+   "crossing_retaliation": 0,
+   "crossing_rubies": 0,
+   "crossing_xp": 0,
+   "monster_level": 101,
+   "monsters_per_fight": 1.24,
+   "magic_chance": 20,
+   "rare_chance": 5
+  },
+  "lines_base": {
+   "crossing_area": 0,
+   "crossing_attack": 0,
+   "crossing_crit_damage": 0,
+   "crossing_double": 0,
+   "crossing_drops": 0,
+   "crossing_eggs": 0,
+   "crossing_focus": 0,
+   "crossing_gold": 0,
+   "crossing_life": 0,
+   "crossing_max_hp": 0,
+   "crossing_pack_extra": 0,
+   "crossing_pack_rarity": 0,
+   "crossing_pet": 0,
+   "crossing_retaliation": 0,
+   "crossing_rubies": 0,
+   "crossing_xp": 0,
+   "monster_level": 101,
+   "monsters_per_fight": 1.24,
+   "magic_chance": 20,
+   "rare_chance": 5
+  }
+ },
+ "plan": {
+  "slot": 1,
+  "plan": {
+   "recommended": "druid_warden"
+  },
+  "auto_spend": true
+ },
+ "suggested": [
+  "druid_pack",
+  "druid_warden"
+ ],
+ "presets": {
+  "active": 1,
+  "unlocked": 1,
+  "cooldown_ms": 0,
+  "slots": [
+   {
+    "slot": 1,
+    "cost": 70,
+    "keystones": [
+     "steady.pet",
+     "marked_prey"
+    ],
+    "top": [
+     {
+      "constellation": "beast",
+      "points": 24,
+      "ranks": 36
+     },
+     {
+      "constellation": "origin",
+      "points": 19,
+      "ranks": 30
+     },
+     {
+      "constellation": "vigor",
+      "points": 11,
+      "ranks": 12
+     }
+    ]
+   },
+   {
+    "slot": 2,
+    "cost": 0,
+    "keystones": [],
+    "top": []
+   },
+   {
+    "slot": 3,
+    "cost": 0,
+    "keystones": [],
+    "top": []
+   }
+  ]
+ },
+ "resets": {
+  "free_left": 0,
+  "first_free": false,
+  "arcstone_cost": 10,
+  "ruby_cost": 7
+ },
+ "conversion": null,
+ "balance_updated_ms": 1798177210230
+}

@@ -1,0 +1,86 @@
+{
+ "can_fight": false,
+ "seconds_until_available": 953,
+ "highest_damage": 1652139027,
+ "highest_damageStr": "1652139027",
+ "total_fights": 45,
+ "fight_duration": 30,
+ "cooldown_hours": 3,
+ "brackets": [
+  {
+   "name": "copper",
+   "min_damage": 0,
+   "min_damageStr": "0",
+   "max_damage": 500,
+   "max_damageStr": "500",
+   "rewards": {
+    "gold": 1728,
+    "rubies": 0,
+    "fragments": [
+     {
+      "name": "Iron Fragment",
+      "quantity": 3
+     }
+    ],
+    "essences": [],
+    "stones": 0,
+    "monster_materials": 5,
+    "goldStr": "1728"
+   },
+   "rare_materials": []
+  },
+  {
+   "name": "copper_ii",
+   "min_damage": 502,
+   "min_damageStr": "502",
+   "max_damage": 1250,
+   "max_damageStr": "1250",
+   "rewards": {
+    "gold": 2592,
+    "rubies": 0,
+    "fragments": [
+     {
+      "name": "Iron Fragment",
+      "quantity": 6
+     }
+    ],
+    "essences": [],
+    "stones": 0,
+    "monster_materials": 8,
+    "goldStr": "2592"
+   },
+   "rare_materials": []
+  },
+  {
+   "name": "iron_i",
+   "min_damage": 1252,
+   "min_damageStr": "1252",
+   "max_damage": 1876,
+   "max_damageStr": "1876",
+   "rewards": {
+    "gold": 3456,
+    "rubies": 0,
+    "fragments": [
+     {
+      "name": "Iron Fragment",
+      "quantity": 9
+     }
+    ],
+    "essences": [],
+    "stones": 0,
+    "monster_materials": 10,
+    "goldStr": "3456"
+   },
+   "rare_materials": []
+  }
+ ],
+ "boss_tickets": 16,
+ "auto_boss_enabled": true,
+ "daily_auto_boss_count": 1,
+ "daily_auto_boss_cap": 5,
+ "boss_ticket_cost": 25,
+ "manual_locked_by_auto": true,
+ "premium_boss_daily_grant": 1,
+ "practice_cooldown_seconds": 30,
+ "practice_seconds_until_available": 0
+}

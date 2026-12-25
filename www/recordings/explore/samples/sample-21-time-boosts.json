@@ -1,0 +1,254 @@
+{
+ "boosts": [
+  {
+   "id": 1,
+   "name": "Damage Boost",
+   "slug": "damage",
+   "description": "Increases your attack damage, pet damage, and critical damage.",
+   "icon": "sword",
+   "is_unlocked": true,
+   "level": 17,
+   "max_level": 0,
+   "level_cap": 0,
+   "next_cap": null,
+   "active_until": "2026-12-25T18:14:00+00:00",
+   "remaining_seconds": 45290,
+   "has_run": true,
+   "available_durations": [
+    "8h"
+   ],
+   "current_bonuses": {
+    "pet_damage": 26,
+    "retaliation": 26,
+    "crit_damage": 26,
+    "attack_damage": 26
+   },
+   "unlock_cost": 43,
+   "activation_costs": {
+    "8h": 22699
+   },
+   "activation_costsStr": {
+    "8h": "22699"
+   },
+   "upgrade_cost": 134614,
+   "upgrade_costStr": "134614",
+   "base_cost_per_minute": 20,
+   "base_cost_per_minuteStr": "20",
+   "activation_cost_multiplier": 1.5,
+   "upgrade_base_cost": 2000,
+   "upgrade_base_costStr": "2000",
+   "unlock_base_cost": 500,
+   "unlock_base_costStr": "500",
+   "next_bonuses": {
+    "pet_damage": 27,
+    "retaliation": 27,
+    "crit_damage": 27,
+    "attack_damage": 27
+   },
+   "upgrade_locked_until": null
+  },
+  {
+   "id": 2,
+   "name": "Defense Boost",
+   "slug": "defense",
+   "description": "Increases your max HP and defense.",
+   "icon": "shield",
+   "is_unlocked": true,
+   "level": 17,
+   "max_level": 0,
+   "level_cap": 0,
+   "next_cap": null,
+   "active_until": "2026-12-25T18:14:00+00:00",
+   "remaining_seconds": 45290,
+   "has_run": true,
+   "available_durations": [
+    "8h"
+   ],
+   "current_bonuses": {
+    "max_hp": 21,
+    "defense": 21
+   },
+   "unlock_cost": 43,
+   "activation_costs": {
+    "8h": 22699
+   },
+   "activation_costsStr": {
+    "8h": "22699"
+   },
+   "upgrade_cost": 134614,
+   "upgrade_costStr": "134614",
+   "base_cost_per_minute": 20,
+   "base_cost_per_minuteStr": "20",
+   "activation_cost_multiplier": 1.5,
+   "upgrade_base_cost": 2000,
+   "upgrade_base_costStr": "2000",
+   "unlock_base_cost": 500,
+   "unlock_base_costStr": "500",
+   "next_bonuses": {
+    "max_hp": 22,
+    "defense": 22
+   },
+   "upgrade_locked_until": null
+  },
+  {
+   "id": 3,
+   "name": "Survival Boost",
+   "slug": "survival",
+   "description": "Increases your life on hit and life on kill.",
+   "icon": "heart",
+   "is_unlocked": true,
+   "level": 17,
+   "max_level": 0,
+   "level_cap": 0,
+   "next_cap": null,
+   "active_until": "2026-12-25T18:14:00+00:00",
+   "remaining_seconds": 45290,
+   "has_run": true,
+   "available_durations": [
+    "8h"
+   ],
+   "current_bonuses": {
+    "life_on_hit": 9,
+    "life_on_kill": 18
+   },
+   "unlock_cost": 43,
+   "activation_costs": {
+    "8h": 17024
+   },
+   "activation_costsStr": {
+    "8h": "17024"
+   },
+   "upgrade_cost": 134614,
+   "upgrade_costStr": "134614",
+   "base_cost_per_minute": 15,
+   "base_cost_per_minuteStr": "15",
+   "activation_cost_multiplier": 1.5,
+   "upgrade_base_cost": 2000,
+   "upgrade_base_costStr": "2000",
+   "unlock_base_cost": 500,
+   "unlock_base_costStr": "500",
+   "next_bonuses": {
+    "life_on_hit": 9,
+    "life_on_kill": 19
+   },
+   "upgrade_locked_until": null
+  }
+ ],
+ "gold": 425690,
+ "goldStr": "425690",
+ "balance_updated_ms": 1798177149766,
+ "arcstone": 1286,
+ "arcstone_options": [
+  {
+   "duration": "1h",
+   "minutes": 60,
+   "cost": 10
+  },
+  {
+   "duration": "2h",
+   "minutes": 120,
+   "cost": 15
+  },
+  {
+   "duration": "4h",
+   "minutes": 240,
+   "cost": 25
+  }
+ ],
+ "pricing": {
+  "version": 4,
+  "durations": [
+   {
+    "key": "5m",
+    "minutes": 5,
+    "multiplier": 1,
+    "threshold_seconds": 300
+   },
+   {
+    "key": "30m",
+    "minutes": 30,
+    "multiplier": 1.5,
+    "threshold_seconds": 1800
+   },
+   {
+    "key": "2h",
+    "minutes": 120,
+    "multiplier": 2.5,
+    "threshold_seconds": 7200
+   }
+  ],
+  "upgrade_growth": [
+   {
+    "through_level": 9,
+    "factor": 2
+   },
+   {
+    "through_level": 19,
+    "factor": 1.75
+   },
+   {
+    "through_level": null,
+    "factor": 1.5
+   }
+  ],
+  "max_level": 65535,
+  "rescaled": {
+   "boosts": {
+    "damage": {
+     "unlock": 43,
+     "run_factor": 1
+    },
+    "defense": {
+     "unlock": 43,
+     "run_factor": 1
+    },
+    "survival": {
+     "unlock": 43,
+     "run_factor": 0.75
+    },
+    "loot": {
+     "unlock": 86,
+     "run_factor": 1.25
+    }
+   },
+   "level": {
+    "base_gold": 172,
+    "from_level": 2,
+    "growth": [
+     {
+      "through_level": 5,
+      "factor": 2
+     },
+     {
+      "through_level": 10,
+      "factor": 1.75
+     },
+     {
+      "through_level": 25,
+      "factor": 1.25
+     }
+    ]
+   },
+   "run": {
+    "base_gold": {
+     "5m": 9,
+     "30m": 77,
+     "2h": 515,
+     "4h": 1647,
+     "8h": 4940
+    },
+    "from_level": 1,
+    "growth": [
+     {
+      "through_level": 25,
+      "factor": 1.1
+     },
+     {
+      "through_level": null,
+      "factor": 1.05
+     }
+    ]
+   }
+  }
+ }
+}

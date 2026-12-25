@@ -1,0 +1,208 @@
+{
+ "materials": [
+  {
+   "id": 1,
+   "name": "Chaos Stone",
+   "slug": "chaos-stone",
+   "type": "stone",
+   "tier": 0,
+   "icon": "chaos-stone.webp",
+   "quantity": 241,
+   "ever_obtained": true
+  },
+  {
+   "id": 2,
+   "name": "Iron Fragment",
+   "slug": "iron-fragment",
+   "type": "fragment",
+   "tier": 1,
+   "icon": "iron-fragment.webp",
+   "quantity": 13011,
+   "ever_obtained": true
+  },
+  {
+   "id": 3,
+   "name": "Steel Fragment",
+   "slug": "steel-fragment",
+   "type": "fragment",
+   "tier": 2,
+   "icon": "steel-fragment.webp",
+   "quantity": 9361,
+   "ever_obtained": true
+  }
+ ],
+ "monster_materials": [
+  {
+   "id": 16,
+   "name": "Grub's Eye",
+   "slug": "grubs-eye",
+   "type": "monster_material",
+   "tier": 0,
+   "icon": "grubs-eye.webp",
+   "quantity": 238,
+   "monster_id": 433,
+   "monster_name": "Forest Grub",
+   "ever_obtained": true
+  },
+  {
+   "id": 17,
+   "name": "Spider Fang",
+   "slug": "spider-fang",
+   "type": "monster_material",
+   "tier": 0,
+   "icon": "spider-fang.webp",
+   "quantity": 349,
+   "monster_id": 434,
+   "monster_name": "Venomous Spider",
+   "ever_obtained": true
+  },
+  {
+   "id": 18,
+   "name": "Boar Tusk",
+   "slug": "boar-tusk",
+   "type": "monster_material",
+   "tier": 0,
+   "icon": "boar-tusk.webp",
+   "quantity": 238,
+   "monster_id": 435,
+   "monster_name": "Wild Boar",
+   "ever_obtained": true
+  }
+ ],
+ "grouped": {
+  "fragments": [
+   {
+    "id": 2,
+    "name": "Iron Fragment",
+    "slug": "iron-fragment",
+    "type": "fragment",
+    "tier": 1,
+    "icon": "iron-fragment.webp",
+    "quantity": 13011,
+    "ever_obtained": true
+   },
+   {
+    "id": 3,
+    "name": "Steel Fragment",
+    "slug": "steel-fragment",
+    "type": "fragment",
+    "tier": 2,
+    "icon": "steel-fragment.webp",
+    "quantity": 9361,
+    "ever_obtained": true
+   },
+   {
+    "id": 4,
+    "name": "Mithril Fragment",
+    "slug": "mithril-fragment",
+    "type": "fragment",
+    "tier": 3,
+    "icon": "mithril-fragment.webp",
+    "quantity": 10811,
+    "ever_obtained": true
+   }
+  ],
+  "essences": [
+   {
+    "id": 8,
+    "name": "Uncommon Essence",
+    "slug": "uncommon-essence",
+    "type": "essence",
+    "tier": 2,
+    "icon": "uncommon-essence.webp",
+    "quantity": 929,
+    "ever_obtained": true
+   },
+   {
+    "id": 9,
+    "name": "Rare Essence",
+    "slug": "rare-essence",
+    "type": "essence",
+    "tier": 3,
+    "icon": "rare-essence.webp",
+    "quantity": 807,
+    "ever_obtained": true
+   },
+   {
+    "id": 10,
+    "name": "Epic Essence",
+    "slug": "epic-essence",
+    "type": "essence",
+    "tier": 4,
+    "icon": "epic-essence.webp",
+    "quantity": 468,
+    "ever_obtained": true
+   }
+  ],
+  "stones": [
+   {
+    "id": 1,
+    "name": "Chaos Stone",
+    "slug": "chaos-stone",
+    "type": "stone",
+    "tier": 0,
+    "icon": "chaos-stone.webp",
+    "quantity": 241,
+    "ever_obtained": true
+   },
+   {
+    "id": 13,
+    "name": "Shifting Stone",
+    "slug": "shifting-stone",
+    "type": "stone",
+    "tier": 0,
+    "icon": "shifting-stone.webp",
+    "quantity": 253,
+    "ever_obtained": true
+   },
+   {
+    "id": 14,
+    "name": "Anchor Stone",
+    "slug": "anchor-stone",
+    "type": "stone",
+    "tier": 0,
+    "icon": "anchor-stone.webp",
+    "quantity": 49,
+    "ever_obtained": true
+   }
+  ],
+  "monster_materials": [
+   {
+    "id": 16,
+    "name": "Grub's Eye",
+    "slug": "grubs-eye",
+    "type": "monster_material",
+    "tier": 0,
+    "icon": "grubs-eye.webp",
+    "quantity": 238,
+    "monster_id": 433,
+    "monster_name": "Forest Grub",
+    "ever_obtained": true
+   },
+   {
+    "id": 17,
+    "name": "Spider Fang",
+    "slug": "spider-fang",
+    "type": "monster_material",
+    "tier": 0,
+    "icon": "spider-fang.webp",
+    "quantity": 349,
+    "monster_id": 434,
+    "monster_name": "Venomous Spider",
+    "ever_obtained": true
+   },
+   {
+    "id": 18,
+    "name": "Boar Tusk",
+    "slug": "boar-tusk",
+    "type": "monster_material",
+    "tier": 0,
+    "icon": "boar-tusk.webp",
+    "quantity": 238,
+    "monster_id": 435,
+    "monster_name": "Wild Boar",
+    "ever_obtained": true
+   }
+  ]
+ }
+}

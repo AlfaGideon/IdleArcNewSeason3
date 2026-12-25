@@ -1,0 +1,719 @@
+{
+ "equipped_runes": [
+  {
+   "id": 15659637,
+   "level": 46,
+   "dropped_at_level": 6,
+   "is_equipped": true,
+   "grid_x": 5,
+   "grid_y": 0,
+   "type": {
+    "id": 5,
+    "name": "Wisdom",
+    "slug": "wisdom",
+    "primary_stat": "exp_gain",
+    "secondary_stat": "gold_gain",
+    "color": "purple",
+    "image": "runes/wisdom.webp"
+   },
+   "shape": {
+    "id": 3,
+    "name": "Tall",
+    "slug": "tall",
+    "width": 1,
+    "height": 2,
+    "efficiency": 0.95
+   },
+   "bonus": {
+    "primary_value": 45.13,
+    "secondary_value": 4.08,
+    "secondary_stat": "double_damage_chance"
+   },
+   "upgrade_cost": 55289,
+   "salvage_value": 600,
+   "drain_refund": 423584,
+   "locked": false,
+   "awaken": {
+    "rank": 1,
+    "multiplier": 1.25,
+    "next_required_level": 50,
+    "next_core_cost": 2,
+    "next_gold_cost": 4010,
+    "next_gold_costStr": "4010",
+    "can_awaken": false,
+    "cores_invested": 1,
+    "attuned_rank": 1
+   },
+   "preset_slots": [
+    {
+     "slot": 1,
+     "level": 39,
+     "awaken_rank": 1
+    },
+    {
+     "slot": 2,
+     "level": 46,
+     "awaken_rank": 1
+    }
+   ]
+  },
+  {
+   "id": 15695586,
+   "level": 46,
+   "dropped_at_level": 23,
+   "is_equipped": true,
+   "grid_x": 1,
+   "grid_y": 0,
+   "type": {
+    "id": 6,
+    "name": "Fortune",
+    "slug": "fortune",
+    "primary_stat": "gold_gain",
+    "secondary_stat": "pet_damage_percent",
+    "color": "orange",
+    "image": "runes/fortune.webp"
+   },
+   "shape": {
+    "id": 6,
+    "name": "Tower",
+    "slug": "tower",
+    "width": 1,
+    "height": 3,
+    "efficiency": 1.05
+   },
+   "bonus": {
+    "primary_value": 49.88,
+    "secondary_value": 18.7,
+    "secondary_stat": "attack_damage_percent"
+   },
+   "upgrade_cost": 55289,
+   "salvage_value": 2300,
+   "drain_refund": 423584,
+   "locked": false,
+   "awaken": {
+    "rank": 1,
+    "multiplier": 1.25,
+    "next_required_level": 50,
+    "next_core_cost": 2,
+    "next_gold_cost": 4010,
+    "next_gold_costStr": "4010",
+    "can_awaken": false,
+    "cores_invested": 1,
+    "attuned_rank": 1
+   },
+   "preset_slots": [
+    {
+     "slot": 1,
+     "level": 39,
+     "awaken_rank": 1
+    },
+    {
+     "slot": 2,
+     "level": 46,
+     "awaken_rank": 1
+    }
+   ]
+  },
+  {
+   "id": 15754837,
+   "level": 46,
+   "dropped_at_level": 35,
+   "is_equipped": true,
+   "grid_x": 0,
+   "grid_y": 1,
+   "type": {
+    "id": 5,
+    "name": "Wisdom",
+    "slug": "wisdom",
+    "primary_stat": "exp_gain",
+    "secondary_stat": "gold_gain",
+    "color": "purple",
+    "image": "runes/wisdom.webp"
+   },
+   "shape": {
+    "id": 3,
+    "name": "Tall",
+    "slug": "tall",
+    "width": 1,
+    "height": 2,
+    "efficiency": 0.95
+   },
+   "bonus": {
+    "primary_value": 45.13,
+    "secondary_value": 4.08,
+    "secondary_stat": "double_damage_chance"
+   },
+   "upgrade_cost": 55289,
+   "salvage_value": 3500,
+   "drain_refund": 423584,
+   "locked": false,
+   "awaken": {
+    "rank": 1,
+    "multiplier": 1.25,
+    "next_required_level": 50,
+    "next_core_cost": 2,
+    "next_gold_cost": 4010,
+    "next_gold_costStr": "4010",
+    "can_awaken": false,
+    "cores_invested": 1,
+    "attuned_rank": 1
+   },
+   "preset_slots": [
+    {
+     "slot": 1,
+     "level": 39,
+     "awaken_rank": 1
+    },
+    {
+     "slot": 2,
+     "level": 46,
+     "awaken_rank": 1
+    }
+   ]
+  }
+ ],
+ "inventory_runes": [
+  {
+   "id": 15665103,
+   "level": 1,
+   "dropped_at_level": 10,
+   "is_equipped": false,
+   "grid_x": null,
+   "grid_y": null,
+   "type": {
+    "id": 5,
+    "name": "Wisdom",
+    "slug": "wisdom",
+    "primary_stat": "exp_gain",
+    "secondary_stat": "gold_gain",
+    "color": "purple",
+    "image": "runes/wisdom.webp"
+   },
+   "shape": {
+    "id": 2,
+    "name": "Wide",
+    "slug": "wide",
+    "width": 2,
+    "height": 1,
+    "efficiency": 0.95
+   },
+   "bonus": {
+    "primary_value": 0.95,
+    "secondary_value": 0.24,
+    "secondary_stat": "pet_damage_percent"
+   },
+   "upgrade_cost": 226,
+   "salvage_value": 1000,
+   "drain_refund": 0,
+   "locked": false,
+   "awaken": {
+    "rank": 0,
+    "multiplier": 1,
+    "next_required_level": 25,
+    "next_core_cost": 1,
+    "next_gold_cost": 2506,
+    "next_gold_costStr": "2506",
+    "can_awaken": false,
+    "cores_invested": 0,
+    "attuned_rank": 0
+   },
+   "preset_slots": []
+  },
+  {
+   "id": 15671040,
+   "level": 1,
+   "dropped_at_level": 15,
+   "is_equipped": false,
+   "grid_x": null,
+   "grid_y": null,
+   "type": {
+    "id": 4,
+    "name": "Fortitude",
+    "slug": "fortitude",
+    "primary_stat": "defense",
+    "secondary_stat": "max_health",
+    "color": "pink",
+    "image": "runes/fortitude.webp"
+   },
+   "shape": {
+    "id": 1,
+    "name": "Small",
+    "slug": "small",
+    "width": 1,
+    "height": 1,
+    "efficiency": 0.8
+   },
+   "bonus": {
+    "primary_value": 1.6,
+    "secondary_value": 0.4,
+    "secondary_stat": "gold_gain"
+   },
+   "upgrade_cost": 226,
+   "salvage_value": 1500,
+   "drain_refund": 0,
+   "locked": false,
+   "awaken": {
+    "rank": 0,
+    "multiplier": 1,
+    "next_required_level": 25,
+    "next_core_cost": 1,
+    "next_gold_cost": 2506,
+    "next_gold_costStr": "2506",
+    "can_awaken": false,
+    "cores_invested": 0,
+    "attuned_rank": 0
+   },
+   "preset_slots": []
+  },
+  {
+   "id": 15673005,
+   "level": 1,
+   "dropped_at_level": 16,
+   "is_equipped": false,
+   "grid_x": null,
+   "grid_y": null,
+   "type": {
+    "id": 2,
+    "name": "Vitality",
+    "slug": "vitality",
+    "primary_stat": "max_health",
+    "secondary_stat": "defense",
+    "color": "green",
+    "image": "runes/vitality.webp"
+   },
+   "shape": {
+    "id": 2,
+    "name": "Wide",
+    "slug": "wide",
+    "width": 2,
+    "height": 1,
+    "efficiency": 0.95
+   },
+   "bonus": {
+    "primary_value": 2.85,
+    "secondary_value": 0.59,
+    "secondary_stat": "critical_strike_chance"
+   },
+   "upgrade_cost": 226,
+   "salvage_value": 1600,
+   "drain_refund": 0,
+   "locked": false,
+   "awaken": {
+    "rank": 0,
+    "multiplier": 1,
+    "next_required_level": 25,
+    "next_core_cost": 1,
+    "next_gold_cost": 2506,
+    "next_gold_costStr": "2506",
+    "can_awaken": false,
+    "cores_invested": 0,
+    "attuned_rank": 0
+   },
+   "preset_slots": []
+  }
+ ],
+ "grid": {
+  "width": 6,
+  "height": 4,
+  "cells": [
+   [
+    {
+     "rune_id": 15880678,
+     "is_origin": true,
+     "rune_type": "wisdom",
+     "color": "purple"
+    },
+    {
+     "rune_id": 15695586,
+     "is_origin": true,
+     "rune_type": "fortune",
+     "color": "orange"
+    },
+    {
+     "rune_id": 15806460,
+     "is_origin": true,
+     "rune_type": "fortune",
+     "color": "orange"
+    }
+   ],
+   [
+    {
+     "rune_id": 15754837,
+     "is_origin": true,
+     "rune_type": "wisdom",
+     "color": "purple"
+    },
+    {
+     "rune_id": 15695586,
+     "is_origin": false,
+     "rune_type": "fortune",
+     "color": "orange"
+    },
+    {
+     "rune_id": 15943372,
+     "is_origin": true,
+     "rune_type": "precision",
+     "color": "blue"
+    }
+   ],
+   [
+    {
+     "rune_id": 15754837,
+     "is_origin": false,
+     "rune_type": "wisdom",
+     "color": "purple"
+    },
+    {
+     "rune_id": 15695586,
+     "is_origin": false,
+     "rune_type": "fortune",
+     "color": "orange"
+    },
+    {
+     "rune_id": 15810514,
+     "is_origin": true,
+     "rune_type": "bond",
+     "color": "cyan"
+    }
+   ]
+  ],
+  "runes": [
+   {
+    "id": 15659637,
+    "level": 46,
+    "dropped_at_level": 6,
+    "is_equipped": true,
+    "grid_x": 5,
+    "grid_y": 0,
+    "type": {
+     "id": 5,
+     "name": "Wisdom",
+     "slug": "wisdom",
+     "primary_stat": "exp_gain",
+     "secondary_stat": "gold_gain",
+     "color": "purple",
+     "image": "runes/wisdom.webp"
+    },
+    "shape": {
+     "id": 3,
+     "name": "Tall",
+     "slug": "tall",
+     "width": 1,
+     "height": 2,
+     "efficiency": 0.95
+    },
+    "bonus": {
+     "primary_value": 45.13,
+     "secondary_value": 4.08,
+     "secondary_stat": "double_damage_chance"
+    },
+    "upgrade_cost": 55289,
+    "salvage_value": 600,
+    "drain_refund": 423584,
+    "locked": false,
+    "awaken": {
+     "rank": 1,
+     "multiplier": 1.25,
+     "next_required_level": 50,
+     "next_core_cost": 2,
+     "next_gold_cost": 4010,
+     "next_gold_costStr": "4010",
+     "can_awaken": false,
+     "cores_invested": 1,
+     "attuned_rank": 1
+    },
+    "preset_slots": [
+     {
+      "slot": 1,
+      "level": 39,
+      "awaken_rank": 1
+     },
+     {
+      "slot": 2,
+      "level": 46,
+      "awaken_rank": 1
+     }
+    ]
+   },
+   {
+    "id": 15695586,
+    "level": 46,
+    "dropped_at_level": 23,
+    "is_equipped": true,
+    "grid_x": 1,
+    "grid_y": 0,
+    "type": {
+     "id": 6,
+     "name": "Fortune",
+     "slug": "fortune",
+     "primary_stat": "gold_gain",
+     "secondary_stat": "pet_damage_percent",
+     "color": "orange",
+     "image": "runes/fortune.webp"
+    },
+    "shape": {
+     "id": 6,
+     "name": "Tower",
+     "slug": "tower",
+     "width": 1,
+     "height": 3,
+     "efficiency": 1.05
+    },
+    "bonus": {
+     "primary_value": 49.88,
+     "secondary_value": 18.7,
+     "secondary_stat": "attack_damage_percent"
+    },
+    "upgrade_cost": 55289,
+    "salvage_value": 2300,
+    "drain_refund": 423584,
+    "locked": false,
+    "awaken": {
+     "rank": 1,
+     "multiplier": 1.25,
+     "next_required_level": 50,
+     "next_core_cost": 2,
+     "next_gold_cost": 4010,
+     "next_gold_costStr": "4010",
+     "can_awaken": false,
+     "cores_invested": 1,
+     "attuned_rank": 1
+    },
+    "preset_slots": [
+     {
+      "slot": 1,
+      "level": 39,
+      "awaken_rank": 1
+     },
+     {
+      "slot": 2,
+      "level": 46,
+      "awaken_rank": 1
+     }
+    ]
+   },
+   {
+    "id": 15754837,
+    "level": 46,
+    "dropped_at_level": 35,
+    "is_equipped": true,
+    "grid_x": 0,
+    "grid_y": 1,
+    "type": {
+     "id": 5,
+     "name": "Wisdom",
+     "slug": "wisdom",
+     "primary_stat": "exp_gain",
+     "secondary_stat": "gold_gain",
+     "color": "purple",
+     "image": "runes/wisdom.webp"
+    },
+    "shape": {
+     "id": 3,
+     "name": "Tall",
+     "slug": "tall",
+     "width": 1,
+     "height": 2,
+     "efficiency": 0.95
+    },
+    "bonus": {
+     "primary_value": 45.13,
+     "secondary_value": 4.08,
+     "secondary_stat": "double_damage_chance"
+    },
+    "upgrade_cost": 55289,
+    "salvage_value": 3500,
+    "drain_refund": 423584,
+    "locked": false,
+    "awaken": {
+     "rank": 1,
+     "multiplier": 1.25,
+     "next_required_level": 50,
+     "next_core_cost": 2,
+     "next_gold_cost": 4010,
+     "next_gold_costStr": "4010",
+     "can_awaken": false,
+     "cores_invested": 1,
+     "attuned_rank": 1
+    },
+    "preset_slots": [
+     {
+      "slot": 1,
+      "level": 39,
+      "awaken_rank": 1
+     },
+     {
+      "slot": 2,
+      "level": 46,
+      "awaken_rank": 1
+     }
+    ]
+   }
+  ]
+ },
+ "stats_summary": [
+  {
+   "stat": "exp_gain",
+   "value": 209.87273700283083,
+   "formatted": "+209.9%",
+   "is_percentage": true
+  },
+  {
+   "stat": "double_damage_chance",
+   "value": 11.544062499999999,
+   "formatted": "+11.5%",
+   "is_percentage": true
+  },
+  {
+   "stat": "gold_gain",
+   "value": 272.45089800175566,
+   "formatted": "+272.5%",
+   "is_percentage": true
+  }
+ ],
+ "rune_dust": 52527,
+ "runic_cores": 0,
+ "rune_dust_total": 5314474,
+ "runic_cores_total": 13,
+ "rune_dust_committed": 5261947,
+ "runic_cores_committed": 13,
+ "rune_dust_craftable": 52527,
+ "runic_cores_spendable": 0,
+ "active_rune_words": [
+  {
+   "key": "kings_ransom",
+   "name": "King's Ransom",
+   "rune_ids": [
+    15695586,
+    15754837,
+    15806460
+   ],
+   "min_level": 45,
+   "min_awaken_rank": 1,
+   "multiplier": 1.69,
+   "manual": false,
+   "locked": true,
+   "bonuses": [
+    {
+     "stat": "gold_gain",
+     "value": 25.35,
+     "base_value": 15,
+     "is_percentage": true
+    },
+    {
+     "stat": "exp_gain",
+     "value": 20.28,
+     "base_value": 12,
+     "is_percentage": true
+    },
+    {
+     "stat": "double_damage_chance",
+     "value": 3.38,
+     "base_value": 2,
+     "is_percentage": true
+    }
+   ]
+  },
+  {
+   "key": "midas_touch",
+   "name": "Midas Touch",
+   "rune_ids": [
+    15659637,
+    15761800,
+    16024151
+   ],
+   "min_level": 45,
+   "min_awaken_rank": 1,
+   "multiplier": 1.69,
+   "manual": false,
+   "locked": true,
+   "bonuses": [
+    {
+     "stat": "gold_gain",
+     "value": 16.9,
+     "base_value": 10,
+     "is_percentage": true
+    },
+    {
+     "stat": "exp_gain",
+     "value": 8.45,
+     "base_value": 5,
+     "is_percentage": true
+    }
+   ]
+  },
+  {
+   "key": "hunters_instinct",
+   "name": "Hunter's Instinct",
+   "rune_ids": [
+    15788021,
+    16079414
+   ],
+   "min_level": 45,
+   "min_awaken_rank": 1,
+   "multiplier": 1.69,
+   "manual": false,
+   "locked": true,
+   "bonuses": [
+    {
+     "stat": "double_hit_chance",
+     "value": 5.07,
+     "base_value": 3,
+     "is_percentage": true
+    },
+    {
+     "stat": "pet_damage_percent",
+     "value": 6.76,
+     "base_value": 4,
+     "is_percentage": true
+    }
+   ]
+  }
+ ],
+ "active_grid_slot": 2,
+ "grid_slots": [
+  {
+   "slot": 1,
+   "rune_count": 11,
+   "committed_dust": 1969638,
+   "committed_cores": 10
+  },
+  {
+   "slot": 2,
+   "rune_count": 13,
+   "committed_dust": 5261947,
+   "committed_cores": 13
+  },
+  {
+   "slot": 3,
+   "rune_count": 0,
+   "committed_dust": 0,
+   "committed_cores": 0
+  }
+ ],
+ "unlocked_rune_preset_slots": 3,
+ "total_rune_count": 71,
+ "max_runes": 100,
+ "rune_inventory_level": 0,
+ "grid_expansion_milestones": [
+  {
+   "monster_level": 0,
+   "width": 2,
+   "height": 2,
+   "capacity": 4
+  },
+  {
+   "monster_level": 10,
+   "width": 3,
+   "height": 3,
+   "capacity": 9
+  },
+  {
+   "monster_level": 30,
+   "width": 4,
+   "height": 3,
+   "capacity": 12
+  }
+ ],
+ "balance_updated_ms": 1798177149546
+}

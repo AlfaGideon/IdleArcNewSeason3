@@ -1,0 +1,818 @@
+{
+  "at": "2026-12-25T05:40:47.630Z",
+  "target": "https://idlearc.com/app/",
+  "authInjected": true,
+  "blockedWrites": 4,
+  "durationSec": 103.1,
+  "steps": [
+    {
+      "name": "boot",
+      "ru": "Игра загрузилась",
+      "en": "Game loaded",
+      "shot": "shot-01-boot.jpg",
+      "t": 38.7
+    },
+    {
+      "name": "battle",
+      "ru": "Бой",
+      "en": "Battle",
+      "shot": "shot-02-battle.jpg",
+      "t": 38.7
+    },
+    {
+      "name": "monster",
+      "ru": "Тап по монстру",
+      "en": "Tap monster",
+      "shot": "shot-03-monster.jpg",
+      "t": 42.3
+    },
+    {
+      "name": "person",
+      "ru": "Персонаж · снаряжение",
+      "en": "Character · gear",
+      "shot": "shot-04-person.jpg",
+      "t": 45.5
+    },
+    {
+      "name": "runes",
+      "ru": "Руны",
+      "en": "Runes",
+      "shot": "shot-05-runes.jpg",
+      "t": 49.2
+    },
+    {
+      "name": "storage",
+      "ru": "Хранилище",
+      "en": "Storage",
+      "shot": "shot-06-storage.jpg",
+      "t": 52.7
+    },
+    {
+      "name": "storage-gems",
+      "ru": "Хранилище · самоцветы",
+      "en": "Storage · gems",
+      "shot": "shot-07-storage-gems.jpg",
+      "t": 56.1
+    },
+    {
+      "name": "storage-mats",
+      "ru": "Хранилище · материалы",
+      "en": "Storage · materials",
+      "shot": "shot-08-storage-mats.jpg",
+      "t": 59
+    },
+    {
+      "name": "storage-items",
+      "ru": "Хранилище · предметы",
+      "en": "Storage · items",
+      "shot": "shot-09-storage-items.jpg",
+      "t": 62
+    },
+    {
+      "name": "skills",
+      "ru": "Навыки",
+      "en": "Skills",
+      "shot": "shot-10-skills.jpg",
+      "t": 65
+    },
+    {
+      "name": "pets",
+      "ru": "Питомцы",
+      "en": "Pets",
+      "shot": "shot-11-pets.jpg",
+      "t": 68.6
+    },
+    {
+      "name": "pet-card",
+      "ru": "Карточка питомца",
+      "en": "Pet card",
+      "shot": "shot-12-pet-card.jpg",
+      "t": 72.1
+    },
+    {
+      "name": "guild",
+      "ru": "Гильдия",
+      "en": "Guild",
+      "shot": "shot-13-guild.jpg",
+      "t": 75.3
+    },
+    {
+      "name": "activities",
+      "ru": "Активности (шторка)",
+      "en": "Activities sheet",
+      "shot": "shot-14-activities.jpg",
+      "t": 78.9
+    },
+    {
+      "name": "tower",
+      "ru": "Активности · Башня",
+      "en": "Activities · Tower",
+      "shot": "shot-15-tower.jpg",
+      "t": 82.5
+    },
+    {
+      "name": "back1",
+      "ru": "Назад (Escape)",
+      "en": "Back (Escape)",
+      "shot": "shot-16-back1.jpg",
+      "t": 86.1
+    },
+    {
+      "name": "activities2",
+      "ru": "Активности снова",
+      "en": "Activities again",
+      "shot": "shot-17-activities2.jpg",
+      "t": 88
+    },
+    {
+      "name": "dungeon",
+      "ru": "Активности · Подземелье",
+      "en": "Activities · Dungeon",
+      "shot": "shot-18-dungeon.jpg",
+      "t": 91.6
+    },
+    {
+      "name": "back2",
+      "ru": "Назад (Escape)",
+      "en": "Back (Escape)",
+      "shot": "shot-19-back2.jpg",
+      "t": 95.1
+    },
+    {
+      "name": "battle-final",
+      "ru": "Возврат в бой",
+      "en": "Back to battle",
+      "shot": "shot-20-battle-final.jpg",
+      "t": 97
+    }
+  ],
+  "endpoints": [
+    {
+      "path": "/api/server-status",
+      "status": 200,
+      "keys": [
+        "online",
+        "maintenance",
+        "server_time"
+      ],
+      "sample": "sample-01-server-status.json"
+    },
+    {
+      "path": "/api/dashboard",
+      "status": 200,
+      "keys": [
+        "userId",
+        "characterId",
+        "characterName",
+        "characterClassName",
+        "characterClassId",
+        "characterClasses",
+        "classChangeCooldownEnabled",
+        "classChangeEnabled",
+        "classChangeMaxLevel",
+        "classChangeCooldownRemainingMs",
+        "classChangeNextCooldownMs",
+        "classChangesCount",
+        "classChangeUndo",
+        "classChangeUndoWindowMs",
+        "activeCombatStance",
+        "activeCombatStanceHarmonyMax",
+        "goldAmount",
+        "goldAmountStr",
+        "gold_scale",
+        "balance_updated_ms",
+        "level",
+        "levelProgress",
+        "monsterLevel",
+        "selectedMonsterLevel",
+        "currentBiomeId",
+        "currentBiome",
+        "monsterLevelProgress",
+        "attackPower",
+        "attackPowerStr",
+        "maxHealth",
+        "maxHealthStr",
+        "defense",
+        "defenseStr",
+        "damageReduction",
+        "damageReductionUncapped",
+        "damageReductionFight",
+        "attackDamage",
+        "attackDamageBreakdown",
+        "constellationLayer",
+        "criticalStrikeChance"
+      ],
+      "sample": "sample-02-dashboard.json"
+    },
+    {
+      "path": "/api/user/premium-status",
+      "status": 200,
+      "keys": [
+        "is_premium",
+        "premium_type",
+        "expires_at",
+        "features",
+        "auto_progress_enabled",
+        "auto_active_pet_enabled",
+        "auto_convert_fragments_enabled",
+        "auto_convert_essences_enabled",
+        "auto_convert_fragments_cap",
+        "auto_convert_essences_cap",
+        "auto_convert_monster_materials_enabled",
+        "auto_convert_monster_materials_target"
+      ],
+      "sample": "sample-03-user_premium-status.json"
+    },
+    {
+      "path": "/api/config/game",
+      "status": 200,
+      "keys": [
+        "version",
+        "itemization",
+        "materials",
+        "affixes",
+        "items",
+        "biomes",
+        "monsters",
+        "guild",
+        "mastery",
+        "skillTree",
+        "class_skill_caps",
+        "class_skill_trees",
+        "arcstone_milestones",
+        "arcstone_ascent",
+        "torch_slot",
+        "two_handed_weapons",
+        "druid_class",
+        "gear_set_bonuses",
+        "nick_decorations",
+        "tutorial",
+        "inventory_expansion",
+        "mail",
+        "rune_awakening",
+        "rune_words",
+        "rune_bulk_actions",
+        "rune_scaling",
+        "rune_loadouts",
+        "rune_reforge_multi_target",
+        "rune_presets",
+        "pet_storage",
+        "username_change_cost",
+        "auto_actions",
+        "guild_boss_retry",
+        "guild_leader_mail",
+        "premium_arcstone_purchase",
+        "friends",
+        "code_of_conduct",
+        "terms_of_service",
+        "gear_presets",
+        "affix_change"
+      ],
+      "sample": "sample-04-config_game.json"
+    },
+    {
+      "path": "/api/combat/tick/status",
+      "status": 200,
+      "keys": [
+        "active",
+        "success",
+        "started_at",
+        "server_time",
+        "session_stats",
+        "attack_speed",
+        "respawning",
+        "respawn_remaining_ms"
+      ],
+      "sample": "sample-05-combat_tick_status.json"
+    },
+    {
+      "path": "/api/combat/tick",
+      "status": 200,
+      "keys": [
+        "attacks",
+        "current_monster",
+        "character_hp",
+        "character_hp_percent",
+        "session_stats",
+        "active_pet_id",
+        "active_pet_type",
+        "in_special_zone",
+        "current_biome_id",
+        "materials_omitted",
+        "success",
+        "active",
+        "max_health",
+        "execute_threshold_pct",
+        "newLoot",
+        "newRunes",
+        "isDungeonOnCooldown",
+        "dungeonCooldownExpirationTime",
+        "bossFightSecondsUntilAvailable",
+        "character_snapshot_ms",
+        "monster_level",
+        "monster_level_ms",
+        "rate_xp_per_sec",
+        "rate_kills_per_sec",
+        "rate_sample_age_sec",
+        "timing",
+        "constellationsActive",
+        "constellationsGeometry"
+      ],
+      "sample": "sample-06-combat_tick.json"
+    },
+    {
+      "path": "/api/season-pass",
+      "status": 200,
+      "keys": [
+        "success",
+        "pass",
+        "balances",
+        "gift"
+      ],
+      "sample": "sample-07-season-pass.json"
+    },
+    {
+      "path": "/api/winter/hub",
+      "status": 200,
+      "keys": [
+        "success",
+        "error_code",
+        "event_key",
+        "clock",
+        "snowballs",
+        "first_visit_snowballs",
+        "today",
+        "blocks"
+      ],
+      "sample": "sample-08-winter_hub.json"
+    },
+    {
+      "path": "/api/halloween/hub",
+      "status": 200,
+      "keys": [
+        "success",
+        "error_code",
+        "event_key",
+        "clock",
+        "pumpkins",
+        "today",
+        "blocks"
+      ],
+      "sample": "sample-09-halloween_hub.json"
+    },
+    {
+      "path": "/api/runes",
+      "status": 200,
+      "keys": [
+        "equipped_runes",
+        "inventory_runes",
+        "grid",
+        "stats_summary",
+        "rune_dust",
+        "runic_cores",
+        "rune_dust_total",
+        "runic_cores_total",
+        "rune_dust_committed",
+        "runic_cores_committed",
+        "rune_dust_craftable",
+        "runic_cores_spendable",
+        "active_rune_words",
+        "active_grid_slot",
+        "grid_slots",
+        "unlocked_rune_preset_slots",
+        "total_rune_count",
+        "max_runes",
+        "rune_inventory_level",
+        "grid_expansion_milestones",
+        "balance_updated_ms"
+      ],
+      "sample": "sample-10-runes.json"
+    },
+    {
+      "path": "/api/guide",
+      "status": 200,
+      "keys": [
+        "message",
+        "error_code",
+        "guide",
+        "marks",
+        "reward_chapters",
+        "unlock_goals",
+        "owns",
+        "goals",
+        "chapters",
+        "holds_active",
+        "reward_season_id",
+        "reward_character_id",
+        "reward_invite",
+        "supports_chapter_claim"
+      ],
+      "sample": "sample-11-guide.json"
+    },
+    {
+      "path": "/api/items-page/#/",
+      "status": 200,
+      "keys": [
+        "current_page",
+        "data",
+        "first_page_url",
+        "from",
+        "last_page",
+        "last_page_url",
+        "links",
+        "next_page_url",
+        "path",
+        "per_page",
+        "prev_page_url",
+        "to",
+        "total",
+        "item_counts",
+        "max_stash_items"
+      ],
+      "sample": "sample-12-items-page_.json"
+    },
+    {
+      "path": "/api/inventory",
+      "status": 200,
+      "keys": [
+        "talismans",
+        "talismanPity"
+      ],
+      "sample": "sample-13-inventory.json"
+    },
+    {
+      "path": "/api/events",
+      "status": 200,
+      "keys": [
+        "events"
+      ],
+      "sample": "sample-14-events.json"
+    },
+    {
+      "path": "/api/goblin-invasion/status",
+      "status": 200,
+      "keys": [
+        "window",
+        "joined",
+        "tally",
+        "last_summary",
+        "series",
+        "auto_joined",
+        "opted_out"
+      ],
+      "sample": "sample-15-goblin-invasion_status.json"
+    },
+    {
+      "path": "/api/starbreaker",
+      "status": 200,
+      "keys": [
+        "success",
+        "error_code",
+        "starbreaker"
+      ],
+      "sample": "sample-16-starbreaker.json"
+    },
+    {
+      "path": "/api/pet-costumes",
+      "status": 200,
+      "keys": [
+        "success",
+        "error_code",
+        "owned",
+        "glows",
+        "effects",
+        "worn",
+        "worn_species"
+      ],
+      "sample": "sample-17-pet-costumes.json"
+    },
+    {
+      "path": "/api/notices/pending",
+      "status": 200,
+      "keys": [
+        "notices",
+        "notices_version"
+      ],
+      "sample": "sample-18-notices_pending.json"
+    },
+    {
+      "path": "/api/tower/status",
+      "status": 200,
+      "keys": [
+        "enabled",
+        "unlocked",
+        "unlock_level",
+        "fight_duration",
+        "highest_floor",
+        "current_floor",
+        "can_attempt",
+        "seconds_until_retry",
+        "skip_cooldown_cost",
+        "server_record_floor",
+        "boss"
+      ],
+      "sample": "sample-19-tower_status.json"
+    },
+    {
+      "path": "/api/boss-fight/status",
+      "status": 200,
+      "keys": [
+        "can_fight",
+        "seconds_until_available",
+        "highest_damage",
+        "highest_damageStr",
+        "total_fights",
+        "fight_duration",
+        "cooldown_hours",
+        "brackets",
+        "boss_tickets",
+        "auto_boss_enabled",
+        "daily_auto_boss_count",
+        "daily_auto_boss_cap",
+        "boss_ticket_cost",
+        "manual_locked_by_auto",
+        "premium_boss_daily_grant",
+        "practice_cooldown_seconds",
+        "practice_seconds_until_available"
+      ],
+      "sample": "sample-20-boss-fight_status.json"
+    },
+    {
+      "path": "/api/time-boosts",
+      "status": 200,
+      "keys": [
+        "boosts",
+        "gold",
+        "goldStr",
+        "balance_updated_ms",
+        "arcstone",
+        "arcstone_options",
+        "pricing"
+      ],
+      "sample": "sample-21-time-boosts.json"
+    },
+    {
+      "path": "/api/skills",
+      "status": 200,
+      "keys": [
+        "goldAmount",
+        "goldAmountStr",
+        "level",
+        "userId",
+        "characterId",
+        "levelProgress",
+        "availablePassivePoints",
+        "rubyAmount",
+        "allSkills",
+        "characterSkills",
+        "petEggsAmount",
+        "newLoot",
+        "newGems",
+        "characterClassName",
+        "characterClassId",
+        "classSkillTabs",
+        "characterClasses",
+        "availableSkillPoints",
+        "characterClassSkills",
+        "allSkillsBonus",
+        "treePoints",
+        "balance_updated_ms",
+        "skillTreeAllocations",
+        "skillTreeUnlockedRow",
+        "skillTreeUnlockedTier",
+        "skillTreePointsPerTier",
+        "skillTreeBonuses",
+        "skillTreeResetCost",
+        "isFirstTreeReset",
+        "isFirstClassChange",
+        "classChangeCooldownEnabled",
+        "classChangeEnabled",
+        "classChangeMaxLevel",
+        "classChangeCooldownRemainingMs",
+        "classChangeNextCooldownMs",
+        "classChangesCount",
+        "classChangeUndo",
+        "classChangeUndoWindowMs",
+        "constellationsActive",
+        "constellationsGeometry"
+      ],
+      "sample": "sample-22-skills.json"
+    },
+    {
+      "path": "/api/trinkets",
+      "status": 200,
+      "keys": [
+        "slots",
+        "stash",
+        "bonus_pct",
+        "lines",
+        "set_tier",
+        "set_tier_peak",
+        "pick_tier_peak",
+        "pending_pick",
+        "pending_count",
+        "soft_cap"
+      ],
+      "sample": "sample-23-trinkets.json"
+    },
+    {
+      "path": "/api/pets",
+      "status": 200,
+      "keys": [
+        "goldAmount",
+        "goldAmountStr",
+        "level",
+        "userId",
+        "characterId",
+        "levelProgress",
+        "availablePassivePoints",
+        "rubyAmount",
+        "petShardsAmount",
+        "allPets",
+        "characterPets",
+        "featuredPetId",
+        "maxPetSlots",
+        "petStorageLevel",
+        "petsBought",
+        "petBuyPrice",
+        "petEggsAmount",
+        "raeikLegacyEggs",
+        "eggRubyRate",
+        "rubyPerShardRate",
+        "epicPityCount",
+        "legendaryPityCount",
+        "petLevel",
+        "petLevelUpCost",
+        "petLevelUpMaterials",
+        "petMasteryMaxLevel",
+        "petRubyProgress",
+        "petXpProgress",
+        "xpToNextLevel",
+        "petXpRate",
+        "newLoot",
+        "newGems",
+        "characterClassSkills",
+        "petMasteryBonusFromAffixes",
+        "effectivePetMasteryLevel",
+        "equippedPetBonuses",
+        "pendingPetHatch",
+        "activePetPresetSlot",
+        "petPresetSlots",
+        "petReforgeEligibility"
+      ],
+      "sample": "sample-24-pets.json"
+    },
+    {
+      "path": "/api/config/game",
+      "status": 304,
+      "keys": []
+    },
+    {
+      "path": "/api/gems",
+      "status": 200,
+      "keys": [
+        "bag",
+        "bag_count",
+        "bag_cap",
+        "gem_dust",
+        "gem_dustStr",
+        "new_gems",
+        "counts",
+        "sockets",
+        "dormant_tracks",
+        "auto_salvage_settings",
+        "config_hint"
+      ],
+      "sample": "sample-25-gems.json"
+    },
+    {
+      "path": "/api/materials",
+      "status": 200,
+      "keys": [
+        "materials",
+        "monster_materials",
+        "grouped"
+      ],
+      "sample": "sample-26-materials.json"
+    },
+    {
+      "path": "/api/constellations",
+      "status": 200,
+      "keys": [
+        "version",
+        "geometry",
+        "slot",
+        "level",
+        "points",
+        "map",
+        "summary",
+        "plan",
+        "suggested",
+        "presets",
+        "resets",
+        "conversion",
+        "balance_updated_ms"
+      ],
+      "sample": "sample-27-constellations.json"
+    },
+    {
+      "path": "/api/guild",
+      "status": 200,
+      "keys": [
+        "guild"
+      ],
+      "sample": "sample-28-guild.json"
+    },
+    {
+      "path": "/api/guilds/#/",
+      "status": 200,
+      "keys": [
+        "guild",
+        "members"
+      ],
+      "sample": "sample-29-guilds_.json"
+    }
+  ],
+  "lsKeys": [
+    {
+      "k": "flutter.app_locale_last_synced_20544",
+      "len": 4
+    },
+    {
+      "k": "flutter.tutorial_step_local",
+      "len": 1
+    },
+    {
+      "k": "flutter.launch_last_hero_20544",
+      "len": 80
+    },
+    {
+      "k": "flutter.patch_notes_auto_opened_at_ms",
+      "len": 13
+    },
+    {
+      "k": "flutter.seasonVersion",
+      "len": 1
+    },
+    {
+      "k": "flutter.game_config_version",
+      "len": 870
+    },
+    {
+      "k": "flutter.remember_me",
+      "len": 4
+    },
+    {
+      "k": "flutter.user_id",
+      "len": 5
+    },
+    {
+      "k": "flutter.auth_token",
+      "len": 57
+    },
+    {
+      "k": "flutter.seen_patch_notes_app_version",
+      "len": 7
+    },
+    {
+      "k": "flutter.email_verified",
+      "len": 4
+    },
+    {
+      "k": "flutter.environment",
+      "len": 6
+    },
+    {
+      "k": "flutter.guide_owned_20544",
+      "len": 53
+    },
+    {
+      "k": "flutter.seen_announcement_version",
+      "len": 16
+    },
+    {
+      "k": "flutter.guide_rune_grid_20544",
+      "len": 16
+    },
+    {
+      "k": "flutter.native_image_decode_hints",
+      "len": 4
+    },
+    {
+      "k": "flutter.guide_worn_76406_20544",
+      "len": 2
+    },
+    {
+      "k": "flutter.game_config_data",
+      "len": 942269
+    },
+    {
+      "k": "flutter.user",
+      "len": 2509
+    },
+    {
+      "k": "flutter.tutorial_completed_local",
+      "len": 4
+    }
+  ]
+}

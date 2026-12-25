@@ -1,0 +1,46 @@
+{
+ "success": true,
+ "error_code": "success.halloween_hub",
+ "event_key": "hallowed_harvest_2026",
+ "clock": {
+  "enabled": true,
+  "phase": "closed",
+  "day": null,
+  "beat": null,
+  "flags": {
+   "free_lantern": false,
+   "great_pumpkin": false,
+   "harvest_moon": false,
+   "mission_pool_2": false,
+   "ripening": false,
+   "shop_wave_2": false,
+   "winback_finale": false,
+   "winback_open": false,
+   "witching_night": false
+  },
+  "watch": null,
+  "face": null,
+  "visible": false,
+  "override": false,
+  "server_time": "2026-12-25T05:39:09Z",
+  "dates": {
+   "starts_at": "2026-10-29T00:00:00Z",
+   "earning_ends_at": "2026-11-05T00:00:00Z",
+   "shop_closes_at": "2026-11-08T00:00:00Z",
+   "arcstone_closes_at": "2026-11-15T00:00:00Z",
+   "next_change_at": null,
+   "real_starts_at": "2026-10-29T00:00:00Z"
+  }
+ },
+ "pumpkins": {
+  "balance": 0,
+  "earned": 0,
+  "bonus": 0,
+  "harvested": 0
+ },
+ "today": {
+  "date": "2026-12-25",
+  "counters": {}
+ },
+ "blocks": {}
+}

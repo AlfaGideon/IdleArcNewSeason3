@@ -1,0 +1,152 @@
+{
+ "success": true,
+ "error_code": "success.winter_hub",
+ "event_key": "winter_festival_2026",
+ "clock": {
+  "enabled": true,
+  "phase": "christmas",
+  "day": 3,
+  "festival_days": 12,
+  "new_year_day": 8,
+  "visible": true,
+  "override": false,
+  "server_time": "2026-12-25T05:39:09Z",
+  "dates": {
+   "starts_at": "2026-12-23T00:00:00Z",
+   "new_year_at": "2026-12-30T00:00:00Z",
+   "earning_ends_at": "2027-01-04T00:00:00Z",
+   "closes_at": "2027-01-06T00:00:00Z",
+   "next_change_at": "2026-12-26T00:00:00Z",
+   "real_starts_at": "2026-12-23T00:00:00Z"
+  }
+ },
+ "snowballs": {
+  "balance": 1,
+  "earned": 137
+ },
+ "first_visit_snowballs": 0,
+ "today": {
+  "date": "2026-12-25",
+  "counters": {
+   "gift:free_given": 3,
+   "snowballs:present_given": 3,
+   "snowballs:present_opened": 5
+  }
+ },
+ "blocks": {
+  "character": {
+   "character_id": 76406,
+   "is_this_character": true,
+   "can_move": false,
+   "move_blocked": null
+  },
+  "snowballs": {
+   "fight": {
+    "earned": 51,
+    "allowance": 60,
+    "catching_up": false,
+    "progress_seconds": 567,
+    "seconds_per_snowball": 1800
+   },
+   "presents": {
+    "opened_today": 5,
+    "given_today": 3
+   }
+  },
+  "lake": {
+   "board": 7,
+   "hidden": 4,
+   "found": [],
+   "cleared": false,
+   "endless": false,
+   "pays": true
+  },
+  "snowman": {
+   "step": 6,
+   "steps": 12,
+   "premium": false,
+   "claimable": 0
+  },
+  "missions": {
+   "date": "2026-12-25",
+   "rolled": true,
+   "per_day": 3,
+   "snowballs_each": 5,
+   "claimable": 0,
+   "slots": [
+    {
+     "slot": 1,
+     "objective": "kill_monsters",
+     "target": 348,
+     "progress": 348,
+     "is_completed": true,
+     "is_claimed": true
+    },
+    {
+     "slot": 2,
+     "objective": "open_present",
+     "target": 1,
+     "progress": 1,
+     "is_completed": true,
+     "is_claimed": true
+    },
+    {
+     "slot": 3,
+     "objective": "dungeon",
+     "target": 1,
+     "progress": 1,
+     "is_completed": true,
+     "is_claimed": true
+    }
+   ]
+  },
+  "giving": {
+   "free_open": true,
+   "paid_open": true,
+   "festival_character": true,
+   "free_left": 0,
+   "bank": {
+    "free_present": 0,
+    "snow_pouch": 0
+   },
+   "waiting": {
+    "openable": 0,
+    "tomorrow": 3,
+    "paid": 0
+   },
+   "list": {
+    "total": 0,
+    "next_at": 300,
+    "claimable": 0,
+    "show_on_givers": true
+   },
+   "receiving": {
+    "can_receive": true
+   },
+   "tree": {
+    "ornaments": 7175,
+    "look": "full",
+    "mark": 6000,
+    "next_mark": null,
+    "gold_lights": true
+   },
+   "sleigh": {
+    "id": 1110,
+    "name": null
+   }
+  },
+  "shop": {
+   "shelves": [
+    "christmas"
+   ],
+   "closes_at": "2027-01-06T00:00:00Z"
+  },
+  "calendar": {
+   "doors": 11,
+   "opened": 3,
+   "today": 3,
+   "today_ready": false,
+   "missed": 0
+  }
+ }
+}

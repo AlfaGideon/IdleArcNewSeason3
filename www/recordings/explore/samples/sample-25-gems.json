@@ -1,0 +1,1049 @@
+{
+ "bag": [
+  {
+   "id": 2571620,
+   "family": "jade",
+   "rarity": 2,
+   "rarity_slug": "cut",
+   "quality": 93,
+   "pristine": false,
+   "secondaries": [
+    {
+     "stat": "life_on_hit",
+     "value": 0.93
+    }
+   ],
+   "primary": null,
+   "primaries": [],
+   "primaries_preview": {
+    "weapon": [
+     {
+      "stat": "pet_damage_pct",
+      "value": 0.744
+     }
+    ],
+    "torch": [
+     {
+      "stat": "attack_damage_pct",
+      "value": 0.446
+     }
+    ],
+    "armor": [
+     {
+      "stat": "max_health_pct",
+      "value": 0.893
+     }
+    ],
+    "jewelry": [
+     {
+      "stat": "dexterity",
+      "value": 7.44
+     }
+    ],
+    "offhand": [
+     {
+      "stat": "attack_damage_pct",
+      "value": 0.446
+     }
+    ]
+   },
+   "locked": false,
+   "is_new": false,
+   "socket": null,
+   "created_at": "2026-12-25T05:13:38+00:00"
+  },
+  {
+   "id": 2569956,
+   "family": "lapis",
+   "rarity": 3,
+   "rarity_slug": "polished",
+   "quality": 100,
+   "pristine": false,
+   "secondaries": [
+    {
+     "stat": "life_on_kill",
+     "value": 4
+    }
+   ],
+   "primary": null,
+   "primaries": [],
+   "primaries_preview": {
+    "weapon": [
+     {
+      "stat": "attack_damage_pct",
+      "value": 0.625
+     },
+     {
+      "stat": "pet_damage_pct",
+      "value": 0.625
+     },
+     {
+      "stat": "retaliation_pct",
+      "value": 0.625
+     }
+    ],
+    "torch": [
+     {
+      "stat": "pet_damage_pct",
+      "value": 0.75
+     }
+    ],
+    "armor": [
+     {
+      "stat": "exp_gain",
+      "value": 5
+     }
+    ],
+    "jewelry": [
+     {
+      "stat": "intelligence",
+      "value": 12.5
+     }
+    ],
+    "offhand": [
+     {
+      "stat": "pet_damage_pct",
+      "value": 0.75
+     }
+    ]
+   },
+   "locked": false,
+   "is_new": false,
+   "socket": null,
+   "created_at": "2026-12-25T04:19:55+00:00"
+  },
+  {
+   "id": 2567299,
+   "family": "amber",
+   "rarity": 1,
+   "rarity_slug": "rough",
+   "quality": 93,
+   "pristine": false,
+   "secondaries": [],
+   "primary": null,
+   "primaries": [],
+   "primaries_preview": {
+    "weapon": [
+     {
+      "stat": "gold_gain",
+      "value": 1.86
+     }
+    ],
+    "torch": [
+     {
+      "stat": "item_drop_chance",
+      "value": 0.93
+     }
+    ],
+    "armor": [
+     {
+      "stat": "material_drop_chance",
+      "value": 1.86
+     }
+    ],
+    "jewelry": [
+     {
+      "stat": "gold_gain",
+      "value": 0.744
+     },
+     {
+      "stat": "exp_gain",
+      "value": 0.744
+     },
+     {
+      "stat": "item_drop_chance",
+      "value": 0.372
+     }
+    ],
+    "offhand": [
+     {
+      "stat": "item_drop_chance",
+      "value": 0.93
+     }
+    ]
+   },
+   "locked": false,
+   "is_new": false,
+   "socket": null,
+   "created_at": "2026-12-25T02:51:03+00:00"
+  }
+ ],
+ "bag_count": 19,
+ "bag_cap": 100,
+ "gem_dust": 6,
+ "gem_dustStr": "6",
+ "new_gems": 0,
+ "counts": {
+  "by_rarity": {
+   "1": 7,
+   "2": 7,
+   "3": 5,
+   "4": 0,
+   "5": 0
+  },
+  "by_family": {
+   "garnet": 5,
+   "jade": 5,
+   "lapis": 6,
+   "amber": 3
+  }
+ },
+ "sockets": {
+  "weapon_1": {
+   "track": "weapon_1",
+   "slot_class": "weapon",
+   "active": true,
+   "sockets": [
+    {
+     "index": 1,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 100,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2492063,
+      "family": "jade",
+      "rarity": 4,
+      "rarity_slug": "brilliant",
+      "quality": 86,
+      "pristine": false,
+      "secondaries": [
+       "…",
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-23T09:16:23+00:00"
+     }
+    },
+    {
+     "index": 2,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 100,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2547942,
+      "family": "amber",
+      "rarity": 4,
+      "rarity_slug": "brilliant",
+      "quality": 91,
+      "pristine": false,
+      "secondaries": [
+       "…",
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-24T17:47:48+00:00"
+     }
+    },
+    {
+     "index": 3,
+     "unlocked": false,
+     "unlock": {
+      "monster_level": 115,
+      "gold": 104263,
+      "goldStr": "104263"
+     }
+    }
+   ]
+  },
+  "torch": {
+   "track": "torch",
+   "slot_class": "torch",
+   "active": true,
+   "sockets": [
+    {
+     "index": 1,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 50,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2427294,
+      "family": "amber",
+      "rarity": 3,
+      "rarity_slug": "polished",
+      "quality": 85,
+      "pristine": false,
+      "secondaries": [
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-21T11:23:16+00:00"
+     }
+    },
+    {
+     "index": 2,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 50,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2559266,
+      "family": "amber",
+      "rarity": 3,
+      "rarity_slug": "polished",
+      "quality": 97,
+      "pristine": false,
+      "secondaries": [
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-24T22:59:52+00:00"
+     }
+    },
+    {
+     "index": 3,
+     "unlocked": false,
+     "unlock": {
+      "monster_level": 115,
+      "gold": 104263,
+      "goldStr": "104263"
+     }
+    }
+   ]
+  },
+  "helmet": {
+   "track": "helmet",
+   "slot_class": "armor",
+   "active": true,
+   "sockets": [
+    {
+     "index": 1,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 50,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2440363,
+      "family": "lapis",
+      "rarity": 3,
+      "rarity_slug": "polished",
+      "quality": 93,
+      "pristine": false,
+      "secondaries": [
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-21T21:33:33+00:00"
+     }
+    },
+    {
+     "index": 2,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 25,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2480255,
+      "family": "amber",
+      "rarity": 2,
+      "rarity_slug": "cut",
+      "quality": 94,
+      "pristine": false,
+      "secondaries": [
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-23T01:35:43+00:00"
+     }
+    }
+   ]
+  },
+  "chest_armor": {
+   "track": "chest_armor",
+   "slot_class": "armor",
+   "active": true,
+   "sockets": [
+    {
+     "index": 1,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 25,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2490797,
+      "family": "amber",
+      "rarity": 2,
+      "rarity_slug": "cut",
+      "quality": 99,
+      "pristine": false,
+      "secondaries": [
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-23T08:26:05+00:00"
+     }
+    },
+    {
+     "index": 2,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 25,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2439073,
+      "family": "amber",
+      "rarity": 2,
+      "rarity_slug": "cut",
+      "quality": 97,
+      "pristine": false,
+      "secondaries": [
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-21T20:41:18+00:00"
+     }
+    }
+   ]
+  },
+  "boots": {
+   "track": "boots",
+   "slot_class": "armor",
+   "active": true,
+   "sockets": [
+    {
+     "index": 1,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 25,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2404866,
+      "family": "amber",
+      "rarity": 2,
+      "rarity_slug": "cut",
+      "quality": 100,
+      "pristine": false,
+      "secondaries": [
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-20T17:22:28+00:00"
+     }
+    },
+    {
+     "index": 2,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 50,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2517342,
+      "family": "amber",
+      "rarity": 3,
+      "rarity_slug": "polished",
+      "quality": 97,
+      "pristine": false,
+      "secondaries": [
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-24T00:46:32+00:00"
+     }
+    }
+   ]
+  },
+  "gloves": {
+   "track": "gloves",
+   "slot_class": "armor",
+   "active": true,
+   "sockets": [
+    {
+     "index": 1,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 100,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2489526,
+      "family": "lapis",
+      "rarity": 4,
+      "rarity_slug": "brilliant",
+      "quality": 81,
+      "pristine": false,
+      "secondaries": [
+       "…",
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-23T07:43:00+00:00"
+     }
+    },
+    {
+     "index": 2,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 50,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2515334,
+      "family": "lapis",
+      "rarity": 3,
+      "rarity_slug": "polished",
+      "quality": 99,
+      "pristine": false,
+      "secondaries": [
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-23T23:32:29+00:00"
+     }
+    }
+   ]
+  },
+  "belt": {
+   "track": "belt",
+   "slot_class": "jewelry",
+   "active": true,
+   "sockets": [
+    {
+     "index": 1,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 50,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2513325,
+      "family": "garnet",
+      "rarity": 3,
+      "rarity_slug": "polished",
+      "quality": 111,
+      "pristine": true,
+      "secondaries": [
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-23T22:15:16+00:00"
+     }
+    },
+    {
+     "index": 2,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 25,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2426710,
+      "family": "amber",
+      "rarity": 2,
+      "rarity_slug": "cut",
+      "quality": 100,
+      "pristine": false,
+      "secondaries": [
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…",
+       "…",
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-21T10:53:42+00:00"
+     }
+    }
+   ]
+  },
+  "amulet": {
+   "track": "amulet",
+   "slot_class": "jewelry",
+   "active": true,
+   "sockets": [
+    {
+     "index": 1,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 50,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2561651,
+      "family": "amber",
+      "rarity": 3,
+      "rarity_slug": "polished",
+      "quality": 98,
+      "pristine": false,
+      "secondaries": [
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…",
+       "…",
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-25T00:04:08+00:00"
+     }
+    }
+   ]
+  },
+  "ring_1": {
+   "track": "ring_1",
+   "slot_class": "jewelry",
+   "active": true,
+   "sockets": [
+    {
+     "index": 1,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 50,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2516974,
+      "family": "garnet",
+      "rarity": 3,
+      "rarity_slug": "polished",
+      "quality": 92,
+      "pristine": false,
+      "secondaries": [
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-24T00:32:45+00:00"
+     }
+    }
+   ]
+  },
+  "ring_2": {
+   "track": "ring_2",
+   "slot_class": "jewelry",
+   "active": true,
+   "sockets": [
+    {
+     "index": 1,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 100,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2540170,
+      "family": "lapis",
+      "rarity": 4,
+      "rarity_slug": "brilliant",
+      "quality": 85,
+      "pristine": false,
+      "secondaries": [
+       "…",
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-24T13:59:19+00:00"
+     }
+    }
+   ]
+  }
+ },
+ "dormant_tracks": [],
+ "auto_salvage_settings": {
+  "rarities": {
+   "1": false,
+   "2": false,
+   "3": false,
+   "4": false,
+   "5": false
+  },
+  "above_100": {
+   "1": false,
+   "2": false,
+   "3": false,
+   "4": false,
+   "5": false
+  },
+  "below_quality": {
+   "1": 0,
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0
+  }
+ },
+ "config_hint": {
+  "bag_expansion_level": 0,
+  "bag_max_level": 12,
+  "next_expansion_arcstone": 500
+ }
+}

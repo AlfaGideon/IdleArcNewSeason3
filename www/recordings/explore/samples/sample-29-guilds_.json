@@ -1,0 +1,82 @@
+{
+ "members": [
+  {
+   "character_id": 76348,
+   "name": "DuckMySick",
+   "role": "leader",
+   "level": 60,
+   "character_class_id": 4,
+   "gear_score": 619,
+   "total_gold_donated": 1100309,
+   "total_gold_donatedStr": "1100309",
+   "total_rubies_donated": 3803,
+   "total_arcstone_donated": 0,
+   "joined_at": "2026-06-26T20:16:52+00:00",
+   "is_premium": true,
+   "star_tier": 6,
+   "toy_badge": false,
+   "badge": null,
+   "snow_marked_until": "2026-12-26T00:26:59Z",
+   "nick_decoration": "blood_moon",
+   "ascent_badges": [],
+   "last_active_at": "2026-12-25T04:34:47+00:00",
+   "attacked_boss_today": true,
+   "post_rooms": [
+    "library",
+    "vault"
+   ]
+  },
+  {
+   "character_id": 76310,
+   "name": "Aegas",
+   "role": "officer",
+   "level": 107,
+   "character_class_id": 5,
+   "gear_score": 1712,
+   "total_gold_donated": 2062000,
+   "total_gold_donatedStr": "2062000",
+   "total_rubies_donated": 25,
+   "total_arcstone_donated": 3422,
+   "joined_at": "2026-09-25T20:54:55+00:00",
+   "is_premium": true,
+   "star_tier": 8,
+   "toy_badge": false,
+   "badge": null,
+   "snow_marked_until": "2026-12-26T00:11:43Z",
+   "nick_decoration": "season3_starlit",
+   "ascent_badges": [],
+   "last_active_at": "2026-12-25T01:16:10+00:00",
+   "attacked_boss_today": false,
+   "post_rooms": [
+    "mine",
+    "workshop"
+   ]
+  },
+  {
+   "character_id": 76171,
+   "name": "Dogma_",
+   "role": "officer",
+   "level": 99,
+   "character_class_id": 2,
+   "gear_score": 1453,
+   "total_gold_donated": 1420525,
+   "total_gold_donatedStr": "1420525",
+   "total_rubies_donated": 0,
+   "total_arcstone_donated": 17400,
+   "joined_at": "2026-09-25T20:58:01+00:00",
+   "is_premium": true,
+   "star_tier": 11,
+   "toy_badge": false,
+   "badge": "lord_of_the_harvest",
+   "snow_marked_until": "2026-12-26T01:15:44Z",
+   "nick_decoration": "moonlit_bats",
+   "ascent_badges": [],
+   "last_active_at": "2026-12-25T05:37:39+00:00",
+   "attacked_boss_today": false,
+   "post_rooms": [
+    "mine",
+    "workshop"
+   ]
+  }
+ ]
+}

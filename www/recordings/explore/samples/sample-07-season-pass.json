@@ -1,0 +1,192 @@
+{
+ "success": true,
+ "pass": {
+  "enabled": true,
+  "pass_key": "arc_pass_s3",
+  "name": "Arc Pass · Season 3",
+  "season_id": 3,
+  "points": 13775,
+  "level": 11,
+  "levels": 30,
+  "points_per_level": 1400,
+  "points_into_level": 375,
+  "points_by_source": {
+   "monster_level": 10000,
+   "missions": 1525,
+   "weekly": 2250,
+   "purchased": 0,
+   "bonus": 0
+  },
+  "pacing": {
+   "early_levels": 5,
+   "early_points_per_level": 1000,
+   "later_points_per_level": 1400,
+   "total_points": 40000,
+   "catch_up_after_days": 42,
+   "catch_up_cap": 10000
+  },
+  "catch_up": {
+   "starts_at": "2027-01-29T19:59:57+00:00",
+   "active": false,
+   "finished": false,
+   "earned": 0,
+   "remaining": 10000
+  },
+  "ml": 101,
+  "ml_high_water": 101,
+  "band": {
+   "index": 3,
+   "min": 101,
+   "max": 150,
+   "next_band_at": 151
+  },
+  "premium": false,
+  "premium_at": null,
+  "premium_price": 3000,
+  "premium_extra_rerolls": 2,
+  "level_skip": {
+   "price": 100,
+   "unlocked": false,
+   "unlocked_at": "2027-01-08T19:59:57+00:00",
+   "purchased": 0,
+   "max_buyable": 19
+  },
+  "caches": {
+   "available": 0,
+   "claimed": 0,
+   "points_each": 1200,
+   "progress": 0,
+   "bonus": [
+    {
+     "ref": "gold_s",
+     "qty": 1,
+     "weight": 30
+    },
+    {
+     "ref": "boss_tickets",
+     "qty": 2,
+     "weight": 31
+    },
+    {
+     "ref": "dungeon_tickets",
+     "qty": 2,
+     "weight": 26
+    }
+   ]
+  },
+  "choice": {
+   "options": [],
+   "exhausted": [],
+   "taken": null,
+   "available": false
+  },
+  "skin_set": "star_pass_s3",
+  "claimable_count": 0,
+  "intro_seen": true,
+  "finalized_at": null,
+  "days_left": null,
+  "track": [
+   {
+    "level": 1,
+    "reached": true,
+    "free": [
+     {
+      "ref": "dungeon_tickets",
+      "qty": 2,
+      "amount": 2
+     }
+    ],
+    "premium": [
+     {
+      "ref": "skin_step",
+      "qty": 1,
+      "step": "weapons",
+      "skins": [
+       "…",
+       "…",
+       "…"
+      ]
+     }
+    ],
+    "free_claimed": true,
+    "premium_claimed": false,
+    "free_claimable": false,
+    "premium_claimable": false
+   },
+   {
+    "level": 2,
+    "reached": true,
+    "free": [
+     {
+      "ref": "gold_s",
+      "qty": 1,
+      "kills": 2500,
+      "gold": 11906,
+      "goldStr": "11906"
+     }
+    ],
+    "premium": [
+     {
+      "ref": "arcstone",
+      "qty": 100,
+      "amount": 100
+     }
+    ],
+    "free_claimed": true,
+    "premium_claimed": false,
+    "free_claimable": false,
+    "premium_claimable": false
+   },
+   {
+    "level": 3,
+    "reached": true,
+    "free": [
+     {
+      "ref": "ruby_s",
+      "qty": 1,
+      "amount": 196,
+      "next_band_at": 151,
+      "next_amount": 294
+     }
+    ],
+    "premium": [
+     {
+      "ref": "boss_tickets",
+      "qty": 3,
+      "amount": 3
+     }
+    ],
+    "free_claimed": true,
+    "premium_claimed": false,
+    "free_claimable": false,
+    "premium_claimable": false
+   }
+  ]
+ },
+ "balances": {
+  "ruby": 37,
+  "gold": 425375,
+  "goldStr": "425375",
+  "elemental_shards": 100,
+  "arcstone": 1286,
+  "pet_eggs": 0,
+  "boss_tickets": 16,
+  "dungeon_tickets": 79,
+  "rune_dust": 52527,
+  "runic_cores": 0,
+  "rune_dust_total": 5314474,
+  "runic_cores_total": 13,
+  "rune_dust_committed": 5261947,
+  "runic_cores_committed": 13,
+  "rune_dust_craftable": 52527,
+  "runic_cores_spendable": 0,
+  "gem_dust": 6,
+  "gem_dustStr": "6",
+  "new_gems": 0,
+  "balance_updated_ms": 1798177149543
+ },
+ "gift": {
+  "enabled": true,
+  "days_left": null
+ }
+}

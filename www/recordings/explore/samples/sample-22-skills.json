@@ -1,0 +1,380 @@
+{
+ "goldAmount": 425690,
+ "goldAmountStr": "425690",
+ "level": 70,
+ "userId": 20544,
+ "characterId": 76406,
+ "levelProgress": 87,
+ "availablePassivePoints": 160,
+ "rubyAmount": 37,
+ "allSkills": [
+  {
+   "id": 1,
+   "name": "Double hit",
+   "type": 1,
+   "tier": 1,
+   "max_level": 5,
+   "description": "Increases double hit chance",
+   "cost": [
+    1,
+    10,
+    25
+   ],
+   "image": "static/images/skills/double-hit.webp",
+   "created_at": "2023-11-25T21:42:28.000000Z",
+   "updated_at": "2023-11-25T21:42:28.000000Z"
+  },
+  {
+   "id": 2,
+   "name": "Double monster gold",
+   "type": 2,
+   "tier": 1,
+   "max_level": 5,
+   "description": "Each level grants +2% chance of getting double gold from a monster",
+   "cost": [
+    1,
+    10,
+    25
+   ],
+   "image": "static/images/skills/double-gold.webp",
+   "created_at": "2023-11-25T21:42:28.000000Z",
+   "updated_at": "2025-06-05T19:59:17.000000Z"
+  },
+  {
+   "id": 3,
+   "name": "Powerful monsters",
+   "type": 3,
+   "tier": 1,
+   "max_level": 5,
+   "description": "Each level grants +1% chance for a monster to become rare",
+   "cost": [
+    1,
+    10,
+    25
+   ],
+   "image": "static/images/skills/monster-rare.webp",
+   "created_at": "2025-05-14T16:41:07.000000Z",
+   "updated_at": "2025-05-14T16:41:07.000000Z"
+  }
+ ],
+ "characterSkills": {
+  "1": 0,
+  "2": 0,
+  "3": 0
+ },
+ "petEggsAmount": 0,
+ "newLoot": 0,
+ "newGems": 0,
+ "characterClassName": "Druid",
+ "characterClassId": 5,
+ "classSkillTabs": [
+  {
+   "id": 13,
+   "character_class_id": 5,
+   "name": "Lodge",
+   "created_at": "2026-09-25T14:09:23.000000Z",
+   "updated_at": "2026-09-25T14:09:23.000000Z",
+   "skills": [
+    {
+     "id": 73,
+     "class_skill_tab_id": 13,
+     "name": "Gnaw",
+     "description": "Increased pet damage (8% per skill level)",
+     "image": "druid/druid_gnaw.webp",
+     "level_requirement": 1,
+     "points_required_to_unlock": 0,
+     "max_rank": 10,
+     "handler_class": "App\\Services\\Class\\SkillEffects\\Shared\\PetDamageBonusEffect",
+     "created_at": "2026-09-25T14:09:23.000000Z",
+     "updated_at": "2026-09-25T14:09:23.000000Z",
+     "prerequisites": [],
+     "tier": 1,
+     "is_ultimate": false,
+     "numbers": [
+      {
+       "per_rank": "…"
+      }
+     ]
+    },
+    {
+     "id": 77,
+     "class_skill_tab_id": 13,
+     "name": "Thick Pelt",
+     "description": "Increased max life (7% per skill level) and life on kill (8 HP per skill level)",
+     "image": "druid/druid_thick_pelt.webp",
+     "level_requirement": 1,
+     "points_required_to_unlock": 0,
+     "max_rank": 5,
+     "handler_class": "App\\Services\\Class\\SkillEffects\\Shared\\MaxHealthEffect",
+     "created_at": "2026-09-25T14:09:23.000000Z",
+     "updated_at": "2026-12-18T12:53:17.000000Z",
+     "prerequisites": [],
+     "tier": 1,
+     "is_ultimate": false,
+     "numbers": [
+      {
+       "per_rank": "…"
+      },
+      {
+       "per_rank": "…"
+      }
+     ]
+    },
+    {
+     "id": 115,
+     "class_skill_tab_id": 13,
+     "name": "Chew Through",
+     "description": "+1% Focus damage",
+     "image": "druid/druid_chew_through.webp",
+     "level_requirement": 1,
+     "points_required_to_unlock": 0,
+     "max_rank": 5,
+     "handler_class": null,
+     "created_at": "2026-12-18T12:53:17.000000Z",
+     "updated_at": "2026-12-18T12:53:17.000000Z",
+     "prerequisites": [],
+     "tier": 1,
+     "is_ultimate": false,
+     "numbers": [
+      {
+       "per_rank": "…",
+       "limit": "…",
+       "shared": "…"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "character_class_id": 5,
+   "name": "Tunnels",
+   "created_at": "2026-09-25T14:09:23.000000Z",
+   "updated_at": "2026-09-25T14:09:23.000000Z",
+   "skills": [
+    {
+     "id": 79,
+     "class_skill_tab_id": 14,
+     "name": "Digger",
+     "description": "Increased material drops (2%) and item drops (1%) per skill level",
+     "image": "druid/druid_digger.webp",
+     "level_requirement": 1,
+     "points_required_to_unlock": 0,
+     "max_rank": 10,
+     "handler_class": null,
+     "created_at": "2026-09-25T14:09:23.000000Z",
+     "updated_at": "2026-12-18T12:53:17.000000Z",
+     "prerequisites": [],
+     "tier": 1,
+     "is_ultimate": false,
+     "numbers": [
+      {
+       "per_rank": "…"
+      },
+      {
+       "per_rank": "…"
+      }
+     ]
+    },
+    {
+     "id": 80,
+     "class_skill_tab_id": 14,
+     "name": "Keen Snout",
+     "description": "Your pet sniffs out hidden nests — increased pet egg drops (1%) and material drops (1%) per skill level",
+     "image": "druid/druid_keen_snout.webp",
+     "level_requirement": 1,
+     "points_required_to_unlock": 0,
+     "max_rank": 5,
+     "handler_class": null,
+     "created_at": "2026-09-25T14:09:23.000000Z",
+     "updated_at": "2026-12-18T12:53:17.000000Z",
+     "prerequisites": [],
+     "tier": 1,
+     "is_ultimate": false,
+     "numbers": [
+      {
+       "per_rank": "…",
+       "shared": "…"
+      },
+      {
+       "per_rank": "…"
+      }
+     ]
+    },
+    {
+     "id": 119,
+     "class_skill_tab_id": 14,
+     "name": "Truffle Nose",
+     "description": "Magic and Rare monsters give 2% more materials",
+     "image": "druid/druid_truffle_nose.webp",
+     "level_requirement": 1,
+     "points_required_to_unlock": 0,
+     "max_rank": 5,
+     "handler_class": null,
+     "created_at": "2026-12-18T12:53:17.000000Z",
+     "updated_at": "2026-12-18T12:53:17.000000Z",
+     "prerequisites": [],
+     "tier": 1,
+     "is_ultimate": false,
+     "numbers": [
+      {
+       "per_rank": "…",
+       "limit": "…"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "character_class_id": 5,
+   "name": "Symbiosis",
+   "created_at": "2026-09-25T14:09:23.000000Z",
+   "updated_at": "2026-09-25T14:09:23.000000Z",
+   "skills": [
+    {
+     "id": 85,
+     "class_skill_tab_id": 15,
+     "name": "Kinship",
+     "description": "Converts 3% of your flat attack damage into pet damage per skill level",
+     "image": "druid/druid_kinship.webp",
+     "level_requirement": 1,
+     "points_required_to_unlock": 0,
+     "max_rank": 10,
+     "handler_class": "App\\Services\\Class\\SkillEffects\\Shared\\PetDamageBonusEffect",
+     "created_at": "2026-09-25T14:09:23.000000Z",
+     "updated_at": "2026-09-25T14:09:23.000000Z",
+     "prerequisites": [],
+     "tier": 1,
+     "is_ultimate": false,
+     "numbers": [
+      {
+       "per_rank": "…",
+       "shared": "…"
+      }
+     ]
+    },
+    {
+     "id": 86,
+     "class_skill_tab_id": 15,
+     "name": "Shared Instinct",
+     "description": "Increased crit damage (10% per skill level)",
+     "image": "druid/druid_shared_instinct.webp",
+     "level_requirement": 1,
+     "points_required_to_unlock": 0,
+     "max_rank": 5,
+     "handler_class": "App\\Services\\Class\\SkillEffects\\Shared\\CritDamageEffect",
+     "created_at": "2026-09-25T14:09:23.000000Z",
+     "updated_at": "2026-12-18T12:53:17.000000Z",
+     "prerequisites": [],
+     "tier": 1,
+     "is_ultimate": false,
+     "numbers": [
+      {
+       "per_rank": "…"
+      },
+      {
+       "per_rank": "…",
+       "limit": "…"
+      }
+     ]
+    },
+    {
+     "id": 88,
+     "class_skill_tab_id": 15,
+     "name": "Twin Heart",
+     "description": "Increased life on hit (3 HP per skill level) and damage reduction (0.5% per skill level, up to 2.5%)",
+     "image": "druid/druid_twin_heart.webp",
+     "level_requirement": 1,
+     "points_required_to_unlock": 0,
+     "max_rank": 5,
+     "handler_class": "App\\Services\\Class\\SkillEffects\\Shared\\LifeOnHitEffect",
+     "created_at": "2026-09-25T14:09:23.000000Z",
+     "updated_at": "2026-09-30T09:35:31.000000Z",
+     "prerequisites": [],
+     "tier": 1,
+     "is_ultimate": false,
+     "numbers": [
+      {
+       "per_rank": "…",
+       "limit": "…"
+      },
+      {
+       "per_rank": "…",
+       "limit": "…"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "characterClasses": [
+  {
+   "id": 1,
+   "name": "Warrior"
+  },
+  {
+   "id": 2,
+   "name": "Archer"
+  },
+  {
+   "id": 3,
+   "name": "Mage"
+  }
+ ],
+ "availableSkillPoints": 0,
+ "characterClassSkills": {
+  "73": 1,
+  "74": 1,
+  "77": 2,
+  "78": 1,
+  "79": 1,
+  "80": 2,
+  "81": 1,
+  "82": 1,
+  "85": 2,
+  "86": 2,
+  "87": 2,
+  "88": 2,
+  "115": 3,
+  "119": 2,
+  "123": 1
+ },
+ "allSkillsBonus": 3,
+ "treePoints": 0,
+ "balance_updated_ms": 1798177149788,
+ "skillTreeAllocations": [],
+ "skillTreeUnlockedRow": 0,
+ "skillTreeUnlockedTier": 0,
+ "skillTreePointsPerTier": {},
+ "skillTreeBonuses": {
+  "pet_damage_flat": 143,
+  "dexterity": 7,
+  "intelligence": 11,
+  "defense": 89,
+  "life_on_hit": 8,
+  "max_hp_flat": 59,
+  "area_damage_pct": 13,
+  "strength": 1,
+  "life_on_kill": 6,
+  "attack_damage_flat": 12
+ },
+ "skillTreeResetCost": 7,
+ "isFirstTreeReset": false,
+ "isFirstClassChange": false,
+ "classChangeCooldownEnabled": true,
+ "classChangeEnabled": true,
+ "classChangeMaxLevel": 0,
+ "classChangeCooldownRemainingMs": 0,
+ "classChangeNextCooldownMs": 43200000,
+ "classChangesCount": 1,
+ "classChangeUndo": null,
+ "classChangeUndoWindowMs": 600000,
+ "constellationsActive": true,
+ "constellationsGeometry": "map",
+ "classSkillRefund": {
+  "currency": "ruby",
+  "rubiesPerPoint": 3,
+  "highestMonsterLevel": 101
+ }
+}

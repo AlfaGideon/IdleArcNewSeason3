@@ -1,0 +1,137 @@
+{
+ "success": true,
+ "error_code": "success.starbreaker",
+ "starbreaker": {
+  "version": 1,
+  "realm": "seasonal",
+  "poll_seconds": 30,
+  "level_gate": 20,
+  "boss": {
+   "level": 3,
+   "record": 2
+  },
+  "window": null,
+  "parts": [],
+  "loot_rush": null,
+  "fallen": false,
+  "outcome": null,
+  "charges": {
+   "waiting": 0,
+   "cap": 5,
+   "every_minutes": 10,
+   "next_at": null
+  },
+  "strikes": {
+   "used": 0,
+   "max": 8,
+   "left": 8
+  },
+  "pinned": null,
+  "locked": false,
+  "can_strike": false,
+  "charms": {
+   "armor_breaker": 2,
+   "claw_breaker": 2,
+   "heart_breaker": 2,
+   "guiding_star": 2,
+   "element_key": 2,
+   "long_breath": 2,
+   "splinter": 2
+  },
+  "meteorites": 472,
+  "my_strikes": [],
+  "last_result": {
+   "band": 2,
+   "eggs": 7,
+   "realm": "seasonal",
+   "scale": 1.5,
+   "boards": {
+    "group": {
+     "no": 8,
+     "size": 30,
+     "place": 13,
+     "meteorites": 0,
+     "best_damage": 23685232,
+     "best_damageStr": "23685232"
+    }
+   },
+   "rubies": 117,
+   "outcome": "fallen",
+   "strikes": 8,
+   "event_id": 139,
+   "rush_fill": 1,
+   "meteorites": {
+    "chest": 90,
+    "total": 144,
+    "boards": 30,
+    "strikes": 24
+   },
+   "settled_at": "2026-12-22T00:01:03Z",
+   "part_factor": 1,
+   "boss_tickets": 2,
+   "monster_level": 67,
+   "participation": 1,
+   "boards_paid_at": "2026-12-22T00:01:05Z"
+  },
+  "auto_strikes": {
+   "credits": 2,
+   "charms": "best",
+   "enabled": true,
+   "per_boss_ticket": 3,
+   "exchange": {
+    "open": false,
+    "opens_at": null,
+    "closes_at": null
+   },
+   "boss_tickets": 16
+  },
+  "charm_drops": {
+   "active": false,
+   "eligible": true,
+   "from": null,
+   "until": null,
+   "one_in": 300,
+   "pity_seconds": 1800,
+   "pity_left_seconds": null
+  },
+  "shop": {
+   "open": true,
+   "opens_at": null,
+   "closes_at": null,
+   "week_resets_at": "2026-12-28T00:00:00Z",
+   "decoration_slug": "starbreaker",
+   "items": [
+    {
+     "item": "decoration",
+     "price": 1500,
+     "weekly_limit": null,
+     "bought_this_week": 0,
+     "left_this_week": null,
+     "owned": false,
+     "affordable": false,
+     "available": true
+    },
+    {
+     "item": "egg_pouch",
+     "price": 150,
+     "weekly_limit": 1,
+     "bought_this_week": 0,
+     "left_this_week": 1,
+     "owned": false,
+     "affordable": true,
+     "available": true
+    },
+    {
+     "item": "ruby_pouch",
+     "price": 100,
+     "weekly_limit": 2,
+     "bought_this_week": 0,
+     "left_this_week": 2,
+     "owned": false,
+     "affordable": true,
+     "available": true
+    }
+   ]
+  }
+ }
+}

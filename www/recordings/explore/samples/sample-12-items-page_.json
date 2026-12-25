@@ -1,0 +1,541 @@
+{
+ "current_page": 1,
+ "data": [
+  {
+   "id": 30290242,
+   "name": "Torch",
+   "type": "torch",
+   "slot": "torch",
+   "two_handed": false,
+   "tier": 4,
+   "tier_level": 0,
+   "awaken_level": 0,
+   "tier_name": "Epic",
+   "max_tier_level": 19,
+   "rarity_tier": 4,
+   "equipped_sub_slot": null,
+   "affix_slots": 4,
+   "affix_slots_filled": 3,
+   "level": 101,
+   "stats": [],
+   "affixes": [
+    {
+     "slot_index": 0,
+     "name": "of Pet Damage",
+     "value": 21,
+     "type": "prefix",
+     "readable_bonus_name": "Pet Damage",
+     "bonus_type": "percentage",
+     "is_infernal": false,
+     "is_locked": false,
+     "awaken_boost_count": 0,
+     "affix_type": "prefix",
+     "range_min": 7,
+     "range_max": 26,
+     "roll_quality": 0.667,
+     "dormant": false
+    },
+    {
+     "slot_index": 1,
+     "name": "of Warding",
+     "value": 5,
+     "type": "prefix",
+     "readable_bonus_name": "Damage Reduction",
+     "bonus_type": "percentage",
+     "is_infernal": false,
+     "is_locked": false,
+     "awaken_boost_count": 0,
+     "affix_type": "prefix",
+     "range_min": 2,
+     "range_max": 5,
+     "roll_quality": 1,
+     "dormant": false
+    },
+    {
+     "slot_index": 2,
+     "name": "of Bloodthirst",
+     "value": 8,
+     "type": "suffix",
+     "readable_bonus_name": "Life on Hit & Life on Kill",
+     "bonus_type": "percentage",
+     "is_infernal": false,
+     "is_locked": false,
+     "awaken_boost_count": 0,
+     "affix_type": "suffix",
+     "range_min": 4,
+     "range_max": 8,
+     "roll_quality": 1,
+     "dormant": false
+    }
+   ],
+   "image": "static/images/items/torch.webp",
+   "equipped": false,
+   "locked": false,
+   "sale_cost": 1200,
+   "salvage_return": {
+    "fragment_slug": "adamantine-fragment",
+    "fragment_quantity": 2,
+    "gold": 1200,
+    "ruby": 2
+   },
+   "implicit_bonus": {
+    "type": "all_skills",
+    "value": 2,
+    "display_name": "+2 to All Class Skills"
+   },
+   "secondary_implicit_bonus": null,
+   "inherent_implicits": [],
+   "implicit_value": 2,
+   "can_equip": true,
+   "allowed_classes": null,
+   "damage_label": null,
+   "drop_bonus_type": "slayers",
+   "drop_bonus_value": 6.24,
+   "drop_bonus_base_value": 6.24,
+   "drop_bonus_enhancement_level": 0,
+   "drop_bonus_slot_levels": {
+    "torch": 0
+   },
+   "drop_bonus_tier": 4,
+   "gild_level": 0,
+   "item_id": 21,
+   "is_new": false,
+   "affix_active_count": 3,
+   "affix_positions": [
+    {
+     "index": 0,
+     "state": "active",
+     "affix": {
+      "slot_index": 0,
+      "name": "of Pet Damage",
+      "value": 21,
+      "type": "prefix",
+      "readable_bonus_name": "Pet Damage",
+      "bonus_type": "percentage",
+      "is_infernal": false,
+      "is_locked": false,
+      "awaken_boost_count": 0,
+      "affix_type": "prefix",
+      "range_min": 7,
+      "range_max": 26,
+      "roll_quality": 0.667,
+      "dormant": false
+     },
+     "boost_count": 0
+    },
+    {
+     "index": 1,
+     "state": "active",
+     "affix": {
+      "slot_index": 1,
+      "name": "of Warding",
+      "value": 5,
+      "type": "prefix",
+      "readable_bonus_name": "Damage Reduction",
+      "bonus_type": "percentage",
+      "is_infernal": false,
+      "is_locked": false,
+      "awaken_boost_count": 0,
+      "affix_type": "prefix",
+      "range_min": 2,
+      "range_max": 5,
+      "roll_quality": 1,
+      "dormant": false
+     },
+     "boost_count": 0
+    },
+    {
+     "index": 2,
+     "state": "active",
+     "affix": {
+      "slot_index": 2,
+      "name": "of Bloodthirst",
+      "value": 8,
+      "type": "suffix",
+      "readable_bonus_name": "Life on Hit & Life on Kill",
+      "bonus_type": "percentage",
+      "is_infernal": false,
+      "is_locked": false,
+      "awaken_boost_count": 0,
+      "affix_type": "suffix",
+      "range_min": 4,
+      "range_max": 8,
+      "roll_quality": 1,
+      "dormant": false
+     },
+     "boost_count": 0
+    }
+   ]
+  },
+  {
+   "id": 30247410,
+   "name": "Gnarled Stick",
+   "type": "weapon",
+   "slot": "main_hand",
+   "two_handed": true,
+   "tier": 4,
+   "tier_level": 0,
+   "awaken_level": 0,
+   "tier_name": "Epic",
+   "max_tier_level": 19,
+   "rarity_tier": 4,
+   "equipped_sub_slot": null,
+   "affix_slots": 5,
+   "affix_slots_filled": 3,
+   "level": 99,
+   "stats": [],
+   "affixes": [
+    {
+     "slot_index": 0,
+     "name": "of Pet Damage",
+     "value": 29,
+     "type": "prefix",
+     "readable_bonus_name": "Pet Damage",
+     "bonus_type": "percentage",
+     "is_infernal": false,
+     "is_locked": false,
+     "awaken_boost_count": 0,
+     "affix_type": "prefix",
+     "range_min": 11,
+     "range_max": 44,
+     "roll_quality": 0.5,
+     "dormant": false
+    },
+    {
+     "slot_index": 2,
+     "name": "Earthen",
+     "value": 10,
+     "type": "prefix",
+     "readable_bonus_name": "Earth Damage Conversion",
+     "bonus_type": "damage_conversion",
+     "is_infernal": false,
+     "is_locked": false,
+     "awaken_boost_count": 0,
+     "affix_type": "prefix",
+     "range_min": 6,
+     "range_max": 10,
+     "roll_quality": 1,
+     "dormant": false
+    },
+    {
+     "slot_index": 1,
+     "name": "of Intelligence",
+     "value": 22,
+     "type": "suffix",
+     "readable_bonus_name": "Intelligence",
+     "bonus_type": "flat",
+     "is_infernal": false,
+     "is_locked": false,
+     "awaken_boost_count": 0,
+     "affix_type": "suffix",
+     "range_min": 11,
+     "range_max": 22,
+     "roll_quality": 1,
+     "dormant": false
+    }
+   ],
+   "image": "static/images/items/gnarled-stick.webp",
+   "equipped": false,
+   "locked": false,
+   "sale_cost": 1200,
+   "salvage_return": {
+    "fragment_slug": "adamantine-fragment",
+    "fragment_quantity": 2,
+    "gold": 1200,
+    "ruby": 2
+   },
+   "implicit_bonus": {
+    "type": "physical_damage",
+    "value": 950,
+    "display_name": "+950 Physical Damage"
+   },
+   "secondary_implicit_bonus": {
+    "type": "pet_damage",
+    "value": 50,
+    "display_name": "+50% Pet Damage"
+   },
+   "inherent_implicits": [],
+   "implicit_value": 950,
+   "can_equip": true,
+   "allowed_classes": [
+    5
+   ],
+   "damage_label": "Physical Damage",
+   "drop_bonus_type": "fierce",
+   "drop_bonus_value": 8.47,
+   "drop_bonus_base_value": 8.47,
+   "drop_bonus_enhancement_level": 0,
+   "drop_bonus_slot_levels": {
+    "weapon_1": 0
+   },
+   "drop_bonus_tier": 4,
+   "gild_level": 0,
+   "item_id": 33,
+   "is_new": false,
+   "affix_active_count": 3,
+   "affix_positions": [
+    {
+     "index": 0,
+     "state": "active",
+     "affix": {
+      "slot_index": 0,
+      "name": "of Pet Damage",
+      "value": 29,
+      "type": "prefix",
+      "readable_bonus_name": "Pet Damage",
+      "bonus_type": "percentage",
+      "is_infernal": false,
+      "is_locked": false,
+      "awaken_boost_count": 0,
+      "affix_type": "prefix",
+      "range_min": 11,
+      "range_max": 44,
+      "roll_quality": 0.5,
+      "dormant": false
+     },
+     "boost_count": 0
+    },
+    {
+     "index": 1,
+     "state": "active",
+     "affix": {
+      "slot_index": 1,
+      "name": "of Intelligence",
+      "value": 22,
+      "type": "suffix",
+      "readable_bonus_name": "Intelligence",
+      "bonus_type": "flat",
+      "is_infernal": false,
+      "is_locked": false,
+      "awaken_boost_count": 0,
+      "affix_type": "suffix",
+      "range_min": 11,
+      "range_max": 22,
+      "roll_quality": 1,
+      "dormant": false
+     },
+     "boost_count": 0
+    },
+    {
+     "index": 2,
+     "state": "active",
+     "affix": {
+      "slot_index": 2,
+      "name": "Earthen",
+      "value": 10,
+      "type": "prefix",
+      "readable_bonus_name": "Earth Damage Conversion",
+      "bonus_type": "damage_conversion",
+      "is_infernal": false,
+      "is_locked": false,
+      "awaken_boost_count": 0,
+      "affix_type": "prefix",
+      "range_min": 6,
+      "range_max": 10,
+      "roll_quality": 1,
+      "dormant": false
+     },
+     "boost_count": 0
+    }
+   ]
+  },
+  {
+   "id": 30229864,
+   "name": "Ranger's Belt",
+   "type": "belt",
+   "slot": "belt",
+   "two_handed": false,
+   "tier": 3,
+   "tier_level": 0,
+   "awaken_level": 0,
+   "tier_name": "Rare",
+   "max_tier_level": 14,
+   "rarity_tier": 3,
+   "equipped_sub_slot": null,
+   "affix_slots": 4,
+   "affix_slots_filled": 2,
+   "level": 98,
+   "stats": [],
+   "affixes": [
+    {
+     "slot_index": 1,
+     "name": "of Crit Chance",
+     "value": 10,
+     "type": "suffix",
+     "readable_bonus_name": "Critical Chance",
+     "bonus_type": "percentage",
+     "is_infernal": false,
+     "is_locked": false,
+     "awaken_boost_count": 0,
+     "affix_type": "suffix",
+     "range_min": 5,
+     "range_max": 10,
+     "roll_quality": 1,
+     "dormant": false
+    },
+    {
+     "slot_index": 0,
+     "name": "of Experience",
+     "value": 6,
+     "type": "suffix",
+     "readable_bonus_name": "Experience Gain",
+     "bonus_type": "percentage",
+     "is_infernal": false,
+     "is_locked": false,
+     "awaken_boost_count": 0,
+     "affix_type": "suffix",
+     "range_min": 5,
+     "range_max": 14,
+     "roll_quality": 0.333,
+     "dormant": false
+    }
+   ],
+   "image": "static/images/items/ranger-belt.webp",
+   "equipped": false,
+   "locked": false,
+   "sale_cost": 1800,
+   "salvage_return": {
+    "fragment_slug": "mithril-fragment",
+    "fragment_quantity": 6,
+    "gold": 1800,
+    "ruby": 3
+   },
+   "implicit_bonus": {
+    "type": "life_on_kill",
+    "value": 43,
+    "display_name": "+43 Life on Kill"
+   },
+   "secondary_implicit_bonus": null,
+   "inherent_implicits": [],
+   "implicit_value": 43,
+   "can_equip": true,
+   "allowed_classes": null,
+   "damage_label": null,
+   "drop_bonus_type": "prosperous",
+   "drop_bonus_value": 22.4,
+   "drop_bonus_base_value": 22.4,
+   "drop_bonus_enhancement_level": 0,
+   "drop_bonus_slot_levels": {
+    "belt": 0
+   },
+   "drop_bonus_tier": 5,
+   "gild_level": 2,
+   "item_id": 18,
+   "is_new": false,
+   "affix_active_count": 2,
+   "affix_positions": [
+    {
+     "index": 0,
+     "state": "active",
+     "affix": {
+      "slot_index": 0,
+      "name": "of Experience",
+      "value": 6,
+      "type": "suffix",
+      "readable_bonus_name": "Experience Gain",
+      "bonus_type": "percentage",
+      "is_infernal": false,
+      "is_locked": false,
+      "awaken_boost_count": 0,
+      "affix_type": "suffix",
+      "range_min": 5,
+      "range_max": 14,
+      "roll_quality": 0.333,
+      "dormant": false
+     },
+     "boost_count": 0
+    },
+    {
+     "index": 1,
+     "state": "active",
+     "affix": {
+      "slot_index": 1,
+      "name": "of Crit Chance",
+      "value": 10,
+      "type": "suffix",
+      "readable_bonus_name": "Critical Chance",
+      "bonus_type": "percentage",
+      "is_infernal": false,
+      "is_locked": false,
+      "awaken_boost_count": 0,
+      "affix_type": "suffix",
+      "range_min": 5,
+      "range_max": 10,
+      "roll_quality": 1,
+      "dormant": false
+     },
+     "boost_count": 0
+    },
+    {
+     "index": 2,
+     "state": "empty",
+     "affix": null,
+     "boost_count": 0,
+     "fill_cost": {
+      "materials": [
+       "…"
+      ],
+      "gold": 125,
+      "goldStr": "125",
+      "free_pick": false
+     }
+    }
+   ]
+  }
+ ],
+ "first_page_url": "https://idlearc.com/api/items-page/1?page=1",
+ "from": 1,
+ "last_page": 2,
+ "last_page_url": "https://idlearc.com/api/items-page/1?page=2",
+ "links": [
+  {
+   "url": null,
+   "label": "&laquo; Previous",
+   "page": null,
+   "active": false
+  },
+  {
+   "url": "https://idlearc.com/api/items-page/1?page=1",
+   "label": "1",
+   "page": 1,
+   "active": true
+  },
+  {
+   "url": "https://idlearc.com/api/items-page/1?page=2",
+   "label": "2",
+   "page": 2,
+   "active": false
+  }
+ ],
+ "next_page_url": "https://idlearc.com/api/items-page/1?page=2",
+ "path": "https://idlearc.com/api/items-page/1",
+ "per_page": 24,
+ "prev_page_url": null,
+ "to": 24,
+ "total": 38,
+ "item_counts": {
+  "total": 38,
+  "counts": {
+   "belt": 3,
+   "weapon": 13,
+   "boots": 7,
+   "gloves": 6,
+   "amulet": 2,
+   "ring": 2,
+   "helmet": 3,
+   "shield": 1,
+   "torch": 1
+  },
+  "locked": 2,
+  "retype_bonus_counts": {
+   "fierce": 15,
+   "companions": 0,
+   "thorned": 0
+  },
+  "rarityCounts": {
+   "legendary": 0,
+   "infernal": 0
+  }
+ },
+ "max_stash_items": 96
+}

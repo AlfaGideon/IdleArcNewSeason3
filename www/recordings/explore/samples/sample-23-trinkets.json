@@ -1,0 +1,136 @@
+{
+ "slots": [
+  {
+   "slot": 1,
+   "unlocked": true,
+   "monster_level": 30,
+   "trinket": {
+    "id": 760,
+    "power": "tithe",
+    "family": "fortune",
+    "tier": 4,
+    "tier_key": "epic",
+    "lines": [
+     {
+      "kind": "fang",
+      "value": 2,
+      "active": true
+     }
+    ],
+    "quality": "plain",
+    "slot": 1,
+    "locked": false,
+    "seen": true,
+    "active": true
+   }
+  },
+  {
+   "slot": 2,
+   "unlocked": true,
+   "monster_level": 100,
+   "trinket": {
+    "id": 27820,
+    "power": "prospector",
+    "family": "fortune",
+    "tier": 5,
+    "tier_key": "legendary",
+    "lines": [
+     {
+      "kind": "insight",
+      "value": 5,
+      "active": true
+     }
+    ],
+    "quality": "plain",
+    "slot": 2,
+    "locked": false,
+    "seen": true,
+    "active": true
+   }
+  },
+  {
+   "slot": 3,
+   "unlocked": false,
+   "monster_level": 185,
+   "trinket": null
+  }
+ ],
+ "stash": [
+  {
+   "id": 28011,
+   "power": "prospector",
+   "family": "fortune",
+   "tier": 5,
+   "tier_key": "legendary",
+   "lines": [
+    {
+     "kind": "vigor",
+     "value": 2.5,
+     "active": false
+    }
+   ],
+   "quality": "plain",
+   "slot": null,
+   "locked": false,
+   "seen": false,
+   "active": false
+  },
+  {
+   "id": 27568,
+   "power": "attuned",
+   "family": "pack",
+   "tier": 5,
+   "tier_key": "legendary",
+   "lines": [
+    {
+     "kind": "might",
+     "value": 2.5,
+     "active": false
+    }
+   ],
+   "quality": "plain",
+   "slot": null,
+   "locked": false,
+   "seen": true,
+   "active": false
+  },
+  {
+   "id": 22245,
+   "power": "pristine_eye",
+   "family": "fortune",
+   "tier": 5,
+   "tier_key": "legendary",
+   "lines": [
+    {
+     "kind": "might",
+     "value": 2.5,
+     "active": false
+    }
+   ],
+   "quality": "plain",
+   "slot": null,
+   "locked": false,
+   "seen": true,
+   "active": false
+  }
+ ],
+ "bonus_pct": 18,
+ "lines": [
+  {
+   "kind": "fang",
+   "value": 2,
+   "active": true
+  },
+  {
+   "kind": "insight",
+   "value": 5,
+   "active": true
+  }
+ ],
+ "set_tier": 5,
+ "set_tier_peak": 5,
+ "pick_tier_peak": 5,
+ "pending_pick": null,
+ "pending_count": 0,
+ "soft_cap": 24
+}

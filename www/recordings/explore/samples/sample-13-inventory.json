@@ -1,0 +1,137 @@
+{
+ "talismans": [
+  {
+   "id": 64738267,
+   "talisman_id": 4,
+   "slug": "recovery",
+   "name": "Talisman of Recovery",
+   "description": "Mends wounds through the rhythm of battle.",
+   "image": "static/images/items/talisman-recovery.webp",
+   "level": 7,
+   "progress": 0,
+   "slot": null,
+   "stats": {
+    "life_on_hit": 10,
+    "life_on_kill": 15
+   },
+   "stats_base": {
+    "life_on_hit": 10,
+    "life_on_kill": 15
+   },
+   "upgrade_preview": {
+    "current_level": 7,
+    "current_stats": {
+     "life_on_hit": 10,
+     "life_on_kill": 15
+    },
+    "max_level": false,
+    "next_level": 8,
+    "next_stats": {
+     "life_on_hit": 12,
+     "life_on_kill": 18
+    },
+    "upgrade_cost": 1866,
+    "success_chance": 0.15
+   },
+   "sacrifice_bonuses": [],
+   "sacrifice_bonuses_effective": [],
+   "overflow_sacrifices": 0,
+   "overflow_multiplier_percent": 0,
+   "inscriptions": null,
+   "inscription_totals": null,
+   "inscription_count": 0,
+   "pending_inscription_draft": null,
+   "available_sacrifice_bonuses": [],
+   "sacrifice_bonuses_config": null
+  },
+  {
+   "id": 64738268,
+   "talisman_id": 4,
+   "slug": "recovery",
+   "name": "Talisman of Recovery",
+   "description": "Mends wounds through the rhythm of battle.",
+   "image": "static/images/items/talisman-recovery.webp",
+   "level": 7,
+   "progress": 0,
+   "slot": null,
+   "stats": {
+    "life_on_hit": 10,
+    "life_on_kill": 15
+   },
+   "stats_base": {
+    "life_on_hit": 10,
+    "life_on_kill": 15
+   },
+   "upgrade_preview": {
+    "current_level": 7,
+    "current_stats": {
+     "life_on_hit": 10,
+     "life_on_kill": 15
+    },
+    "max_level": false,
+    "next_level": 8,
+    "next_stats": {
+     "life_on_hit": 12,
+     "life_on_kill": 18
+    },
+    "upgrade_cost": 1866,
+    "success_chance": 0.15
+   },
+   "sacrifice_bonuses": [],
+   "sacrifice_bonuses_effective": [],
+   "overflow_sacrifices": 0,
+   "overflow_multiplier_percent": 0,
+   "inscriptions": null,
+   "inscription_totals": null,
+   "inscription_count": 0,
+   "pending_inscription_draft": null,
+   "available_sacrifice_bonuses": [],
+   "sacrifice_bonuses_config": null
+  },
+  {
+   "id": 64738269,
+   "talisman_id": 4,
+   "slug": "recovery",
+   "name": "Talisman of Recovery",
+   "description": "Mends wounds through the rhythm of battle.",
+   "image": "static/images/items/talisman-recovery.webp",
+   "level": 6,
+   "progress": 0,
+   "slot": null,
+   "stats": {
+    "life_on_hit": 8,
+    "life_on_kill": 12
+   },
+   "stats_base": {
+    "life_on_hit": 8,
+    "life_on_kill": 12
+   },
+   "upgrade_preview": {
+    "current_level": 6,
+    "current_stats": {
+     "life_on_hit": 8,
+     "life_on_kill": 12
+    },
+    "max_level": false,
+    "next_level": 7,
+    "next_stats": {
+     "life_on_hit": 10,
+     "life_on_kill": 15
+    },
+    "upgrade_cost": 778,
+    "success_chance": 0.2
+   },
+   "sacrifice_bonuses": [],
+   "sacrifice_bonuses_effective": [],
+   "overflow_sacrifices": 0,
+   "overflow_multiplier_percent": 0,
+   "inscriptions": null,
+   "inscription_totals": null,
+   "inscription_count": 0,
+   "pending_inscription_draft": null,
+   "available_sacrifice_bonuses": [],
+   "sacrifice_bonuses_config": null
+  }
+ ],
+ "talismanPity": []
+}

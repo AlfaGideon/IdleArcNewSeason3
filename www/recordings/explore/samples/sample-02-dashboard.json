@@ -1,0 +1,4126 @@
+{
+ "userId": 20544,
+ "characterId": 76406,
+ "characterName": "AlfaGideon",
+ "characterClassName": "Druid",
+ "characterClassId": 5,
+ "characterClasses": [
+  {
+   "id": 1,
+   "name": "Warrior"
+  },
+  {
+   "id": 2,
+   "name": "Archer"
+  },
+  {
+   "id": 3,
+   "name": "Mage"
+  }
+ ],
+ "classChangeCooldownEnabled": true,
+ "classChangeEnabled": true,
+ "classChangeMaxLevel": 0,
+ "classChangeCooldownRemainingMs": 0,
+ "classChangeNextCooldownMs": 43200000,
+ "classChangesCount": 1,
+ "classChangeUndo": null,
+ "classChangeUndoWindowMs": 600000,
+ "activeCombatStance": "harmony",
+ "activeCombatStanceHarmonyMax": 291.02671694744447,
+ "goldAmount": 425375,
+ "goldAmountStr": "425375",
+ "gold_scale": 1,
+ "balance_updated_ms": 1798177148563,
+ "level": 70,
+ "levelProgress": 87,
+ "monsterLevel": 101,
+ "selectedMonsterLevel": null,
+ "currentBiomeId": 5,
+ "currentBiome": {
+  "id": 5,
+  "name": "Shadow Realm",
+  "slug": "shadow_realm",
+  "description": "A dimension between worlds where shadow creatures hunt the living.",
+  "theme": "void",
+  "tier": 4,
+  "unlock_level": 65,
+  "affix_bias": {
+   "mystery_damage": 1.6,
+   "critical_chance": 1.5,
+   "double_damage_chance": 1.4
+  },
+  "icon": "static/images/biomes/shadow-realm-icon.webp",
+  "background": "static/images/biomes/shadow-realm.webp",
+  "sort_order": 1,
+  "progress_multiplier": 3.5,
+  "is_special_zone": false,
+  "created_at": "2026-02-13T15:33:09.000000Z",
+  "updated_at": "2026-02-15T13:43:33.000000Z"
+ },
+ "monsterLevelProgress": {
+  "monster_level": 101,
+  "kills": "15634",
+  "kills_required": 23019,
+  "progress_percent": 68,
+  "selected_monster_level": null,
+  "effective_fighting_level": 101
+ },
+ "attackPower": 100,
+ "attackPowerStr": "100",
+ "maxHealth": 1188,
+ "maxHealthStr": "1188",
+ "defense": 4541,
+ "defenseStr": "4541",
+ "damageReduction": 85.9,
+ "damageReductionUncapped": 85.9,
+ "damageReductionFight": {
+  "value": 85.9,
+  "uncapped": 85.9,
+  "level": 101
+ },
+ "attackDamage": {
+  "min": 510918,
+  "minStr": "510918",
+  "max": 685762,
+  "maxStr": "685762"
+ },
+ "attackDamageBreakdown": {
+  "weapon": {
+   "min": 665,
+   "minStr": "665",
+   "max": 950,
+   "maxStr": "950"
+  },
+  "jewelryFlat": {
+   "min": 0,
+   "minStr": "0",
+   "max": 0,
+   "maxStr": "0"
+  },
+  "starFlat": {
+   "min": 12,
+   "minStr": "12",
+   "max": 12,
+   "maxStr": "12"
+  },
+  "baseMin": 677,
+  "baseMinStr": "677",
+  "baseMax": 962,
+  "baseMaxStr": "962",
+  "additive": [
+   {
+    "key": "strength",
+    "pct": 75,
+    "points": 100,
+    "pointsStr": "100"
+   },
+   {
+    "key": "intelligence",
+    "pct": 99.94,
+    "points": 263,
+    "pointsStr": "263"
+   },
+   {
+    "key": "talisman",
+    "pct": 56
+   }
+  ],
+  "additivePctSum": 230.94,
+  "additiveMultiplier": 3.3094,
+  "stageAMin": 2240,
+  "stageAMinStr": "2240",
+  "stageAMax": 3184,
+  "stageAMaxStr": "3184",
+  "multiplicative": [
+   {
+    "key": "druidConversion",
+    "pct": -35,
+    "mult": 0.65
+   },
+   {
+    "key": "petPct",
+    "pct": 555.98,
+    "mult": 6.5598
+   },
+   {
+    "key": "dropPct",
+    "pct": 69.96,
+    "mult": 1.6996
+   }
+  ],
+  "multiplicativeProduct": 185.4082,
+  "postBaseFlat": [
+   {
+    "key": "guildFlat",
+    "amount": 515,
+    "amountStr": "515"
+   }
+  ],
+  "strengthSummary": {
+   "items": 100,
+   "itemsStr": "100",
+   "tree": 1,
+   "treeStr": "1",
+   "pet": 0,
+   "petStr": "0",
+   "rune": 0,
+   "runeStr": "0",
+   "gem": 41,
+   "gemStr": "41",
+   "petIncreased": 0,
+   "petIncreasedStr": "0",
+   "total": 142,
+   "totalStr": "142"
+  },
+  "finalMin": 510918,
+  "finalMinStr": "510918",
+  "finalMax": 685762,
+  "finalMaxStr": "685762"
+ },
+ "constellationLayer": {
+  "pt_pet": 1.15,
+  "pt_focus": 1.1
+ },
+ "criticalStrikeChance": "120.1",
+ "criticalStrikeChanceUpgradeCost": 1,
+ "criticalStrikeChanceUpgradeCostStr": "1",
+ "criticalDamage": 463,
+ "criticalDamageUpgradeCost": 0,
+ "criticalDamageUpgradeCostStr": "0",
+ "availablePassivePoints": 160,
+ "passivePointsResetCost": 317,
+ "passivePointsResetCostStr": "317",
+ "passives": [
+  {
+   "name": "gold_gain",
+   "level": 1,
+   "bonus": 0
+  },
+  {
+   "name": "exp_gain",
+   "level": 1,
+   "bonus": 0
+  }
+ ],
+ "activeFight": true,
+ "currentHealth": 1188,
+ "currentHealthPercentage": 694,
+ "currentMonster": 440,
+ "currentMonsterInstance": {
+  "progress": 80,
+  "monster": {
+   "id": 8790499,
+   "monster_id": 455,
+   "max_health": 99882987,
+   "current_health": 19664304,
+   "rarity": "Magic",
+   "name": "Shadow Stalker",
+   "image": "static/images/monsters/shadow-stalker.webp",
+   "monster_type": "balanced",
+   "weakness": [
+    "nature",
+    "poison"
+   ]
+  }
+ },
+ "rubyAmount": 37,
+ "doubleHitChance": 142,
+ "doubleDamageChance": 204,
+ "doubleHitChanceExact": 142.2,
+ "doubleDamageChanceExact": 204.9,
+ "blockChance": 0,
+ "blockChanceExact": 0,
+ "blockChanceUncapped": 0,
+ "thornsDamage": 0,
+ "thornsEffectiveness": 0,
+ "thornsFinalDamage": 0,
+ "retaliation": {
+  "enabled": true,
+  "min": 0,
+  "minStr": "0",
+  "max": 0,
+  "maxStr": "0",
+  "basePct": 0,
+  "classSkillPct": 0,
+  "stanceBasePct": 0,
+  "counterstrikePct": 0,
+  "k": 0.6,
+  "defenseUsed": 4541,
+  "defenseUsedStr": "4541",
+  "layers": [],
+  "expectedPerExchange": 0,
+  "expectedPerExchangeStr": "0",
+  "blockBonus": 0.5,
+  "stanceMult": 1
+ },
+ "extraKillChance": 0,
+ "luckyChance": 0,
+ "bossDamage": 20,
+ "areaDamage": 22,
+ "focusDamage": 16,
+ "elementalConversions": [],
+ "gear_score": 739,
+ "bonusStats": {
+  "petDamagePercent": 531.93,
+  "petDamageTrueMultiplier": 175.08,
+  "petDamageFinalAvg": 599675.41,
+  "combatStance": "harmony",
+  "petDamageBreakdown": [
+   {
+    "key": "stats",
+    "pct": 116
+   },
+   {
+    "key": "dexterity",
+    "pct": 0.7
+   },
+   {
+    "key": "intelligence",
+    "pct": 15.45
+   }
+  ],
+  "petDamageFlatBreakdown": [
+   {
+    "key": "rune",
+    "amount": 83,
+    "amountStr": "83"
+   },
+   {
+    "key": "guild",
+    "amount": 515,
+    "amountStr": "515"
+   },
+   {
+    "key": "tree",
+    "amount": 143,
+    "amountStr": "143"
+   }
+  ],
+  "critOvercapBreakdown": {
+   "mode": "crit_damage",
+   "overcap_percent": 20.1,
+   "bonus_crit_damage": 20,
+   "ratio": 1,
+   "enabled": true
+  },
+  "expGainPercent": 609.93,
+  "goldGainPercent": 766.15,
+  "titheExpPercent": 100,
+  "killRewardBonuses": {
+   "gold": {
+    "added": [
+     {
+      "key": "gear",
+      "pct": 234
+     },
+     {
+      "key": "class_skill",
+      "pct": 20
+     },
+     {
+      "key": "pets",
+      "pct": 187.44
+     }
+    ],
+    "addedTotal": 751.15,
+    "onTop": [
+     {
+      "key": "ascent",
+      "pct": 15
+     }
+    ],
+    "total": 878.82
+   },
+   "experience": {
+    "added": [
+     {
+      "key": "gear",
+      "pct": 201
+     },
+     {
+      "key": "pets",
+      "pct": 110
+     },
+     {
+      "key": "runes",
+      "pct": 209.87
+     }
+    ],
+    "addedTotal": 694.93,
+    "onTop": [
+     {
+      "key": "trinkets",
+      "pct": 5
+     },
+     {
+      "key": "ascent",
+      "pct": 15
+     }
+    ],
+    "total": 859.87
+   }
+  },
+  "lifeOnHit": 54,
+  "lifeOnKill": 75,
+  "bloodthirstPercent": 8,
+  "bloodthirstBreakdown": {
+   "dropBonusPercent": 0,
+   "affixPercent": 8,
+   "lifeOnHitBeforeBonus": 50,
+   "lifeOnKillBeforeBonus": 69,
+   "lifeOnHitAfterBonus": 54,
+   "lifeOnKillAfterBonus": 75
+  },
+  "primaryStats": {
+   "strength": {
+    "value": 142,
+    "physical_damage_percent": 106.5,
+    "max_health_percent": 71,
+    "retaliation_percent": 50,
+    "sources": {
+     "items": 100,
+     "tree": 1,
+     "pet": 0,
+     "rune": 0,
+     "gem": 41,
+     "petIncreased": 0
+    }
+   },
+   "dexterity": {
+    "value": 7,
+    "dodge_chance": 13.8,
+    "sources": {
+     "items": 0,
+     "tree": 7,
+     "pet": 0,
+     "rune": 0,
+     "gem": 0,
+     "petIncreased": 0
+    },
+    "dodge_chance_uncapped": 13.8,
+    "pet_damage_percent": 0.7000000000000001
+   },
+   "intelligence": {
+    "value": 309,
+    "double_damage_chance": 61.800000000000004,
+    "attack_damage_percent": 117.41999999999999,
+    "pet_damage_percent": 15.450000000000001,
+    "sources": {
+     "items": 263,
+     "tree": 11,
+     "pet": 0,
+     "rune": 8,
+     "gem": 27,
+     "petIncreased": 0
+    }
+   }
+  },
+  "runeAttackDamageFlat": 0,
+  "runePetDamageFlat": 83,
+  "runeAttackDamagePercent": 66.2,
+  "runePetDamagePercent": 24.6,
+  "treeAttackDamageFlat": 12,
+  "treeAttackDamagePercent": 0,
+  "treePetDamageFlat": 143,
+  "treePetDamagePercent": 0,
+  "treeItemDropChance": 0,
+  "treeMaterialDropChance": 0,
+  "totalItemDropChance": 103.5,
+  "effectiveItemDropChance": 86.1,
+  "effectiveItemDropMultiplier": 1.86,
+  "totalMaterialDropChance": 101.2,
+  "effectiveMaterialDropChance": 84.7,
+  "effectiveMaterialDropMultiplier": 1.85,
+  "totalRuneDropChance": 26,
+  "effectiveRuneDropChance": 26,
+  "effectiveRuneDropMultiplier": 1.26,
+  "totalRubyDropChance": 9,
+  "effectiveRubyDropChance": 9,
+  "effectiveRubyDropMultiplier": 1.09,
+  "totalLuckyTierChance": 0,
+  "effectiveLuckyTierChance": 0,
+  "dropBonuses": {
+   "pet_damage_bonus": 5.33,
+   "item_drop_chance": 4.78,
+   "attack_damage_percent": 69.96000000000001,
+   "double_damage_chance": 3.47
+  },
+  "petSpecialBonuses": {
+   "gold_gain": 187.44,
+   "exp_gain": 110,
+   "item_quantity": 16,
+   "rune_drops": 0,
+   "ruby_drops": 0,
+   "material_quantity": 16,
+   "pet_mastery_level": 0,
+   "all_skills": 0,
+   "extra_kill_chance": 0,
+   "damage_conversion": [],
+   "attack_damage": 555.984,
+   "pet_damage": 235.598,
+   "retaliation": 0,
+   "max_health": 108.35,
+   "dodge": 0,
+   "item_find": 40.865,
+   "strength": 0,
+   "dexterity": 0,
+   "intelligence": 0,
+   "life_on_kill": 0,
+   "life_on_hit": 0,
+   "crit_chance": 8.525,
+   "defense": 0,
+   "double_hit_chance": 28.2425,
+   "critical_damage": 154.275,
+   "increased_strength": 0,
+   "increased_dexterity": 0,
+   "increased_intelligence": 0,
+   "block_chance": 0,
+   "double_damage_chance": 22.825
+  },
+  "ascentBonuses": {
+   "gold_rate_pct": 15,
+   "xp_rate_pct": 15,
+   "material_drop_pct": 22,
+   "rune_drop_pct": 33,
+   "item_drop_pct": 13,
+   "pet_egg_drop_pct": 8,
+   "gem_drop_pct": 8,
+   "ruby_drop_pct": 4,
+   "pet_xp_pct": 2
+  }
+ },
+ "gearSetStatus": {
+  "enabled": true,
+  "complete": true,
+  "slots_filled": 10,
+  "slots_required": 10,
+  "missing_slots": [],
+  "rarity": {
+   "tier": 5,
+   "tier_name": "Legendary",
+   "active_bonuses": {
+    "attack_damage_pct": 12,
+    "pet_damage_pct": 12,
+    "retaliation_pct": 12,
+    "crit_chance_pct": 3,
+    "crit_damage_pct": 8,
+    "max_health_pct": 8,
+    "defense_pct": 6,
+    "dodge_pct": 2,
+    "gold_rate_pct": 5,
+    "xp_rate_pct": 5,
+    "item_find_pct": 2
+   },
+   "next_tier": 6,
+   "next_tier_name": "Infernal",
+   "next_bonuses": {
+    "attack_damage_pct": 16,
+    "pet_damage_pct": 16,
+    "retaliation_pct": 16,
+    "crit_chance_pct": 4,
+    "crit_damage_pct": 14,
+    "max_health_pct": 11,
+    "defense_pct": 8,
+    "dodge_pct": 3,
+    "gold_rate_pct": 7,
+    "xp_rate_pct": 7,
+    "item_find_pct": 4
+   },
+   "items_below_next": 7,
+   "is_max": false
+  },
+  "awaken": {
+   "level": 0,
+   "active_bonuses": {},
+   "next_level": 1,
+   "next_bonuses": {
+    "attack_damage_pct": 5,
+    "pet_damage_pct": 5,
+    "retaliation_pct": 5,
+    "crit_chance_pct": 1,
+    "crit_damage_pct": 4,
+    "max_health_pct": 3,
+    "gold_rate_pct": 2,
+    "xp_rate_pct": 2,
+    "item_find_pct": 1
+   },
+   "items_below_next": 10,
+   "is_max": false
+  },
+  "slots": [
+   {
+    "type": "weapon",
+    "bucket": "weapon",
+    "tier": 6,
+    "awaken_level": 0
+   },
+   {
+    "type": "torch",
+    "bucket": "torch",
+    "tier": 5,
+    "awaken_level": 0
+   },
+   {
+    "type": "helmet",
+    "bucket": "helmet",
+    "tier": 5,
+    "awaken_level": 0
+   }
+  ],
+  "combined_bonuses": {
+   "attack_damage_pct": 12,
+   "pet_damage_pct": 12,
+   "retaliation_pct": 12,
+   "crit_chance_pct": 3,
+   "crit_damage_pct": 8,
+   "max_health_pct": 8,
+   "defense_pct": 6,
+   "dodge_pct": 2,
+   "gold_rate_pct": 5,
+   "xp_rate_pct": 5,
+   "item_find_pct": 2
+  }
+ },
+ "characterPets": [
+  {
+   "id": 29,
+   "name": "Llamuck",
+   "custom_name": null,
+   "image": "images/pets/llamuck.webp",
+   "costume": null,
+   "type": "mystery",
+   "rarity": "legendary",
+   "damage": {
+    "min": 576172,
+    "minStr": "576172",
+    "max": 623087,
+    "maxStr": "623087"
+   },
+   "character_pet_id": 12907963,
+   "is_equipped": true,
+   "shards_used": 0,
+   "affixes": [
+    {
+     "id": 98186,
+     "name": "item_quantity",
+     "display_name": "Item Quantity",
+     "level": 31,
+     "value": 4,
+     "value_type": "percent",
+     "max_level": null,
+     "can_upgrade": true,
+     "upgrade_cost": 2
+    },
+    {
+     "id": 98187,
+     "name": "material_quantity",
+     "display_name": "Material Quantity",
+     "level": 31,
+     "value": 4,
+     "value_type": "percent",
+     "max_level": null,
+     "can_upgrade": true,
+     "upgrade_cost": 2
+    },
+    {
+     "id": 133768,
+     "name": "exp_gain",
+     "display_name": "Experience Gain",
+     "level": 51,
+     "value": 11,
+     "value_type": "percent",
+     "max_level": null,
+     "can_upgrade": true,
+     "upgrade_cost": 3
+    }
+   ],
+   "affix_slots": 3,
+   "max_affix_slots": 4,
+   "is_max_slots": false,
+   "can_add_affix": false,
+   "evolve_cost_rubies": 500,
+   "evolve_level_gate": 100,
+   "evolve_affixes_required": 2,
+   "evolve_affixes_at_max": 0,
+   "can_evolve": false,
+   "special_bonus_type": "item_find",
+   "special_bonus_value": 8,
+   "compound_level": 0,
+   "special_bonus_active_value": 8,
+   "compound_effective_level": 0,
+   "compound_effective_cap": 10,
+   "compound_min_equipped": 0,
+   "compound_capped": false,
+   "compound_progress": 0,
+   "locked": false,
+   "growth": {
+    "rank": 10,
+    "rarity": "legendary",
+    "stars": 5,
+    "step": 0,
+    "progress": 0,
+    "step_cost": 385,
+    "ready": null,
+    "nature": "lucky",
+    "quality": 110,
+    "focus": false,
+    "mutations": [
+     {
+      "slot": 1,
+      "card_key": "gold_gain",
+      "rank": 29,
+      "values": {
+       "gold_gain": "…"
+      },
+      "units": null,
+      "asleep": false,
+      "prev_card_key": null,
+      "free_reshape": false
+     },
+     {
+      "slot": 2,
+      "card_key": "sig_llamuck",
+      "rank": 29,
+      "values": {
+       "pet_damage": "…",
+       "double_hit_chance": "…"
+      },
+      "units": null,
+      "asleep": false,
+      "prev_card_key": null,
+      "free_reshape": false
+     },
+     {
+      "slot": 3,
+      "card_key": "double_damage_chance",
+      "rank": 31,
+      "values": {
+       "double_damage_chance": "…"
+      },
+      "units": null,
+      "asleep": false,
+      "prev_card_key": null,
+      "free_reshape": false
+     }
+    ],
+    "instinct": {
+     "card_key": "elder",
+     "values": {
+      "gold_gain": 33,
+      "exp_gain": 33
+     },
+     "met": true,
+     "asleep": false
+    },
+    "signature": "sig_llamuck",
+    "signature_received": false,
+    "needs_first_mutation": false,
+    "essence_fed": 3345,
+    "release_essence": 3277,
+    "start_rank": 12,
+    "next_star": {
+     "ranks": 1,
+     "mutations": [
+      {
+       "slot": "…",
+       "card_key": "…",
+       "rank_before": "…",
+       "rank_after": "…",
+       "values_before": "…",
+       "values_after": "…"
+      },
+      {
+       "slot": "…",
+       "card_key": "…",
+       "rank_before": "…",
+       "rank_after": "…",
+       "values_before": "…",
+       "values_after": "…"
+      },
+      {
+       "slot": "…",
+       "card_key": "…",
+       "rank_before": "…",
+       "rank_after": "…",
+       "values_before": "…",
+       "values_after": "…"
+      }
+     ]
+    }
+   },
+   "next_shard_cost": null,
+   "all_skills_pity_rerolls_left": null,
+   "extra_kill_pity_rerolls_left": null,
+   "team_slot": 1
+  },
+  {
+   "id": 3,
+   "name": "Dragon",
+   "custom_name": null,
+   "image": "images/pets/dragon.webp",
+   "costume": null,
+   "type": "fire",
+   "rarity": "legendary",
+   "damage": {
+    "min": 576172,
+    "minStr": "576172",
+    "max": 623087,
+    "maxStr": "623087"
+   },
+   "character_pet_id": 12814472,
+   "is_equipped": true,
+   "shards_used": 0,
+   "affixes": [
+    {
+     "id": 99893,
+     "name": "item_quantity",
+     "display_name": "Item Quantity",
+     "level": 31,
+     "value": 4,
+     "value_type": "percent",
+     "max_level": null,
+     "can_upgrade": true,
+     "upgrade_cost": 2
+    },
+    {
+     "id": 101786,
+     "name": "material_quantity",
+     "display_name": "Material Quantity",
+     "level": 31,
+     "value": 4,
+     "value_type": "percent",
+     "max_level": null,
+     "can_upgrade": true,
+     "upgrade_cost": 2
+    }
+   ],
+   "affix_slots": 2,
+   "max_affix_slots": 4,
+   "is_max_slots": false,
+   "can_add_affix": false,
+   "evolve_cost_rubies": 100,
+   "evolve_level_gate": 100,
+   "evolve_affixes_required": 1,
+   "evolve_affixes_at_max": 0,
+   "can_evolve": false,
+   "special_bonus_type": "dodge",
+   "special_bonus_value": 2,
+   "compound_level": 0,
+   "special_bonus_active_value": 2,
+   "compound_effective_level": 0,
+   "compound_effective_cap": 10,
+   "compound_min_equipped": 0,
+   "compound_capped": false,
+   "compound_progress": 0,
+   "locked": false,
+   "growth": {
+    "rank": 7,
+    "rarity": "legendary",
+    "stars": 2,
+    "step": 3,
+    "progress": 0,
+    "step_cost": 114,
+    "ready": null,
+    "nature": "fierce",
+    "quality": 110,
+    "focus": false,
+    "mutations": [
+     {
+      "slot": 1,
+      "card_key": "attack_damage",
+      "rank": 18,
+      "values": {
+       "attack_damage": "…"
+      },
+      "units": null,
+      "asleep": false,
+      "prev_card_key": "pet_damage",
+      "free_reshape": false
+     },
+     {
+      "slot": 2,
+      "card_key": "crit_chance",
+      "rank": 13,
+      "values": {
+       "crit_chance": "…"
+      },
+      "units": null,
+      "asleep": false,
+      "prev_card_key": null,
+      "free_reshape": false
+     },
+     {
+      "slot": 3,
+      "card_key": "critical_damage",
+      "rank": 16,
+      "values": {
+       "critical_damage": "…"
+      },
+      "units": null,
+      "asleep": false,
+      "prev_card_key": null,
+      "free_reshape": false
+     }
+    ],
+    "instinct": {
+     "card_key": "twin_soul",
+     "values": {},
+     "met": true,
+     "asleep": false
+    },
+    "signature": "sig_dragon",
+    "signature_received": false,
+    "needs_first_mutation": false,
+    "essence_fed": 1337,
+    "release_essence": 1279,
+    "start_rank": 4,
+    "next_star": {
+     "ranks": 1,
+     "mutations": [
+      {
+       "slot": "…",
+       "card_key": "…",
+       "rank_before": "…",
+       "rank_after": "…",
+       "values_before": "…",
+       "values_after": "…"
+      },
+      {
+       "slot": "…",
+       "card_key": "…",
+       "rank_before": "…",
+       "rank_after": "…",
+       "values_before": "…",
+       "values_after": "…"
+      },
+      {
+       "slot": "…",
+       "card_key": "…",
+       "rank_before": "…",
+       "rank_after": "…",
+       "values_before": "…",
+       "values_after": "…"
+      }
+     ]
+    }
+   },
+   "next_shard_cost": null,
+   "all_skills_pity_rerolls_left": null,
+   "extra_kill_pity_rerolls_left": null,
+   "team_slot": 2
+  },
+  {
+   "id": 21,
+   "name": "Patataj",
+   "custom_name": null,
+   "image": "images/pets/patataj-1.webp",
+   "costume": null,
+   "type": "earth",
+   "rarity": "legendary",
+   "damage": {
+    "min": 576172,
+    "minStr": "576172",
+    "max": 623087,
+    "maxStr": "623087"
+   },
+   "character_pet_id": 12814473,
+   "is_equipped": true,
+   "shards_used": 0,
+   "affixes": [
+    {
+     "id": 98188,
+     "name": "item_quantity",
+     "display_name": "Item Quantity",
+     "level": 31,
+     "value": 4,
+     "value_type": "percent",
+     "max_level": null,
+     "can_upgrade": true,
+     "upgrade_cost": 2
+    },
+    {
+     "id": 98189,
+     "name": "material_quantity",
+     "display_name": "Material Quantity",
+     "level": 31,
+     "value": 4,
+     "value_type": "percent",
+     "max_level": null,
+     "can_upgrade": true,
+     "upgrade_cost": 2
+    }
+   ],
+   "affix_slots": 2,
+   "max_affix_slots": 4,
+   "is_max_slots": false,
+   "can_add_affix": false,
+   "evolve_cost_rubies": 100,
+   "evolve_level_gate": 100,
+   "evolve_affixes_required": 1,
+   "evolve_affixes_at_max": 0,
+   "can_evolve": false,
+   "special_bonus_type": "increased_strength",
+   "special_bonus_value": 5,
+   "compound_level": 0,
+   "special_bonus_active_value": 5,
+   "compound_effective_level": 0,
+   "compound_effective_cap": 10,
+   "compound_min_equipped": 0,
+   "compound_capped": false,
+   "compound_progress": 0,
+   "locked": false,
+   "growth": {
+    "rank": 8,
+    "rarity": "legendary",
+    "stars": 3,
+    "step": 1,
+    "progress": 0,
+    "step_cost": 171,
+    "ready": null,
+    "nature": "fierce",
+    "quality": 110,
+    "focus": false,
+    "mutations": [
+     {
+      "slot": 1,
+      "card_key": "double_hit_chance",
+      "rank": 21,
+      "values": {
+       "double_hit_chance": "…"
+      },
+      "units": null,
+      "asleep": false,
+      "prev_card_key": null,
+      "free_reshape": false
+     },
+     {
+      "slot": 2,
+      "card_key": "double_damage_chance",
+      "rank": 16,
+      "values": {
+       "double_damage_chance": "…"
+      },
+      "units": null,
+      "asleep": false,
+      "prev_card_key": null,
+      "free_reshape": false
+     },
+     {
+      "slot": 3,
+      "card_key": "item_find",
+      "rank": 15,
+      "values": {
+       "item_find": "…"
+      },
+      "units": null,
+      "asleep": false,
+      "prev_card_key": "block_chance",
+      "free_reshape": false
+     }
+    ],
+    "instinct": {
+     "card_key": "purebred",
+     "values": {
+      "attack_damage": 30.8
+     },
+     "met": true,
+     "asleep": false
+    },
+    "signature": "sig_patataj",
+    "signature_received": false,
+    "needs_first_mutation": false,
+    "essence_fed": 1376,
+    "release_essence": 1407,
+    "start_rank": 12,
+    "next_star": {
+     "ranks": 1,
+     "mutations": [
+      {
+       "slot": "…",
+       "card_key": "…",
+       "rank_before": "…",
+       "rank_after": "…",
+       "values_before": "…",
+       "values_after": "…"
+      },
+      {
+       "slot": "…",
+       "card_key": "…",
+       "rank_before": "…",
+       "rank_after": "…",
+       "values_before": "…",
+       "values_after": "…"
+      },
+      {
+       "slot": "…",
+       "card_key": "…",
+       "rank_before": "…",
+       "rank_after": "…",
+       "values_before": "…",
+       "values_after": "…"
+      }
+     ]
+    }
+   },
+   "next_shard_cost": null,
+   "all_skills_pity_rerolls_left": null,
+   "extra_kill_pity_rerolls_left": null,
+   "team_slot": 3
+  }
+ ],
+ "activePet": 12814473,
+ "activePetType": "earth",
+ "featuredPetId": null,
+ "activePetPresetSlot": 1,
+ "petPresetSlots": [
+  {
+   "slot": 1,
+   "pet_count": 0,
+   "pet_ids": []
+  },
+  {
+   "slot": 2,
+   "pet_count": 0,
+   "pet_ids": []
+  },
+  {
+   "slot": 3,
+   "pet_count": 0,
+   "pet_ids": []
+  }
+ ],
+ "activeGearPresetSlot": 1,
+ "unlockedGearPresetSlots": 2,
+ "gearPresetSlots": [
+  {
+   "slot": 1,
+   "item_count": 10,
+   "talisman_count": 2,
+   "item_instance_ids": [],
+   "gem_count": 17,
+   "gem_ids": []
+  },
+  {
+   "slot": 2,
+   "item_count": 1,
+   "talisman_count": 2,
+   "item_instance_ids": [
+    29166759
+   ],
+   "gem_count": 0,
+   "gem_ids": []
+  },
+  {
+   "slot": 3,
+   "item_count": 0,
+   "talisman_count": 0,
+   "item_instance_ids": [],
+   "gem_count": 17,
+   "gem_ids": []
+  }
+ ],
+ "activeTreePresetSlot": 1,
+ "unlockedTreePresetSlots": 1,
+ "treePresetSlots": [
+  {
+   "slot": 1,
+   "point_count": 70
+  },
+  {
+   "slot": 2,
+   "point_count": 0
+  },
+  {
+   "slot": 3,
+   "point_count": 0
+  }
+ ],
+ "treePresetSwitchCooldownRemainingMs": 0,
+ "classSkillPresetsEnabled": true,
+ "classSkillPresetStartEmptyEnabled": true,
+ "activeClassSkillPresetSlot": 1,
+ "classSkillPresetSlots": [
+  {
+   "slot": 1,
+   "state": "live",
+   "point_count": 24,
+   "ranks": {
+    "73": 1,
+    "74": 1,
+    "77": 2,
+    "78": 1,
+    "79": 1,
+    "80": 2,
+    "81": 1,
+    "82": 1,
+    "85": 2,
+    "86": 2,
+    "87": 2,
+    "88": 2,
+    "115": 3,
+    "119": 2,
+    "123": 1
+   },
+   "adjusted": false,
+   "other_classes": []
+  },
+  {
+   "slot": 2,
+   "state": "empty",
+   "point_count": 0,
+   "ranks": {},
+   "adjusted": false,
+   "other_classes": []
+  },
+  {
+   "slot": 3,
+   "state": "empty",
+   "point_count": 0,
+   "ranks": {},
+   "adjusted": false,
+   "other_classes": []
+  }
+ ],
+ "autoPresetsUnlocked": false,
+ "activityPresetSettings": {
+  "boss": {
+   "enabled": false,
+   "gear": 1,
+   "rune": 1,
+   "tree": 1,
+   "pet": 1
+  },
+  "dungeon": {
+   "enabled": false,
+   "gear": 1,
+   "rune": 1,
+   "tree": 1,
+   "pet": 1
+  },
+  "tower": {
+   "enabled": false,
+   "gear": 1,
+   "rune": 1,
+   "tree": 1,
+   "pet": 1
+  },
+  "raid": {
+   "enabled": false,
+   "gear": 1,
+   "rune": 1,
+   "tree": 1,
+   "pet": 1
+  }
+ },
+ "petEggsAmount": 0,
+ "petShardsAmount": 953,
+ "characterEquippedItems": [
+  {
+   "id": 29213583,
+   "type": "ring",
+   "slot": "ring",
+   "two_handed": false,
+   "name": "Scholar's Ring",
+   "tier": 6,
+   "tier_level": 0,
+   "awaken_level": 0,
+   "tier_name": "Infernal",
+   "max_tier_level": 30,
+   "rarity_tier": 2,
+   "equipped_sub_slot": 1,
+   "affix_slots": 5,
+   "affix_slots_filled": 5,
+   "level": 21,
+   "stats": [],
+   "affixes": [
+    {
+     "slot_index": 1,
+     "name": "of Crit Chance",
+     "value": 11,
+     "type": "suffix",
+     "readable_bonus_name": "Critical Chance",
+     "bonus_type": "percentage",
+     "is_infernal": false,
+     "is_locked": false,
+     "awaken_boost_count": 0,
+     "affix_type": "suffix",
+     "range_min": 5,
+     "range_max": 11,
+     "roll_quality": 1,
+     "dormant": false
+    },
+    {
+     "slot_index": 2,
+     "name": "of Double Hit",
+     "value": 11,
+     "type": "suffix",
+     "readable_bonus_name": "Double Hit Chance",
+     "bonus_type": "percentage",
+     "is_infernal": false,
+     "is_locked": false,
+     "awaken_boost_count": 0,
+     "affix_type": "suffix",
+     "range_min": 5,
+     "range_max": 11,
+     "roll_quality": 1,
+     "dormant": false
+    },
+    {
+     "slot_index": 4,
+     "name": "of Wealth",
+     "value": 15,
+     "type": "suffix",
+     "readable_bonus_name": "Gold Gain",
+     "bonus_type": "percentage",
+     "is_infernal": false,
+     "is_locked": false,
+     "awaken_boost_count": 0,
+     "affix_type": "suffix",
+     "range_min": 11,
+     "range_max": 25,
+     "roll_quality": 0.25,
+     "dormant": false
+    }
+   ],
+   "image": "static/images/items/scholar-ring.webp",
+   "equipped": true,
+   "locked": false,
+   "sale_cost": 300,
+   "salvage_return": {
+    "fragment_slug": "steel-fragment",
+    "fragment_quantity": 1,
+    "gold": 300,
+    "ruby": 1
+   },
+   "implicit_bonus": {
+    "type": "intelligence",
+    "value": 100,
+    "display_name": "+100 Intelligence"
+   },
+   "secondary_implicit_bonus": null,
+   "inherent_implicits": [],
+   "implicit_value": 100,
+   "can_equip": true,
+   "allowed_classes": null,
+   "damage_label": null,
+   "has_pending_affix": false,
+   "drop_bonus_type": "companions",
+   "drop_bonus_value": 2.97,
+   "drop_bonus_base_value": 2.97,
+   "drop_bonus_enhancement_level": 0,
+   "drop_bonus_tier": 2,
+   "item_id": 26,
+   "gild_level": 0,
+   "affix_active_count": 5,
+   "affix_positions": [
+    {
+     "index": 0,
+     "state": "active",
+     "affix": {
+      "slot_index": 0,
+      "name": "of Devastation",
+      "value": 11,
+      "type": "suffix",
+      "readable_bonus_name": "Double Damage Chance",
+      "bonus_type": "percentage",
+      "is_infernal": false,
+      "is_locked": false,
+      "awaken_boost_count": 0,
+      "affix_type": "suffix",
+      "range_min": 5,
+      "range_max": 11,
+      "roll_quality": 1,
+      "dormant": false
+     },
+     "boost_count": 0
+    },
+    {
+     "index": 1,
+     "state": "active",
+     "affix": {
+      "slot_index": 1,
+      "name": "of Crit Chance",
+      "value": 11,
+      "type": "suffix",
+      "readable_bonus_name": "Critical Chance",
+      "bonus_type": "percentage",
+      "is_infernal": false,
+      "is_locked": false,
+      "awaken_boost_count": 0,
+      "affix_type": "suffix",
+      "range_min": 5,
+      "range_max": 11,
+      "roll_quality": 1,
+      "dormant": false
+     },
+     "boost_count": 0
+    },
+    {
+     "index": 2,
+     "state": "active",
+     "affix": {
+      "slot_index": 2,
+      "name": "of Double Hit",
+      "value": 11,
+      "type": "suffix",
+      "readable_bonus_name": "Double Hit Chance",
+      "bonus_type": "percentage",
+      "is_infernal": false,
+      "is_locked": false,
+      "awaken_boost_count": 0,
+      "affix_type": "suffix",
+      "range_min": 5,
+      "range_max": 11,
+      "roll_quality": 1,
+      "dormant": false
+     },
+     "boost_count": 0
+    }
+   ],
+   "upgrade_ready": false,
+   "awaken_ready": false
+  },
+  {
+   "id": 29478999,
+   "type": "torch",
+   "slot": "torch",
+   "two_handed": false,
+   "name": "Torch",
+   "tier": 5,
+   "tier_level": 17,
+   "awaken_level": 0,
+   "tier_name": "Legendary",
+   "max_tier_level": 24,
+   "rarity_tier": 2,
+   "equipped_sub_slot": null,
+   "affix_slots": 4,
+   "affix_slots_filled": 4,
+   "level": 50,
+   "stats": [],
+   "affixes": [
+    {
+     "slot_index": 2,
+     "name": "of Experience",
+     "value": 14,
+     "type": "suffix",
+     "readable_bonus_name": "Experience Gain",
+     "bonus_type": "percentage",
+     "is_infernal": false,
+     "is_locked": false,
+     "awaken_boost_count": 0,
+     "affix_type": "suffix",
+     "range_min": 5,
+     "range_max": 14,
+     "roll_quality": 1,
+     "dormant": false
+    },
+    {
+     "slot_index": 0,
+     "name": "of Wealth",
+     "value": 24,
+     "type": "suffix",
+     "readable_bonus_name": "Gold Gain",
+     "bonus_type": "percentage",
+     "is_infernal": false,
+     "is_locked": false,
+     "awaken_boost_count": 0,
+     "affix_type": "suffix",
+     "range_min": 10,
+     "range_max": 24,
+     "roll_quality": 1,
+     "dormant": false
+    },
+    {
+     "slot_index": 1,
+     "name": "of Devastation",
+     "value": 10,
+     "type": "suffix",
+     "readable_bonus_name": "Double Damage Chance",
+     "bonus_type": "percentage",
+     "is_infernal": false,
+     "is_locked": false,
+     "awaken_boost_count": 0,
+     "affix_type": "suffix",
+     "range_min": 5,
+     "range_max": 10,
+     "roll_quality": 1,
+     "dormant": false
+    }
+   ],
+   "image": "static/images/items/torch.webp",
+   "equipped": true,
+   "locked": false,
+   "sale_cost": 300,
+   "salvage_return": {
+    "fragment_slug": "steel-fragment",
+    "fragment_quantity": 1,
+    "gold": 300,
+    "ruby": 1
+   },
+   "implicit_bonus": {
+    "type": "all_skills",
+    "value": 2,
+    "display_name": "+2 to All Class Skills"
+   },
+   "secondary_implicit_bonus": null,
+   "inherent_implicits": [],
+   "implicit_value": 2,
+   "can_equip": true,
+   "allowed_classes": null,
+   "damage_label": null,
+   "has_pending_affix": false,
+   "drop_bonus_type": "companions",
+   "drop_bonus_value": 2.36,
+   "drop_bonus_base_value": 2.36,
+   "drop_bonus_enhancement_level": 0,
+   "drop_bonus_tier": 2,
+   "item_id": 21,
+   "gild_level": 0,
+   "affix_active_count": 4,
+   "affix_positions": [
+    {
+     "index": 0,
+     "state": "active",
+     "affix": {
+      "slot_index": 0,
+      "name": "of Wealth",
+      "value": 24,
+      "type": "suffix",
+      "readable_bonus_name": "Gold Gain",
+      "bonus_type": "percentage",
+      "is_infernal": false,
+      "is_locked": false,
+      "awaken_boost_count": 0,
+      "affix_type": "suffix",
+      "range_min": 10,
+      "range_max": 24,
+      "roll_quality": 1,
+      "dormant": false
+     },
+     "boost_count": 0
+    },
+    {
+     "index": 1,
+     "state": "active",
+     "affix": {
+      "slot_index": 1,
+      "name": "of Devastation",
+      "value": 10,
+      "type": "suffix",
+      "readable_bonus_name": "Double Damage Chance",
+      "bonus_type": "percentage",
+      "is_infernal": false,
+      "is_locked": false,
+      "awaken_boost_count": 0,
+      "affix_type": "suffix",
+      "range_min": 5,
+      "range_max": 10,
+      "roll_quality": 1,
+      "dormant": false
+     },
+     "boost_count": 0
+    },
+    {
+     "index": 2,
+     "state": "active",
+     "affix": {
+      "slot_index": 2,
+      "name": "of Experience",
+      "value": 14,
+      "type": "suffix",
+      "readable_bonus_name": "Experience Gain",
+      "bonus_type": "percentage",
+      "is_infernal": false,
+      "is_locked": false,
+      "awaken_boost_count": 0,
+      "affix_type": "suffix",
+      "range_min": 5,
+      "range_max": 14,
+      "roll_quality": 1,
+      "dormant": false
+     },
+     "boost_count": 0
+    }
+   ],
+   "upgrade_ready": true,
+   "awaken_ready": false,
+   "set_tier_blocked": false,
+   "set_awaken_blocked": false
+  },
+  {
+   "id": 29687399,
+   "type": "chest_armor",
+   "slot": "chest",
+   "two_handed": false,
+   "name": "Rags",
+   "tier": 5,
+   "tier_level": 17,
+   "awaken_level": 0,
+   "tier_name": "Legendary",
+   "max_tier_level": 24,
+   "rarity_tier": 3,
+   "equipped_sub_slot": null,
+   "affix_slots": 4,
+   "affix_slots_filled": 4,
+   "level": 66,
+   "stats": [],
+   "affixes": [
+    {
+     "slot_index": 0,
+     "name": "Evasive",
+     "value": 5,
+     "type": "prefix",
+     "readable_bonus_name": "Dodge Chance",
+     "bonus_type": "percentage",
+     "is_infernal": false,
+     "is_locked": false,
+     "awaken_boost_count": 0,
+     "affix_type": "prefix",
+     "range_min": 2,
+     "range_max": 5,
+     "roll_quality": 1,
+     "dormant": false
+    },
+    {
+     "slot_index": 1,
+     "name": "of Crit Damage",
+     "value": 14,
+     "type": "suffix",
+     "readable_bonus_name": "Critical Damage",
+     "bonus_type": "percentage",
+     "is_infernal": false,
+     "is_locked": false,
+     "awaken_boost_count": 0,
+     "affix_type": "suffix",
+     "range_min": 5,
+     "range_max": 14,
+     "roll_quality": 1,
+     "dormant": false
+    },
+    {
+     "slot_index": 3,
+     "name": "of Wealth",
+     "value": 24,
+     "type": "suffix",
+     "readable_bonus_name": "Gold Gain",
+     "bonus_type": "percentage",
+     "is_infernal": false,
+     "is_locked": false,
+     "awaken_boost_count": 0,
+     "affix_type": "suffix",
+     "range_min": 10,
+     "range_max": 24,
+     "roll_quality": 1,
+     "dormant": false
+    }
+   ],
+   "image": "static/images/items/rags.webp",
+   "equipped": true,
+   "locked": false,
+   "sale_cost": 1200,
+   "salvage_return": {
+    "fragment_slug": "mithril-fragment",
+    "fragment_quantity": 4,
+    "gold": 1200,
+    "ruby": 2
+   },
+   "implicit_bonus": {
+    "type": "defense",
+    "value": 1519,
+    "display_name": "+1519 Defense"
+   },
+   "secondary_implicit_bonus": null,
+   "inherent_implicits": [],
+   "implicit_value": 1519,
+   "can_equip": true,
+   "allowed_classes": null,
+   "damage_label": null,
+   "has_pending_affix": false,
+   "drop_bonus_type": "scavengers",
+   "drop_bonus_value": 4.78,
+   "drop_bonus_base_value": 4.78,
+   "drop_bonus_enhancement_level": 0,
+   "drop_bonus_tier": 4,
+   "item_id": 2,
+   "gild_level": 1,
+   "affix_active_count": 4,
+   "affix_positions": [
+    {
+     "index": 0,
+     "state": "active",
+     "affix": {
+      "slot_index": 0,
+      "name": "Evasive",
+      "value": 5,
+      "type": "prefix",
+      "readable_bonus_name": "Dodge Chance",
+      "bonus_type": "percentage",
+      "is_infernal": false,
+      "is_locked": false,
+      "awaken_boost_count": 0,
+      "affix_type": "prefix",
+      "range_min": 2,
+      "range_max": 5,
+      "roll_quality": 1,
+      "dormant": false
+     },
+     "boost_count": 0
+    },
+    {
+     "index": 1,
+     "state": "active",
+     "affix": {
+      "slot_index": 1,
+      "name": "of Crit Damage",
+      "value": 14,
+      "type": "suffix",
+      "readable_bonus_name": "Critical Damage",
+      "bonus_type": "percentage",
+      "is_infernal": false,
+      "is_locked": false,
+      "awaken_boost_count": 0,
+      "affix_type": "suffix",
+      "range_min": 5,
+      "range_max": 14,
+      "roll_quality": 1,
+      "dormant": false
+     },
+     "boost_count": 0
+    },
+    {
+     "index": 2,
+     "state": "active",
+     "affix": {
+      "slot_index": 2,
+      "name": "of Devastation",
+      "value": 10,
+      "type": "suffix",
+      "readable_bonus_name": "Double Damage Chance",
+      "bonus_type": "percentage",
+      "is_infernal": false,
+      "is_locked": false,
+      "awaken_boost_count": 0,
+      "affix_type": "suffix",
+      "range_min": 5,
+      "range_max": 10,
+      "roll_quality": 1,
+      "dormant": false
+     },
+     "boost_count": 0
+    }
+   ],
+   "upgrade_ready": true,
+   "awaken_ready": false
+  }
+ ],
+ "forge_set_tier": 5,
+ "forge_set_tier_peak": 5,
+ "forge_set_tracks": {
+  "weapon_1": {
+   "tier": 6,
+   "awaken": 0
+  },
+  "helmet": {
+   "tier": 5,
+   "awaken": 0
+  },
+  "chest_armor": {
+   "tier": 5,
+   "awaken": 0
+  },
+  "boots": {
+   "tier": 5,
+   "awaken": 0
+  },
+  "gloves": {
+   "tier": 5,
+   "awaken": 0
+  },
+  "belt": {
+   "tier": 5,
+   "awaken": 0
+  },
+  "amulet": {
+   "tier": 5,
+   "awaken": 0
+  },
+  "ring_1": {
+   "tier": 6,
+   "awaken": 0
+  },
+  "ring_2": {
+   "tier": 6,
+   "awaken": 0
+  }
+ },
+ "craftingMaterials": {
+  "abyssal-ember": 96,
+  "adamantine-fragment": 6964,
+  "anchor-stone": 49,
+  "assassins-mark": 235,
+  "boar-tusk": 238,
+  "celestial-fragment": 2071,
+  "chaos-stone": 241,
+  "demon-plate": 66,
+  "djinn-essence": 442,
+  "dragon-frost": 103,
+  "epic-essence": 468,
+  "eternal-sigil": 57,
+  "frozen-soul": 1054,
+  "giants-tooth": 53,
+  "glacial-heart": 887,
+  "grubs-eye": 238,
+  "heartwood-core": 580,
+  "horror-tentacle": 2636,
+  "hydra-scale": 183,
+  "imp-horn": 41,
+  "infernal-essence": 83,
+  "infernal-fragment": 1264,
+  "iron-fragment": 13004,
+  "leech-gland": 264,
+  "legendary-essence": 671,
+  "lords-sigil": 55,
+  "mages-ember": 60,
+  "mithril-fragment": 10805,
+  "molten-core": 53,
+  "ogre-bone": 106,
+  "primeval-core": 32,
+  "prism-stone": 134,
+  "rare-essence": 807,
+  "scarab-carapace": 133,
+  "scorpion-stinger": 1273,
+  "shifting-stone": 253,
+  "spider-fang": 349,
+  "sprite-dust": 379,
+  "stalker-claw": 141,
+  "steel-fragment": 9352,
+  "sunite-crystal": 602,
+  "toad-venom-sac": 1178,
+  "uncommon-essence": 929,
+  "void-core": 987,
+  "windswept-shard": 42,
+  "wisp-fragment": 2627,
+  "wraith-wisp": 219,
+  "yeti-fur": 160
+ },
+ "newLoot": 0,
+ "newRunes": 0,
+ "gemSockets": {
+  "weapon_1": {
+   "track": "weapon_1",
+   "slot_class": "weapon",
+   "active": true,
+   "sockets": [
+    {
+     "index": 1,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 100,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2492063,
+      "family": "jade",
+      "rarity": 4,
+      "rarity_slug": "brilliant",
+      "quality": 86,
+      "pristine": false,
+      "secondaries": [
+       "…",
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-23T09:16:23+00:00"
+     }
+    },
+    {
+     "index": 2,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 100,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2547942,
+      "family": "amber",
+      "rarity": 4,
+      "rarity_slug": "brilliant",
+      "quality": 91,
+      "pristine": false,
+      "secondaries": [
+       "…",
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-24T17:47:48+00:00"
+     }
+    },
+    {
+     "index": 3,
+     "unlocked": false,
+     "unlock": {
+      "monster_level": 115,
+      "gold": 104263,
+      "goldStr": "104263"
+     }
+    }
+   ]
+  },
+  "torch": {
+   "track": "torch",
+   "slot_class": "torch",
+   "active": true,
+   "sockets": [
+    {
+     "index": 1,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 50,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2427294,
+      "family": "amber",
+      "rarity": 3,
+      "rarity_slug": "polished",
+      "quality": 85,
+      "pristine": false,
+      "secondaries": [
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-21T11:23:16+00:00"
+     }
+    },
+    {
+     "index": 2,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 50,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2559266,
+      "family": "amber",
+      "rarity": 3,
+      "rarity_slug": "polished",
+      "quality": 97,
+      "pristine": false,
+      "secondaries": [
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-24T22:59:52+00:00"
+     }
+    },
+    {
+     "index": 3,
+     "unlocked": false,
+     "unlock": {
+      "monster_level": 115,
+      "gold": 104263,
+      "goldStr": "104263"
+     }
+    }
+   ]
+  },
+  "helmet": {
+   "track": "helmet",
+   "slot_class": "armor",
+   "active": true,
+   "sockets": [
+    {
+     "index": 1,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 50,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2440363,
+      "family": "lapis",
+      "rarity": 3,
+      "rarity_slug": "polished",
+      "quality": 93,
+      "pristine": false,
+      "secondaries": [
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-21T21:33:33+00:00"
+     }
+    },
+    {
+     "index": 2,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 25,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2480255,
+      "family": "amber",
+      "rarity": 2,
+      "rarity_slug": "cut",
+      "quality": 94,
+      "pristine": false,
+      "secondaries": [
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-23T01:35:43+00:00"
+     }
+    }
+   ]
+  },
+  "chest_armor": {
+   "track": "chest_armor",
+   "slot_class": "armor",
+   "active": true,
+   "sockets": [
+    {
+     "index": 1,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 25,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2490797,
+      "family": "amber",
+      "rarity": 2,
+      "rarity_slug": "cut",
+      "quality": 99,
+      "pristine": false,
+      "secondaries": [
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-23T08:26:05+00:00"
+     }
+    },
+    {
+     "index": 2,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 25,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2439073,
+      "family": "amber",
+      "rarity": 2,
+      "rarity_slug": "cut",
+      "quality": 97,
+      "pristine": false,
+      "secondaries": [
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-21T20:41:18+00:00"
+     }
+    }
+   ]
+  },
+  "boots": {
+   "track": "boots",
+   "slot_class": "armor",
+   "active": true,
+   "sockets": [
+    {
+     "index": 1,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 25,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2404866,
+      "family": "amber",
+      "rarity": 2,
+      "rarity_slug": "cut",
+      "quality": 100,
+      "pristine": false,
+      "secondaries": [
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-20T17:22:28+00:00"
+     }
+    },
+    {
+     "index": 2,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 50,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2517342,
+      "family": "amber",
+      "rarity": 3,
+      "rarity_slug": "polished",
+      "quality": 97,
+      "pristine": false,
+      "secondaries": [
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-24T00:46:32+00:00"
+     }
+    }
+   ]
+  },
+  "gloves": {
+   "track": "gloves",
+   "slot_class": "armor",
+   "active": true,
+   "sockets": [
+    {
+     "index": 1,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 100,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2489526,
+      "family": "lapis",
+      "rarity": 4,
+      "rarity_slug": "brilliant",
+      "quality": 81,
+      "pristine": false,
+      "secondaries": [
+       "…",
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-23T07:43:00+00:00"
+     }
+    },
+    {
+     "index": 2,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 50,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2515334,
+      "family": "lapis",
+      "rarity": 3,
+      "rarity_slug": "polished",
+      "quality": 99,
+      "pristine": false,
+      "secondaries": [
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-23T23:32:29+00:00"
+     }
+    }
+   ]
+  },
+  "belt": {
+   "track": "belt",
+   "slot_class": "jewelry",
+   "active": true,
+   "sockets": [
+    {
+     "index": 1,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 50,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2513325,
+      "family": "garnet",
+      "rarity": 3,
+      "rarity_slug": "polished",
+      "quality": 111,
+      "pristine": true,
+      "secondaries": [
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-23T22:15:16+00:00"
+     }
+    },
+    {
+     "index": 2,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 25,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2426710,
+      "family": "amber",
+      "rarity": 2,
+      "rarity_slug": "cut",
+      "quality": 100,
+      "pristine": false,
+      "secondaries": [
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…",
+       "…",
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-21T10:53:42+00:00"
+     }
+    }
+   ]
+  },
+  "amulet": {
+   "track": "amulet",
+   "slot_class": "jewelry",
+   "active": true,
+   "sockets": [
+    {
+     "index": 1,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 50,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2561651,
+      "family": "amber",
+      "rarity": 3,
+      "rarity_slug": "polished",
+      "quality": 98,
+      "pristine": false,
+      "secondaries": [
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…",
+       "…",
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-25T00:04:08+00:00"
+     }
+    }
+   ]
+  },
+  "ring_1": {
+   "track": "ring_1",
+   "slot_class": "jewelry",
+   "active": true,
+   "sockets": [
+    {
+     "index": 1,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 50,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2516974,
+      "family": "garnet",
+      "rarity": 3,
+      "rarity_slug": "polished",
+      "quality": 92,
+      "pristine": false,
+      "secondaries": [
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-24T00:32:45+00:00"
+     }
+    }
+   ]
+  },
+  "ring_2": {
+   "track": "ring_2",
+   "slot_class": "jewelry",
+   "active": true,
+   "sockets": [
+    {
+     "index": 1,
+     "unlocked": true,
+     "setting_level": 15,
+     "level_cap": 100,
+     "multiplier": 1.6,
+     "next_cost": 14285,
+     "next_costStr": "14285",
+     "can_upgrade": true,
+     "dormant": false,
+     "gem": {
+      "id": 2540170,
+      "family": "lapis",
+      "rarity": 4,
+      "rarity_slug": "brilliant",
+      "quality": 85,
+      "pristine": false,
+      "secondaries": [
+       "…",
+       "…"
+      ],
+      "primary": {
+       "stat": "…",
+       "value": "…"
+      },
+      "primaries": [
+       "…"
+      ],
+      "primaries_preview": {
+       "weapon": "…",
+       "torch": "…",
+       "armor": "…",
+       "jewelry": "…",
+       "offhand": "…"
+      },
+      "locked": false,
+      "is_new": false,
+      "socket": {
+       "track": "…",
+       "index": "…"
+      },
+      "created_at": "2026-12-24T13:59:19+00:00"
+     }
+    }
+   ]
+  }
+ },
+ "newGems": 0,
+ "gemDust": 6,
+ "gemDustStr": "6",
+ "trinketsPending": 0,
+ "trinketsNew": 1,
+ "pick_tier_peak": 5,
+ "trinketFirstSlotOpen": true,
+ "trinketFirstChoiceBy": null,
+ "isRespawning": false,
+ "respawnRemainingMs": 0,
+ "isDungeonOnCooldown": true,
+ "dungeonCooldownExpirationTime": 1798178490,
+ "autoProgressEnabled": false,
+ "autoActivePetEnabled": true,
+ "packTargetRule": "highest_damage",
+ "packTargetFinish": true,
+ "autoConvertFragmentsEnabled": false,
+ "autoConvertEssencesEnabled": false,
+ "autoConvertFragmentsCap": null,
+ "autoConvertEssencesCap": null,
+ "autoConvertMonsterMaterialsEnabled": false,
+ "autoConvertMonsterMaterialsTarget": null,
+ "autoConvertMonsterMaterialsKeep": 1000,
+ "autoConvertMonsterMaterialsMaxSourceBiomeId": null,
+ "unlockedBiomeIds": [
+  1,
+  2,
+  3
+ ],
+ "autoSalvageSettings": {
+  "version": 2,
+  "enabled": true,
+  "tiers": {
+   "tier1": {
+    "mode": "salvage",
+    "keep_rules": [],
+    "released_specials": [
+     "torch",
+     "belt:scholar",
+     "helmet:sage_diadem"
+    ]
+   },
+   "tier2": {
+    "mode": "salvage",
+    "keep_rules": [],
+    "released_specials": [
+     "torch",
+     "belt:scholar",
+     "helmet:sage_diadem"
+    ]
+   },
+   "tier3": {
+    "mode": "custom",
+    "keep_rules": [
+     {
+      "types": [],
+      "bonuses": [],
+      "gilds": [
+       "…",
+       "…",
+       "…"
+      ]
+     }
+    ],
+    "released_specials": []
+   },
+   "tier4": {
+    "mode": "custom",
+    "keep_rules": [
+     {
+      "types": [],
+      "bonuses": [],
+      "gilds": [
+       "…",
+       "…",
+       "…"
+      ]
+     }
+    ],
+    "released_specials": []
+   },
+   "tier5": {
+    "mode": "keep",
+    "keep_rules": [],
+    "released_specials": []
+   },
+   "tier6": {
+    "mode": "keep",
+    "keep_rules": [],
+    "released_specials": []
+   }
+  }
+ },
+ "runeAutoSalvageSettings": {
+  "enabled": true,
+  "shapes": {
+   "small": {
+    "mode": "keep",
+    "keep_rules": []
+   },
+   "wide": {
+    "mode": "custom",
+    "keep_rules": [
+     {
+      "types": [],
+      "secondaries": [
+       "…",
+       "…",
+       "…"
+      ]
+     }
+    ]
+   },
+   "tall": {
+    "mode": "custom",
+    "keep_rules": [
+     {
+      "types": [],
+      "secondaries": [
+       "…",
+       "…",
+       "…"
+      ]
+     }
+    ]
+   },
+   "long": {
+    "mode": "salvage",
+    "keep_rules": []
+   },
+   "tower": {
+    "mode": "salvage",
+    "keep_rules": []
+   },
+   "medium": {
+    "mode": "salvage",
+    "keep_rules": []
+   }
+  }
+ },
+ "petAutoSellRules": {
+  "enabled": false,
+  "rarities": {
+   "common": {
+    "mode": "keep",
+    "keep_rules": []
+   },
+   "uncommon": {
+    "mode": "keep",
+    "keep_rules": []
+   },
+   "rare": {
+    "mode": "keep",
+    "keep_rules": []
+   },
+   "epic": {
+    "mode": "keep",
+    "keep_rules": []
+   },
+   "legendary": {
+    "mode": "keep",
+    "keep_rules": []
+   }
+  },
+  "release_below": "legendary",
+  "keep_better_copy": true
+ },
+ "petBulkReforgeRules": null,
+ "monsterLevelPaused": false,
+ "equippedTalismans": [
+  {
+   "id": 64738267,
+   "talisman_id": 4,
+   "slug": "recovery",
+   "name": "Talisman of Recovery",
+   "description": "Mends wounds through the rhythm of battle.",
+   "image": "static/images/items/talisman-recovery.webp",
+   "level": 7,
+   "progress": 0,
+   "slot": null,
+   "stats": {
+    "life_on_hit": 10,
+    "life_on_kill": 15
+   },
+   "stats_base": {
+    "life_on_hit": 10,
+    "life_on_kill": 15
+   },
+   "upgrade_preview": {
+    "current_level": 7,
+    "current_stats": {
+     "life_on_hit": 10,
+     "life_on_kill": 15
+    },
+    "max_level": false,
+    "next_level": 8,
+    "next_stats": {
+     "life_on_hit": 12,
+     "life_on_kill": 18
+    },
+    "upgrade_cost": 1866,
+    "success_chance": 0.15
+   },
+   "sacrifice_bonuses": [],
+   "sacrifice_bonuses_effective": [],
+   "overflow_sacrifices": 0,
+   "overflow_multiplier_percent": 0,
+   "inscriptions": null,
+   "inscription_totals": null,
+   "inscription_count": 0,
+   "pending_inscription_draft": null,
+   "available_sacrifice_bonuses": [],
+   "sacrifice_bonuses_config": null
+  },
+  {
+   "id": 64738268,
+   "talisman_id": 4,
+   "slug": "recovery",
+   "name": "Talisman of Recovery",
+   "description": "Mends wounds through the rhythm of battle.",
+   "image": "static/images/items/talisman-recovery.webp",
+   "level": 7,
+   "progress": 0,
+   "slot": null,
+   "stats": {
+    "life_on_hit": 10,
+    "life_on_kill": 15
+   },
+   "stats_base": {
+    "life_on_hit": 10,
+    "life_on_kill": 15
+   },
+   "upgrade_preview": {
+    "current_level": 7,
+    "current_stats": {
+     "life_on_hit": 10,
+     "life_on_kill": 15
+    },
+    "max_level": false,
+    "next_level": 8,
+    "next_stats": {
+     "life_on_hit": 12,
+     "life_on_kill": 18
+    },
+    "upgrade_cost": 1866,
+    "success_chance": 0.15
+   },
+   "sacrifice_bonuses": [],
+   "sacrifice_bonuses_effective": [],
+   "overflow_sacrifices": 0,
+   "overflow_multiplier_percent": 0,
+   "inscriptions": null,
+   "inscription_totals": null,
+   "inscription_count": 0,
+   "pending_inscription_draft": null,
+   "available_sacrifice_bonuses": [],
+   "sacrifice_bonuses_config": null
+  },
+  {
+   "id": 64738269,
+   "talisman_id": 4,
+   "slug": "recovery",
+   "name": "Talisman of Recovery",
+   "description": "Mends wounds through the rhythm of battle.",
+   "image": "static/images/items/talisman-recovery.webp",
+   "level": 6,
+   "progress": 0,
+   "slot": null,
+   "stats": {
+    "life_on_hit": 8,
+    "life_on_kill": 12
+   },
+   "stats_base": {
+    "life_on_hit": 8,
+    "life_on_kill": 12
+   },
+   "upgrade_preview": {
+    "current_level": 6,
+    "current_stats": {
+     "life_on_hit": 8,
+     "life_on_kill": 12
+    },
+    "max_level": false,
+    "next_level": 7,
+    "next_stats": {
+     "life_on_hit": 10,
+     "life_on_kill": 15
+    },
+    "upgrade_cost": 778,
+    "success_chance": 0.2
+   },
+   "sacrifice_bonuses": [],
+   "sacrifice_bonuses_effective": [],
+   "overflow_sacrifices": 0,
+   "overflow_multiplier_percent": 0,
+   "inscriptions": null,
+   "inscription_totals": null,
+   "inscription_count": 0,
+   "pending_inscription_draft": null,
+   "available_sacrifice_bonuses": [],
+   "sacrifice_bonuses_config": null
+  }
+ ],
+ "talismanPity": [],
+ "maxTalismanStash": 32,
+ "talismanConfig": {
+  "upgrade_costs": {
+   "1": 154225,
+   "2": 411267,
+   "3": 976759,
+   "4": 2416194,
+   "5": 6374639,
+   "6": 15988006,
+   "7": 39995719,
+   "8": 95928037,
+   "9": 239820092
+  },
+  "upgrade_chances": {
+   "1": 0.9,
+   "2": 0.8,
+   "3": 0.6,
+   "4": 0.45,
+   "5": 0.32,
+   "6": 0.25,
+   "7": 0.2,
+   "8": 0.15,
+   "9": 0.12
+  },
+  "base_cost": 399714.18424768467,
+  "min_monster_level": 10,
+  "daily_reset_ruby_cost": 20,
+  "daily_purchase_limit": 20,
+  "type_change_ruby_cost": 250,
+  "max_stash": 32,
+  "sacrifice_bonuses": {
+   "double_damage_chance": {
+    "name": "Double Damage Chance",
+    "value": 10,
+    "suffix": "%"
+   },
+   "double_hit_chance": {
+    "name": "Double Hit Chance",
+    "value": 10,
+    "suffix": "%"
+   },
+   "strength": {
+    "name": "Strength",
+    "value": 50,
+    "suffix": ""
+   },
+   "dexterity": {
+    "name": "Dexterity",
+    "value": 50,
+    "suffix": ""
+   },
+   "intelligence": {
+    "name": "Intelligence",
+    "value": 50,
+    "suffix": ""
+   },
+   "crit_damage": {
+    "name": "Crit Damage",
+    "value": 75,
+    "suffix": "%"
+   },
+   "exp_gain": {
+    "name": "EXP Gain",
+    "value": 50,
+    "suffix": "%"
+   },
+   "gold_gain": {
+    "name": "Gold Gain",
+    "value": 50,
+    "suffix": "%"
+   }
+  },
+  "sacrifice_overflow": {
+   "multiplier_per_sacrifice": 0.05
+  },
+  "infuse": {
+   "enabled": true,
+   "gold_required": {
+    "1": 976759,
+    "2": 2776053,
+    "3": 6940131,
+    "4": 18404200,
+    "5": 46370359,
+    "6": 115925896,
+    "7": 279815811,
+    "8": 575568220,
+    "9": 879391744
+   },
+   "ruby_required": {
+    "1": 1,
+    "2": 2,
+    "3": 3,
+    "4": 5,
+    "5": 10,
+    "6": 40,
+    "7": 150,
+    "8": 300,
+    "9": 400
+   },
+   "lucky": {
+    "enabled": true,
+    "chance": 0.1
+   }
+  },
+  "inscriptions": {
+   "enabled": true,
+   "reroll_arcstone_costs": [
+    0,
+    5,
+    5
+   ],
+   "max_rerolls": 3,
+   "lock_arcstone_cost": 5,
+   "lock_charged_on_reroll": true,
+   "rarity_chances": {
+    "common": 0.75,
+    "greater": 0.2,
+    "perfect": 0.05
+   },
+   "pity_guarantee_after": 4,
+   "perfect_pity_guarantee_after": 10,
+   "balance_gates": [
+    10,
+    25,
+    50
+   ],
+   "balance_gate_step": 100,
+   "level_bonus": {
+    "enabled": true,
+    "levels_per_step": 10,
+    "percent_per_step": 10
+   },
+   "direct": {
+    "enabled": true,
+    "lucky_chance": 0.14,
+    "surcharge_client_min_build": 161,
+    "gold": {
+     "base_kills": 4000,
+     "growth_per_ritual": 0.01,
+     "ref_gold_coeff": 55
+    }
+   },
+   "auto": {
+    "enabled": true,
+    "min_inscriptions": 100,
+    "premium": true,
+    "max_per_round": 25,
+    "suggestion": true,
+    "goals": [
+     "damage",
+     "economy",
+     "survival"
+    ],
+    "default_goal": "damage",
+    "presets": {
+     "enabled": true,
+     "max": 8,
+     "name_max_length": 24
+    }
+   },
+   "pool": {
+    "attack_power": {
+     "weight": 5,
+     "values": {
+      "common": 8,
+      "greater": 12,
+      "perfect": 20
+     },
+     "suffix": "%"
+    },
+    "critical_strike_chance": {
+     "weight": 10,
+     "values": {
+      "common": 10,
+      "greater": 15,
+      "perfect": 25
+     },
+     "suffix": "%"
+    },
+    "damage_reduction": {
+     "weight": 10,
+     "values": {
+      "common": 0.5,
+      "greater": 1,
+      "perfect": 1.5
+     },
+     "suffix": "%"
+    },
+    "max_health": {
+     "weight": 10,
+     "values": {
+      "common": 100,
+      "greater": 150,
+      "perfect": 250
+     },
+     "suffix": ""
+    },
+    "life_on_hit": {
+     "weight": 10,
+     "values": {
+      "common": 6,
+      "greater": 9,
+      "perfect": 15
+     },
+     "suffix": ""
+    },
+    "life_on_kill": {
+     "weight": 10,
+     "values": {
+      "common": 12,
+      "greater": 18,
+      "perfect": 30
+     },
+     "suffix": ""
+    },
+    "pet_damage_bonus": {
+     "weight": 5,
+     "values": {
+      "common": 10,
+      "greater": 15,
+      "perfect": 25
+     },
+     "suffix": "%"
+    },
+    "retaliation_pct": {
+     "weight": 5,
+     "values": {
+      "common": 8,
+      "greater": 12,
+      "perfect": 20
+     },
+     "suffix": "%"
+    },
+    "double_damage_chance": {
+     "weight": 10,
+     "values": {
+      "common": 6,
+      "greater": 9,
+      "perfect": 15
+     },
+     "suffix": "%"
+    },
+    "double_hit_chance": {
+     "weight": 10,
+     "values": {
+      "common": 6,
+      "greater": 9,
+      "perfect": 15
+     },
+     "suffix": "%"
+    },
+    "strength": {
+     "weight": 10,
+     "values": {
+      "common": 6,
+      "greater": 10,
+      "perfect": 15
+     },
+     "suffix": ""
+    },
+    "dexterity": {
+     "weight": 10,
+     "values": {
+      "common": 6,
+      "greater": 10,
+      "perfect": 15
+     },
+     "suffix": ""
+    },
+    "intelligence": {
+     "weight": 10,
+     "values": {
+      "common": 6,
+      "greater": 10,
+      "perfect": 15
+     },
+     "suffix": ""
+    },
+    "crit_damage": {
+     "weight": 10,
+     "values": {
+      "common": 10,
+      "greater": 15,
+      "perfect": 25
+     },
+     "suffix": "%"
+    },
+    "exp_gain": {
+     "weight": 10,
+     "values": {
+      "common": 8,
+      "greater": 12,
+      "perfect": 20
+     },
+     "suffix": "%"
+    },
+    "gold_gain": {
+     "weight": 10,
+     "values": {
+      "common": 8,
+      "greater": 12,
+      "perfect": 20
+     },
+     "suffix": "%"
+    }
+   }
+  }
+ },
+ "talismanInscriptionQuote": {
+  "rubies": 911,
+  "gold": 37476,
+  "goldStr": "37476",
+  "surcharge": 0,
+  "surchargeStr": "0",
+  "rituals": 5,
+  "lucky_chance": 0.14
+ },
+ "talismanAutoInscription": {
+  "unlocked": false,
+  "inscriptions_total": 0,
+  "required": 100,
+  "premium_required": true
+ },
+ "talismanLucky": {
+  "power": 0.2,
+  "chance": 0.7,
+  "inscriptions_total": 0,
+  "full_at": 100,
+  "big_rubies": 300
+ },
+ "talismanDailyRemaining": 5,
+ "effectivePetMasteryLevel": 66,
+ "selectedMonsters": [
+  {
+   "id": 440,
+   "name": "Sandstorm Djinn",
+   "position": 0,
+   "image": "static/images/monsters/sandstorm-djinn.webp",
+   "biome_id": 2
+  },
+  {
+   "id": 454,
+   "name": "Void Assassin",
+   "position": 1,
+   "image": "static/images/monsters/void-assassin.webp",
+   "biome_id": 5
+  },
+  {
+   "id": 443,
+   "name": "Swamp Leech",
+   "position": 2,
+   "image": "static/images/monsters/swamp-leech.webp",
+   "biome_id": 3
+  }
+ ],
+ "unread_mail_count": 0,
+ "pending_friend_requests_count": 0,
+ "top_players": {
+  "76094": 68,
+  "76095": 55,
+  "76096": 6,
+  "76101": 22,
+  "76107": 34,
+  "76108": 26,
+  "76110": 9,
+  "76116": 19,
+  "76120": 2,
+  "76121": 30,
+  "76128": 72,
+  "76132": 21,
+  "76137": 8,
+  "76142": 16,
+  "76143": 11,
+  "76144": 37,
+  "76147": 52,
+  "76165": 4,
+  "76166": 7,
+  "76171": 10,
+  "76175": 46,
+  "76182": 20,
+  "76183": 35,
+  "76187": 36,
+  "76188": 71,
+  "76189": 5,
+  "76191": 32,
+  "76200": 91,
+  "76202": 3,
+  "76204": 65,
+  "76207": 84,
+  "76208": 62,
+  "76218": 50,
+  "76221": 44,
+  "76224": 25,
+  "76227": 45,
+  "76230": 60,
+  "76232": 83,
+  "76237": 42,
+  "76240": 61,
+  "76242": 31,
+  "76251": 12,
+  "76253": 40,
+  "76256": 81,
+  "76257": 54,
+  "76259": 23,
+  "76263": 18,
+  "76274": 51,
+  "76277": 15,
+  "76284": 100,
+  "76285": 39,
+  "76288": 14,
+  "76297": 48,
+  "76303": 88,
+  "76310": 1,
+  "76312": 57,
+  "76313": 69,
+  "76322": 33,
+  "76324": 24,
+  "76327": 28,
+  "76333": 70,
+  "76338": 97,
+  "76345": 13,
+  "76350": 99,
+  "76360": 93,
+  "76371": 94,
+  "76378": 17,
+  "76382": 58,
+  "76393": 66,
+  "76394": 29,
+  "76403": 95,
+  "76417": 92,
+  "76429": 59,
+  "76435": 76,
+  "76444": 49,
+  "76447": 87,
+  "76481": 77,
+  "76501": 38,
+  "76512": 56,
+  "76543": 79,
+  "76557": 74,
+  "76580": 89,
+  "76599": 53,
+  "76620": 67,
+  "76664": 75,
+  "76748": 90,
+  "76752": 85,
+  "76771": 63,
+  "76774": 64,
+  "76797": 73,
+  "76808": 80,
+  "76858": 41,
+  "76877": 82,
+  "76929": 96,
+  "76978": 43,
+  "77025": 78,
+  "77229": 98,
+  "77313": 86,
+  "77422": 47,
+  "77713": 27
+ },
+ "elementalShardsAmount": 100,
+ "zoneStatus": {
+  "available": false,
+  "remaining_seconds": 0,
+  "shards_dropped_today": 100,
+  "daily_shard_limit": 100,
+  "daily_time_limit": 3600,
+  "in_zone": false
+ },
+ "hasCompletableQuests": true,
+ "announcement": {
+  "version": "2026-12-15-002",
+  "discord_url": "https://discord.gg/zmCpeCZGXk",
+  "translations": {
+   "en": {
+    "title": "Welcome to IdleArc!",
+    "sections": [
+     {
+      "heading": "Season 3 Started on December 18",
+      "body": "Season 3 is live! The Seasonal realm started fresh — jump in and race to the top of the rankings. When a season ends, your seasonal character can move to the Pe…"
+     },
+     {
+      "heading": "Idle Combat",
+      "body": "Your character fights monsters automatically, even while offline — up to 24 hours of progress per session. Come back to collect gold, XP and loot, then push dee…"
+     },
+     {
+      "heading": "Join the Community",
+      "body": "Questions, feedback, or just want to chat? Join us on Discord — we'd love to hear from you."
+     }
+    ]
+   },
+   "pl": {
+    "title": "Witaj w IdleArc!",
+    "sections": [
+     {
+      "heading": "Sezon 3 wystartował 18 grudnia",
+      "body": "Sezon 3 już trwa! Świat sezonowy wystartował od zera: wskocz do gry i powalcz o szczyt rankingów. Gdy sezon się skończy, twoja postać sezonowa może przejść do ś…"
+     },
+     {
+      "heading": "Automatyczna walka",
+      "body": "Twoja postać sama walczy z potworami, także gdy gra jest zamknięta: do 24 godzin postępu na raz. Wracaj po złoto, doświadczenie i łupy, a potem ruszaj do nowych…"
+     },
+     {
+      "heading": "Dołącz do społeczności",
+      "body": "Masz pytania albo uwagi, a może chcesz po prostu pogadać? Dołącz do nas na Discordzie, chętnie z tobą porozmawiamy."
+     }
+    ]
+   },
+   "tr": {
+    "title": "IdleArc'a hoş geldin!",
+    "sections": [
+     {
+      "heading": "3. Sezon, 18 Aralık'ta Başladı",
+      "body": "3. Sezon yayında! Sezonluk diyar sıfırdan başladı: hemen katıl ve sıralamada zirve için yarış. Sezon bitince sezonluk karakterin, ilerlemenin sonsuza dek sürdüğ…"
+     },
+     {
+      "heading": "Otomatik Savaş",
+      "body": "Karakterin canavarlarla kendiliğinden savaşır, sen çevrimdışıyken bile: tek seferde 24 saate kadar ilerleme. Geri dönüp altınını, XP'ni ve ganimetini al, sonra …"
+     },
+     {
+      "heading": "Topluluğa Katıl",
+      "body": "Soru sormak, fikrini söylemek ya da sadece sohbet etmek ister misin? Discord'da bize katıl, senden haber almayı çok isteriz."
+     }
+    ]
+   },
+   "de": {
+    "title": "Willkommen bei IdleArc!",
+    "sections": [
+     {
+      "heading": "Saison 3 läuft seit dem 18. Dezember",
+      "body": "Saison 3 ist da! Im saisonalen Reich haben alle neu angefangen: Steig ein und kämpf dich an die Spitze der Ranglisten. Wenn eine Saison endet, kann dein saisona…"
+     },
+     {
+      "heading": "Idle-Kampf",
+      "body": "Dein Charakter kämpft von selbst gegen Monster, auch wenn du offline bist: bis zu 24 Stunden am Stück. Komm zurück, hol dir Gold, EP und Beute und stoß immer ti…"
+     },
+     {
+      "heading": "Tritt der Community bei",
+      "body": "Fragen, Feedback oder einfach Lust zu chatten? Komm zu uns auf Discord. Wir freuen uns, von dir zu hören."
+     }
+    ]
+   },
+   "es": {
+    "title": "¡Te damos la bienvenida a IdleArc!",
+    "sections": [
+     {
+      "heading": "La Temporada 3 comenzó el 18 de diciembre",
+      "body": "¡La Temporada 3 está en marcha! El reino de Temporada empezó de cero: entra y compite por lo más alto de la clasificación. Al terminar una temporada, tu persona…"
+     },
+     {
+      "heading": "Combate automático",
+      "body": "Tu personaje lucha por su cuenta contra los monstruos, también con el juego cerrado: hasta 24 horas de progreso por sesión. Vuelve para reclamar el oro, la expe…"
+     },
+     {
+      "heading": "Únete a la comunidad",
+      "body": "¿Tienes preguntas o comentarios, o solo quieres charlar? Únete a nuestro Discord. Nos encantará leerte."
+     }
+    ]
+   },
+   "it": {
+    "title": "Ciao! Questo è IdleArc",
+    "sections": [
+     {
+      "heading": "La Stagione 3 è iniziata il 18 dicembre",
+      "body": "La Stagione 3 è in corso! Il reame Stagionale è ripartito da zero: entra e scala le classifiche. A fine stagione il tuo personaggio stagionale può passare al re…"
+     },
+     {
+      "heading": "Combattimento automatico",
+      "body": "Il tuo personaggio combatte i mostri da solo, anche a gioco chiuso: fino a 24 ore di progressi per volta. Torna a riscattare oro, esperienza e bottino, poi spin…"
+     },
+     {
+      "heading": "Unisciti alla community",
+      "body": "Domande, consigli o solo voglia di chiacchierare? Raggiungici su Discord: ci fa piacere sentirti."
+     }
+    ]
+   },
+   "fr": {
+    "title": "Bienvenue dans IdleArc !",
+    "sections": [
+     {
+      "heading": "La saison 3 a commencé le 18 décembre",
+      "body": "La saison 3 est lancée ! Le royaume saisonnier est reparti de zéro : lance-toi et vise le sommet des classements. À la fin d'une saison, ton personnage saisonni…"
+     },
+     {
+      "heading": "Combat automatique",
+      "body": "Ton personnage combat les monstres tout seul, même hors ligne : jusqu'à 24 heures de progression par session. Reviens récupérer ton or, ton XP et ton butin, pui…"
+     },
+     {
+      "heading": "Rejoins la communauté",
+      "body": "Des questions, un avis à donner ou juste envie de discuter ? Rejoins-nous sur Discord : nous serons ravis de te lire."
+     }
+    ]
+   },
+   "pt": {
+    "title": "Boas-vindas ao IdleArc!",
+    "sections": [
+     {
+      "heading": "A temporada 3 começou em 18 de dezembro",
+      "body": "A temporada 3 está no ar! O reino sazonal recomeçou do zero: entre e dispute o topo da classificação. Quando uma temporada termina, seu personagem sazonal pode …"
+     },
+     {
+      "heading": "Combate automático",
+      "body": "Seu personagem luta sozinho contra os monstros, mesmo quando você está offline: até 24 horas de progresso por sessão. Volte para resgatar ouro, XP e saque e dep…"
+     },
+     {
+      "heading": "Junte-se à comunidade",
+      "body": "Tem uma dúvida, uma sugestão ou só quer conversar? Entre no nosso Discord. Queremos ouvir você."
+     }
+    ]
+   },
+   "ko": {
+    "title": "IdleArc에 오신 것을 환영합니다!",
+    "sections": [
+     {
+      "heading": "시즌 3이 12월 18일에 시작되었습니다",
+      "body": "시즌 3이 진행 중입니다! 시즌 영역이 새롭게 시작되었으니, 지금 참여해 순위표 정상에 도전하세요. 시즌이 끝나면 시즌 캐릭터를 영구 영역으로 옮겨 계속 성장시킬 수 있습니다. 이번 시즌의 새로운 콘텐츠: 별 지도, 펫 진화, 성물, 길드 홀 등. 모든 변경 사항은 idlearc.com…"
+     },
+     {
+      "heading": "방치 전투",
+      "body": "캐릭터가 몬스터와 자동으로 싸웁니다. 오프라인에서도 한 번에 최대 24시간 동안 계속 싸웁니다. 돌아와서 골드, 경험치, 전리품을 받고 새로운 바이옴으로 나아가세요."
+     },
+     {
+      "heading": "커뮤니티에 참여하세요",
+      "body": "질문이나 의견이 있거나 그냥 이야기를 나누고 싶다면 Discord로 오세요. 언제나 환영합니다."
+     }
+    ]
+   },
+   "zh": {
+    "title": "欢迎来到 IdleArc！",
+    "sections": [
+     {
+      "heading": "第 3 赛季已于 12 月 18 日开启",
+      "body": "第 3 赛季现已开启！赛季领域从零开始，快来加入，冲击排行榜榜首。赛季结束时，你的赛季角色可以转入永久领域，在那里继续成长，永无止境。本赛季新增星图、宠物进化、圣物、公会大厅等内容。所有改动请见 idlearc.com/patch-notes/season-3（英文）。"
+     },
+     {
+      "heading": "挂机战斗",
+      "body": "角色会自动与怪物战斗，离线时也不停，每次最多累积 24 小时的进度。回来领取金币、经验和战利品，再向新的区域推进。"
+     },
+     {
+      "heading": "加入社区",
+      "body": "有问题、有建议，或者只是想聊聊？来 Discord 找我们吧，我们很想听听你的想法。"
+     }
+    ]
+   },
+   "ja": {
+    "title": "IdleArcへようこそ！",
+    "sections": [
+     {
+      "heading": "シーズン3は12月18日に開幕",
+      "body": "シーズン3開催中！シーズンレルムは、全員が一からのスタートです。今すぐ参加して、ランキングの頂点を目指しましょう。シーズンが終わると、シーズンキャラクターをパーマネントレルムに移行して、ずっと育て続けられます。今シーズンの新要素は、星図、ペット進化、トリンケット、ギルドホールなど。すべての変更点はこちら：idlearc…"
+     },
+     {
+      "heading": "放置バトル",
+      "body": "ゲームを閉じていても、キャラクターは自動でモンスターと戦います。1回につき最大24時間分まで進みます。戻ってきたらゴールド、経験値、戦利品を受け取り、さらに先の新しいバイオームを目指しましょう。"
+     },
+     {
+      "heading": "コミュニティに参加",
+      "body": "質問や感想はもちろん、おしゃべりだけでも大歓迎です。Discordに参加して、ぜひ声を聞かせてください。"
+     }
+    ]
+   },
+   "ru": {
+    "title": "Добро пожаловать в IdleArc!",
+    "sections": [
+     {
+      "heading": "Сезон 3 стартовал 18 декабря",
+      "body": "Сезон 3 уже идёт! В сезонном мире все начинают с нуля: вступай в гонку за вершину рейтинга. Когда сезон закончится, твой сезонный персонаж сможет перейти в пост…"
+     },
+     {
+      "heading": "Бой идёт сам",
+      "body": "Персонаж сам сражается с монстрами, даже когда игра закрыта: до 24 часов подряд. Возвращайся за золотом, опытом и добычей и продвигайся дальше, в новые биомы."
+     },
+     {
+      "heading": "Присоединяйся к сообществу",
+      "body": "Есть вопросы, отзывы или просто хочется поболтать? Заходи к нам в Discord, мы будем рады!"
+     }
+    ]
+   }
+  }
+ },
+ "feedback_info": {
+  "discord_url": "https://discord.gg/zmCpeCZGXk",
+  "translations": {
+   "en": {
+    "title": "Bugs & Ideas",
+    "sections": [
+     {
+      "heading": "Report a Bug",
+      "icon": "bug_report",
+      "body": "Found something broken or not working as expected? Let us know on Discord! A detailed description of what happened helps us track down and fix issues faster."
+     },
+     {
+      "heading": "Share an Idea",
+      "icon": "lightbulb",
+      "body": "Have a suggestion for a new feature or a way to make IdleArc even better? We love hearing from our players — drop your ideas on Discord and help shape the futur…"
+     },
+     {
+      "heading": "Earn Arcstone",
+      "icon": "diamond",
+      "body": "When a bug you report gets fixed or an idea you suggested makes it into the game, you may receive Arcstone as a thank-you, at our discretion. Your contributions…"
+     }
+    ]
+   },
+   "pl": {
+    "title": "Błędy i pomysły",
+    "sections": [
+     {
+      "heading": "Zgłoś błąd",
+      "icon": "bug_report",
+      "body": "Coś nie działa tak, jak powinno? Daj nam znać na Discordzie! Im dokładniej opiszesz, co się stało, tym szybciej to naprawimy."
+     },
+     {
+      "heading": "Podziel się pomysłem",
+      "icon": "lightbulb",
+      "body": "Masz pomysł na nową funkcję albo na to, jak ulepszyć IdleArc? Uwielbiamy słuchać naszych graczy: podziel się pomysłami na Discordzie i pomóż nam tworzyć przyszł…"
+     },
+     {
+      "heading": "Zdobądź Arcstone",
+      "icon": "diamond",
+      "body": "Gdy naprawimy zgłoszony przez ciebie błąd albo twój pomysł trafi do gry, możesz dostać Arcstone w podziękowaniu. Decyzja należy do nas. Dzięki twojej pomocy Idl…"
+     }
+    ]
+   },
+   "tr": {
+    "title": "Hatalar ve Fikirler",
+    "sections": [
+     {
+      "heading": "Hata Bildir",
+      "icon": "bug_report",
+      "body": "Bozuk ya da beklediğin gibi çalışmayan bir şey mi buldun? Discord'da bize haber ver! Ne olduğunu ayrıntılı anlatırsan sorunu daha çabuk bulup düzeltiriz."
+     },
+     {
+      "heading": "Fikir Paylaş",
+      "icon": "lightbulb",
+      "body": "Aklında yeni bir özellik ya da IdleArc'ı daha da iyi yapacak bir fikir mi var? Oyuncularımızı dinlemeyi çok seviyoruz: fikirlerini Discord'da paylaş, oyunun gel…"
+     },
+     {
+      "heading": "Arcstone Kazan",
+      "icon": "diamond",
+      "body": "Bildirdiğin bir hata düzeltilirse ya da önerdiğin bir fikir oyuna girerse teşekkür olarak Arcstone alabilirsin. Buna biz karar veririz. Katkıların IdleArc'ı her…"
+     }
+    ]
+   },
+   "de": {
+    "title": "Bugs & Ideen",
+    "sections": [
+     {
+      "heading": "Fehler melden",
+      "icon": "bug_report",
+      "body": "Etwas gefunden, das nicht richtig funktioniert? Lass es uns auf Discord wissen! Eine detaillierte Beschreibung hilft uns, Probleme schneller zu finden und zu be…"
+     },
+     {
+      "heading": "Idee teilen",
+      "icon": "lightbulb",
+      "body": "Hast du einen Vorschlag für ein neues Feature oder eine Idee, wie IdleArc noch besser wird? Dann schreib uns auf Discord und gestalte die Zukunft des Spiels mit…"
+     },
+     {
+      "heading": "Arcstone verdienen",
+      "icon": "diamond",
+      "body": "Wenn wir einen Bug beheben, den du gemeldet hast, oder deine Idee ins Spiel kommt, bekommst du vielleicht Arcstone als Dankeschön. Das entscheiden wir von Fall …"
+     }
+    ]
+   },
+   "es": {
+    "title": "Bugs e ideas",
+    "sections": [
+     {
+      "heading": "Reportar un error",
+      "icon": "bug_report",
+      "body": "¿Encontraste algo roto o que no funciona como esperabas? ¡Cuéntanos en Discord! Una descripción detallada nos ayuda a encontrar y solucionar los problemas más r…"
+     },
+     {
+      "heading": "Compartir una idea",
+      "icon": "lightbulb",
+      "body": "¿Tienes una sugerencia para una nueva función o una forma de mejorar IdleArc? Nos encanta escuchar a nuestros jugadores. ¡Comparte tus ideas en Discord y ayuda …"
+     },
+     {
+      "heading": "Ganar Arcstone",
+      "icon": "diamond",
+      "body": "Si corregimos un error que reportaste o una idea tuya llega al juego, podemos darte Arcstone como agradecimiento, según nuestro criterio. ¡Con tu ayuda, IdleArc…"
+     }
+    ]
+   },
+   "it": {
+    "title": "Bug e idee",
+    "sections": [
+     {
+      "heading": "Segnala un bug",
+      "icon": "bug_report",
+      "body": "Qualcosa non funziona come dovrebbe? Faccelo sapere su Discord! Se ci descrivi bene che cosa è successo, troviamo e risolviamo prima il problema."
+     },
+     {
+      "heading": "Condividi un'idea",
+      "icon": "lightbulb",
+      "body": "Hai in mente una novità o un modo per rendere IdleArc ancora migliore? Ci piace ascoltare i giocatori: racconta le tue idee su Discord e aiutaci a costruire il …"
+     },
+     {
+      "heading": "Guadagna Arcstone",
+      "icon": "diamond",
+      "body": "Se risolviamo un bug che hai segnalato o una tua idea entra nel gioco, potresti ricevere Arcstone come ringraziamento, a nostra discrezione. Il tuo aiuto rende …"
+     }
+    ]
+   },
+   "fr": {
+    "title": "Bugs et idées",
+    "sections": [
+     {
+      "heading": "Signaler un bug",
+      "icon": "bug_report",
+      "body": "Quelque chose est cassé ou ne marche pas comme prévu ? Dis-le-nous sur Discord ! Une description détaillée de ce qui s'est passé nous aide à trouver et à corrig…"
+     },
+     {
+      "heading": "Partager une idée",
+      "icon": "lightbulb",
+      "body": "Tu as une idée de nouveauté ou une façon de rendre IdleArc encore meilleur ? Nous adorons lire nos joueurs : partage tes idées sur Discord et aide-nous à constr…"
+     },
+     {
+      "heading": "Gagner de l'Arcstone",
+      "icon": "diamond",
+      "body": "Quand un bug que tu as signalé est corrigé ou qu'une de tes idées arrive dans le jeu, tu peux recevoir de l'Arcstone en remerciement, à notre discrétion. Tes co…"
+     }
+    ]
+   },
+   "pt": {
+    "title": "Bugs e ideias",
+    "sections": [
+     {
+      "heading": "Reportar um bug",
+      "icon": "bug_report",
+      "body": "Encontrou algo quebrado ou que não funciona como esperado? Conte para nós no Discord! Uma descrição detalhada do que aconteceu nos ajuda a encontrar e corrigir …"
+     },
+     {
+      "heading": "Compartilhe uma ideia",
+      "icon": "lightbulb",
+      "body": "Tem uma sugestão de novidade ou de como deixar o IdleArc ainda melhor? Adoramos ouvir nossos jogadores: conte suas ideias no Discord e ajude a construir o futur…"
+     },
+     {
+      "heading": "Ganhe Arcstone",
+      "icon": "diamond",
+      "body": "Quando um bug que você reportou for corrigido ou uma ideia sua entrar no jogo, você pode receber Arcstone como agradecimento, a nosso critério. Suas contribuiçõ…"
+     }
+    ]
+   },
+   "ko": {
+    "title": "버그 및 아이디어",
+    "sections": [
+     {
+      "heading": "버그 신고",
+      "icon": "bug_report",
+      "body": "오류가 있거나 제대로 작동하지 않는 부분을 발견했다면 Discord로 알려 주세요! 어떤 일이 있었는지 자세히 적을수록 원인을 더 빨리 찾아 고칠 수 있습니다."
+     },
+     {
+      "heading": "아이디어 공유",
+      "icon": "lightbulb",
+      "body": "새로운 기능이나 IdleArc를 더 좋게 만들 아이디어가 있다면 Discord에 남겨 주세요. 저희는 플레이어의 의견을 언제나 환영합니다. 게임의 미래를 함께 만들어 가세요!"
+     },
+     {
+      "heading": "아크스톤 획득",
+      "icon": "diamond",
+      "body": "신고한 버그가 수정되거나 제안한 아이디어가 게임에 반영되면, 저희 판단에 따라 감사의 뜻으로 아크스톤을 드릴 수 있습니다. 모든 의견이 IdleArc를 더 좋은 게임으로 만드는 데 도움이 됩니다!"
+     }
+    ]
+   },
+   "zh": {
+    "title": "问题与建议",
+    "sections": [
+     {
+      "heading": "报告问题",
+      "icon": "bug_report",
+      "body": "游戏出错了，或者哪里运行不正常？在 Discord 上告诉我们！把经过说得越详细，我们就能越快找到并修复问题。"
+     },
+     {
+      "heading": "提出建议",
+      "icon": "lightbulb",
+      "body": "想要什么新功能，或者有让 IdleArc 变得更好的点子？我们很喜欢听玩家的想法。把点子发到 Discord，一起塑造游戏的未来！"
+     },
+     {
+      "heading": "赚取奥石",
+      "icon": "diamond",
+      "body": "如果你反馈的问题得到修复，或者你的建议被加入游戏，我们可能会酌情送你奥石表示感谢。你的贡献会让每位玩家的 IdleArc 变得更好！"
+     }
+    ]
+   },
+   "ja": {
+    "title": "バグとアイデア",
+    "sections": [
+     {
+      "heading": "バグを報告",
+      "icon": "bug_report",
+      "body": "おかしな動きや不具合を見つけたら、Discordで教えてください！何が起きたかを詳しく書いてもらえると、原因を早く見つけて修正できます。"
+     },
+     {
+      "heading": "アイデアを共有",
+      "icon": "lightbulb",
+      "body": "追加してほしい機能や、IdleArcをもっと良くするアイデアはありませんか？プレイヤーの声は大歓迎です。Discordにアイデアを投稿して、ゲームの未来を一緒に作りましょう！"
+     },
+     {
+      "heading": "アークストーンを獲得",
+      "icon": "diamond",
+      "body": "報告したバグが修正されたり、提案したアイデアがゲームに採用されたりすると、お礼としてアークストーンを贈ることがあります（贈るかどうかは運営が判断します）。みんなの協力が、IdleArcをもっと良いゲームにします！"
+     }
+    ]
+   },
+   "ru": {
+    "title": "Ошибки и идеи",
+    "sections": [
+     {
+      "heading": "Сообщить об ошибке",
+      "icon": "bug_report",
+      "body": "Что-то сломалось или работает не так, как должно? Напиши нам в Discord! Чем подробнее ты опишешь, что произошло, тем быстрее мы найдём и исправим ошибку."
+     },
+     {
+      "heading": "Поделиться идеей",
+      "icon": "lightbulb",
+      "body": "Есть идея новой функции или мысль, как сделать IdleArc ещё лучше? Мы всегда рады идеям игроков: делись ими в Discord и влияй на будущее игры!"
+     },
+     {
+      "heading": "Получить Arcstone",
+      "icon": "diamond",
+      "body": "Если мы исправим ошибку, о которой ты нам расскажешь, или добавим в игру твою идею, ты можешь получить Arcstone в знак благодарности. Решение остаётся за нами. …"
+     }
+    ]
+   }
+  }
+ },
+ "patch_notes": {
+  "version": "2026-12-24-006",
+  "discord_url": "https://discord.gg/zmCpeCZGXk",
+  "patches": [
+   {
+    "app_version": "1.4.6",
+    "date": "2026-12-24",
+    "translations": {
+     "en": {
+      "bullets": [
+       "…",
+       "…",
+       "…"
+      ]
+     },
+     "pl": {
+      "bullets": [
+       "…",
+       "…",
+       "…"
+      ]
+     },
+     "tr": {
+      "bullets": [
+       "…",
+       "…",
+       "…"
+      ]
+     },
+     "de": {
+      "bullets": [
+       "…",
+       "…",
+       "…"
+      ]
+     },
+     "es": {
+      "bullets": [
+       "…",
+       "…",
+       "…"
+      ]
+     },
+     "it": {
+      "bullets": [
+       "…",
+       "…",
+       "…"
+      ]
+     },
+     "fr": {
+      "bullets": [
+       "…",
+       "…",
+       "…"
+      ]
+     },
+     "ko": {
+      "bullets": [
+       "…",
+       "…",
+       "…"
+      ]
+     },
+     "pt": {
+      "bullets": [
+       "…",
+       "…",
+       "…"
+      ]
+     },
+     "zh": {
+      "bullets": [
+       "…",
+       "…",
+       "…"
+      ]
+     },
+     "ja": {
+      "bullets": [
+       "…",
+       "…",
+       "…"
+      ]
+     },
+     "ru": {
+      "bullets": [
+       "…",
+       "…",
+       "…"
+      ]
+     }
+    }
+   },
+   {
+    "app_version": "1.4.5-b",
+    "date": "2026-12-24",
+    "translations": {
+     "en": {
+      "bullets": [
+       "…"
+      ]
+     },
+     "pl": {
+      "bullets": [
+       "…"
+      ]
+     },
+     "tr": {
+      "bullets": [
+       "…"
+      ]
+     },
+     "de": {
+      "bullets": [
+       "…"
+      ]
+     },
+     "es": {
+      "bullets": [
+       "…"
+      ]
+     },
+     "it": {
+      "bullets": [
+       "…"
+      ]
+     },
+     "fr": {
+      "bullets": [
+       "…"
+      ]
+     },
+     "ko": {
+      "bullets": [
+       "…"
+      ]
+     },
+     "pt": {
+      "bullets": [
+       "…"
+      ]
+     },
+     "zh": {
+      "bullets": [
+       "…"
+      ]
+     },
+     "ja": {
+      "bullets": [
+       "…"
+      ]
+     },
+     "ru": {
+      "bullets": [
+       "…"
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "pending_moderation_count": null,
+ "treePoints": 0,
+ "treeAutoSpend": true,
+ "constellationsGeometry": "map",
+ "arcstone": 1286,
+ "account_arcstone": 1286,
+ "account_arcstone_purchased_packs": [],
+ "account_created_at": "2026-07-31T15:27:40+00:00",
+ "account_last_premium_ticket_grant_date": "2026-12-25",
+ "realm": {
+  "active_realm": "seasonal",
+  "active_character_id": 76406,
+  "season_transition_pending": false,
+  "current_season_id": 3,
+  "has_permanent_character": true,
+  "has_seasonal_character": true,
+  "seasonal_reset_available_at": null
+ },
+ "arcstoneStoreEnabled": true,
+ "skillTreeBatchEnabled": true,
+ "classSkillBatchEnabled": true,
+ "ascent_points": 1108,
+ "ascent_auto_donate_mode": "off",
+ "ascent_auto_donate_amount": 10,
+ "arcstone_lifetime": 8857,
+ "star_tier": 5,
+ "toy_badge": false,
+ "badge": null,
+ "star_milestones": {
+  "current_tier": 5,
+  "next_threshold": 12500,
+  "current_threshold": 7500,
+  "progress_percent": 27.1,
+  "lifetime": 8857,
+  "milestones": [
+   {
+    "tier": 1,
+    "threshold": 100,
+    "achieved": true
+   },
+   {
+    "tier": 2,
+    "threshold": 500,
+    "achieved": true
+   },
+   {
+    "tier": 3,
+    "threshold": 1500,
+    "achieved": true
+   }
+  ],
+  "selected_tier": null,
+  "display_tier": 5
+ },
+ "nick_decoration": "snowdrift",
+ "row_decoration": null,
+ "active_gear_skins": {
+  "Beast Crown": "santa_hat",
+  "Leather Cap": "santa_hat",
+  "Sage Diadem": "santa_hat",
+  "Visionary Hood": "santa_hat"
+ },
+ "pendingPetHatch": null,
+ "tutorialCompleted": true,
+ "tutorialStep": 8,
+ "activeTimeBoosts": [
+  {
+   "slug": "damage",
+   "active_until": "2026-12-25T18:14:00+00:00"
+  },
+  {
+   "slug": "defense",
+   "active_until": "2026-12-25T18:14:00+00:00"
+  },
+  {
+   "slug": "survival",
+   "active_until": "2026-12-25T18:14:00+00:00"
+  }
+ ],
+ "notices_version": 7,
+ "character_snapshot_ms": 1798177148541,
+ "torch_intro_pending": false,
+ "push_prompt_eligible": false,
+ "code_of_conduct_accepted_version": "2026-04-29-001",
+ "terms_accepted_version": "2026-07-15-001",
+ "kill_effect": "hallowed_burst",
+ "ascent_cache": {
+  "tribute_rank": 40,
+  "donated_today": 10,
+  "cache_claim_gate": 10,
+  "cache_claimed": true
+ },
+ "unseen_achievements": [],
+ "static_versions": {
+  "announcement": "f3b38d07725afe169115015a9aedc09f",
+  "feedback_info": "6f25121e51b9793eb14c2a0677890bdd",
+  "patch_notes": "ec169b539ec7e3f0779a1e271fc96b50"
+ }
+}

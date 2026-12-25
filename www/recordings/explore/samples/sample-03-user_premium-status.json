@@ -1,0 +1,27 @@
+{
+ "is_premium": true,
+ "premium_type": "monthly",
+ "expires_at": "2027-01-12T22:44:27.000000Z",
+ "features": {
+  "auto_progress": true,
+  "auto_active_pet": true,
+  "auto_convert_fragments": true,
+  "auto_convert_essences": true,
+  "auto_convert_monster_materials": true,
+  "ad_free": true,
+  "boss_skip": true,
+  "extra_item_slots": 36,
+  "extra_talisman_slots": 0,
+  "extra_pet_slots": 36,
+  "extra_rune_slots": 20,
+  "max_monster_slots": 4
+ },
+ "auto_progress_enabled": false,
+ "auto_active_pet_enabled": true,
+ "auto_convert_fragments_enabled": false,
+ "auto_convert_essences_enabled": false,
+ "auto_convert_fragments_cap": null,
+ "auto_convert_essences_cap": null,
+ "auto_convert_monster_materials_enabled": false,
+ "auto_convert_monster_materials_target": null
+}

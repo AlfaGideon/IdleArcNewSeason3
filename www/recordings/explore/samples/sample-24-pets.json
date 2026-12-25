@@ -1,0 +1,964 @@
+{
+ "goldAmount": 425757,
+ "goldAmountStr": "425757",
+ "level": 70,
+ "userId": 20544,
+ "characterId": 76406,
+ "levelProgress": 87,
+ "availablePassivePoints": 160,
+ "rubyAmount": 37,
+ "petShardsAmount": 953,
+ "allPets": [
+  {
+   "id": 1,
+   "name": "Mammoth",
+   "slug": "mammoth",
+   "rarity": "legendary",
+   "type": "water",
+   "possible_damage_range": {
+    "max": [
+     13,
+     17
+    ],
+    "min": [
+     9,
+     12
+    ]
+   },
+   "description": "A legendary water Mammoth",
+   "image": "static/images/pets/mammoth.webp",
+   "created_at": "2024-10-19T17:58:54.000000Z",
+   "updated_at": "2026-12-19T21:04:37.000000Z"
+  },
+  {
+   "id": 2,
+   "name": "Wasp",
+   "slug": "wasp",
+   "rarity": "uncommon",
+   "type": "air",
+   "possible_damage_range": {
+    "max": [
+     4,
+     6
+    ],
+    "min": [
+     2,
+     4
+    ]
+   },
+   "description": "An uncommon air Wasp",
+   "image": "static/images/pets/wasp.webp",
+   "created_at": "2024-10-19T17:58:54.000000Z",
+   "updated_at": "2026-12-19T21:04:37.000000Z"
+  },
+  {
+   "id": 3,
+   "name": "Dragon",
+   "slug": "dragon",
+   "rarity": "legendary",
+   "type": "fire",
+   "possible_damage_range": {
+    "max": [
+     13,
+     17
+    ],
+    "min": [
+     9,
+     12
+    ]
+   },
+   "description": "A legendary fire Dragon",
+   "image": "static/images/pets/dragon.webp",
+   "created_at": "2024-10-19T17:58:54.000000Z",
+   "updated_at": "2026-12-19T21:04:37.000000Z"
+  }
+ ],
+ "characterPets": [
+  {
+   "id": 29,
+   "name": "Llamuck",
+   "custom_name": null,
+   "image": "images/pets/llamuck.webp",
+   "costume": null,
+   "type": "mystery",
+   "rarity": "legendary",
+   "damage": {
+    "min": 576172,
+    "minStr": "576172",
+    "max": 623087,
+    "maxStr": "623087"
+   },
+   "sale_cost": 5,
+   "character_pet_id": 12907963,
+   "is_equipped": true,
+   "shards_used": 0,
+   "upgrade_count": 0,
+   "next_shard_cost": null,
+   "affixes": [
+    {
+     "id": 98186,
+     "name": "item_quantity",
+     "display_name": "Item Quantity",
+     "level": 31,
+     "value": 4,
+     "value_type": "percent",
+     "max_level": null,
+     "can_upgrade": true,
+     "upgrade_cost": 2
+    },
+    {
+     "id": 98187,
+     "name": "material_quantity",
+     "display_name": "Material Quantity",
+     "level": 31,
+     "value": 4,
+     "value_type": "percent",
+     "max_level": null,
+     "can_upgrade": true,
+     "upgrade_cost": 2
+    },
+    {
+     "id": 133768,
+     "name": "exp_gain",
+     "display_name": "Experience Gain",
+     "level": 51,
+     "value": 11,
+     "value_type": "percent",
+     "max_level": null,
+     "can_upgrade": true,
+     "upgrade_cost": 3
+    }
+   ],
+   "all_skills_pity_rerolls_left": null,
+   "extra_kill_pity_rerolls_left": null,
+   "affix_slots": 3,
+   "max_affix_slots": 4,
+   "is_max_slots": false,
+   "can_add_affix": false,
+   "evolve_cost_rubies": 500,
+   "evolve_level_gate": 100,
+   "evolve_affixes_required": 2,
+   "evolve_affixes_at_max": 0,
+   "can_evolve": false,
+   "special_bonus_type": "item_find",
+   "special_bonus_value": 8,
+   "compound_level": 0,
+   "special_bonus_active_value": 8,
+   "compound_effective_level": 0,
+   "compound_effective_cap": 10,
+   "compound_min_equipped": 0,
+   "compound_capped": false,
+   "compound_progress": 0,
+   "locked": false,
+   "created_at": "2026-12-24T01:12:53+00:00",
+   "created_at_unix": 1798074773,
+   "name_lower": "llamuck",
+   "growth": {
+    "rank": 10,
+    "rarity": "legendary",
+    "stars": 5,
+    "step": 0,
+    "progress": 0,
+    "step_cost": 385,
+    "ready": null,
+    "nature": "lucky",
+    "quality": 110,
+    "focus": false,
+    "mutations": [
+     {
+      "slot": 1,
+      "card_key": "gold_gain",
+      "rank": 29,
+      "values": {
+       "gold_gain": "…"
+      },
+      "units": null,
+      "asleep": false,
+      "prev_card_key": null,
+      "free_reshape": false
+     },
+     {
+      "slot": 2,
+      "card_key": "sig_llamuck",
+      "rank": 29,
+      "values": {
+       "pet_damage": "…",
+       "double_hit_chance": "…"
+      },
+      "units": null,
+      "asleep": false,
+      "prev_card_key": null,
+      "free_reshape": false
+     },
+     {
+      "slot": 3,
+      "card_key": "double_damage_chance",
+      "rank": 31,
+      "values": {
+       "double_damage_chance": "…"
+      },
+      "units": null,
+      "asleep": false,
+      "prev_card_key": null,
+      "free_reshape": false
+     }
+    ],
+    "instinct": {
+     "card_key": "elder",
+     "values": {
+      "gold_gain": 33,
+      "exp_gain": 33
+     },
+     "met": true,
+     "asleep": false
+    },
+    "signature": "sig_llamuck",
+    "signature_received": false,
+    "needs_first_mutation": false,
+    "essence_fed": 3345,
+    "release_essence": 3277,
+    "start_rank": 12,
+    "next_star": {
+     "ranks": 1,
+     "mutations": [
+      {
+       "slot": "…",
+       "card_key": "…",
+       "rank_before": "…",
+       "rank_after": "…",
+       "values_before": "…",
+       "values_after": "…"
+      },
+      {
+       "slot": "…",
+       "card_key": "…",
+       "rank_before": "…",
+       "rank_after": "…",
+       "values_before": "…",
+       "values_after": "…"
+      },
+      {
+       "slot": "…",
+       "card_key": "…",
+       "rank_before": "…",
+       "rank_after": "…",
+       "values_before": "…",
+       "values_after": "…"
+      }
+     ]
+    }
+   },
+   "upgrade": null,
+   "upgrade_blocked": null,
+   "growth_legacy_egg": false,
+   "team_slot": 1
+  },
+  {
+   "id": 3,
+   "name": "Dragon",
+   "custom_name": null,
+   "image": "images/pets/dragon.webp",
+   "costume": null,
+   "type": "fire",
+   "rarity": "legendary",
+   "damage": {
+    "min": 576172,
+    "minStr": "576172",
+    "max": 623087,
+    "maxStr": "623087"
+   },
+   "sale_cost": 5,
+   "character_pet_id": 12814472,
+   "is_equipped": true,
+   "shards_used": 0,
+   "upgrade_count": 0,
+   "next_shard_cost": null,
+   "affixes": [
+    {
+     "id": 99893,
+     "name": "item_quantity",
+     "display_name": "Item Quantity",
+     "level": 31,
+     "value": 4,
+     "value_type": "percent",
+     "max_level": null,
+     "can_upgrade": true,
+     "upgrade_cost": 2
+    },
+    {
+     "id": 101786,
+     "name": "material_quantity",
+     "display_name": "Material Quantity",
+     "level": 31,
+     "value": 4,
+     "value_type": "percent",
+     "max_level": null,
+     "can_upgrade": true,
+     "upgrade_cost": 2
+    }
+   ],
+   "all_skills_pity_rerolls_left": null,
+   "extra_kill_pity_rerolls_left": null,
+   "affix_slots": 2,
+   "max_affix_slots": 4,
+   "is_max_slots": false,
+   "can_add_affix": false,
+   "evolve_cost_rubies": 100,
+   "evolve_level_gate": 100,
+   "evolve_affixes_required": 1,
+   "evolve_affixes_at_max": 0,
+   "can_evolve": false,
+   "special_bonus_type": "dodge",
+   "special_bonus_value": 2,
+   "compound_level": 0,
+   "special_bonus_active_value": 2,
+   "compound_effective_level": 0,
+   "compound_effective_cap": 10,
+   "compound_min_equipped": 0,
+   "compound_capped": false,
+   "compound_progress": 0,
+   "locked": false,
+   "created_at": "2026-12-21T04:06:55+00:00",
+   "created_at_unix": 1797826015,
+   "name_lower": "dragon",
+   "growth": {
+    "rank": 7,
+    "rarity": "legendary",
+    "stars": 2,
+    "step": 3,
+    "progress": 0,
+    "step_cost": 114,
+    "ready": null,
+    "nature": "fierce",
+    "quality": 110,
+    "focus": false,
+    "mutations": [
+     {
+      "slot": 1,
+      "card_key": "attack_damage",
+      "rank": 18,
+      "values": {
+       "attack_damage": "…"
+      },
+      "units": null,
+      "asleep": false,
+      "prev_card_key": "pet_damage",
+      "free_reshape": false
+     },
+     {
+      "slot": 2,
+      "card_key": "crit_chance",
+      "rank": 13,
+      "values": {
+       "crit_chance": "…"
+      },
+      "units": null,
+      "asleep": false,
+      "prev_card_key": null,
+      "free_reshape": false
+     },
+     {
+      "slot": 3,
+      "card_key": "critical_damage",
+      "rank": 16,
+      "values": {
+       "critical_damage": "…"
+      },
+      "units": null,
+      "asleep": false,
+      "prev_card_key": null,
+      "free_reshape": false
+     }
+    ],
+    "instinct": {
+     "card_key": "twin_soul",
+     "values": {},
+     "met": true,
+     "asleep": false
+    },
+    "signature": "sig_dragon",
+    "signature_received": false,
+    "needs_first_mutation": false,
+    "essence_fed": 1337,
+    "release_essence": 1279,
+    "start_rank": 4,
+    "next_star": {
+     "ranks": 1,
+     "mutations": [
+      {
+       "slot": "…",
+       "card_key": "…",
+       "rank_before": "…",
+       "rank_after": "…",
+       "values_before": "…",
+       "values_after": "…"
+      },
+      {
+       "slot": "…",
+       "card_key": "…",
+       "rank_before": "…",
+       "rank_after": "…",
+       "values_before": "…",
+       "values_after": "…"
+      },
+      {
+       "slot": "…",
+       "card_key": "…",
+       "rank_before": "…",
+       "rank_after": "…",
+       "values_before": "…",
+       "values_after": "…"
+      }
+     ]
+    }
+   },
+   "upgrade": null,
+   "upgrade_blocked": null,
+   "growth_legacy_egg": false,
+   "team_slot": 2
+  },
+  {
+   "id": 21,
+   "name": "Patataj",
+   "custom_name": null,
+   "image": "images/pets/patataj-1.webp",
+   "costume": null,
+   "type": "earth",
+   "rarity": "legendary",
+   "damage": {
+    "min": 576172,
+    "minStr": "576172",
+    "max": 623087,
+    "maxStr": "623087"
+   },
+   "sale_cost": 5,
+   "character_pet_id": 12814473,
+   "is_equipped": true,
+   "shards_used": 0,
+   "upgrade_count": 0,
+   "next_shard_cost": null,
+   "affixes": [
+    {
+     "id": 98188,
+     "name": "item_quantity",
+     "display_name": "Item Quantity",
+     "level": 31,
+     "value": 4,
+     "value_type": "percent",
+     "max_level": null,
+     "can_upgrade": true,
+     "upgrade_cost": 2
+    },
+    {
+     "id": 98189,
+     "name": "material_quantity",
+     "display_name": "Material Quantity",
+     "level": 31,
+     "value": 4,
+     "value_type": "percent",
+     "max_level": null,
+     "can_upgrade": true,
+     "upgrade_cost": 2
+    }
+   ],
+   "all_skills_pity_rerolls_left": null,
+   "extra_kill_pity_rerolls_left": null,
+   "affix_slots": 2,
+   "max_affix_slots": 4,
+   "is_max_slots": false,
+   "can_add_affix": false,
+   "evolve_cost_rubies": 100,
+   "evolve_level_gate": 100,
+   "evolve_affixes_required": 1,
+   "evolve_affixes_at_max": 0,
+   "can_evolve": false,
+   "special_bonus_type": "increased_strength",
+   "special_bonus_value": 5,
+   "compound_level": 0,
+   "special_bonus_active_value": 5,
+   "compound_effective_level": 0,
+   "compound_effective_cap": 10,
+   "compound_min_equipped": 0,
+   "compound_capped": false,
+   "compound_progress": 0,
+   "locked": false,
+   "created_at": "2026-12-21T04:07:10+00:00",
+   "created_at_unix": 1797826030,
+   "name_lower": "patataj",
+   "growth": {
+    "rank": 8,
+    "rarity": "legendary",
+    "stars": 3,
+    "step": 1,
+    "progress": 0,
+    "step_cost": 171,
+    "ready": null,
+    "nature": "fierce",
+    "quality": 110,
+    "focus": false,
+    "mutations": [
+     {
+      "slot": 1,
+      "card_key": "double_hit_chance",
+      "rank": 21,
+      "values": {
+       "double_hit_chance": "…"
+      },
+      "units": null,
+      "asleep": false,
+      "prev_card_key": null,
+      "free_reshape": false
+     },
+     {
+      "slot": 2,
+      "card_key": "double_damage_chance",
+      "rank": 16,
+      "values": {
+       "double_damage_chance": "…"
+      },
+      "units": null,
+      "asleep": false,
+      "prev_card_key": null,
+      "free_reshape": false
+     },
+     {
+      "slot": 3,
+      "card_key": "item_find",
+      "rank": 15,
+      "values": {
+       "item_find": "…"
+      },
+      "units": null,
+      "asleep": false,
+      "prev_card_key": "block_chance",
+      "free_reshape": false
+     }
+    ],
+    "instinct": {
+     "card_key": "purebred",
+     "values": {
+      "attack_damage": 30.8
+     },
+     "met": true,
+     "asleep": false
+    },
+    "signature": "sig_patataj",
+    "signature_received": false,
+    "needs_first_mutation": false,
+    "essence_fed": 1376,
+    "release_essence": 1407,
+    "start_rank": 12,
+    "next_star": {
+     "ranks": 1,
+     "mutations": [
+      {
+       "slot": "…",
+       "card_key": "…",
+       "rank_before": "…",
+       "rank_after": "…",
+       "values_before": "…",
+       "values_after": "…"
+      },
+      {
+       "slot": "…",
+       "card_key": "…",
+       "rank_before": "…",
+       "rank_after": "…",
+       "values_before": "…",
+       "values_after": "…"
+      },
+      {
+       "slot": "…",
+       "card_key": "…",
+       "rank_before": "…",
+       "rank_after": "…",
+       "values_before": "…",
+       "values_after": "…"
+      }
+     ]
+    }
+   },
+   "upgrade": null,
+   "upgrade_blocked": null,
+   "growth_legacy_egg": false,
+   "team_slot": 3
+  }
+ ],
+ "featuredPetId": null,
+ "maxPetSlots": 96,
+ "petStorageLevel": 0,
+ "petsBought": 508,
+ "petBuyPrice": 1,
+ "petEggsAmount": 0,
+ "raeikLegacyEggs": 0,
+ "eggRubyRate": 5,
+ "rubyPerShardRate": 1,
+ "epicPityCount": 27,
+ "legendaryPityCount": 31,
+ "petLevel": 60,
+ "petLevelUpCost": 180000,
+ "petLevelUpMaterials": [],
+ "petMasteryMaxLevel": null,
+ "petRubyProgress": 72425,
+ "petXpProgress": 72425,
+ "xpToNextLevel": 180000,
+ "petXpRate": 1.02,
+ "newLoot": 0,
+ "newGems": 0,
+ "characterClassSkills": {
+  "73": 1,
+  "74": 1,
+  "77": 2,
+  "78": 1,
+  "79": 1,
+  "80": 2,
+  "81": 1,
+  "82": 1,
+  "85": 2,
+  "86": 2,
+  "87": 2,
+  "88": 2,
+  "115": 3,
+  "119": 2,
+  "123": 1
+ },
+ "petMasteryBonusFromAffixes": 0,
+ "effectivePetMasteryLevel": 66,
+ "equippedPetBonuses": {
+  "gold_gain": 187.44,
+  "exp_gain": 110,
+  "item_quantity": 16,
+  "rune_drops": 0,
+  "ruby_drops": 0,
+  "material_quantity": 16,
+  "pet_mastery_level": 0,
+  "all_skills": 0,
+  "extra_kill_chance": 0,
+  "damage_conversion": [],
+  "attack_damage": 555.984,
+  "pet_damage": 235.598,
+  "retaliation": 0,
+  "max_health": 108.35,
+  "dodge": 0,
+  "item_find": 40.865,
+  "strength": 0,
+  "dexterity": 0,
+  "intelligence": 0,
+  "life_on_kill": 0,
+  "life_on_hit": 0,
+  "crit_chance": 8.525,
+  "defense": 0,
+  "double_hit_chance": 28.2425,
+  "critical_damage": 154.275,
+  "increased_strength": 0,
+  "increased_dexterity": 0,
+  "increased_intelligence": 0,
+  "block_chance": 0,
+  "double_damage_chance": 22.825
+ },
+ "pendingPetHatch": null,
+ "activePetPresetSlot": 1,
+ "petPresetSlots": [
+  {
+   "slot": 1,
+   "pet_count": 0,
+   "pet_ids": []
+  },
+  {
+   "slot": 2,
+   "pet_count": 0,
+   "pet_ids": []
+  },
+  {
+   "slot": 3,
+   "pet_count": 0,
+   "pet_ids": []
+  }
+ ],
+ "petReforgeEligibility": [],
+ "petCompoundEligibility": [],
+ "petFavourites": {
+  "allocations": {
+   "2": 8,
+   "3": 8,
+   "7": 36,
+   "21": 8
+  },
+  "available_points": 60,
+  "spent": 60,
+  "remaining": 0,
+  "k": 250,
+  "overall_chance": 0.3088,
+  "per_point_pct": 1
+ },
+ "pet_growth": {
+  "essence": 65,
+  "pity": 4,
+  "focus_pet_id": null,
+  "legacy_eggs": 0,
+  "starter_owed": false,
+  "pet_signature_free_transfers": 0,
+  "drafts": [
+   {
+    "id": 310024,
+    "character_pet_id": 12948340,
+    "kind": "first",
+    "slot": 1,
+    "options": [
+     {
+      "type": "new",
+      "card_key": "sig_piglet",
+      "rank": 12,
+      "before": {},
+      "after": {
+       "item_find": "…",
+       "exp_gain": "…"
+      },
+      "team": {
+       "holders": "…",
+       "counts": "…",
+       "replaces": "…"
+      }
+     },
+     {
+      "type": "new",
+      "card_key": "exp_gain",
+      "rank": 12,
+      "before": {},
+      "after": {
+       "exp_gain": "…"
+      },
+      "team": {
+       "holders": "…",
+       "counts": "…",
+       "replaces": "…"
+      }
+     },
+     {
+      "type": "new",
+      "card_key": "kin_fang",
+      "rank": 12,
+      "before": {},
+      "after": {
+       "pet_damage": "…"
+      },
+      "team": {
+       "holders": "…",
+       "counts": "…",
+       "replaces": "…"
+      }
+     }
+    ],
+    "rerolls": 0,
+    "reroll_cost": 10,
+    "guaranteed": false
+   },
+   {
+    "id": 310025,
+    "character_pet_id": 12948340,
+    "kind": "instinct",
+    "slot": 6,
+    "options": [
+     {
+      "type": "instinct",
+      "card_key": "one_blood",
+      "before": {},
+      "after": {
+       "critical_damage": "…"
+      },
+      "met": false
+     },
+     {
+      "type": "instinct",
+      "card_key": "rainbow_pact",
+      "before": {},
+      "after": {
+       "critical_damage": "…"
+      },
+      "met": false
+     },
+     {
+      "type": "instinct",
+      "card_key": "lone_wolf",
+      "before": {},
+      "after": {
+       "critical_damage": "…"
+      },
+      "met": false
+     }
+    ],
+    "rerolls": 0,
+    "reroll_cost": 10,
+    "guaranteed": false
+   }
+  ],
+  "team_totals": {
+   "attack_damage": 555.984,
+   "crit_chance": 8.525,
+   "critical_damage": 154.275,
+   "double_damage_chance": 22.825,
+   "double_hit_chance": 28.2425,
+   "exp_gain": 99,
+   "gold_gain": 187.44,
+   "item_find": 40.865,
+   "max_health": 108.35,
+   "pet_damage": 235.598
+  },
+  "asleep": []
+ },
+ "team_affixes": {
+  "filled": 9,
+  "total": 16,
+  "preset": 1,
+  "presets": [
+   {
+    "slot": 1,
+    "filled": 9
+   },
+   {
+    "slot": 2,
+    "filled": 0
+   },
+   {
+    "slot": 3,
+    "filled": 0
+   }
+  ],
+  "places": [
+   {
+    "place": 1,
+    "character_pet_id": 12907963,
+    "element": "mystery",
+    "affix_slots": 3,
+    "max_affix_slots": 4,
+    "is_max_slots": false,
+    "can_add_affix": false,
+    "evolve_cost_rubies": 500,
+    "evolve_level_gate": 100,
+    "evolve_affixes_required": 2,
+    "evolve_affixes_at_max": 0,
+    "can_evolve": false,
+    "next_shard_cost": null,
+    "all_skills_pity_rerolls_left": null,
+    "extra_kill_pity_rerolls_left": null,
+    "affixes": [
+     {
+      "id": 98186,
+      "name": "item_quantity",
+      "display_name": "Item Quantity",
+      "level": 31,
+      "value": 4,
+      "value_type": "percent",
+      "max_level": null,
+      "can_upgrade": true,
+      "upgrade_cost": 2
+     },
+     {
+      "id": 98187,
+      "name": "material_quantity",
+      "display_name": "Material Quantity",
+      "level": 31,
+      "value": 4,
+      "value_type": "percent",
+      "max_level": null,
+      "can_upgrade": true,
+      "upgrade_cost": 2
+     },
+     {
+      "id": 133768,
+      "name": "exp_gain",
+      "display_name": "Experience Gain",
+      "level": 51,
+      "value": 11,
+      "value_type": "percent",
+      "max_level": null,
+      "can_upgrade": true,
+      "upgrade_cost": 3
+     }
+    ]
+   },
+   {
+    "place": 2,
+    "character_pet_id": 12814472,
+    "element": "fire",
+    "affix_slots": 2,
+    "max_affix_slots": 4,
+    "is_max_slots": false,
+    "can_add_affix": false,
+    "evolve_cost_rubies": 100,
+    "evolve_level_gate": 100,
+    "evolve_affixes_required": 1,
+    "evolve_affixes_at_max": 0,
+    "can_evolve": false,
+    "next_shard_cost": null,
+    "all_skills_pity_rerolls_left": null,
+    "extra_kill_pity_rerolls_left": null,
+    "affixes": [
+     {
+      "id": 99893,
+      "name": "item_quantity",
+      "display_name": "Item Quantity",
+      "level": 31,
+      "value": 4,
+      "value_type": "percent",
+      "max_level": null,
+      "can_upgrade": true,
+      "upgrade_cost": 2
+     },
+     {
+      "id": 101786,
+      "name": "material_quantity",
+      "display_name": "Material Quantity",
+      "level": 31,
+      "value": 4,
+      "value_type": "percent",
+      "max_level": null,
+      "can_upgrade": true,
+      "upgrade_cost": 2
+     }
+    ]
+   },
+   {
+    "place": 3,
+    "character_pet_id": 12814473,
+    "element": "earth",
+    "affix_slots": 2,
+    "max_affix_slots": 4,
+    "is_max_slots": false,
+    "can_add_affix": false,
+    "evolve_cost_rubies": 100,
+    "evolve_level_gate": 100,
+    "evolve_affixes_required": 1,
+    "evolve_affixes_at_max": 0,
+    "can_evolve": false,
+    "next_shard_cost": null,
+    "all_skills_pity_rerolls_left": null,
+    "extra_kill_pity_rerolls_left": null,
+    "affixes": [
+     {
+      "id": 98188,
+      "name": "item_quantity",
+      "display_name": "Item Quantity",
+      "level": 31,
+      "value": 4,
+      "value_type": "percent",
+      "max_level": null,
+      "can_upgrade": true,
+      "upgrade_cost": 2
+     },
+     {
+      "id": 98189,
+      "name": "material_quantity",
+      "display_name": "Material Quantity",
+      "level": 31,
+      "value": 4,
+      "value_type": "percent",
+      "max_level": null,
+      "can_upgrade": true,
+      "upgrade_cost": 2
+     }
+    ]
+   }
+  ]
+ }
+}

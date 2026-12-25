@@ -1,0 +1,78 @@
+{
+ "window": {
+  "event_id": 143,
+  "tier": 2,
+  "chance": 4,
+  "pity": 40,
+  "starts_at": "2026-12-25T14:00:00+00:00",
+  "ends_at": "2026-12-25T16:00:00+00:00",
+  "status": "upcoming",
+  "halloween": false,
+  "king_pity": 50
+ },
+ "joined": true,
+ "tally": null,
+ "last_summary": {
+  "event_id": 142,
+  "title": "Goblin War",
+  "tier": 4,
+  "ended_at": "2026-12-24T22:00:00+00:00",
+  "halloween": false,
+  "starts_at": "2026-12-24T21:00:00+00:00",
+  "goblins_killed": 427,
+  "kings_killed": 9,
+  "per_type": {
+   "merchant": 31,
+   "scribe": 66,
+   "herbalist": 52,
+   "jeweler": 44,
+   "armorer": 38,
+   "banker": 69,
+   "runesmith": 31,
+   "miner": 49,
+   "beastkeeper": 38,
+   "king": 9
+  },
+  "loot": {
+   "gold": 113154,
+   "goldStr": "113154",
+   "exp": 5303591,
+   "expStr": "5303591",
+   "ruby": 185,
+   "pet_eggs": 29,
+   "pet_shards": 393,
+   "rune_dust": 63480,
+   "runic_cores": 1,
+   "runes": 0,
+   "items": 8,
+   "materials": 851
+  }
+ },
+ "series": {
+  "current_event_id": 143,
+  "windows": [
+   {
+    "event_id": 143,
+    "tier": 2,
+    "starts_at": "2026-12-25T14:00:00+00:00",
+    "ends_at": "2026-12-25T16:00:00+00:00",
+    "state": "upcoming",
+    "signed_up": true,
+    "via_series": false,
+    "opted_out": false
+   },
+   {
+    "event_id": 144,
+    "tier": 4,
+    "starts_at": "2026-12-25T21:00:00+00:00",
+    "ends_at": "2026-12-25T22:00:00+00:00",
+    "state": "upcoming",
+    "signed_up": true,
+    "via_series": false,
+    "opted_out": false
+   }
+  ]
+ },
+ "auto_joined": true,
+ "opted_out": false
+}

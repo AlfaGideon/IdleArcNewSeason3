@@ -1,0 +1,29 @@
+{
+ "success": true,
+ "error_code": "success.pet_costumes",
+ "owned": [
+  "skeleton",
+  "ghost",
+  "mummy"
+ ],
+ "glows": [
+  "spectral_haunt"
+ ],
+ "effects": {
+  "pumpkin": "spectral_haunt",
+  "skeleton": "spectral_haunt",
+  "head_in_jar": "spectral_haunt",
+  "ghost": "spectral_haunt",
+  "witch_cauldron": "spectral_haunt",
+  "mandrake": "spectral_haunt",
+  "mummy": "spectral_haunt",
+  "witch_cat": "spectral_haunt",
+  "headless_steed": "spectral_haunt",
+  "lich_wyrm": "spectral_haunt",
+  "banshee": "spectral_haunt",
+  "great_pumpkin_spirit": "spectral_haunt",
+  "will_o_wisp": "spectral_haunt"
+ },
+ "worn": {},
+ "worn_species": {}
+}

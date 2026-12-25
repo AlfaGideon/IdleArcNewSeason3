@@ -1,0 +1,33 @@
+{
+ "enabled": true,
+ "unlocked": true,
+ "unlock_level": 10,
+ "fight_duration": 30,
+ "highest_floor": 99,
+ "current_floor": 100,
+ "can_attempt": true,
+ "seconds_until_retry": 0,
+ "skip_cooldown_cost": 10,
+ "server_record_floor": 204,
+ "boss": {
+  "floor": 100,
+  "name": "The Clockwork King",
+  "image": "static/images/tower/bosses/clockwork-king.webp",
+  "weakness": "earth",
+  "hp": 1078740925,
+  "is_milestone": true,
+  "reward_rubies": 15,
+  "rewards": {
+   "rubies": 15,
+   "gold": 4762,
+   "goldStr": "4762",
+   "item_chance": 0.2,
+   "guaranteed_items": 1,
+   "material_chance": 1,
+   "material_amount": 54,
+   "pet_eggs": 1,
+   "rune": true,
+   "is_milestone": true
+  }
+ }
+}

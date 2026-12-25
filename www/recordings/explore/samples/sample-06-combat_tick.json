@@ -1,0 +1,62 @@
+{
+ "attacks": [],
+ "current_monster": {
+  "id": 8790499,
+  "monster_id": 440,
+  "current_health": 41617913,
+  "max_health": 41617913,
+  "rarity": "Magic",
+  "monster": {
+   "id": 440,
+   "name": "Sandstorm Djinn",
+   "monster_type": "balanced",
+   "image": "static/images/monsters/sandstorm-djinn.webp",
+   "weakness": [
+    "earth",
+    "mystery"
+   ],
+   "biome_id": 2
+  }
+ },
+ "character_hp": 1188,
+ "character_hp_percent": 694,
+ "active_pet_id": 12814473,
+ "active_pet_type": "earth",
+ "in_special_zone": false,
+ "current_biome_id": 5,
+ "materials_omitted": {
+  "stalker-claw": 3,
+  "djinn-essence": 2,
+  "steel-fragment": 3,
+  "windswept-shard": 1,
+  "assassins-mark": 1,
+  "celestial-fragment": 1,
+  "leech-gland": 1,
+  "ogre-bone": 1,
+  "iron-fragment": 2,
+  "mithril-fragment": 1
+ },
+ "success": true,
+ "active": true,
+ "max_health": 1188,
+ "execute_threshold_pct": 0,
+ "newLoot": 0,
+ "newRunes": 0,
+ "isDungeonOnCooldown": true,
+ "dungeonCooldownExpirationTime": 1798178490,
+ "bossFightSecondsUntilAvailable": 953,
+ "character_snapshot_ms": 1798177149351,
+ "monster_level": 101,
+ "monster_level_ms": 1798177149352,
+ "rate_xp_per_sec": "537.207839",
+ "rate_kills_per_sec": 3.0310337814848,
+ "rate_sample_age_sec": 0.5713670253753662,
+ "timing": {
+  "attack_speed": "1.00",
+  "attack_interval_ms": 1000,
+  "ms_until_next_attack": 428.6329746246338,
+  "server_time": 1798177149.332367
+ },
+ "constellationsActive": true,
+ "constellationsGeometry": "map"
+}

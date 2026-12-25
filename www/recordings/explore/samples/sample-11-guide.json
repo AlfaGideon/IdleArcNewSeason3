@@ -1,0 +1,37 @@
+{
+ "message": "Guide state.",
+ "error_code": "success.guide_state",
+ "guide": {
+  "choice": "existing",
+  "tips_enabled": true,
+  "locks_active": false,
+  "baseline": "s3",
+  "onboarding_done": false
+ },
+ "marks": {
+  "topic": [
+   "events.starbreaker",
+   "events.winter",
+   "fight.pack"
+  ],
+  "goal": [
+   "beat_boss",
+   "buy_talisman",
+   "class_skill"
+  ],
+  "claim": [
+   "join_guild"
+  ],
+  "chapter": []
+ },
+ "reward_chapters": [],
+ "unlock_goals": [],
+ "owns": [],
+ "goals": [],
+ "chapters": [],
+ "holds_active": false,
+ "reward_season_id": 3,
+ "reward_character_id": 76406,
+ "reward_invite": false,
+ "supports_chapter_claim": true
+}
