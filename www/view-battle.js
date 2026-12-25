@@ -64,6 +64,7 @@
     let dash = null, pets = [], activePet = 0, petType = '', cur = null, pack = null, stats = null, startedAt = 0;
     let shown = [], fxKind = 'druid', interval = 1000, timer = 0, queue = Promise.resolve(), backlog = 0, loot = 0;
     let on = IA.lsGet('ia3:fight') === '1';
+    let respawnSince = 0, respawnNode = null;
     const hits = []; // последние удары для DPS
     const alive = () => root.isConnected;
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -345,7 +346,19 @@
         // (ms_until_next_attack / attack_interval_ms), без собственных клампов.
         wait = L.nextTickWait(r.timing, interval);
         const list = (r.attacks || []).slice(-3);
-        if (r.respawning) { cover.hidden = false; cover.replaceChildren(el('b', { text: tx('Возрождение… ', 'Respawning… ') + Math.ceil((r.respawn_remaining_ms || 0) / 1000) })); wait = Math.min(wait, 1000); } else cover.hidden = true;
+        if (r.respawning) {
+          // Короткий респаун между убийствами — не мигаем серой плашкой:
+          // показываем крышку только если респаун затянулся дольше ~1,2 с,
+          // а текст отсчёта обновляем на месте, без пересоздания DOM.
+          if (!respawnSince) respawnSince = Date.now();
+          if (Date.now() - respawnSince > 1200) {
+            cover.hidden = false;
+            const txt = tx('Возрождение… ', 'Respawning… ') + Math.ceil((r.respawn_remaining_ms || 0) / 1000);
+            if (!respawnNode || !cover.contains(respawnNode)) { respawnNode = el('b', { text: txt }); cover.replaceChildren(respawnNode); }
+            else respawnNode.textContent = txt;
+          } else cover.hidden = true;
+          wait = Math.min(wait, 1000);
+        } else { respawnSince = 0; respawnNode = null; cover.hidden = true; }
         for (const a of list) hits.push(a.damage_dealt || 0);
         hits.splice(0, hits.length - 12);
         if (hits.length) dps.textContent = num(Math.round(hits.reduce((s, v) => s + v, 0) / hits.length / interval * 1000));
