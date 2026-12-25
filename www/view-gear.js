@@ -179,6 +179,196 @@
         return items;
       } catch { return []; }
     }
+
+    /* ---------------- применение автоподбора (только по кнопке пользователя) ---------------- */
+    function closeOptModal() {
+      try { const b = document.querySelector('.gmodal .icon-btn'); if (b) b.click(); } catch (e) {}
+    }
+    function forgePathFor(u) {
+      if (u.action === 'tier') return '/api/forge/upgrade-tier/' + u.id;
+      if (u.action === 'awaken') return '/api/forge/awaken/' + u.id;
+      return '/api/forge/upgrade-level/' + u.id;
+    }
+    /* Сколько шагов кузницы реально по карману при текущих балансах (локальный пересчёт). */
+    function affordableUpgrades(upg, goldHave, matsHave) {
+      let goldLeft = +goldHave || 0;
+      const matsLeft = { ...(matsHave || {}) };
+      const list = [];
+      for (const u of upg) {
+        const goldNeed = u.goldCost || 0;
+        const matsOk = (u.mats || []).every((m) => (+matsLeft[m.slug] || 0) >= m.need);
+        if (!u.id || (u.goldCost != null && goldLeft < goldNeed) || !matsOk) continue;
+        list.push(u);
+        goldLeft -= goldNeed;
+        for (const m of u.mats || []) matsLeft[m.slug] = (+matsLeft[m.slug] || 0) - m.need;
+      }
+      return { list, goldLeft, matsLeft, goldSpent: (+goldHave || 0) - goldLeft };
+    }
+    async function collectFresh() {
+      const pr = IA.profile();
+      const goal = pr.goal || 'attack';
+      const dash = await IA.live.dashboard(0);
+      const [inv, runes] = await Promise.all([
+        loadInvPagesOpt(),
+        IA.live.get('/api/runes', 0).catch(() => null),
+      ]);
+      const cls = (dash && dash.characterClassId) || pr.cls;
+      const E = IA.optimizer;
+      return {
+        dash, inv, runes, goal, cls,
+        build: E.bestBuild({ equipped: dash.characterEquippedItems || [], inventory: inv || [], goal, cls, cfgAffixes: ge.affixes || [] }),
+        upg: E.upgradePlan({ equipped: dash.characterEquippedItems || [], forge: fg, matsHave: dash.craftingMaterials || {}, goldHave: dash.goldAmount, goal, cls, cfgAffixes: ge.affixes || [] }),
+        rp: runes ? E.runePlan({ runesData: runes, cfgWords: (sy.rune_words && sy.rune_words.words) || [], goal, cls }) : null,
+      };
+    }
+    async function previewPlan() {
+      const fresh = await collectFresh();
+      const { build, upg, rp, dash } = fresh;
+      const equips = build.rows.filter((r) => (r.verdict === 'equip' || r.verdict === 'equip-empty') && r.chosen);
+      const ford = affordableUpgrades(upg, dash.goldAmount, dash.craftingMaterials || {});
+      return { ...fresh, equips, ford };
+    }
+    async function executeApply(logEl) {
+      const post = (path, body) => IA.live.post(path, body);
+      const line = (txt, bad) => logEl.append(el('div', { class: 'small opt-line' + (bad ? ' bad-t' : ''), text: txt }));
+      let done = 0, failed = 0, skipped = 0;
+      const E = IA.optimizer;
+      /* --- фаза 1: надеть лучшее (сервер сам снимает заменяемые вещи) --- */
+      let fresh = await collectFresh();
+      for (const r of fresh.build.rows) {
+        if (!((r.verdict === 'equip' || r.verdict === 'equip-empty') && r.chosen)) continue;
+        const label = tx2('Надеть ', 'Equip ') + r.chosen.name + ' (' + slotName(r.slot) + (r.slotIndex ? ' ' + r.slotIndex : '') + ')';
+        try {
+          await post('/api/equip-item/' + r.chosen.id, r.slot === 'ring' ? { sub_slot: String(r.slotIndex) } : null);
+          done++; line('✓ ' + label);
+        } catch (e) { failed++; line('✗ ' + label + ': ' + e.message, true); }
+      }
+      /* --- фаза 2: кузница по свежему балансу, пока хватает средств --- */
+      fresh.dash = await IA.live.dashboard(0).catch(() => fresh.dash);
+      const pr2 = IA.profile();
+      const upg2 = E.upgradePlan({
+        equipped: fresh.dash.characterEquippedItems || [], forge: fg,
+        matsHave: fresh.dash.craftingMaterials || {}, goldHave: fresh.dash.goldAmount,
+        goal: fresh.goal, cls: fresh.cls, cfgAffixes: ge.affixes || [],
+      });
+      let goldLeft = +fresh.dash.goldAmount || 0;
+      const matsLeft = { ...(fresh.dash.craftingMaterials || {}) };
+      for (const u of upg2) {
+        const goldNeed = u.goldCost || 0;
+        const matsOk = (u.mats || []).every((m) => (+matsLeft[m.slug] || 0) >= m.need);
+        if (!u.id || (u.goldCost != null && goldLeft < goldNeed) || !matsOk) {
+          skipped++; line(tx2('— пропуск (не хватает средств): ', '— skipped (insufficient funds): ') + u.name);
+          continue;
+        }
+        const label = tx2('Прокачка ', 'Upgrade ') + u.name + ' (' + u.action + ')';
+        try {
+          await post(forgePathFor(u), {});
+          done++; goldLeft -= goldNeed;
+          for (const m of u.mats || []) matsLeft[m.slug] = (+matsLeft[m.slug] || 0) - m.need;
+          line('✓ ' + label);
+        } catch (e) { failed++; line('✗ ' + label + ': ' + e.message, true); }
+      }
+      /* --- фаза 3: руны — пробуждение, постановка, замены, пыль --- */
+      const runes = await IA.live.get('/api/runes', 0).catch(() => null);
+      if (runes) {
+        const rp = E.runePlan({ runesData: runes, cfgWords: (sy.rune_words && sy.rune_words.words) || [], goal: fresh.goal, cls: fresh.cls });
+        const slot = runes.active_grid_slot;
+        let coresLeft = runes.runic_cores_spendable != null ? +runes.runic_cores_spendable : (+runes.runic_cores || 0);
+        for (const a of rp.awaken) {
+          const coreCost = a.nextCoreCost || 0, goldCost = a.nextGoldCost || 0;
+          if (coresLeft < coreCost || goldLeft < goldCost) {
+            skipped++; line(tx2('— пропуск пробуждения (не хватает ядер/золота): ', '— skipped awakening (not enough cores/gold): ') + runeLabel(a.rune));
+            continue;
+          }
+          const label = tx2('Пробудить ', 'Awaken ') + runeLabel(a.rune);
+          try {
+            await post('/api/runes/bulk-awaken', { rune_ids: [a.rune.id] });
+            done++; coresLeft -= coreCost; goldLeft -= goldCost; line('✓ ' + label);
+          } catch (e) { failed++; line('✗ ' + label + ': ' + e.message, true); }
+        }
+        for (const a of rp.additions) {
+          const label = tx2('Поставить руну ', 'Place rune ') + runeLabel(a.rune) + ' → (' + (a.x + 1) + ', ' + (a.y + 1) + ')';
+          try {
+            await post('/api/runes/' + a.rune.id + '/place', { x: a.x, y: a.y, swap: true, grid_slot: slot });
+            done++; line('✓ ' + label);
+          } catch (e) { failed++; line('✗ ' + label + ': ' + e.message, true); }
+        }
+        for (const s of rp.swaps) {
+          const label = tx2('Заменить руну ', 'Swap rune ') + runeLabel(s.inn) + tx2(' вместо ', ' over ') + runeLabel(s.out);
+          try {
+            await post('/api/runes/' + s.out.id + '/unplace', {});
+            await post('/api/runes/' + s.inn.id + '/place', { x: s.x, y: s.y, swap: true, grid_slot: slot });
+            done++; line('✓ ' + label);
+          } catch (e) { failed++; line('✗ ' + label + ': ' + e.message + tx2(' (снятая руна осталась в сумке)', ' (removed rune is back in the bag)'), true); }
+        }
+        let dustLeft = +runes.rune_dust || 0;
+        for (const s of rp.upgradeSteps) {
+          if (s.cost > dustLeft) {
+            skipped++; line(tx2('— пропуск прокачки руны (не хватает пыли): ', '— skipped rune upgrade (not enough dust): ') + runeLabel(s.rune));
+            continue;
+          }
+          const label = tx2('Прокачать руну ', 'Upgrade rune ') + runeLabel(s.rune);
+          try {
+            await post('/api/runes/bulk-upgrade', { rune_ids: [s.rune.id], levels_per_rune: 1 });
+            done++; dustLeft -= s.cost; line('✓ ' + label);
+          } catch (e) { failed++; line('✗ ' + label + ': ' + e.message, true); }
+        }
+      }
+      line(tx2(`Готово: выполнено ${done}, пропущено (средств мало) ${skipped}, ошибок ${failed}.`,
+        `Done: applied ${done}, skipped (insufficient funds) ${skipped}, errors ${failed}.`));
+      if (IA.logAction) IA.logAction(tx2('Автоподбор применён', 'Optimizer applied') + ` (+${done}/−${skipped}/✗${failed})`);
+      try { await IA.live.dashboard(0); } catch (e) {}
+      return { done, failed, skipped };
+    }
+    async function applyOptimizer() {
+      const modalFn = IA.ui && IA.ui.modal;
+      if (!modalFn) { toast(tx2('Окно подтверждения недоступно.', 'Confirmation dialog unavailable.')); return; }
+      const logEl = el('div', { class: 'opt-log' },
+        el('div', { class: 'small muted' }, tx2('Собираю свежий план по вашему аккаунту и проверяю средства…', 'Building a fresh plan from your account and checking funds…')));
+      let planReady = false;
+      const execBtn = el('button', {
+        class: 'btn primary', disabled: true,
+        onclick: async () => {
+          if (!planReady) return;
+          planReady = false;
+          execBtn.disabled = true;
+          cancelBtn.disabled = true;
+          logEl.append(el('div', { class: 'small muted' }, tx2('Применяю…', 'Applying…')));
+          try { await executeApply(logEl); } catch (e) {
+            logEl.append(el('div', { class: 'small bad-t' }, e.message));
+          }
+          execBtn.textContent = tx2('Готово', 'Done');
+          cancelBtn.textContent = tx2('Закрыть', 'Close');
+          cancelBtn.disabled = false;
+          draw();
+        },
+      }, tx2('Выполнить', 'Apply'));
+      const cancelBtn = el('button', { class: 'btn', onclick: () => closeOptModal() }, tx2('Отмена', 'Cancel'));
+      modalFn(tx2('Применить автоподбор', 'Apply optimizer'),
+        el('p', { class: 'small' }, tx2('Выполнится на вашем аккаунте официальными запросами игры — по одному действию за раз, с проверкой золота, материалов, пыли и ядер перед каждым шагом. Начатое можно прервать закрытием окна; уже выполненное останется применённым.',
+          'Runs on your real account via official game requests — one action at a time, checking gold, materials, dust and cores before each step. Closing the window interrupts the run; applied actions stay applied.')),
+        logEl,
+        el('div', { class: 'row' }, execBtn, cancelBtn));
+      try {
+        const pv = await previewPlan();
+        const show = (txt) => logEl.append(el('div', { class: 'small opt-line' }, txt));
+        show(tx2(`Надеть предметов: ${pv.equips.length}`, `Items to equip: ${pv.equips.length}`));
+        for (const r of pv.equips) show('• ' + tx2('надеть ', 'equip ') + r.chosen.name + ' (' + slotName(r.slot) + ')');
+        show(tx2(`Прокачка в кузнице по карману: ${pv.ford.list.length} шаг(а), золото ≈ ${fmtNum(pv.ford.goldSpent)} (пропущено по нехватке: ${pv.upg.length - pv.ford.list.length})`,
+          `Affordable forge steps: ${pv.ford.list.length}, gold ≈ ${fmtNum(pv.ford.goldSpent)} (skipped for funds: ${pv.upg.length - pv.ford.list.length})`));
+        if (pv.rp) {
+          show(tx2(`Руны: поставить ${pv.rp.additions.length}, замен ${pv.rp.swaps.length}, пробуждений ${pv.rp.awaken.length}, прокачек пылью ${pv.rp.upgradeSteps.length} (≈${fmtNum(pv.rp.dustSpent)} пыли из ${fmtNum(pv.rp.dustBudget)})`,
+            `Runes: place ${pv.rp.additions.length}, swaps ${pv.rp.swaps.length}, awakenings ${pv.rp.awaken.length}, dust upgrades ${pv.rp.upgradeSteps.length} (≈${fmtNum(pv.rp.dustSpent)} of ${fmtNum(pv.rp.dustBudget)} dust)`));
+        }
+        if (!pv.equips.length && !pv.ford.list.length && !(pv.rp && (pv.rp.additions.length || pv.rp.swaps.length || pv.rp.upgradeSteps.length))) {
+          show(tx2('Применять нечего: всё уже лучшее или не хватает средств.', 'Nothing to apply: everything is already best or funds are short.'));
+        }
+        planReady = true;
+        execBtn.disabled = false;
+      } catch (e) {
+        logEl.append(el('div', { class: 'note bad' }, e.message));
+      }
+    }
     async function drawOpt() {
       const E = IA.optimizer;
       const pr = IA.profile();
@@ -265,7 +455,13 @@
               : null),
           el('td', { class: 'num' }, r.delta > 0 ? '+' + fmtNum(r.delta) : '—'),
           el('td', {}, verdictChip(r.verdict))))));
-      c1.append(tbl);
+      const applyBtn = el('button', {
+        class: 'btn primary small', style: 'margin-bottom:10px',
+        onclick: () => applyOptimizer(),
+      }, '⚙ ' + tx2('Применить автоподбор', 'Apply optimizer'));
+      c1.append(el('div', { class: 'row' }, applyBtn,
+        el('span', { class: 'small muted' }, tx2('Наденет лучшее из сумки, прокачает в кузнице по порядку, пока хватает золота и материалов, и вложит пыль в руны. Перед применением покажет план и цены.',
+          'Equips the best from your bag, upgrades in the forge in order while gold and materials last, and spends dust on runes. Shows the plan and costs before applying.'))), tbl);
       body.append(c1);
 
       /* --- аффиксы по слотам --- */
@@ -371,8 +567,8 @@
       }
       body.append(c4);
       body.append(el('p', { class: 'small muted' }, tx2(
-        'Автоподбор только читает ваши данные и советует — он ничего не надевает, не переставляет и не прокачивает сам. Все действия подтверждаете вы в игре.',
-        'The optimizer only reads your data and advises — it equips, rearranges and upgrades nothing by itself. Every action is confirmed by you in-game.')));
+        'Автоподбор сам только считает. Изменения в игре он вносит лишь после вашего нажатия «Применить автоподбор» и подтверждения в окне плана — официальными запросами игры, по одному действию, с проверкой средств перед каждым шагом.',
+        'The optimizer only computes by itself. It changes anything in-game only after you press “Apply optimizer” and confirm in the plan dialog — via official game requests, one action at a time, checking funds before each step.')));
     }
 
     /* ---------------- слоты ---------------- */

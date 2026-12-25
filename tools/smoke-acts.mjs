@@ -445,6 +445,25 @@ await tick();
 assert.ok(textOf(eqRoot).includes('Автоподбор вещей и рун'), 'снаряжение: явная кнопка автоподбора есть на экране экипировки');
 assert.ok(findAll(eqRoot, (n) => n.tag === 'button' && textOf(n).includes('Автоподбор')).length === 1, 'снаряжение: кнопка автоподбора — настоящая кнопка');
 console.log('OK: кнопка автоподбора на экране снаряжения');
+/* «Применить автоподбор»: свежий план -> окно -> «Выполнить» -> official POSTs */
+IA.ui = { modal: (title, ...kids) => { const box = new Fake('div'); box.append(...kids); document.body.children.push(box); return box; } };
+IA.live.dashboard = async () => ({
+  characterClassId: 1, goldAmount: 1000000, craftingMaterials: {},
+  characterEquippedItems: [{ id: 31, name: 'Old Chest', slot: 'chest', type: 'chest_armor', tier: 2, level: 2, awaken_level: 0, tier_level: 0, affixes: [], affix_slots: 2, affix_slots_filled: 0 }],
+});
+MOCK['/api/items-page/1'] = { data: [{ id: 41, name: 'New Chest', slot: 'chest', type: 'chest_armor', tier: 5, level: 50, awaken_level: 0, tier_level: 0, affixes: [{ name: 'of Crit Chance', value: 2, range_max: 2, readable_bonus_name: 'Critical Chance' }], affix_slots: 4, affix_slots_filled: 1 }], last_page: 1 };
+posts.length = 0;
+clearModals();
+await click(findBtn(gLive, 'Применить автоподбор'), 'кнопка применения автоподбора');
+await tick(); await tick(); await tick();
+const execBtn = findBtn(document.body, 'Выполнить');
+assert.ok(execBtn, 'автоподбор: окно плана с кнопкой «Выполнить» открыто');
+await execBtn._on.click({ target: execBtn });
+await tick(); await tick(); await tick(); await tick();
+assert.ok(posts.some(([p]) => p.includes('/api/equip-item/41')), 'автоподбор применил: лучший предмет надет официальным запросом');
+assert.ok(posts.some(([p]) => p.includes('/api/runes/bulk-upgrade')), 'автоподбор применил: пыль вложена в руну');
+assert.ok(textOf(document.body).includes('Готово: выполнено'), 'автоподбор: журнал применения показал итог');
+console.log('OK: автоподбор применяет изменения по кнопке пользователя');
 tokenOn = false;
 
 console.log('SMOKE ACTS OK');

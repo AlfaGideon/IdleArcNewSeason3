@@ -87,6 +87,9 @@ code { background: var(--tile); padding: 1px 6px; border-radius: 6px; font-size:
 .bc-log-row { display: flex; gap: 10px; padding: 5px 0; font-size: 12.5px; border-top: 1px solid rgba(255, 255, 255, .05); }
 /* Явная кнопка автоподбора на экранах снаряжения и рун */
 .opt-open { margin-bottom: 10px; padding-top: 12px; padding-bottom: 12px; font-size: 14px; }
+/* Журнал применения автоподбора */
+.opt-log { display: flex; flex-direction: column; gap: 3px; max-height: 42vh; overflow-y: auto; margin: 8px 0; }
+.opt-line.bad-t { color: #ff8fa3; }
 /* Панель GitHub-токена для прямого запуска записи из приложения */
 .gh-panel { margin-top: 8px; padding: 10px; border: 1px dashed rgba(255, 255, 255, .25); border-radius: 12px; background: rgba(255, 255, 255, .04); }
 .gh-panel p { margin: 8px 0 0; }
