@@ -3,119 +3,119 @@
   "source": "game",
   "target": "https://idlearc.com/app/",
   "label": "tour",
-  "runId": "51738038310",
-  "recordedAt": "2026-12-25T06:18:16.419Z",
-  "durationSec": 109.3,
+  "runId": "51796157178",
+  "recordedAt": "2026-12-25T14:01:56.663Z",
+  "durationSec": 96.2,
   "authInjected": true,
-  "blockedWrites": 3,
+  "blockedWrites": 5,
   "steps": [
     {
-      "t": 26.2,
+      "t": 23,
       "view": "changelog",
       "ru": "Закрываю «Список изменений»",
       "en": "Closing the changelog",
       "shot": "shot-01-changelog-end.jpg"
     },
     {
-      "t": 43.1,
+      "t": 37.5,
       "view": "boot",
       "ru": "Игра загрузилась",
       "en": "Game loaded",
       "shot": "shot-02-boot.jpg"
     },
     {
-      "t": 43.1,
+      "t": 37.5,
       "view": "battle",
       "ru": "Вкладка «Бой»",
       "en": "Battle tab",
       "shot": "shot-03-battle.jpg"
     },
     {
-      "t": 48.9,
+      "t": 42.2,
       "view": "target",
       "ru": "Тап по монстру в бою",
       "en": "Tap the monster in battle",
       "shot": "shot-04-target.jpg"
     },
     {
-      "t": 54,
+      "t": 46.3,
       "view": "person",
       "ru": "Персонаж",
       "en": "Character",
       "shot": "shot-05-person.jpg"
     },
     {
-      "t": 59.8,
+      "t": 51.2,
       "view": "person-scroll",
       "ru": "Листаю экран персонажа",
       "en": "Scrolling the character screen",
       "shot": "shot-06-person-scroll.jpg"
     },
     {
-      "t": 63.1,
+      "t": 54.1,
       "view": "runes",
       "ru": "Руны",
       "en": "Runes",
       "shot": "shot-07-runes.jpg"
     },
     {
-      "t": 67.7,
+      "t": 58.3,
       "view": "runes-scroll",
       "ru": "Листаю руны",
       "en": "Scrolling runes",
       "shot": "shot-08-runes-scroll.jpg"
     },
     {
-      "t": 70.2,
+      "t": 60.7,
       "view": "storage",
       "ru": "Хранилище",
       "en": "Storage",
       "shot": "shot-09-storage.jpg"
     },
     {
-      "t": 74.3,
+      "t": 64.7,
       "view": "equip2",
       "ru": "Снаряжение",
       "en": "Gear",
       "shot": "shot-10-equip2.jpg"
     },
     {
-      "t": 78.4,
+      "t": 68.5,
       "view": "guild",
       "ru": "Гильдия",
       "en": "Guild",
       "shot": "shot-11-guild.jpg"
     },
     {
-      "t": 83.3,
+      "t": 73,
       "view": "pets",
       "ru": "Питомцы",
       "en": "Pets",
       "shot": "shot-12-pets.jpg"
     },
     {
-      "t": 88,
+      "t": 77.4,
       "view": "activities",
       "ru": "Активности",
       "en": "Activities",
       "shot": "shot-13-activities.jpg"
     },
     {
-      "t": 92.5,
+      "t": 81.8,
       "view": "sheet-close",
       "ru": "Закрываю шторку активностей",
       "en": "Closing the activities sheet",
       "shot": "shot-14-sheet-close.jpg"
     },
     {
-      "t": 98.3,
+      "t": 86.3,
       "view": "person2",
       "ru": "Персонаж снова",
       "en": "Character again",
       "shot": "shot-15-person2.jpg"
     },
     {
-      "t": 102.8,
+      "t": 90.4,
       "view": "battle2",
       "ru": "Возврат в бой",
       "en": "Back to battle",
