@@ -1,13 +1,17 @@
-/* Раздел «Трансляция» (кружок уровня в шапке): живой онлайн-сеанс с
-   IdleArc.com — статус подключения, авторизация внутри раздела, быстрые
-   действия (клики) и журнал кликов: переходы по разделам и все подтверждённые
-   действия записываются сюда (IA.logAction, ключ ia3:actionlog:v1). */
+/* Раздел «Трансляция» (кружок уровня в шапке): окно с настоящими записями
+   экрана, которые делает нейросеть-агент из чата (tools/record-tour.mjs:
+   агент сам ходит по приложению, кликает и записывает экран; файл записи —
+   recordings/tour-main.webm, манифест шагов с метками времени —
+   recordings/manifest.json). Здесь же — онлайн-сеанс с IdleArc.com,
+   быстрые действия и журнал кликов (IA.logAction, ключ ia3:actionlog:v1). */
 (function () {
   'use strict';
   const { el, clear, t, toast, getJSON, setJSON } = IA;
   const AKEY = 'ia3:account:v1';
   const LOGKEY = 'ia3:actionlog:v1';
   const MAXLOG = 100;
+  const VIDEO_URL = 'recordings/tour-main.webm';
+  const MANIFEST_URL = 'recordings/manifest.json';
 
   const tx2 = (r, e) => (IA.lang === 'ru' ? r : e);
 
@@ -40,21 +44,18 @@
   }
   IA.logAction = logAction;
 
-  /* ===== Запись экрана нейросетью-обходом =====
-     Раньше обход приложения с записью экрана делался снаружи (app.webm),
-     теперь эта функция живёт прямо в «Трансляции»: приложение само кликает
-     по разделам (только навигация внутри помощника — никаких игровых
-     действий на сервере), захватывает кадры экранов, а окно трансляции
-     воспроизводит запись с метками кликов нейросети и таймлайном кадров. */
-  const RECKEY = 'ia3:bcrecord:v1';
-  const FRAME_W = 390;
-  let lastRecording = null; // {frames:[{view,label,cap,tx,ty,node,off}], durMs}
-  let screenEls = null;
-  let playTimer = null;
-  let playIndex = 0;
-  let playing = false;
-  let tourRunning = false;
-  let tourCancel = false;
+  /* ===== Настоящие записи экрана от нейросети-агента =====
+     Запись делает агент в чате (tools/record-tour.mjs): сам открывает
+     приложение, кликает по разделам и записывает экран в webm. Здесь запись
+     только воспроизводится: подписи шагов берутся из манифеста по времени
+     видео, кадры таймлайна перематывают видео к нужному шагу. */
+  let manifest = null;
+  let videoEl = null;
+  let captionEl = null;
+  let statusEl = null;
+  let timelineEl = null;
+  let stateEl = null;
+  let activeIdx = -1;
 
   function setText(n, txt) {
     if (!n) return;
@@ -67,226 +68,90 @@
     try { if (typeof n.replaceChildren === 'function') { n.replaceChildren(); return; } } catch (e) {}
     try { n.innerHTML = ''; } catch (e) {}
   }
-  function wait(ms) {
-    const t = IA._bcFastTour ? 0 : ms;
-    /* Таймер НЕ unref'им: ждущий код может быть единственной ожидающей работой,
-       и Node-смоуки тогда завершили бы процесс раньше времени. */
-    return new Promise((res) => { setTimeout(res, t); });
+  function setStatus(txt) { setText(statusEl, txt); }
+  function stepLabel(s) {
+    if (!s) return '';
+    return IA.lang === 'ru' ? (s.ru || s.view || '') : (s.en || s.ru || s.view || '');
   }
-  function setStatus(txt) { setText(screenEls && screenEls.status, txt); }
-
-  function tourSteps() {
-    return [
-      { view: 'now', label: tx2('Сейчас', 'Now'), cap: tx2('Смотрю сводку: уровень монстров, гейты и слабый слот', 'Checking the Now screen: monster level, gates and weakest slot'), tx: 10, ty: 94 },
-      { view: 'battle', label: tx2('Бой', 'Battle'), cap: tx2('Открываю боевой экран', 'Opening the battle screen'), tx: 10, ty: 94 },
-      { view: 'equip', label: tx2('Снаряжение', 'Gear'), cap: tx2('Листаю снаряжение героя', 'Browsing the hero gear'), tx: 30, ty: 94 },
-      { view: 'pets', label: tx2('Питомцы', 'Pets'), cap: tx2('Захожу в питомцев', 'Opening pets'), tx: 70, ty: 94 },
-      { view: 'guild', label: tx2('Гильдия', 'Guild'), cap: tx2('Смотрю экран гильдии', 'Opening the guild screen'), tx: 50, ty: 94 },
-      { view: 'forge', label: tx2('Кузница', 'Forge'), cap: tx2('Открываю калькулятор кузницы', 'Opening the forge calculator'), tx: 30, ty: 94 },
-      { view: 'progress', label: tx2('Обзор', 'Overview'), cap: tx2('Проверяю обзор активностей', 'Checking the activities overview'), tx: 90, ty: 94 },
-    ];
-  }
-
-  function buildSchematicFrame(step, idx) {
-    const hero = getJSON('ia3:hero', null) || {};
-    const sub = step.view
-      + (hero.level != null ? ' · lvl ' + hero.level : '')
-      + (hero.ml != null ? ' · ML ' + hero.ml : '');
-    return el('div', { class: 'bc-frame-schematic' },
-      el('div', { class: 'bc-frame-top', text: '📹 ' + tx2('Экран приложения', 'App screen') + ' · ' + (idx + 1) }),
-      el('div', { class: 'bc-frame-title', text: step.label }),
-      el('p', { class: 'bc-frame-cap', text: step.cap || '' }),
-      el('div', { class: 'small muted', text: sub }));
-  }
-
-  /* Кадр экрана: настоящий снимок текущего раздела приложения (клон DOM
-     без id и полей ввода); если DOM недоступен — схематичный кадр шага. */
-  function captureFrame(step, idx) {
-    try {
-      const doc = document;
-      const viewEl = doc && typeof doc.getElementById === 'function' ? doc.getElementById('view') : null;
-      const page = viewEl
-        ? (viewEl.querySelector ? (viewEl.querySelector('.page') || viewEl.firstElementChild) : viewEl.firstElementChild)
-        : null;
-      if (page && typeof page.cloneNode === 'function') {
-        const clone = page.cloneNode(true);
-        try { if (clone.removeAttribute) clone.removeAttribute('id'); } catch (e) {}
-        try {
-          if (clone.querySelectorAll) {
-            clone.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
-            clone.querySelectorAll('canvas,video,input,textarea,select').forEach((n) => n.remove());
-          }
-        } catch (e) {}
-        try { clone.style.width = FRAME_W + 'px'; } catch (e) {}
-        return clone;
-      }
-    } catch (e) { /* ниже — схематичный кадр */ }
-    return buildSchematicFrame(step, idx);
-  }
-
-  function fitScaler() {
-    try {
-      const w = screenEls && screenEls.screen ? screenEls.screen.clientWidth : 0;
-      const s = w ? w / FRAME_W : 1;
-      if (screenEls && screenEls.scaler) screenEls.scaler.style.transform = 'scale(' + s + ')';
-    } catch (e) {}
+  function fmtT(sec) {
+    sec = Math.max(0, Math.floor(sec || 0));
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return m + ':' + String(s).padStart(2, '0');
   }
 
   function paintTimeline() {
-    if (!screenEls || !screenEls.timeline) return;
-    const rec = lastRecording;
-    clearEl(screenEls.timeline);
-    if (!rec) return;
-    rec.frames.forEach((f, i) => {
+    if (!timelineEl) return;
+    clearEl(timelineEl);
+    if (!manifest) return;
+    manifest.steps.forEach((s, i) => {
       const b = el('button', {
-        class: 'bc-chip' + (i === playIndex ? ' on' : ''),
-        onclick: () => { stopPlayback(); paintFrame(i); },
-      }, (i + 1) + '. ' + f.label);
-      try { screenEls.timeline.append(b); } catch (e) {}
+        class: 'bc-chip' + (i === activeIdx ? ' on' : ''),
+        onclick: () => seekStep(i),
+      }, (i + 1) + '. ' + stepLabel(s));
+      try { b.dataset.idx = String(i); } catch (e) {}
+      try { timelineEl.append(b); } catch (e) {}
     });
   }
 
-  function paintFrame(i) {
-    const rec = lastRecording;
-    if (!rec || !rec.frames.length || !screenEls) return;
-    playIndex = Math.max(0, Math.min(i, rec.frames.length - 1));
-    const f = rec.frames[playIndex];
-    clearEl(screenEls.scaler);
-    try { screenEls.scaler.append(f.node); } catch (e) {}
-    fitScaler();
-    if (typeof requestAnimationFrame === 'function') { try { requestAnimationFrame(fitScaler); } catch (e) {} }
-    if (screenEls.layer) {
-      clearEl(screenEls.layer);
-      const p = el('div', { class: 'bc-pulse' });
-      try { p.style.left = f.tx + '%'; p.style.top = f.ty + '%'; } catch (e) {}
-      try { screenEls.layer.append(p); } catch (e) {}
+  function setCaptionForTime(tsec) {
+    if (!captionEl) return;
+    let idx = -1;
+    if (manifest) {
+      manifest.steps.forEach((s, i) => { if ((s.t || 0) <= (tsec || 0) + 0.05) idx = i; });
     }
-    setText(screenEls.caption,
-      tx2('Клик нейросети · ', 'Neural click · ') + f.label + ' · ' + f.cap
-      + ' · ' + Math.round((f.off || 0) / 1000) + tx2(' c', ' s'));
-    try { if (screenEls.fill) screenEls.fill.style.width = ((playIndex + 1) / rec.frames.length * 100) + '%'; } catch (e) {}
+    if (idx !== activeIdx) {
+      activeIdx = idx;
+      paintTimeline();
+    }
+    if (idx >= 0 && manifest) {
+      setText(captionEl, tx2('Нейросеть кликает · ', 'Neural agent clicks · ')
+        + stepLabel(manifest.steps[idx]) + ' · ' + fmtT(tsec));
+    } else {
+      setText(captionEl, manifest
+        ? tx2('Запись экрана · нажмите ▶', 'Screen recording · press ▶')
+        : tx2('Запись экрана загружается…', 'Loading the screen recording…'));
+    }
+  }
+
+  function seekStep(i) {
+    if (!manifest || !videoEl) return;
+    const s = manifest.steps[i];
+    if (!s) return;
+    try { videoEl.currentTime = s.t || 0; } catch (e) {}
+    setCaptionForTime(s.t || 0);
+    try { if (typeof videoEl.play === 'function') videoEl.play(); } catch (e) {}
+  }
+
+  function applyManifest(m) {
+    if (!m || !Array.isArray(m.steps) || !m.steps.length) return;
+    manifest = m;
+    activeIdx = -1;
+    if (stateEl) {
+      setText(stateEl, tx2('запись · ', 'recording · ') + m.steps.length + tx2(' шагов', ' steps')
+        + (m.durationSec ? ' · ' + Math.round(m.durationSec) + tx2(' с', ' s') : ''));
+    }
     paintTimeline();
-  }
-
-  function stopPlayback() {
-    playing = false;
-    if (playTimer) { try { clearInterval(playTimer); } catch (e) {} playTimer = null; }
-  }
-
-  function startPlayback(from) {
-    const rec = lastRecording;
-    if (!rec || !rec.frames.length) {
-      setStatus(tx2('Сначала нажмите «Запись обхода» — приложение само пройдёт по разделам и запишет экран.',
-        'First press “Record a tour” — the app will walk through the sections and record the screen.'));
-      return;
+    setCaptionForTime(videoEl ? (videoEl.currentTime || 0) : 0);
+    if (statusEl) {
+      setStatus(tx2('Запись готова: ' + m.steps.length + ' шагов · ' + Math.round(m.durationSec || 0) + ' с. Ниже — кадры: клик перематывает запись.',
+        'Recording ready: ' + m.steps.length + ' steps · ' + Math.round(m.durationSec || 0) + ' s. Frames below seek the recording.'));
     }
-    stopPlayback();
-    playing = true;
-    paintFrame(typeof from === 'number' ? from : 0);
-    const period = IA._bcFastTour ? 60 : 1600;
-    playTimer = setInterval(() => {
-      if (playIndex >= rec.frames.length - 1) {
-        stopPlayback();
-        setStatus(tx2('Запись завершена · ' + rec.frames.length + ' кадров · ' + Math.round(rec.durMs / 1000) + ' с. Нажмите ▶, чтобы посмотреть ещё раз.',
-          'Recording finished · ' + rec.frames.length + ' frames · ' + Math.round(rec.durMs / 1000) + ' s. Press ▶ to replay.'));
-        return;
-      }
-      paintFrame(playIndex + 1);
-    }, period);
-    if (playTimer && playTimer.unref) playTimer.unref();
-    setStatus(tx2('▶ Идёт воспроизведение записи экрана…', '▶ Playing the screen recording…'));
   }
 
-  /* Метка клика нейросети на настоящем экране — во время обхода видно,
-     куда именно «кликает» приложение (по нижней навигации разделов). */
-  function tapPulse(tx, ty) {
+  function loadManifest() {
     try {
-      const doc = document;
-      if (!doc || !doc.body) return;
-      const W = (typeof window !== 'undefined' && window.innerWidth) || 400;
-      const H = (typeof window !== 'undefined' && window.innerHeight) || 700;
-      const p = el('div', { class: 'bc-tap' });
-      p.style.left = (tx / 100 * W) + 'px';
-      p.style.top = (ty / 100 * H) + 'px';
-      doc.body.append(p);
-      const id = setTimeout(() => { try { p.remove(); } catch (e) {} }, 650);
-      if (id && id.unref) id.unref();
-    } catch (e) {}
+      if (typeof fetch !== 'function') return;
+      fetch(MANIFEST_URL)
+        .then((r) => (r && r.ok ? r.json() : null))
+        .then((m) => { if (m) applyManifest(m); })
+        .catch(() => { /* офлайн/нет файла — окно покажет видео или текст ошибки */ });
+    } catch (e) { /* манифест не обязателен */ }
   }
 
-  function showRecBar(text) {
-    const txt = el('span', { class: 'bc-rec-text', text });
-    const bar = el('div', { class: 'bc-recbar' },
-      el('span', { class: 'bc-rec-dot', text: '● REC' }),
-      txt,
-      el('span', { class: 'spacer' }),
-      el('button', { class: 'btn small', onclick: () => { tourCancel = true; } }, tx2('Остановить', 'Stop')));
-    try { if (document.body) document.body.append(bar); } catch (e) {}
-    return { bar, txt };
-  }
-
-  async function runTour() {
-    if (tourRunning) return;
-    tourRunning = true;
-    tourCancel = false;
-    stopPlayback();
-    const steps = tourSteps();
-    const frames = [];
-    const t0 = Date.now();
-    logAction(tx2('Запись экрана начата: обход разделов', 'Screen recording started: section tour'));
-    const rb = showRecBar(tx2('Запись экрана · подготовка…', 'Recording · getting ready…'));
-    setStatus(tx2('⏺ Идёт запись: нейросеть кликает по разделам приложения…',
-      '⏺ Recording: the neural tour is clicking through the app sections…'));
-    try {
-      for (let i = 0; i < steps.length; i++) {
-        if (tourCancel) break;
-        const s = steps[i];
-        setText(rb.txt, '● REC · ' + tx2('шаг', 'step') + ' ' + (i + 1) + '/' + steps.length
-          + ' · ' + s.label + ' · ' + Math.round((Date.now() - t0) / 1000) + tx2(' c', ' s'));
-        tapPulse(s.tx, s.ty);
-        await wait(550);
-        if (tourCancel) break;
-        try { await IA.activate(s.view); } catch (e) {}
-        await wait(350);
-        frames.push({ view: s.view, label: s.label, cap: s.cap, tx: s.tx, ty: s.ty, node: captureFrame(s, i), off: Date.now() - t0 });
-        logAction(tx2('Запись экрана · шаг ' + (i + 1) + ': ', 'Screen recording · step ' + (i + 1) + ': ') + s.label);
-        await wait(800);
-      }
-    } finally {
-      try { rb.bar.remove(); } catch (e) {}
-    }
-    tourRunning = false;
-    const durMs = Date.now() - t0;
-    if (frames.length) {
-      lastRecording = { frames, durMs };
-      try { setJSON(RECKEY, { at: Date.now(), durMs, steps: frames.map((f) => f.view), offs: frames.map((f) => f.off) }); } catch (e) {}
-      logAction(tx2('Запись экрана завершена: ' + frames.length + ' кадров, ' + Math.round(durMs / 1000) + ' с',
-        'Screen recording finished: ' + frames.length + ' frames, ' + Math.round(durMs / 1000) + ' s'));
-    }
-    try { await IA.activate('broadcast'); } catch (e) {}
-    if (lastRecording && lastRecording.frames.length) startPlayback(0);
-  }
-
-  /* После перезагрузки кадры-снимки не восстановить, но список шагов
-     сохранён — запись пересобирается схематичными кадрами и играет дальше. */
-  function loadPersistedRecording() {
-    if (lastRecording && lastRecording.frames.length) return;
-    const meta = getJSON(RECKEY, null);
-    if (!meta || !Array.isArray(meta.steps) || !meta.steps.length) return;
-    const defs = {};
-    tourSteps().forEach((s) => { defs[s.view] = s; });
-    const frames = meta.steps.map((v, i) => {
-      const s = defs[v] || { view: v, label: v, cap: '', tx: 50, ty: 94 };
-      return { view: v, label: s.label, cap: s.cap, tx: s.tx, ty: s.ty, node: buildSchematicFrame(s, i), off: (meta.offs && meta.offs[i]) || i * 1600 };
-    });
-    lastRecording = { frames, durMs: meta.durMs || frames.length * 1600 };
-  }
-
-  IA._bcRunTour = runTour;
-  IA._bcPlay = (i) => startPlayback(i);
-  IA._bcStopPlay = () => stopPlayback();
-  IA._bcState = () => ({ frames: lastRecording ? lastRecording.frames.length : 0, playing, playIndex, tourRunning });
-  try { if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => fitScaler()); } catch (e) {}
+  IA._bcApplyManifest = applyManifest;
+  IA._bcSeekStep = seekStep;
+  IA._bcState = () => ({ steps: manifest ? manifest.steps.length : 0, hasVideo: !!videoEl, activeIdx });
 
   function normalizeToken(raw) {
     if (IA.normalizeToken) return IA.normalizeToken(raw);
@@ -295,56 +160,61 @@
 
   async function render(root) {
     clear(root);
-    stopPlayback();
-    loadPersistedRecording();
     const ru = IA.lang === 'ru';
     const acc = getJSON(AKEY, null);
     const hero = getJSON('ia3:hero', null) || {};
     const on = !!(acc && acc.token);
     const wrap = el('div', { class: 'bc' });
 
-    /* окно записи экрана: сюда приложение-нейросеть записывает свои клики */
-    const idleFrame = buildSchematicFrame({
-      view: 'broadcast', label: tx2('Трансляция', 'Broadcast'),
-      cap: tx2('Нажмите «Запись обхода» — приложение само кликнет по разделам, запишет экран, и запись сыграет в этом окне с метками кликов.',
-        'Press “Record a tour” — the app will click through sections by itself, record the screen, and play it back in this window with click marks.'),
-      tx: 50, ty: 94,
-    }, 0);
-    const scalerEl = el('div', { class: 'bc-frame-scale' }, idleFrame);
-    const layerEl = el('div', { class: 'bc-click-layer' });
-    const captionEl = el('div', { class: 'bc-screen-caption', text: tx2('Окно записи экрана · пока пусто', 'Screen recording window · empty') });
-    const screenEl = el('div', { class: 'bc-screen' }, scalerEl, layerEl, captionEl);
-    const stateEl = el('span', {
-      class: 'chip plain',
-      text: lastRecording ? (tx2('запись: ', 'recording: ') + lastRecording.frames.length + tx2(' кадров', ' frames')) : tx2('записи нет', 'no recording'),
+    /* окно записи экрана: нейросеть-агент сам записал этот экран */
+    captionEl = el('div', { class: 'bc-caption-line', text: tx2('Запись экрана загружается…', 'Loading the screen recording…') });
+    videoEl = el('video', {
+      class: 'bc-video', src: VIDEO_URL, controls: 'controls', playsinline: '', preload: 'metadata',
+      poster: 'recordings/poster.jpg',
     });
-    const statusEl = el('div', { class: 'small muted' });
-    const fillEl = el('div', { class: 'bc-progress-fill' });
-    const timelineEl = el('div', { class: 'bc-timeline' });
-    const recBtn = el('button', { class: 'btn primary small', onclick: () => runTour() }, '⏺ ' + tx2('Запись обхода экранов', 'Record a section tour'));
-    const playBtn = el('button', { class: 'btn small', onclick: () => startPlayback(0) }, '▶ ' + tx2('Воспроизвести запись', 'Play recording'));
-    const stopBtn = el('button', {
+    try {
+      videoEl.addEventListener('loadedmetadata', () => setCaptionForTime(0));
+      videoEl.addEventListener('timeupdate', () => setCaptionForTime(videoEl.currentTime || 0));
+      videoEl.addEventListener('error', () => {
+        setStatus(tx2('Видеозапись не загрузилась — нужен интернет (запись не входит в офлайн-кэш).',
+          'The video recording failed to load — internet needed (it is not in the offline cache).'));
+      }, true);
+    } catch (e) { /* без слушателей окно всё равно работает */ }
+    const screenEl = el('div', { class: 'bc-screen' }, videoEl);
+    stateEl = el('span', { class: 'chip plain', text: manifest ? tx2('запись загружена', 'recording loaded') : tx2('запись не загружена', 'recording not loaded') });
+    statusEl = el('div', { class: 'small muted' });
+    timelineEl = el('div', { class: 'bc-timeline' });
+    const playBtn = el('button', {
+      class: 'btn primary small',
+      onclick: () => { try { if (typeof videoEl.play === 'function') videoEl.play(); } catch (e) {} },
+    }, '▶ ' + tx2('Играть запись', 'Play recording'));
+    const pauseBtn = el('button', {
       class: 'btn small',
-      onclick: () => { tourCancel = true; stopPlayback(); setStatus(tx2('Остановлено.', 'Stopped.')); },
-    }, '■ ' + tx2('Стоп', 'Stop'));
-    screenEls = { screen: screenEl, scaler: scalerEl, layer: layerEl, caption: captionEl, status: statusEl, fill: fillEl, timeline: timelineEl, state: stateEl };
+      onclick: () => { try { if (typeof videoEl.pause === 'function') videoEl.pause(); } catch (e) {} },
+    }, '❚❚ ' + tx2('Пауза', 'Pause'));
+    const startBtn = el('button', {
+      class: 'btn small',
+      onclick: () => {
+        try { videoEl.currentTime = 0; } catch (e) {}
+        try { if (typeof videoEl.pause === 'function') videoEl.pause(); } catch (e) {}
+        setCaptionForTime(0);
+      },
+    }, '■ ' + tx2('Сначала', 'Restart'));
     wrap.append(el('div', { class: 'card bc-screen-card' },
       el('div', { class: 'row' },
         el('h4', { style: 'margin:0' }, '📹 ' + tx2('Экран трансляции', 'Broadcast screen')),
         el('span', { class: 'spacer' }),
         stateEl),
       screenEl,
-      el('div', { class: 'row', style: 'margin-top:8px' }, recBtn, playBtn, stopBtn),
-      el('div', { class: 'bc-progress' }, fillEl),
+      captionEl,
+      el('div', { class: 'row', style: 'margin-top:8px' }, playBtn, pauseBtn, startBtn),
       statusEl,
       timelineEl));
-    if (lastRecording && lastRecording.frames.length) {
-      paintFrame(0);
-      setStatus(tx2('Запись готова: ' + lastRecording.frames.length + ' кадров · ' + Math.round(lastRecording.durMs / 1000) + ' с · нажмите ▶ или кадр ниже.',
-        'Recording ready: ' + lastRecording.frames.length + ' frames · ' + Math.round(lastRecording.durMs / 1000) + ' s · press ▶ or a frame below.'));
+    if (manifest) {
+      applyManifest(manifest);
     } else {
-      setText(statusEl, tx2('Записи пока нет. «Запись обхода» сама кликнет по разделам приложения (только навигация внутри помощника, без игровых действий на сервере) и запишет экран в это окно.',
-        'No recording yet. “Record a tour” clicks through the app sections by itself (navigation inside the helper only, no in-game server actions) and records the screen into this window.'));
+      setStatus(tx2('Загружаю запись экрана от нейросети-агента…', 'Loading the screen recording from the neural agent…'));
+      loadManifest();
     }
 
     /* статус сеанса */
@@ -356,8 +226,8 @@
         on ? el('span', { class: 'chip violet', text: acc.email || 'token' }) : null,
         hero.name ? el('span', { class: 'small muted', text: hero.name + (hero.level != null ? ' · lvl ' + hero.level : '') + (ml != null ? ' · ML ' + ml : '') }) : null),
       el('p', { class: 'small muted' }, tx2(
-        'Живой раздел: в окне выше приложение само (нейросеть-обход) кликает по разделам и записывает экран — запись воспроизводится в этом окне с метками её кликов. Здесь же приложение держит онлайн-сеанс с IdleArc.com по вашему токену, а журнал ниже записывает каждый переход и каждое подтверждённое действие с временем.',
-        'Live section: in the window above the app itself (neural tour) clicks through sections and records the screen — the recording plays back in that window with marks of its clicks. The app also keeps its online session with IdleArc.com here using your token, and the log below records every navigation and confirmed action with a timestamp.'))));
+        'Живой раздел: в окне выше — настоящие записи экрана, которые делаю я, нейросеть-агент из этого чата: сам хожу по приложению, кликаю по разделам и записываю экран. Нужна запись другого места? Напишите в чате, что пройти и записать, — я схожу, запишу и вставлю сюда. Здесь же приложение держит онлайн-сеанс с IdleArc.com по вашему токену, а журнал ниже записывает каждый переход и каждое подтверждённое действие с временем.',
+        'Live section: the window above shows real screen recordings made by me, the neural agent from this chat: I walk through the app myself, click through sections and record the screen. Need a recording of somewhere else? Write in the chat what to walk through and record — I will go, record it and put it here. The app also keeps its online session with IdleArc.com here using your token, and the log below records every navigation and confirmed action with a timestamp.'))));
 
     /* авторизация внутри раздела */
     if (!on) {
@@ -371,7 +241,7 @@
         el('label', { class: 'field' }, t('ac.email'), inpEmail),
         el('label', { class: 'field' }, t('ac.password'), inpPass),
         loginBtn,
-        el('label', { class: 'field', style: 'margin-top:10px' }, t('ac.token'), inpToken),
+        el('label', { class: 'field' }, t('ac.token'), inpToken),
         el('button', { class: 'btn', style: 'width:100%', onclick: () => {
           const v = normalizeToken(inpToken.value);
           if (!v) { toast(tx2('Вставьте токен', 'Paste a token'), 3000); return; }

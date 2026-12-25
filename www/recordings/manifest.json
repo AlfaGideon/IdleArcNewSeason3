@@ -1,0 +1,97 @@
+{
+  "file": "tour-main.webm",
+  "recordedAt": "2026-12-25T05:13:40.864Z",
+  "durationSec": 45.1,
+  "steps": [
+    {
+      "t": 0.6,
+      "view": "advice",
+      "ru": "Открываю приложение · «Советы»",
+      "en": "Opening the app · Advice"
+    },
+    {
+      "t": 2.4,
+      "view": "advice",
+      "ru": "Советы: стратегия сборки",
+      "en": "Advice: build strategy"
+    },
+    {
+      "t": 5.1,
+      "view": "now",
+      "ru": "Раздел «Сейчас»",
+      "en": "Now section"
+    },
+    {
+      "t": 7.7,
+      "view": "battle",
+      "ru": "Боевой раздел",
+      "en": "Battle section"
+    },
+    {
+      "t": 10.7,
+      "view": "equip",
+      "ru": "Персонаж",
+      "en": "Character"
+    },
+    {
+      "t": 13.2,
+      "view": "skills",
+      "ru": "Навыки и планировщики",
+      "en": "Skills and planners"
+    },
+    {
+      "t": 16.1,
+      "view": "forge",
+      "ru": "Кузница: корзина прокачки",
+      "en": "Forge: upgrade basket"
+    },
+    {
+      "t": 19,
+      "view": "forge",
+      "ru": "Добавляю предмет в корзину",
+      "en": "Adding an item to the basket"
+    },
+    {
+      "t": 22.3,
+      "view": "starmap",
+      "ru": "Карта звёзд",
+      "en": "Star map"
+    },
+    {
+      "t": 25,
+      "view": "skills",
+      "ru": "Планировщик навыков",
+      "en": "Skill planner"
+    },
+    {
+      "t": 28.9,
+      "view": "gear",
+      "ru": "Подбор снаряжения",
+      "en": "Gear picker"
+    },
+    {
+      "t": 32,
+      "view": "starmap",
+      "ru": "Снова к карте звёзд",
+      "en": "Back to the star map"
+    },
+    {
+      "t": 34.5,
+      "view": "starmap",
+      "ru": "Открываю планировщик звёздной карты",
+      "en": "Opening the star map planner"
+    },
+    {
+      "t": 38.6,
+      "view": "pets",
+      "ru": "Питомцы",
+      "en": "Pets"
+    },
+    {
+      "t": 41.1,
+      "view": "broadcast",
+      "ru": "Раздел «Трансляция»",
+      "en": "Broadcast section"
+    }
+  ]
+}

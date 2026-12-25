@@ -88,40 +88,15 @@ code { background: var(--tile); padding: 1px 6px; border-radius: 6px; font-size:
 .bc-log-row time { color: var(--muted); flex: none; font-variant-numeric: tabular-nums; }
 /* Окно записи экрана нейросети в «Трансляции» */
 .bc-screen-card { overflow: hidden; }
-.bc-screen { position: relative; aspect-ratio: 10 / 9; border-radius: 14px; overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, .14); background: #171221; margin-top: 10px; }
-.bc-frame-scale { position: absolute; left: 0; top: 0; width: 390px; transform-origin: 0 0; pointer-events: none;
-  background: #171221; color: #ece7f5; }
-.bc-frame-schematic { padding: 20px 18px; min-height: 300px;
-  background: radial-gradient(120% 90% at 50% 0%, #2a2140 0%, #171221 70%); }
-.bc-frame-top { font-size: 12px; color: #ff8fa8; letter-spacing: .04em; }
-.bc-frame-title { font-size: 30px; font-weight: 700; margin-top: 10px; color: #fff; }
-.bc-frame-cap { font-size: 14px; color: #cfc8e2; margin-top: 8px; }
-.bc-click-layer { position: absolute; inset: 0; pointer-events: none; }
-.bc-pulse { position: absolute; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%;
-  border: 2px solid #ff5b7f; box-shadow: 0 0 0 3px rgba(255, 91, 127, .25), 0 0 14px rgba(255, 91, 127, .8);
-  animation: bcPulse 1.6s ease-out forwards; }
-.bc-pulse::after { content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px;
-  border-radius: 50%; background: #ff5b7f; }
-@keyframes bcPulse { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.45); opacity: .35; } }
-.bc-screen-caption { position: absolute; left: 0; right: 0; bottom: 0; padding: 7px 10px; font-size: 12px;
-  color: #fff; background: linear-gradient(transparent, rgba(8, 6, 14, .88) 35%); pointer-events: none; }
-.bc-progress { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .08); overflow: hidden; margin-top: 10px; }
-.bc-progress-fill { height: 100%; width: 0; background: #ff5b7f; transition: width .3s ease; }
+.bc-screen { position: relative; aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .14); background: #000; margin-top: 10px; }
+.bc-video { width: 100%; height: 100%; display: block; background: #000; object-fit: contain; }
+.bc-caption-line { margin-top: 8px; font-size: 12.5px; color: #ffb3c2; min-height: 1.3em; }
 .bc-timeline { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .bc-chip { font-size: 12px; padding: 5px 9px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .16);
   background: rgba(255, 255, 255, .05); color: var(--muted); cursor: pointer; }
 .bc-chip.on { background: rgba(255, 91, 127, .18); border-color: rgba(255, 91, 127, .55); color: #ffb3c2; }
-/* Плавающая плашка REC во время обхода и метка клика на настоящем экране */
-.bc-recbar { position: fixed; left: 10px; right: 10px; bottom: 76px; z-index: 1200; display: flex; gap: 10px;
-  align-items: center; background: rgba(16, 12, 24, .97); border: 1px solid rgba(255, 91, 127, .55);
-  border-radius: 12px; padding: 10px 12px; color: #fff; font-size: 13px; box-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
-.bc-rec-dot { color: #ff3b5c; font-weight: 700; flex: none; animation: bcBlink 1s steps(2) infinite; }
-@keyframes bcBlink { 50% { opacity: .2; } }
-.bc-tap { position: fixed; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; z-index: 1300;
-  pointer-events: none; border: 2px solid #ff5b7f; box-shadow: 0 0 0 3px rgba(255, 91, 127, .25), 0 0 16px rgba(255, 91, 127, .85);
-  animation: bcPulse .65s ease-out forwards; }
-@media (prefers-reduced-motion: reduce) { .bc-pulse, .bc-tap, .bc-rec-dot { animation: none; } }
+
 .ava-in { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #d9a35a; }
 .ava-in svg { width: 27px; height: 27px; fill: currentColor; display: block; }
 .ava-badge { position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%);
