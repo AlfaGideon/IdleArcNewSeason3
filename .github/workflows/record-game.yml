@@ -21,6 +21,9 @@ on:
     branches: [main]
     paths:
       - "tools/broadcast/RUN.json"
+  # Ежедневное автообновление записи — без запуска из чата.
+  schedule:
+    - cron: "23 6 * * *"
 
 permissions:
   contents: write
