@@ -1,0 +1,276 @@
+#!/usr/bin/env node
+/* DOM-смоук экрана «Активности» (www/view-game.js, view 'acts') без браузера:
+   открывает КАЖДУ кликабельную карточку, кликает кнопки в модалках и проверяет,
+   что подтверждения уходят на официальные эндпоинты. Запуск: node tools/smoke-acts.mjs */
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+
+const require = createRequire(import.meta.url);
+
+class Fake {
+  constructor(tag) {
+    this.tag = tag; this.nodeType = 1; this.children = []; this.dataset = {};
+    this.style = {}; this.attrs = {}; this._text = ''; this._on = {}; this._parent = null;
+  }
+  get classList() { const s = this.className || ''; return { contains: (c) => s.split(/\s+/).includes(c) }; }
+  append(...kids) {
+    for (const k of kids.flat(Infinity)) {
+      if (k == null || k === false) continue;
+      const node = typeof k === 'object' ? k : String(k);
+      if (typeof node === 'object') node._parent = this;
+      this.children.push(node);
+    }
+    if (this.tag === 'select' && this.value == null) {
+      const first = this.children.find((c) => typeof c === 'object' && c.attrs && c.attrs.value != null);
+      if (first) this.value = first.attrs.value;
+    }
+  }
+  replaceChildren(...kids) { this.children = []; this.append(...kids); }
+  replaceWith(node) {
+    const p = this._parent;
+    if (!p) return;
+    const i = p.children.indexOf(this);
+    if (i >= 0) { p.children[i] = node; node._parent = p; }
+  }
+  setAttribute(k, v) { this.attrs[k] = v; }
+  addEventListener() {}
+  querySelectorAll() { return []; }
+  closest() { return null; }
+  remove() {}
+}
+function fakeEl(tag, attrs, ...children) {
+  const n = new Fake(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') n.className = v;
+    else if (k === 'text') n._text = String(v);
+    else if (k.startsWith('on')) n._on[k.slice(2)] = v;
+    else if (k === 'dataset') Object.assign(n.dataset, v);
+    else if (k === 'style' && typeof v === 'object') Object.assign(n.style, v);
+    else if (k === 'value') { n.value = v; n.setAttribute(k, String(v)); }
+    else n.setAttribute(k, v === true ? '' : String(v));
+  }
+  n.append(...children);
+  return n;
+}
+const textOf = (node) => typeof node === 'string' ? node
+  : (node._text || '') + (node.children || []).map(textOf).join(' ');
+const tick = async () => { for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 0)); };
+function findAll(node, pred, out = []) {
+  if (typeof node === 'string' || !node) return out;
+  if (pred(node)) out.push(node);
+  for (const c of node.children || []) findAll(c, pred, out);
+  return out;
+}
+const findBtn = (root, needle) => findAll(root, (n) => n.tag === 'button' && textOf(n).includes(needle))[0];
+async function click(btn, label) {
+  assert.ok(btn, `кнопка «${label}» найдена`);
+  assert.ok(btn._on.click, `у кнопки «${label}» есть обработчик клика`);
+  await btn._on.click({ target: btn });
+  await tick();
+}
+
+const systems = JSON.parse(readFileSync(new URL('../www/data/systems.json', import.meta.url), 'utf8'));
+const store = new Map();
+let tokenOn = true;
+let failTower = false;
+const posts = [];
+const activated = [];
+const MOCK = {
+  '/api/tower/status': { boss: { floor: 12, name: 'Hydra', hp: 1000, weakness: 'fire', image: '', rewards: { gold: 5, rubies: 2, pet_eggs: 0 } }, highest_floor: 20, seconds_until_retry: 0, can_attempt: true },
+  '/api/dungeon': {
+    isDungeonOnCooldown: false, dungeon_tickets: 3, auto_dungeon_enabled: false,
+    daily_auto_dungeon_count: 1, daily_auto_dungeon_cap: 3,
+    dungeonPossibleGoldMin30min: 100, dungeonPossibleGoldMax30min: 200,
+    dungeonPossibleGoldMin2hr: 300, dungeonPossibleGoldMax2hr: 500,
+    dungeonPossibleGoldMin8hr: 900, dungeonPossibleGoldMax8hr: 1500,
+    is2hrDungeonLocked: false, is8hrDungeonLocked: true,
+    kinds: [{ key: 'normal', locked: false }, { key: 'hard', locked: true }],
+  },
+  '/api/boss-fight/status': {
+    seconds_until_available: 0, can_fight: true, highest_damage: 5000, total_fights: 10,
+    boss_tickets: 2, auto_boss_enabled: false, daily_auto_boss_count: 1, daily_auto_boss_cap: 3,
+    brackets: [{ name: 'B1', min_damage: 0, max_damage: 10000 }, { name: 'B2', min_damage: 10001, max_damage: 50000 }],
+  },
+  '/api/season-pass': { pass: { level: 5, levels: 50, points_into_level: 10, points_per_level: 100, points: 510, premium: false, claimable_count: 2 } },
+};
+
+globalThis.window = globalThis;
+globalThis.addEventListener = () => {};
+globalThis.removeEventListener = () => {};
+globalThis.document = { body: new Fake('body'), querySelectorAll: () => [], createElement: (t) => new Fake(t) };
+const clearModals = () => { globalThis.document.body.children = []; };
+const lastModal = () => globalThis.document.body.children.at(-1);
+
+globalThis.IA = {
+  lang: 'ru',
+  el: fakeEl,
+  clear: (n) => { n.children = []; return n; },
+  fmtNum: (v) => String(v),
+  t: (k) => k,
+  titleCase: (s) => String(s || '').replace(/_/g, ' '),
+  profile: () => ({ ml: 88, cls: 3, goal: 'attack' }),
+  gicon: () => fakeEl('span', { class: 'gicon' }),
+  activate: (name) => { activated.push(name); },
+  keepScroll: (fn) => { fn(); return true; },
+  lsGet: (k) => store.get(k) ?? null,
+  lsSet: (k, v) => store.set(k, v),
+  getJSON: (k, def) => { try { const v = store.get(k); return v ? JSON.parse(v) : def; } catch { return def; } },
+  setJSON: (k, v) => store.set(k, JSON.stringify(v)),
+  data: { systems, forge: { materials: [] } },
+  live: {
+    hasToken: () => tokenOn,
+    img: () => '',
+    get: async (path) => {
+      if (failTower && path === '/api/tower/status') throw new Error('network down');
+      if (MOCK[path]) return MOCK[path];
+      throw new Error('no mock for ' + path);
+    },
+    post: async (path, body) => { posts.push([path, body ?? null]); return { success: true, gold: 123 }; },
+    key: (arr) => JSON.stringify(arr),
+    dashboard: async () => ({}),
+  },
+};
+
+require('../www/ref-engine.js');
+const views = {};
+globalThis.IA.registerView = (name, fn) => { views[name] = fn; };
+require('../www/view-game.js');
+assert.ok(views.acts, 'view-game зарегистрировал экран acts');
+
+/* --- без токена: карточка подключения --- */
+tokenOn = false;
+let root = new Fake('div');
+await views.acts(root);
+await click(findBtn(root, 'Подключить'), 'Подключить (без токена)');
+assert.ok(activated.includes('account'), 'без токена кнопка ведёт в аккаунт');
+console.log('OK: ветка без токена');
+
+/* --- с токеном: структура экрана --- */
+tokenOn = true; activated.length = 0; posts.length = 0;
+root = new Fake('div');
+await views.acts(root);
+await tick();
+let text = textOf(root);
+for (const h of ['Соло', 'Группа', 'Задания и события', 'Arcstone', 'Справочники', 'Башня', 'Подземелье', 'Бой с боссом', 'Arc Pass', 'Рейд Разлома', 'Задания', 'События', 'Ежедневные задания', 'Достижения', 'Starbreaker'])
+  assert.ok(text.includes(h), `экран содержит «${h}»`);
+const grids = findAll(root, (n) => (n.className || '').split(/\s+/).includes('acts'));
+assert.ok(grids.length >= 4, 'четыре игровые секции активностей');
+const gridText = (g) => textOf(g);
+assert.ok(gridText(grids[1]).includes('Босс гильдии'), 'босс гильдии — в секции «Группа»');
+assert.ok(!gridText(grids[0]).includes('Босс гильдии'), 'босса гильдии нет в «Соло»');
+console.log('OK: структура секций (босс гильдии в «Группе»)');
+
+/* --- кликаем каждую карточку и кнопки внутри --- */
+const card = (title) => findBtn(root, title);
+
+// Башня: карточка → модалка → штурм
+clearModals();
+await click(card('Башня'), 'карточка Башни');
+const tm = lastModal();
+assert.ok(tm && textOf(tm).includes('Штурмовать этаж'), 'модалка башни со штурмом');
+await click(findBtn(tm, 'Штурмовать этаж'), 'Штурмовать этаж');
+assert.ok(textOf(lastModal()).includes('Подтвердить'), 'подтверждение штурма');
+await click(findBtn(lastModal(), 'Подтвердить'), 'Подтвердить штурм');
+assert.ok(posts.some(([p]) => p === '/api/tower/attempt'), 'POST /api/tower/attempt');
+console.log('OK: Башня → штурм этажа');
+
+// Подземелье: 30 мин доступна, 8 ч заблокирована
+clearModals();
+await click(card('Подземелье'), 'карточка Подземелья');
+const dm = lastModal();
+const run8 = findBtn(dm, 'Пойти на 8ч');
+assert.ok(run8 && run8.attrs.disabled === '', 'поход на 8ч заблокирован (disabled)');
+await click(findBtn(dm, 'Пойти на 30м'), 'Пойти на 30м');
+await click(findBtn(lastModal(), 'Подтвердить'), 'Подтвердить поход');
+assert.ok(posts.some(([p]) => p === '/api/dungeon/go/30min'), 'POST /api/dungeon/go/30min');
+console.log('OK: Подземелье → поход 30 мин (8ч заблокировано)');
+
+// Босс: бой и автобой
+clearModals();
+await click(card('Бой с боссом'), 'карточка Босса');
+const bm = lastModal();
+assert.ok(textOf(bm).includes('Следующий порог'), 'у босса показан следующий порог скобки');
+await click(findBtn(bm, 'Включить автобой'), 'Включить автобой');
+await click(findBtn(lastModal(), 'Подтвердить'), 'Подтвердить автобой');
+assert.ok(posts.some(([p, b]) => p === '/api/boss-fight/auto/toggle' && b && b.enabled === true), 'POST автобой {enabled:true}');
+clearModals();
+await click(card('Бой с боссом'), 'карточка Босса (бой)');
+await click(findBtn(lastModal(), 'Начать бой'), 'Начать бой');
+await click(findBtn(lastModal(), 'Подтвердить'), 'Подтвердить бой');
+assert.ok(posts.some(([p]) => p === '/api/boss-fight/start'), 'POST /api/boss-fight/start');
+console.log('OK: Босс → бой и автобой');
+
+// Arc Pass: забрать награды
+clearModals();
+await click(card('Arc Pass'), 'карточка Arc Pass');
+await click(findBtn(lastModal(), 'Забрать награды'), 'Забрать награды');
+await click(findBtn(lastModal(), 'Подтвердить'), 'Подтвердить получение');
+assert.ok(posts.some(([p]) => p === '/api/season-pass/claim-all'), 'POST /api/season-pass/claim-all');
+console.log('OK: Arc Pass → забрать награды');
+
+// Босс гильдии: карточка сразу открывает подтверждение
+clearModals();
+await click(card('Босс гильдии'), 'карточка Босса гильдии');
+assert.ok(textOf(lastModal()).includes('Подтвердить'), 'подтверждение босса гильдии');
+await click(findBtn(lastModal(), 'Подтвердить'), 'Подтвердить босса гильдии');
+assert.ok(posts.some(([p]) => p === '/api/guild-boss/start'), 'POST /api/guild-boss/start');
+console.log('OK: Босс гильдии → бой');
+
+// Рейд Разлома: справочная модалка с конфигом
+clearModals();
+await click(card('Рейд Разлома'), 'карточка Рейда');
+assert.ok(textOf(lastModal()).includes('×'), 'модалка рейда с множителями тиров');
+console.log('OK: Рейд Разлома → справочная модалка');
+
+// Задания: переход в «Прогресс»
+clearModals(); activated.length = 0;
+await click(card('Задания'), 'карточка Заданий');
+assert.ok(activated.includes('progress'), '«Задания» ведут в экран progress');
+console.log('OK: Задания → экран «Прогресс»');
+
+// События: модалка с баффами из конфига
+clearModals();
+await click(card('События'), 'карточка Событий');
+assert.ok(textOf(lastModal()).toLowerCase().includes('drop'), 'модалка событий содержит типы баффов');
+console.log('OK: События → модалка с баффами');
+
+/* --- ежедневки: ввод ML перерисовывает цели --- */
+const mlInput = findAll(root, (n) => n.tag === 'input' && n._on.change)[0];
+assert.ok(mlInput, 'поле ввода ML в ежедневках');
+mlInput.value = '100';
+await mlInput._on.change({ target: mlInput });
+await tick();
+console.log('OK: ежедневки — смена ML без ошибок');
+
+/* --- ошибочная ветка: карточка ошибки не кликабельна --- */
+failTower = true;
+root = new Fake('div');
+await views.acts(root);
+await tick();
+const badCard = findBtn(root, 'tower/status');
+assert.ok(badCard && badCard.attrs.disabled === '', 'карточка ошибки отключена (disabled)');
+assert.ok(!badCard._on.click, 'у карточки ошибки нет обработчика клика');
+console.log('OK: ошибочная карточка не кликабельна');
+
+/* --- вторая страничка раздела: «Обзор» (progress) и его чекбоксы --- */
+require('../www/view-progress.js');
+assert.ok(views.progress, 'view-progress зарегистрировал экран progress');
+root = new Fake('div');
+await views.progress(root);
+await tick();
+text = textOf(root);
+assert.ok(text.includes('Arcstone-подъём'), 'Обзор: карточка arcstone-подъёма');
+assert.ok(text.includes('Сеты снаряжения'), 'Обзор: карточка сетов');
+assert.ok(text.includes('Факел'), 'Обзор: карточка факела');
+const box = findAll(root, (n) => n.tag === 'input' && n.attrs.type === 'checkbox' && n._on.change)[0];
+assert.ok(box, 'Обзор: чекбоксы чек-листа глав кликабельны');
+box.attrs.checked = true;
+await box._on.change({ target: { checked: true } });
+await tick();
+const saved = JSON.parse(store.get('ia3:progress:v1') || '{}');
+assert.ok(Object.values(saved).some(Boolean), 'Обзор: отметка чек-листа сохраняется');
+console.log('OK: страничка «Обзор» (progress) — карточки и чекбоксы');
+
+console.log('SMOKE ACTS OK');

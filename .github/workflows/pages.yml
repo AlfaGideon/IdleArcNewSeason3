@@ -11,6 +11,7 @@ on:
       - "tools/test-live.mjs"
       - "tools/test-forge.mjs"
       - "tools/smoke-forge.mjs"
+      - "tools/smoke-acts.mjs"
       - "tools/test-pets.mjs"
       - "tools/test-petbuild.mjs"
       - "tools/test-builds.mjs"
@@ -44,6 +45,7 @@ jobs:
           node tools/test-live.mjs
           node tools/test-forge.mjs
           node tools/smoke-forge.mjs
+          node tools/smoke-acts.mjs
           node tools/test-pets.mjs
           node tools/test-petbuild.mjs
           node tools/test-builds.mjs
