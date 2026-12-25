@@ -180,6 +180,19 @@
       } catch { return []; }
     }
 
+    /* Контекст объективной модели v2: якорь dashboard + конфиги */
+    function optCtx(dash, goal, cls) {
+      return {
+        equipped: dash.characterEquippedItems || [],
+        goal, cls, cfgAffixes: ge.affixes || [],
+        dash,
+        catalogItems: ge.items || [],
+        primaryStats: ge.primary_stats || null,
+        setThresholds: (sy.gear_set_bonuses && sy.gear_set_bonuses.tier_thresholds) || null,
+        gildedDrops: (fg.itemization && fg.itemization.drop_bonuses) || null,
+      };
+    }
+
     /* ---------------- применение автоподбора (только по кнопке пользователя) ---------------- */
     function closeOptModal() {
       try { const b = document.querySelector('.gmodal .icon-btn'); if (b) b.click(); } catch (e) {}
@@ -216,8 +229,8 @@
       const E = IA.optimizer;
       return {
         dash, inv, runes, goal, cls,
-        build: E.bestBuild({ equipped: dash.characterEquippedItems || [], inventory: inv || [], goal, cls, cfgAffixes: ge.affixes || [] }),
-        upg: E.upgradePlan({ equipped: dash.characterEquippedItems || [], forge: fg, matsHave: dash.craftingMaterials || {}, goldHave: dash.goldAmount, goal, cls, cfgAffixes: ge.affixes || [] }),
+        build: E.bestBuild({ ...optCtx(dash, goal, cls), inventory: inv || [] }),
+        upg: E.upgradePlan({ equipped: dash.characterEquippedItems || [], forge: fg, matsHave: dash.craftingMaterials || {}, goldHave: dash.goldAmount, goal, cls, cfgAffixes: ge.affixes || [], catalogItems: ge.items || [], gildedDrops: (fg.itemization && fg.itemization.drop_bonuses) || null }),
         rp: runes ? E.runePlan({ runesData: runes, cfgWords: (sy.rune_words && sy.rune_words.words) || [], goal, cls }) : null,
       };
     }
@@ -250,6 +263,7 @@
         equipped: fresh.dash.characterEquippedItems || [], forge: fg,
         matsHave: fresh.dash.craftingMaterials || {}, goldHave: fresh.dash.goldAmount,
         goal: fresh.goal, cls: fresh.cls, cfgAffixes: ge.affixes || [],
+        catalogItems: ge.items || [], gildedDrops: (fg.itemization && fg.itemization.drop_bonuses) || null,
       });
       let goldLeft = +fresh.dash.goldAmount || 0;
       const matsLeft = { ...(fresh.dash.craftingMaterials || {}) };
@@ -416,14 +430,12 @@
       if (tab !== 'opt') return;
       clear(body);
       const cls = (dash && dash.characterClassId) || pr.cls;
-      const build = E.bestBuild({
-        equipped: dash.characterEquippedItems || [], inventory: inv || [],
-        goal, cls, cfgAffixes: ge.affixes || [],
-      });
+      const build = E.bestBuild({ ...optCtx(dash, goal, cls), inventory: inv || [] });
       const upg = E.upgradePlan({
         equipped: dash.characterEquippedItems || [], forge: fg,
         matsHave: dash.craftingMaterials || {}, goldHave: dash.goldAmount,
         goal, cls, cfgAffixes: ge.affixes || [],
+        catalogItems: ge.items || [], gildedDrops: (fg.itemization && fg.itemization.drop_bonuses) || null,
       });
       const rp = runes ? E.runePlan({ runesData: runes, cfgWords: (sy.rune_words && sy.rune_words.words) || [], goal, cls }) : null;
 

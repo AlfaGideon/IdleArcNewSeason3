@@ -37,31 +37,34 @@
     if (s.includes('double_damage')) return 'double_damage';
     if (s.includes('damage_conversion')) return 'damage_conversion';
     if (s.includes('damage_reduction')) return 'damage_reduction';
+    if (s.includes('max_health_percent')) return 'max_health_pct';
     if (s.includes('max_health')) return 'max_health';
     if (s.includes('local_flat_defense') || s === 'defense') return 'defense_flat';
     if (s.includes('percent_defense') || s.includes('defense_percent')) return 'defense_pct';
     if (s.includes('dodge')) return 'dodge';
     if (s.includes('bloodthirst')) return 'bloodthirst';
     if (s.includes('jewelry_flat')) return 'jewelry_flat';
-    if (s.includes('item_drop') || s.includes('item_quantity')) return 'item_drop';
+    if (s.includes('item_drop') || s.includes('item_quantity') || s.includes('item_find')) return 'item_drop';
     if (s.includes('material_drop') || s.includes('material_quantity')) return 'material_drop';
     if (s.includes('rune_drop')) return 'rune_drop';
     if (s.includes('lucky')) return 'lucky';
     if (s.includes('gold')) return 'gold';
-    if (s.includes('exp')) return 'exp';
+    if (s.includes('exp') || s.includes('xp_rate') || s === 'xp_gain') return 'exp';
     if (s.includes('retaliat') || s.includes('thorns') || s.includes('reflect')) return 'retaliation';
     if (s === 'strength' || s === 'dexterity' || s === 'intelligence') return s;
+    if (s.includes('physical_damage') || s.includes('magic_damage')) return 'weapon_damage';
+    if (s.includes('boss_damage')) return 'boss_damage';
     if (s.includes('attack_damage')) return 'attack_percent';
     return s;
   }
 
   const GOAL_WEIGHTS = {
-    attack: { crit_chance: 1, crit_damage: .9, double_damage: .9, double_hit: .8, attack_percent: 1, jewelry_flat: .7, damage_conversion: .6, pet_damage: .25, exp: .15, gold: .15, defense_pct: .15, max_health: .15 },
-    pet: { pet_damage: 1.25, attack_percent: .4, crit_chance: .5, crit_damage: .4, double_damage: .4, double_hit: .3, exp: .2, gold: .15, max_health: .2 },
-    retaliation: { defense_flat: 1, defense_pct: 1, damage_reduction: 1, max_health: .9, life_on_kill: .6, life_on_hit: .4, dodge: .5, retaliation: 1, attack_percent: .2, pet_damage: .15 },
+    attack: { crit_chance: 1, crit_damage: .9, double_damage: .9, double_hit: .8, attack_percent: 1, jewelry_flat: .7, damage_conversion: .6, pet_damage: .25, boss_damage: .45, all_skills: .8, exp: .15, gold: .15, defense_pct: .15, max_health: .15 },
+    pet: { pet_damage: 1.25, attack_percent: .4, crit_chance: .5, crit_damage: .4, double_damage: .4, double_hit: .3, boss_damage: .2, all_skills: .5, exp: .2, gold: .15, max_health: .2 },
+    retaliation: { defense_flat: 1, defense_pct: 1, damage_reduction: 1, max_health: .9, life_on_kill: .6, life_on_hit: .4, dodge: .5, retaliation: 1, attack_percent: .2, pet_damage: .15, boss_damage: .15 },
     economy: { gold: 1.2, exp: 1.1, item_drop: 1, material_drop: 1, rune_drop: .8, lucky: .8, attack_percent: .2, pet_damage: .15, crit_chance: .15 },
     sustain: { max_health: 1.1, damage_reduction: 1, life_on_hit: 1, life_on_kill: .8, bloodthirst: .8, defense_flat: .7, defense_pct: .7, dodge: .5, attack_percent: .2 },
-    hybrid: { attack_percent: .8, pet_damage: .8, crit_chance: .7, crit_damage: .6, double_damage: .6, double_hit: .5, defense_pct: .4, max_health: .4, gold: .25, exp: .25 },
+    hybrid: { attack_percent: .8, pet_damage: .8, crit_chance: .7, crit_damage: .6, double_damage: .6, double_hit: .5, boss_damage: .3, all_skills: .6, defense_pct: .4, max_health: .4, gold: .25, exp: .25 },
   };
   /* главный атрибут класса: 1 сила, 2 ловкость, 3 интеллект, 4/5 — смешанные */
   const CLASS_ATTR = { 1: 'strength', 2: 'dexterity', 3: 'intelligence' };
@@ -74,7 +77,15 @@
       if (!main) return .45;
       return .18;
     }
-    return w[b] != null ? w[b] : .18;
+    const wb = { max_health_pct: 'max_health', weapon_damage: 'attack_percent', jewelry_flat: 'attack_percent' }[b] || b;
+    return w[wb] != null ? w[wb] : .18;
+  }
+  /* Вес бакета для объективной функции набора (v2). */
+  function weightOf(bucket, goal, cls) {
+    if (bucket === 'strength' || bucket === 'dexterity' || bucket === 'intelligence') return statWeight(bucket, goal, cls);
+    const rep = { max_health_pct: 'max_health', weapon_damage: 'attack_percent', jewelry_flat: 'attack_percent', all_skills: 'all_skills' }[bucket] || bucket;
+    const w = (GOAL_WEIGHTS[goal] || GOAL_WEIGHTS.attack)[rep];
+    return w != null ? w : .15;
   }
 
   /* Имя живого аффикса → конфиг-стат (имена совпадают: «of Pet Damage»…).
@@ -115,26 +126,65 @@
     return byName;
   }
 
-  /* ---------------- Оценка предмета ---------------- */
+  /* ---------------- Вклады предмета: аффиксы + имплициты + дроп-бонусы ---------------- */
+  /* Дроп-бонусы (gilded): тип -> стат (снапшот itemization.drop_bonuses конфига) */
+  const DROP_STAT = {
+    fierce: 'attack_damage_percent', precise: 'critical_strike_chance', brutal: 'crit_damage',
+    relentless: 'double_hit_chance', devastating: 'double_damage_chance', companions: 'pet_damage_bonus',
+    slayers: 'boss_damage_bonus', fortified: 'max_health_percent', armored: 'defense_percent',
+    resilient: 'damage_reduction', evasive: 'dodge_chance', vampiric: 'life_on_hit',
+    draining: 'life_on_kill', bloodthirsty: 'bloodthirst_percent', prosperous: 'gold_gain',
+    scholarly: 'exp_gain', scavengers: 'item_drop_chance', thorned: 'thorns_damage',
+    lucky: 'lucky_tier_chance', elemental_surge: 'elemental_amp', frenzy: 'extra_kill_chance',
+  };
+  function contributionsOf(item, ctx) {
+    const byName = (ctx && ctx.cfgByName) || {};
+    const out = {};
+    const add = (stat, val) => {
+      const b = bucketOf(stat);
+      if (!b || !isFinite(val)) return;
+      out[b] = (out[b] || 0) + val;
+    };
+    for (const af of item.affixes || []) {
+      if (!af || af.value == null) continue;
+      add(statKeyOfAffix(af, byName), (+af.value || 0) * (af.dormant ? .25 : 1));
+    }
+    const impAdd = (imp) => { if (imp && imp.type && imp.value != null) add(imp.type, +imp.value || 0); };
+    impAdd(item.implicit_bonus);
+    impAdd(item.secondary_implicit_bonus);
+    for (const imp of item.inherent_implicits || []) impAdd(imp);
+    if (item.drop_bonus_type && item.drop_bonus_value != null) {
+      const gd = ctx && ctx.gildedDrops && ctx.gildedDrops[item.drop_bonus_type];
+      add((gd && gd.stat) || DROP_STAT[item.drop_bonus_type] || item.drop_bonus_type, +item.drop_bonus_value || 0);
+    }
+    /* Запасной путь: нет фактических имплицитов — прокси из каталога по имени */
+    if (!item.implicit_bonus && !item.secondary_implicit_bonus && !(item.inherent_implicits || []).length && ctx && ctx.catalogByName) {
+      const cat = ctx.catalogByName[item.name];
+      const tier = +item.tier || 1;
+      const imp = cat && cat.implicit_by_tier && cat.implicit_by_tier[String(Math.min(6, tier))];
+      if (cat && imp) add(cat.implicit_stat, ((imp.min + imp.max) / 2) * (1 + (+item.tier_level || 0) * .02));
+    }
+    return out;
+  }
+  const BUCKET_SCALE = { weapon_damage: .01, defense_flat: .004, max_health: .01, jewelry_flat: .05 };
+
+  /* ---------------- Оценка предмета (быстрый скор: порядок, альтернативы, прокачка) ---------------- */
   function scoreItem(item, ctx) {
     const goal = (ctx && ctx.goal) || 'attack';
     const cls = ctx && ctx.cls;
-    const byName = (ctx && ctx.cfgByName) || {};
     const tier = +item.tier || 0, level = +item.level || 0;
     const awaken = +item.awaken_level || +item.awaken || 0;
     const tierLevel = +item.tier_level || 0;
-    const base = tier * 100 + level * 2 + awaken * 25 + tierLevel * 3;
+    const base = tier * 60 + level * 2 + awaken * 25 + tierLevel * 3;
     const byBucket = {};
     let affixPoints = 0;
-    for (const af of item.affixes || []) {
-      if (!af || af.value == null) continue;
-      const stat = statKeyOfAffix(af, byName);
-      const b = bucketOf(stat);
-      const norm = af.range_max > 0 ? clamp01(+af.value / +af.range_max) : (af.value > 0 ? 1 : 0);
-      const dormant = af.dormant ? .25 : 1;
-      const pts = statWeight(stat, goal, cls) * norm * dormant * 30;
+    const contrib = contributionsOf(item, ctx || {});
+    for (const [b, val] of Object.entries(contrib)) {
+      const w = weightOf(b, goal, cls);
+      const scale = BUCKET_SCALE[b] != null ? BUCKET_SCALE[b] : 1;
+      const pts = w * 8 * Math.log1p(Math.max(0, val) * scale);
       affixPoints += pts;
-      if (b) byBucket[b] = (byBucket[b] || 0) + pts;
+      byBucket[b] = pts;
     }
     return {
       total: Math.round((base + affixPoints) * 10) / 10,
@@ -155,13 +205,148 @@
     };
   }
 
-  /* ---------------- Лучший набор из своих предметов ---------------- */
+  /* ---------------- Сет-тир и якорь dashboard ---------------- */
+  function setTierOf(items) {
+    const by = {};
+    for (const i of items || []) if (i && i.slot) (by[i.slot] ||= []).push(i);
+    const req = { main_hand: 1, off_hand: 1, head: 1, chest: 1, feet: 1, hands: 1, belt: 1, ring: 2, amulet: 1 };
+    let tier = Infinity;
+    for (const [slot, cnt] of Object.entries(req)) {
+      const arr = by[slot] || [];
+      if (arr.length < cnt) return 0;
+      for (const i of arr.slice(0, cnt)) tier = Math.min(tier, +i.tier || 0);
+    }
+    return tier === Infinity ? 0 : tier;
+  }
+  function setBonusesFor(items, thresholds) {
+    const out = {};
+    if (!thresholds || !thresholds.length) return out;
+    const t = setTierOf(items);
+    if (!t) return out;
+    for (const th of thresholds) {
+      if ((+th.threshold || 0) > t) continue;
+      for (const [k, v] of Object.entries(th.bonuses || {})) {
+        const b = bucketOf(k);
+        if (b) out[b] = (out[b] || 0) + (+v || 0);
+      }
+    }
+    return out;
+  }
+  /* База вне предметов: итоги dashboard минус вклады надетого (и его сет-бонусов). */
+  function anchorTotals(dash, equippedItems, ctx) {
+    const base = {};
+    if (!dash) return base;
+    const bs = dash.bonusStats || {};
+    const bd = dash.attackDamageBreakdown || {};
+    const dashMap = {
+      crit_chance: numOrNull(dash.criticalStrikeChance),
+      crit_damage: numOrNull(dash.criticalDamage),
+      double_hit: numOrNull(dash.doubleHitChanceExact != null ? dash.doubleHitChanceExact : dash.doubleHitChance),
+      double_damage: numOrNull(dash.doubleDamageChanceExact != null ? dash.doubleDamageChanceExact : dash.doubleDamageChance),
+      pet_damage: numOrNull(bs.petDamagePercent),
+      exp: numOrNull(bs.expGainPercent),
+      gold: numOrNull(bs.goldGainPercent),
+      damage_reduction: numOrNull(dash.damageReduction),
+      defense_flat: numOrNull(dash.defense),
+      weapon_damage: bd.weapon ? numOrNull(bd.weapon.max) : null,
+      jewelry_flat: bd.jewelryFlat ? numOrNull(bd.jewelryFlat.max) : null,
+    };
+    const eqContrib = {};
+    for (const i of equippedItems || []) {
+      const c = contributionsOf(i, ctx || {});
+      for (const [b, v] of Object.entries(c)) eqContrib[b] = (eqContrib[b] || 0) + v;
+    }
+    const setB = setBonusesFor(equippedItems || [], ctx && ctx.setThresholds);
+    for (const [b, v] of Object.entries(setB)) eqContrib[b] = (eqContrib[b] || 0) + v;
+    for (const [b, total] of Object.entries(dashMap)) {
+      if (total == null) continue;
+      base[b] = Math.max(0, total - (eqContrib[b] || 0));
+    }
+    return base;
+  }
+
+  /* ---------------- Объективная функция набора (v2) ---------------- */
+  function objectiveOf(items, ctx) {
+    const goal = (ctx && ctx.goal) || 'attack';
+    const cls = ctx && ctx.cls;
+    const totals = { ...((ctx && ctx.baseTotals) || {}) };
+    const list = (items || []).filter(Boolean);
+    for (const i of list) {
+      const c = contributionsOf(i, ctx || {});
+      for (const [b, v] of Object.entries(c)) totals[b] = (totals[b] || 0) + v;
+    }
+    const setB = setBonusesFor(list, ctx && ctx.setThresholds);
+    for (const [b, v] of Object.entries(setB)) totals[b] = (totals[b] || 0) + v;
+    const g = (b) => Math.max(0, +totals[b] || 0);
+    /* атрибуты -> эффективные проценты по конфигу primary_stats */
+    const ps = (ctx && ctx.primaryStats) || {};
+    const atkFromAttrs = g('strength') * (((ps.strength || {}).physical_damage_percent) ?? .75)
+      + g('intelligence') * (((ps.intelligence || {}).attack_damage_percent) ?? .38);
+    const petFromAttrs = g('dexterity') * (((ps.dexterity || {}).pet_damage_percent) ?? .1)
+      + g('intelligence') * (((ps.intelligence || {}).pet_damage_percent) ?? .05);
+    totals.attack_percent = g('attack_percent') + atkFromAttrs;
+    totals.pet_damage = g('pet_damage') + petFromAttrs;
+    totals.double_damage = g('double_damage') + g('intelligence') * (((ps.intelligence || {}).double_damage_chance_flat) ?? .2);
+    totals.dodge = g('dodge') + g('dexterity') * (((ps.dexterity || {}).dodge_chance_flat) ?? .05);
+    const W = (b) => weightOf(b, goal, cls);
+    const logU = (b, scale) => W(b) * 6 * Math.log1p(g(b) / (scale || 1));
+    const satU = (b, capScale) => W(b) * 6 * (1 - Math.exp(-g(b) / capScale));
+    let u = 0;
+    u += logU('attack_percent');
+    u += logU('pet_damage');
+    /* крит: шанс режется на 100%, сверх — конверсия в крит-урон */
+    const critCapped = Math.min(100, g('crit_chance'));
+    const over = Math.max(0, g('crit_chance') - 100);
+    const critD = g('crit_damage') + over * ((ctx && ctx.overcapRatio != null) ? ctx.overcapRatio : 1);
+    const critEV = (critCapped / 100) * (critD / 100);
+    u += Math.max(W('crit_chance'), W('crit_damage')) * 8 * Math.log1p(critEV * 20);
+    u += W('crit_damage') * 6 * Math.log1p(critD) * .8;
+    u += W('crit_chance') * 6 * (1 - Math.exp(-critCapped / 45));
+    u += satU('double_hit', 60) + satU('double_damage', 60);
+    const weaponRef = (ctx && ctx.weaponRef) || 500;
+    u += W('weapon_damage') * 8 * Math.min(2.5, (g('weapon_damage') + g('jewelry_flat')) / weaponRef);
+    u += W('damage_conversion') * 4 * Math.sqrt(Math.min(100, g('damage_conversion')));
+    u += logU('defense_flat', 500);
+    u += satU('defense_pct', 60);
+    u += satU('damage_reduction', 20);
+    u += logU('max_health', 200);
+    u += W('max_health_pct') * 6 * Math.log1p(g('max_health_pct') / 25);
+    u += satU('dodge', 25);
+    u += logU('gold') + logU('exp');
+    u += satU('item_drop', 50) + satU('material_drop', 50) + satU('rune_drop', 50) + satU('lucky', 50);
+    const handled = new Set(['attack_percent', 'pet_damage', 'crit_chance', 'crit_damage', 'double_hit', 'double_damage', 'weapon_damage', 'jewelry_flat', 'damage_conversion', 'defense_flat', 'defense_pct', 'damage_reduction', 'max_health', 'max_health_pct', 'dodge', 'gold', 'exp', 'item_drop', 'material_drop', 'rune_drop', 'lucky', 'strength', 'dexterity', 'intelligence']);
+    for (const b of Object.keys(totals)) {
+      if (handled.has(b)) continue;
+      u += W(b) * 6 * Math.log1p(Math.max(0, +totals[b] || 0));
+    }
+    if (ctx && ctx.setThresholds && ctx.setThresholds.length) u *= 1 + .02 * setTierOf(list);
+    return u;
+  }
+
+  /* ---------------- Лучший набор из своих предметов (объективная модель v2) ---------------- */
   function bestBuild(input) {
     const { equipped, inventory, goal, cls, cfgAffixes } = input || {};
     const byName = cfgAffixIndex(cfgAffixes);
-    const ctx = { goal: goal || 'attack', cls, cfgByName: byName };
+    const catalogByName = {};
+    for (const it of (input && input.catalogItems) || []) if (it && it.name) catalogByName[it.name] = it;
+    const ctx = {
+      goal: goal || 'attack', cls, cfgByName: byName, catalogByName,
+      gildedDrops: (input && input.gildedDrops) || null,
+      primaryStats: (input && input.primaryStats) || null,
+      setThresholds: (input && input.setThresholds) || null,
+      overcapRatio: (input && input.overcapRatio != null) ? input.overcapRatio : 1,
+      weaponRef: (input && input.weaponRef) || null,
+    };
+    const dash = (input && input.dash) || null;
+    if (dash && !ctx.weaponRef) {
+      const wmax = dash.attackDamageBreakdown && dash.attackDamageBreakdown.weapon && dash.attackDamageBreakdown.weapon.max;
+      if (wmax) ctx.weaponRef = +wmax;
+    }
+    const equippedItems = (equipped || []).filter((i) => i && i.name && i.slot);
+    ctx.baseTotals = anchorTotals(dash, equippedItems, ctx);
+
     const all = []
-      .concat((equipped || []).map((i) => ({ i, eq: true })))
+      .concat(equippedItems.map((i) => ({ i, eq: true })))
       .concat((inventory || []).map((i) => ({ i, eq: false })))
       .filter((x) => x.i && x.i.name && x.i.slot && x.i.can_equip !== false);
     const scored = all.map((x) => ({ ...x, sc: scoreItem(x.i, ctx) }));
@@ -171,79 +356,130 @@
     const currentBySlot = {};
     for (const x of scored.filter((x) => x.eq)) (currentBySlot[x.i.slot] ||= []).push(x);
 
-    const rows = [];
-    let currentScore = 0;
-    for (const x of scored.filter((x) => x.eq)) currentScore += x.sc.total;
-
-    const rowFor = (slot, chosenX, opts) => {
-      const o = opts || {};
-      const currents = sortDesc(currentBySlot[slot] || []);
-      const current = o.current !== undefined ? o.current : (currents[0] || null);
-      const chosen = chosenX || null;
-      let verdict = 'empty';
-      if (o.blocked) verdict = 'blocked';
-      else if (chosen && current && String(chosen.i.id) === String(current.i.id)) verdict = 'already';
-      else if (chosen && current) verdict = 'equip';
-      else if (chosen && !current) verdict = 'equip-empty';
-      else if (!chosen && current) verdict = 'keep';
-      const alts = sortDesc(bySlot[slot] || [])
-        .filter((x) => !chosen || String(x.i.id) !== String(chosen.i.id))
-        .slice(0, 2).map((x) => itemRef(x.i, x.sc));
-      rows.push({
-        slot, verdict,
-        chosen: chosen ? itemRef(chosen.i, chosen.sc) : null,
-        current: current ? itemRef(current.i, current.sc) : null,
-        delta: chosen && current ? Math.round((chosen.sc.total - current.sc.total) * 10) / 10 : (chosen ? chosen.sc.total : 0),
-        alternatives: alts,
-      });
+    const curMap = {};
+    for (const slot of SLOT_ORDER) {
+      if (slot === 'ring') continue;
+      curMap[slot] = sortDesc(currentBySlot[slot] || [])[0] || null;
+    }
+    const curRings = sortDesc(currentBySlot.ring || []);
+    const setItemsOf = (map, rings) => {
+      const arr = [];
+      for (const slot of SLOT_ORDER) {
+        if (slot === 'ring') { for (const r of rings || []) if (r) arr.push(r.i); }
+        else if (map[slot]) arr.push(map[slot].i);
+      }
+      return arr;
     };
+    const objOf = (map, rings) => objectiveOf(setItemsOf(map, rings), ctx);
+    const quickOf = (x) => (x ? x.sc.total : 0);
+    const betterKey = (key, bestKey) => !bestKey || key[0] > bestKey[0] + 1e-9
+      || (Math.abs(key[0] - bestKey[0]) <= 1e-9 && key[1] > bestKey[1]);
 
-    /* Руки: сравниваем 2H-main против 1H-main + off_hand */
-    const mains = sortDesc(bySlot.main_hand || []);
-    const offs = sortDesc(bySlot.off_hand || []);
-    const best2H = mains.find((x) => x.i.two_handed) || null;
-    const best1H = mains.find((x) => !x.i.two_handed) || null;
-    const bestOff = offs[0] || null;
-    const score2H = best2H ? best2H.sc.total + (best2H.eq ? 0 : 0) : -Infinity;
-    const scoreCombo = (best1H ? best1H.sc.total : 0) + (bestOff ? bestOff.sc.total * .95 : 0);
-    if (best2H && score2H >= scoreCombo) {
-      rowFor('main_hand', best2H);
-      rowFor('off_hand', null, { blocked: true });
-    } else {
-      rowFor('main_hand', best1H || best2H);
-      rowFor('off_hand', (best1H || mains.length === 0) ? bestOff : null, { blocked: !best1H && !!best2H });
+    let chosen = { ...curMap };
+    let chosenRings = [curRings[0] || null, curRings[1] || null];
+    /* два прохода жадного выбора по объективной функции всего набора */
+    for (let pass = 0; pass < 2; pass++) {
+      for (const slot of SLOT_ORDER) {
+        if (slot === 'ring') {
+          const top = sortDesc(bySlot.ring || []).slice(0, 8);
+          let bestPair = [chosenRings[0], chosenRings[1]];
+          let bestKey = null;
+          const consider = (a, b) => {
+            const key = [objOf(chosen, [a, b]), quickOf(a) + quickOf(b)];
+            if (betterKey(key, bestKey)) { bestKey = key; bestPair = [a, b]; }
+          };
+          consider(null, null);
+          for (const a of top) consider(a, null);
+          for (let i = 0; i < top.length; i++) for (let j = i + 1; j < top.length; j++) consider(top[i], top[j]);
+          chosenRings = bestPair;
+          continue;
+        }
+        if (slot === 'main_hand') {
+          const topMains = sortDesc(bySlot.main_hand || []).slice(0, 6);
+          const topOffs = sortDesc(bySlot.off_hand || []).slice(0, 6);
+          let best = null, bestKey = null;
+          const consider = (m, o) => {
+            const trial = { ...chosen, main_hand: m, off_hand: o };
+            const key = [objOf(trial, chosenRings), quickOf(m) + quickOf(o)];
+            if (betterKey(key, bestKey)) { bestKey = key; best = { m, o }; }
+          };
+          consider(null, null);
+          for (const m of topMains) consider(m, null);
+          for (const m of topMains.filter((x) => !x.i.two_handed)) for (const o of topOffs) consider(m, o);
+          if (best) { chosen.main_hand = best.m; chosen.off_hand = best.o; }
+          continue;
+        }
+        if (slot === 'off_hand') continue; /* решается вместе с main_hand */
+        let bestX = chosen[slot], bestKey = [objOf(chosen, chosenRings), quickOf(chosen[slot])];
+        const considerX = (x) => {
+          const trial = { ...chosen, [slot]: x };
+          const key = [objOf(trial, chosenRings), quickOf(x)];
+          if (betterKey(key, bestKey)) { bestKey = key; bestX = x; }
+        };
+        considerX(null);
+        for (const x of sortDesc(bySlot[slot] || [])) considerX(x);
+        chosen[slot] = bestX;
+      }
     }
 
+    const finalObj = objOf(chosen, chosenRings);
+    const curObj = objOf(curMap, [curRings[0] || null, curRings[1] || null]);
+    const rows = [];
     for (const slot of SLOT_ORDER) {
-      if (slot === 'main_hand' || slot === 'off_hand') continue;
       if (slot === 'ring') {
-        const rings = sortDesc(bySlot.ring || []);
-        const chosenRings = rings.slice(0, 2);
-        const currentRings = sortDesc(currentBySlot.ring || []);
         for (let n = 0; n < 2; n++) {
-          const chosen = chosenRings[n] || null;
-          const current = currentRings[n] || null;
+          const currentX = curRings[n] || null;
+          const chosenX = chosenRings[n] || null;
           let verdict = 'empty';
-          if (chosen && current && String(chosen.i.id) === String(current.i.id)) verdict = 'already';
-          else if (chosen && current) verdict = 'equip';
-          else if (chosen) verdict = 'equip-empty';
-          else if (current) verdict = 'keep';
+          if (chosenX && currentX && String(chosenX.i.id) === String(currentX.i.id)) verdict = 'already';
+          else if (chosenX && currentX) verdict = 'equip';
+          else if (chosenX) verdict = 'equip-empty';
+          else if (currentX) verdict = 'keep';
+          let delta = 0;
+          if (chosenX && currentX) {
+            const ringsWith = chosenRings.map((r, idx) => (idx === n ? currentX : r));
+            delta = Math.round((objOf(chosen, chosenRings) - objOf(chosen, ringsWith)) * 1000);
+          } else if (chosenX) delta = Math.round(chosenX.sc.total);
           rows.push({
             slot: 'ring', slotIndex: n + 1, verdict,
-            chosen: chosen ? itemRef(chosen.i, chosen.sc) : null,
-            current: current ? itemRef(current.i, current.sc) : null,
-            delta: chosen && current ? Math.round((chosen.sc.total - current.sc.total) * 10) / 10 : (chosen ? chosen.sc.total : 0),
-            alternatives: rings.filter((x) => !chosen || String(x.i.id) !== String(chosen.i.id)).slice(0, 2).map((x) => itemRef(x.i, x.sc)),
+            chosen: chosenX ? itemRef(chosenX.i, chosenX.sc) : null,
+            current: currentX ? itemRef(currentX.i, currentX.sc) : null,
+            delta,
+            alternatives: sortDesc(bySlot.ring || []).filter((x) => !chosenX || String(x.i.id) !== String(chosenX.i.id)).slice(0, 2).map((x) => itemRef(x.i, x.sc)),
           });
         }
         continue;
       }
-      const best = sortDesc(bySlot[slot] || [])[0] || null;
-      rowFor(slot, best);
+      const currentX = curMap[slot] || null;
+      const chosenX = chosen[slot] || null;
+      const blocked = slot === 'off_hand' && !chosenX && !!(chosen.main_hand && chosen.main_hand.i.two_handed);
+      let verdict;
+      if (blocked) verdict = 'blocked';
+      else if (chosenX && currentX && String(chosenX.i.id) === String(currentX.i.id)) verdict = 'already';
+      else if (chosenX && currentX) verdict = 'equip';
+      else if (chosenX) verdict = 'equip-empty';
+      else if (currentX) verdict = 'keep';
+      else verdict = 'empty';
+      let delta = 0;
+      if (chosenX && currentX) {
+        const withCurrent = { ...chosen, [slot]: currentX };
+        delta = Math.round((objOf(chosen, chosenRings) - objOf(withCurrent, chosenRings)) * 1000);
+      } else if (chosenX) delta = Math.round(chosenX.sc.total);
+      rows.push({
+        slot, verdict,
+        chosen: chosenX ? itemRef(chosenX.i, chosenX.sc) : null,
+        current: currentX ? itemRef(currentX.i, currentX.sc) : null,
+        delta,
+        alternatives: sortDesc(bySlot[slot] || []).filter((x) => !chosenX || String(x.i.id) !== String(chosenX.i.id)).slice(0, 2).map((x) => itemRef(x.i, x.sc)),
+      });
     }
     rows.sort((a, b) => SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot) || (a.slotIndex || 0) - (b.slotIndex || 0));
-    const chosenScore = rows.reduce((s, r) => s + (r.chosen ? r.chosen.total : 0), 0);
-    return { rows, currentScore: Math.round(currentScore), chosenScore: Math.round(chosenScore), goal: goal || 'attack' };
+    return {
+      rows,
+      currentScore: Math.round(curObj * 1000),
+      chosenScore: Math.round(finalObj * 1000),
+      goal: goal || 'attack',
+    };
   }
 
   /* ---------------- Каталог офлайн: лучший предмет слота (по целевому тиру) ---------------- */
@@ -335,9 +571,11 @@
     };
   }
   function upgradePlan(input) {
-    const { equipped, forge, matsHave, goldHave, goal, cls, cfgAffixes, limit } = input || {};
+    const { equipped, forge, matsHave, goldHave, goal, cls, cfgAffixes, limit, catalogItems, gildedDrops } = input || {};
     const byName = cfgAffixIndex(cfgAffixes);
-    const ctx = { goal: goal || 'attack', cls, cfgByName: byName };
+    const catalogByName = {};
+    for (const it of catalogItems || []) if (it && it.name) catalogByName[it.name] = it;
+    const ctx = { goal: goal || 'attack', cls, cfgByName: byName, catalogByName, gildedDrops: gildedDrops || null };
     const items = (equipped || []).filter((i) => i && i.name && +i.tier > 0)
       .map((i) => ({ item: i, sc: scoreItem(i, ctx) }))
       .sort((a, b) => a.sc.total - b.sc.total);
@@ -574,6 +812,7 @@
     SLOT_ORDER, SLOT_TYPE, TRACK_SLOT,
     bucketOf, statWeight, statKeyOfAffix, cfgAffixIndex,
     scoreItem, bestBuild, catalogBest, targetAffixes,
+    contributionsOf, anchorTotals, objectiveOf, setTierOf, setBonusesFor, weightOf,
     nextUpgrade, upgradePlan,
     runeScore, runePlan,
     GOAL_WEIGHTS,
