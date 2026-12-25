@@ -146,6 +146,19 @@
     const limitsBox = el('div', { class: 'card' }, el('h3', {}, t('sk.limits')));
     const foot = el('div', { class: 'row', style: 'margin-top:12px' }, linkInput, importBtn, copyBtn);
 
+    /* ================= снимки сборок (B7) ================= */
+    const BKEY = 'ia3:builds:v1';
+    const tx2 = (r, e) => IA.lang === 'ru' ? r : e;
+    let builds = getJSON(BKEY, []);
+    if (!Array.isArray(builds)) builds = [];
+    const saveBuilds = () => setJSON(BKEY, builds);
+    const buildsBox = el('div', { class: 'card' });
+    const snapName = el('input', { type: 'text', placeholder: tx2('Имя снимка…', 'Snapshot name…'), style: 'flex:1;min-width:160px' });
+    const cmpA = el('select', { onchange: () => drawCompare() });
+    const cmpB = el('select', { onchange: () => drawCompare() });
+    const cmpOut = el('div', {});
+    const txtBox = el('textarea', { rows: 5, style: 'width:100%', placeholder: tx2('Текст сборки для чата (экспорт/импорт)', 'Build text for chat (export/import)') });
+
     root.append(
       el('div', { class: 'card' },
         el('div', { class: 'row' },
@@ -155,7 +168,7 @@
           budgetChip, undoBtn, resetBtn,
           el('span', { class: 'spacer' }),
           budgetInfo)),
-      grid, limitsBox, foot);
+      grid, limitsBox, foot, buildsBox);
 
     function commit() {
       const err = eng.validate(s);
@@ -163,6 +176,7 @@
       hist.push({ ...s }); if (hist.length > 60) hist.shift();
       saveState(s);
       renderAll();
+      renderBuilds();
       return true;
     }
     function renderAll() {
@@ -271,7 +285,96 @@
       return out;
     }
 
+    function applyBuild(b) {
+      const ns = { clsKey: b.clsKey, cls: s.cls, level: b.level || s.level, bonus: b.bonus || 0, ranks: { ...b.ranks } };
+      const err = eng.validate(ns);
+      if (err) { toast(tx2('Снимок не подошёл: ', 'Bad snapshot: ') + err, 4000); return; }
+      hist.push({ ...s }); s = ns; commit();
+    }
+    function resolveBuild(v) {
+      if (v === 'cur') return { name: tx2('Текущая', 'Current'), clsKey: s.clsKey, level: s.level, bonus: s.bonus || 0, ranks: s.ranks };
+      return builds[+String(v).slice(1)] || null;
+    }
+    function drawCompare() {
+      clear(cmpOut);
+      const A = resolveBuild(cmpA.value), B = resolveBuild(cmpB.value);
+      if (!A || !B) return;
+      if ((A.clsKey || '') !== (B.clsKey || '')) {
+        cmpOut.append(el('p', { class: 'small muted' }, tx2('Сравнивать можно сборки одного класса.', 'Only builds of the same class can be compared.')));
+        return;
+      }
+      const d = IA.builds.diffBuilds(cl, A, B);
+      cmpOut.append(el('p', { class: 'small' },
+        el('b', {}, `${A.name || ''} → ${B.name || ''}: `),
+        `${d.totalA} → ${d.totalB} (${d.delta > 0 ? '+' : ''}${d.delta} ${tx2('очк.', 'pts')})`));
+      if (!d.rows.length) { cmpOut.append(el('p', { class: 'small muted' }, tx2('Различий нет.', 'No differences.'))); return; }
+      cmpOut.append(el('table', { class: 'tbl' },
+        el('thead', {}, el('tr', {}, el('th', { text: tx2('Навык', 'Skill') }), el('th', { text: tx2('Дерево', 'Tree') }), el('th', { class: 'num', text: 'A' }), el('th', { class: 'num', text: 'B' }), el('th', { class: 'num', text: 'Δ' }))),
+        el('tbody', {}, d.rows.map((r) => el('tr', {},
+          el('td', {}, r.name + (r.ult ? ' (Ult)' : '')),
+          el('td', { class: 'small muted' }, r.tree),
+          el('td', { class: 'num' }, r.from || '—'),
+          el('td', { class: 'num' }, r.to || '—'),
+          el('td', { class: 'num' }, el('span', { class: 'chip ' + (r.delta > 0 ? 'good' : 'bad'), text: (r.delta > 0 ? '+' : '') + r.delta })))))));
+    }
+    function importText() {
+      const parsed = IA.builds.parseText(cl, s.clsKey, txtBox.value);
+      if (!Object.keys(parsed.ranks).length) {
+        toast(tx2('Не нашёл навыков в тексте — нужен текущий класс: ' + s.clsKey, 'No skills found in text — current class is needed: ' + s.clsKey), 4000);
+        return;
+      }
+      const ns = { ...s, ranks: parsed.ranks };
+      const err = eng.validate(ns);
+      if (err) { toast(tx2('Не сошлось: ', 'Does not validate: ') + err, 4000); return; }
+      hist.push({ ...s }); s = ns; commit();
+      toast(tx2('Импортировано навыков: ', 'Imported skills: ') + Object.keys(parsed.ranks).length +
+        (parsed.unknown.length ? tx2(', не распознано строк: ', ', unknown lines: ') + parsed.unknown.length : ''));
+    }
+    function renderBuilds() {
+      clear(buildsBox);
+      buildsBox.append(el('h3', {}, tx2('Снимки сборок', 'Build snapshots')));
+      buildsBox.append(el('div', { class: 'row' }, snapName,
+        el('button', { class: 'btn small', onclick: () => {
+          const snap = IA.builds.makeSnapshot(s, snapName.value, Date.now());
+          builds.unshift(snap); if (builds.length > 20) builds.length = 20;
+          snapName.value = ''; saveBuilds(); renderBuilds();
+          toast(tx2('Снимок сохранён', 'Snapshot saved'));
+        } }, tx2('Сохранить текущий', 'Save current'))));
+      if (!builds.length) buildsBox.append(el('p', { class: 'muted small' }, tx2('Снимков пока нет.', 'No snapshots yet.')));
+      builds.forEach((b, i) => {
+        buildsBox.append(el('div', { class: 'row' },
+          el('b', { text: b.name }),
+          el('span', { class: 'muted small' }, `${b.clsKey} · ${IA.builds.spentOf(b.ranks)} ${tx2('очк.', 'pts')} · ${new Date(b.savedAt).toLocaleDateString(IA.lang === 'ru' ? 'ru-RU' : 'en-US')}`),
+          el('button', { class: 'btn small', onclick: () => applyBuild(b) }, tx2('Применить', 'Apply')),
+          el('button', { class: 'btn small', onclick: async () => { const txt = IA.builds.exportText(cl, b, IA.lang); txtBox.value = txt; try { await navigator.clipboard.writeText(txt); toast(tx2('Текст скопирован', 'Text copied')); } catch {} } }, tx2('Экспорт', 'Export')),
+          el('button', { class: 'btn small', onclick: () => { builds.splice(i, 1); saveBuilds(); renderBuilds(); } }, '✕')));
+      });
+      const fillSel = (sel, keep) => {
+        clear(sel);
+        sel.append(el('option', { value: 'cur' }, tx2('Текущая сборка', 'Current build')));
+        builds.forEach((b, i) => sel.append(el('option', { value: 'b' + i }, b.name)));
+        sel.value = keep || 'cur';
+      };
+      const keepA = cmpA.value, keepB = cmpB.value;
+      fillSel(cmpA, builds.length ? 'b0' : keepA);
+      fillSel(cmpB, keepB);
+      if (cmpA.value === cmpB.value && builds.length) cmpB.value = 'cur';
+      buildsBox.append(el('div', { class: 'row' },
+        el('label', { class: 'field' }, tx2('Было', 'From'), cmpA),
+        el('span', {}, '→'),
+        el('label', { class: 'field' }, tx2('Стало', 'To'), cmpB),
+        el('button', { class: 'btn small', onclick: drawCompare }, tx2('Сравнить', 'Compare'))));
+      buildsBox.append(cmpOut);
+      buildsBox.append(txtBox);
+      buildsBox.append(el('div', { class: 'row' },
+        el('button', { class: 'btn small', onclick: async () => { const txt = IA.builds.exportText(cl, s, IA.lang); txtBox.value = txt; try { await navigator.clipboard.writeText(txt); toast(tx2('Текст скопирован', 'Text copied')); } catch {} } }, tx2('Экспорт текущей', 'Export current')),
+        el('button', { class: 'btn small', onclick: importText }, tx2('Импорт из текста', 'Import text')),
+        el('span', { class: 'muted small' }, tx2('Формат: «Навык xN» построчно или через ·', 'Format: “Skill xN” per line or separated by ·'))));
+      drawCompare();
+    }
+
     renderAll();
+    renderBuilds();
   }
 
   IA.registerView('skills', render);
