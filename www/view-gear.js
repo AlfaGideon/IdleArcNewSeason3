@@ -639,6 +639,51 @@
       }
       body.append(c3);
 
+      /* --- аффиксы выбранных предметов (v6): заполнить / перековать / ретайп --- */
+      {
+        const chosenIds = new Set(build.rows.map((r) => r.chosen && String(r.chosen.id)).filter(Boolean));
+        const planItems = [...(dash.characterEquippedItems || []), ...(inv || [])].filter((i) => chosenIds.has(String(i.id)));
+        const ap = E.affixPlan({
+          items: planItems, goal, cls, stance: stanceName,
+          cfgAffixes: ge.affixes || [], forge: fg,
+          matsHave: dash.craftingMaterials || {}, goldHave: dash.goldAmount,
+          gildedDrops: (fg.itemization && fg.itemization.drop_bonuses) || null,
+        });
+        const cA = el('div', { class: 'card' }, el('h3', {}, '🧩 ' + tx2('Аффиксы выбранных предметов', 'Affixes of chosen items')));
+        if (ap.length) {
+          const apRow = (p) => {
+            let what = '', price = '—', afford = null;
+            if (p.kind === 'fill') {
+              what = tx2(`Заполнить слот ${p.slotIndex}`, `Fill affix slot ${p.slotIndex}`) + (p.wantName ? `: ${p.wantName}` : '');
+              price = (p.essence ? `${fmtNum(p.essenceQty)}× ${p.essence} · ` : '') + (p.gold != null ? fmtNum(p.gold) + '◆' : '—');
+              afford = p.affordable;
+            } else if (p.kind === 'reroll') {
+              what = tx2(`Перековать «${p.affixName}» (вес для цели ${p.weight}${p.quality != null ? `, ролл ${Math.round(p.quality * 100)}%` : ''})`,
+                `Reroll “${p.affixName}” (goal weight ${p.weight}${p.quality != null ? `, roll ${Math.round(p.quality * 100)}%` : ''})`);
+              price = tx2('цена — в кузнице', 'cost in the forge');
+            } else if (p.kind === 'retype') {
+              what = tx2(`Сменить бонус предмета ${p.fromType} → ${p.toType} (+${fmtNum(p.value)})`, `Retype drop bonus ${p.fromType} → ${p.toType} (+${fmtNum(p.value)})`);
+              price = p.gold != null ? fmtNum(p.gold) + '◆' : '—';
+              afford = p.affordable;
+            }
+            return el('tr', {},
+              el('td', { class: 'small' }, `${p.name} · T${p.tier}`),
+              el('td', { class: 'small' }, what),
+              el('td', { class: 'small num' }, price),
+              el('td', {}, afford == null ? null : el('span', { class: 'chip ' + (afford ? 'good' : 'bad'), text: afford ? tx2('хватает', 'enough') : tx2('не хватает', 'short') })));
+          };
+          cA.append(el('table', { class: 'tbl' },
+            el('thead', {}, el('tr', {},
+              el('th', { text: tx2('Предмет', 'Item') }), el('th', { text: tx2('Действие', 'Action') }),
+              el('th', { text: tx2('Цена', 'Cost') }), el('th', { text: '' }))),
+            el('tbody', {}, ap.map(apRow))));
+          cA.append(el('p', { class: 'small muted' }, tx2('Цены — из конфига кузницы; перековка аффикса случайна (вариант выбирается из опций в игре), поэтому автоподбор её только советует, а не выполняет вслепую.', 'Costs come from the forge config; affix rerolls are random (you pick from server options in-game), so the optimizer advises them rather than firing blindly.')));
+        } else {
+          cA.append(el('p', { class: 'small muted' }, tx2('Все слоты аффиксов выбранных предметов заполнены нужными для цели или оснований для перековки нет.', 'All affix slots of the chosen items are filled with goal-relevant affixes, or there is nothing worth rerolling.')));
+        }
+        body.append(cA);
+      }
+
       /* --- руны --- */
       const c4 = el('div', { class: 'card' }, el('h3', {}, '🔮 ' + tx2('Руны: расстановка и прокачка', 'Runes: placement and upgrades')));
       if (!rp) {
