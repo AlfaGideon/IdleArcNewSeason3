@@ -538,4 +538,20 @@ ok(E.gildOf({ gild_level: 3 }).label === 'Mythic' && E.gildOf({ gild_level: 2 })
     'v8 строки колец привязаны к equipped_sub_slot, а не к порядку скора');
 }
 
+/* --- v9: потеря all_skills кандидатом не сокращается в эталоне --- */
+{
+  const CLDATA9 = require('../www/data/classes.json');
+  const diadem9 = { ...item(500, 'Sage Diadem', 'head', 6, 100, [aff('of Pet Damage', 15, 15), aff('of Crit Damage', 12, 12)]), implicit_bonus: { type: 'defense', value: 150 }, secondary_implicit_bonus: { type: 'helm_all_skills', value: 1 }, drop_bonus_type: 'devastating', drop_bonus_value: 3.47, drop_bonus_tier: 4 };
+  const beast9 = { ...item(501, 'Beast Crown', 'head', 3, 105, [aff('of Pet Damage', 80, 80), aff('of Crit Damage', 80, 80)]), implicit_bonus: { type: 'defense', value: 90 }, drop_bonus_type: 'brutal', drop_bonus_value: 7.36, drop_bonus_tier: 4, gild_level: 2 };
+  const dash9 = { ...convDash, level: 70, criticalStrikeChance: 20, criticalDamage: 150, attackDamageBreakdown: { weapon: { max: 500 }, baseMin: 500, baseMax: 500, multiplicative: [] }, bonusStats: { petDamagePercent: 200, petDamageFinalAvg: 1000, combatStance: 'harmony', petDamageFlatBreakdown: [{ key: 'tree', amount: 100 }] } };
+  const b9 = E.bestBuild({
+    equipped: [eqWand, diadem9], inventory: [beast9],
+    goal: 'pet', cls: 5, cfgAffixes: CFG, dash: dash9,
+    stance: 'harmony', harmonyMax: 300, harmonyExp: 1,
+    clsEntry: CLDATA9.classes.druid, skillLimits: CLDATA9.limits, skillRanks: {},
+  });
+  ok(b9.rows.find((r) => r.slot === 'head').chosen.id === 500,
+    'v9 Diadem удерживает слот: потеря +1 ко всем навыкам бьёт по эталону в полную силу');
+}
+
 console.log(`OK: ${n} проверок автоподбора пройдено`);

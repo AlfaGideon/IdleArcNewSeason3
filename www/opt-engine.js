@@ -539,11 +539,11 @@
         const convNowSet = convNow; /* якорь dashboard — конверсия надетого сета, её all_skills кандидата не двигает */
         const cSet = Math.max(0, Math.min(capC, (+sc.conv || 0) + dAll * perConv));
         if (dAll && ctx.addsPerAllSkill) {
+          /* эталон (надетый сет) всегда считается с исходными эффектами сценария:
+             сдвиг all_skills кандидата должен бить по отношению, а не сокращаться */
           const adjAdds = { ...(sc.adds || {}) };
           for (const [bk, v] of Object.entries(ctx.addsPerAllSkill)) adjAdds[bk] = (adjAdds[bk] || 0) + dAll * v;
-          scCtx = { ...ctx, scenarioAdds: adjAdds };
-          tS = totalsOf(list, scCtx);
-          eqS = useEq ? totalsOf(ctx.eqItems, scCtx) : null;
+          tS = totalsOf(list, { ...ctx, scenarioAdds: adjAdds });
         }
         const refA = eqS ? (attackIdxOf(eqS, ctx) || 1) : (ctx.refAIdx > 0 ? ctx.refAIdx : 1);
         const refP = eqS ? (petIdxOf(eqS) || 1) : (ctx.refPIdx > 0 ? ctx.refPIdx : 1);
