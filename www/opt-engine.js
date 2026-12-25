@@ -175,12 +175,15 @@
     const tier = +item.tier || 0, level = +item.level || 0;
     const awaken = +item.awaken_level || +item.awaken || 0;
     const tierLevel = +item.tier_level || 0;
-    const base = tier * 60 + level * 2 + awaken * 25 + tierLevel * 3;
+    /* level предмета — уровень дропа (уже сидит в значениях аффиксов/имплицитов);
+       силу дают тир, tier_level кузницы и пробуждение */
+    const base = tier * 80 + tierLevel * 5 + awaken * 30 + level * .2;
     const byBucket = {};
     let affixPoints = 0;
     const contrib = contributionsOf(item, ctx || {});
+    const classMods = (ctx && ctx.classMods) || {};
     for (const [b, val] of Object.entries(contrib)) {
-      const w = weightOf(b, goal, cls);
+      const w = weightOf(b, goal, cls) * (classMods[b] != null ? classMods[b] : 1);
       const scale = BUCKET_SCALE[b] != null ? BUCKET_SCALE[b] : 1;
       const pts = w * 8 * Math.log1p(Math.max(0, val) * scale);
       affixPoints += pts;
@@ -265,10 +268,8 @@
     return base;
   }
 
-  /* ---------------- Объективная функция набора (v2) ---------------- */
-  function objectiveOf(items, ctx) {
-    const goal = (ctx && ctx.goal) || 'attack';
-    const cls = ctx && ctx.cls;
+  /* ---------------- Итоги набора ---------------- */
+  function totalsOf(items, ctx) {
     const totals = { ...((ctx && ctx.baseTotals) || {}) };
     const list = (items || []).filter(Boolean);
     for (const i of list) {
@@ -277,48 +278,94 @@
     }
     const setB = setBonusesFor(list, ctx && ctx.setThresholds);
     for (const [b, v] of Object.entries(setB)) totals[b] = (totals[b] || 0) + v;
-    const g = (b) => Math.max(0, +totals[b] || 0);
-    /* атрибуты -> эффективные проценты по конфигу primary_stats */
+    const g0 = (b) => Math.max(0, +totals[b] || 0);
     const ps = (ctx && ctx.primaryStats) || {};
-    const atkFromAttrs = g('strength') * (((ps.strength || {}).physical_damage_percent) ?? .75)
-      + g('intelligence') * (((ps.intelligence || {}).attack_damage_percent) ?? .38);
-    const petFromAttrs = g('dexterity') * (((ps.dexterity || {}).pet_damage_percent) ?? .1)
-      + g('intelligence') * (((ps.intelligence || {}).pet_damage_percent) ?? .05);
-    totals.attack_percent = g('attack_percent') + atkFromAttrs;
-    totals.pet_damage = g('pet_damage') + petFromAttrs;
-    totals.double_damage = g('double_damage') + g('intelligence') * (((ps.intelligence || {}).double_damage_chance_flat) ?? .2);
-    totals.dodge = g('dodge') + g('dexterity') * (((ps.dexterity || {}).dodge_chance_flat) ?? .05);
-    const W = (b) => weightOf(b, goal, cls);
-    const logU = (b, scale) => W(b) * 6 * Math.log1p(g(b) / (scale || 1));
-    const satU = (b, capScale) => W(b) * 6 * (1 - Math.exp(-g(b) / capScale));
-    let u = 0;
-    u += logU('attack_percent');
-    u += logU('pet_damage');
-    /* крит: шанс режется на 100%, сверх — конверсия в крит-урон */
-    const critCapped = Math.min(100, g('crit_chance'));
+    totals.attack_percent = g0('attack_percent')
+      + g0('strength') * (((ps.strength || {}).physical_damage_percent) ?? .75)
+      + g0('intelligence') * (((ps.intelligence || {}).attack_damage_percent) ?? .38);
+    totals.pet_damage = g0('pet_damage')
+      + g0('dexterity') * (((ps.dexterity || {}).pet_damage_percent) ?? .1)
+      + g0('intelligence') * (((ps.intelligence || {}).pet_damage_percent) ?? .05);
+    totals.double_damage = g0('double_damage') + g0('intelligence') * (((ps.intelligence || {}).double_damage_chance_flat) ?? .2);
+    totals.dodge = g0('dodge') + g0('dexterity') * (((ps.dexterity || {}).dodge_chance_flat) ?? .05);
+    return totals;
+  }
+  function critEVOf(totals, ctx) {
+    const g = (b) => Math.max(0, +totals[b] || 0);
+    const capped = Math.min(100, g('crit_chance'));
     const over = Math.max(0, g('crit_chance') - 100);
     const critD = g('crit_damage') + over * ((ctx && ctx.overcapRatio != null) ? ctx.overcapRatio : 1);
-    const critEV = (critCapped / 100) * (critD / 100);
-    u += Math.max(W('crit_chance'), W('crit_damage')) * 8 * Math.log1p(critEV * 20);
-    u += W('crit_damage') * 6 * Math.log1p(critD) * .8;
-    u += W('crit_chance') * 6 * (1 - Math.exp(-critCapped / 45));
-    u += satU('double_hit', 60) + satU('double_damage', 60);
-    const weaponRef = (ctx && ctx.weaponRef) || 500;
-    u += W('weapon_damage') * 8 * Math.min(2.5, (g('weapon_damage') + g('jewelry_flat')) / weaponRef);
+    return { capped, critD, ev: (capped / 100) * (critD / 100) };
+  }
+  /* Индексы сторон урона для стойки: атака и питомец, масштабируются якорем dashboard */
+  function attackIdxOf(totals, ctx) {
+    const g = (b) => Math.max(0, +totals[b] || 0);
+    const dbl = 1 + .35 * Math.min(300, g('double_hit')) / 100 + .35 * Math.min(300, g('double_damage')) / 100;
+    return (g('weapon_damage') + g('jewelry_flat')) * (1 + g('attack_percent') / 100) * (1 + critEVOf(totals, ctx).ev) * dbl;
+  }
+  function petIdxOf(totals) {
+    const g = (b) => Math.max(0, +totals[b] || 0);
+    return (1 + g('pet_damage') / 100) * (1 + .3 * Math.min(300, g('double_damage')) / 100);
+  }
+
+  /* ---------------- Объективная функция набора (v2 + стойка и класс) ---------------- */
+  function objectiveOf(items, ctx) {
+    const goal = (ctx && ctx.goal) || 'attack';
+    const cls = ctx && ctx.cls;
+    const list = (items || []).filter(Boolean);
+    const totals = totalsOf(list, ctx || {});
+    const g = (b) => Math.max(0, +totals[b] || 0);
+    const mods = (ctx && ctx.classMods) || {};
+    const W = (b) => weightOf(b, goal, cls) * (mods[b] != null ? mods[b] : 1);
+    const logU = (b, scale) => W(b) * 6 * Math.log1p(g(b) / (scale || 1));
+    const satU = (b, capScale) => W(b) * 6 * (1 - Math.exp(-g(b) / capScale));
+    const stance = (ctx && ctx.stance) || null;
+    const stanceAnchored = !!(stance && ctx && ctx.dashAttackAvg > 0 && ctx.dashPetAvg > 0);
+    let u = 0;
+    if (stanceAnchored) {
+      /* Урон команды по формуле стойки от абсолютных сторон (якорь dashboard) */
+      const refA = ctx.refAIdx > 0 ? ctx.refAIdx : 1;
+      const refP = ctx.refPIdx > 0 ? ctx.refPIdx : 1;
+      const A = ctx.dashAttackAvg * (attackIdxOf(totals, ctx) / refA);
+      const P = ctx.dashPetAvg * (petIdxOf(totals) / refP);
+      const bonusPct = ctx.stanceBonusPct != null ? ctx.stanceBonusPct : 25;
+      let D;
+      if (stance === 'harmony') {
+        const bonus = (ctx.harmonyMax || 50) * Math.pow(A + P > 0 ? 2 * Math.min(A, P) / (A + P) : 0, ctx.harmonyExp || 1);
+        D = (A + P) * (1 + bonus / 100);
+      } else if (stance === 'aggressive') D = A * (1 + bonusPct / 100) + P;
+      else if (stance === 'beastmaster') D = A + P * (1 + bonusPct / 100);
+      else D = A + P;
+      const goalW = goal === 'economy' ? .35 : goal === 'sustain' ? .45 : goal === 'retaliation' ? .35 : 1;
+      u += 60 * Math.log1p(Math.max(0, D) / (ctx.dashAttackAvg + ctx.dashPetAvg)) * goalW;
+    } else {
+      u += logU('attack_percent');
+      u += logU('pet_damage');
+      const { capped, critD, ev } = critEVOf(totals, ctx);
+      u += Math.max(W('crit_chance'), W('crit_damage')) * 8 * Math.log1p(ev * 20);
+      u += W('crit_damage') * 6 * Math.log1p(critD) * .8;
+      u += W('crit_chance') * 6 * (1 - Math.exp(-capped / 45));
+      u += satU('double_hit', 60) + satU('double_damage', 60);
+      const weaponRef = (ctx && ctx.weaponRef) || 500;
+      u += W('weapon_damage') * 8 * Math.min(2.5, (g('weapon_damage') + g('jewelry_flat')) / weaponRef);
+    }
     u += W('damage_conversion') * 4 * Math.sqrt(Math.min(100, g('damage_conversion')));
     u += logU('defense_flat', 500);
     u += satU('defense_pct', 60);
     u += satU('damage_reduction', 20);
     u += logU('max_health', 200);
     u += W('max_health_pct') * 6 * Math.log1p(g('max_health_pct') / 25);
-    u += satU('dodge', 25);
+    if (stance !== 'bulwark') u += satU('dodge', 25); /* Бастион отключает уклонение */
     u += logU('gold') + logU('exp');
     u += satU('item_drop', 50) + satU('material_drop', 50) + satU('rune_drop', 50) + satU('lucky', 50);
     const handled = new Set(['attack_percent', 'pet_damage', 'crit_chance', 'crit_damage', 'double_hit', 'double_damage', 'weapon_damage', 'jewelry_flat', 'damage_conversion', 'defense_flat', 'defense_pct', 'damage_reduction', 'max_health', 'max_health_pct', 'dodge', 'gold', 'exp', 'item_drop', 'material_drop', 'rune_drop', 'lucky', 'strength', 'dexterity', 'intelligence']);
     for (const b of Object.keys(totals)) {
       if (handled.has(b)) continue;
-      u += W(b) * 6 * Math.log1p(Math.max(0, +totals[b] || 0));
+      const boost = stance === 'bulwark' && b === 'retaliation' ? 1.6 : 1;
+      u += W(b) * 6 * Math.log1p(Math.max(0, +totals[b] || 0)) * boost;
     }
+    /* потенциал тира: при прочих равных старший тир лучше (выше капы кузницы) */
+    for (const i of list) u += .35 * (+i.tier || 0) + .15 * (+i.tier_level || 0);
     if (ctx && ctx.setThresholds && ctx.setThresholds.length) u *= 1 + .02 * setTierOf(list);
     return u;
   }
@@ -336,14 +383,30 @@
       setThresholds: (input && input.setThresholds) || null,
       overcapRatio: (input && input.overcapRatio != null) ? input.overcapRatio : 1,
       weaponRef: (input && input.weaponRef) || null,
+      stance: (input && input.stance) || null,
+      harmonyMax: (input && input.harmonyMax) || null,
+      harmonyExp: (input && input.harmonyExp) || null,
+      stanceBonusPct: (input && input.stanceBonusPct != null) ? input.stanceBonusPct : null,
+      classMods: (input && input.classMods) || null,
+      dashAttackAvg: 0, dashPetAvg: 0, refAIdx: 0, refPIdx: 0,
     };
     const dash = (input && input.dash) || null;
-    if (dash && !ctx.weaponRef) {
-      const wmax = dash.attackDamageBreakdown && dash.attackDamageBreakdown.weapon && dash.attackDamageBreakdown.weapon.max;
-      if (wmax) ctx.weaponRef = +wmax;
+    if (dash) {
+      if (!ctx.weaponRef) {
+        const wmax = dash.attackDamageBreakdown && dash.attackDamageBreakdown.weapon && dash.attackDamageBreakdown.weapon.max;
+        if (wmax) ctx.weaponRef = +wmax;
+      }
+      const aa = dash.attackDamage;
+      ctx.dashAttackAvg = aa && aa.min != null ? ((+aa.min || 0) + (+aa.max || 0)) / 2 : 0;
+      ctx.dashPetAvg = +((dash.bonusStats || {}).petDamageFinalAvg) || 0;
+      if (!ctx.stance) ctx.stance = dash.activeCombatStance || (dash.bonusStats || {}).combatStance || null;
+      if (!ctx.harmonyMax) ctx.harmonyMax = dash.activeCombatStanceHarmonyMax || null;
     }
     const equippedItems = (equipped || []).filter((i) => i && i.name && i.slot);
     ctx.baseTotals = anchorTotals(dash, equippedItems, ctx);
+    const eqTotals = totalsOf(equippedItems, ctx);
+    ctx.refAIdx = attackIdxOf(eqTotals, ctx);
+    ctx.refPIdx = petIdxOf(eqTotals);
 
     const all = []
       .concat(equippedItems.map((i) => ({ i, eq: true })))
@@ -812,7 +875,7 @@
     SLOT_ORDER, SLOT_TYPE, TRACK_SLOT,
     bucketOf, statWeight, statKeyOfAffix, cfgAffixIndex,
     scoreItem, bestBuild, catalogBest, targetAffixes,
-    contributionsOf, anchorTotals, objectiveOf, setTierOf, setBonusesFor, weightOf,
+    contributionsOf, anchorTotals, objectiveOf, totalsOf, attackIdxOf, petIdxOf, setTierOf, setBonusesFor, weightOf,
     nextUpgrade, upgradePlan,
     runeScore, runePlan,
     GOAL_WEIGHTS,

@@ -115,6 +115,7 @@
     const itemLabel = (ref) => {
       if (!ref) return '—';
       const bits = [ref.name, 'T' + ref.tier];
+      if (ref.tierLevel) bits.push('+' + ref.tierLevel);
       if (ref.level) bits.push(tx2('ур. ', 'lv. ') + ref.level);
       if (ref.awaken) bits.push('Awaken ' + ref.awaken);
       bits.push(tx2('аффиксы ', 'affixes ') + ref.affixesFilled + (ref.affixSlots != null ? '/' + ref.affixSlots : ''));
@@ -180,8 +181,34 @@
       } catch { return []; }
     }
 
-    /* Контекст объективной модели v2: якорь dashboard + конфиги */
+    /* Профиль класса: в официальных скиллах класса считаем упоминания параметров */
+    function classModsOf(cls) {
+      const keys = ['warrior', 'archer', 'mage', 'rogue', 'druid'];
+      const entry = IA.data.classes && IA.data.classes.classes && IA.data.classes.classes[keys[cls - 1] || ''];
+      if (!entry || !entry.trees) return null;
+      const KW = [
+        ['pet damage', 'pet_damage'], ['crit chance', 'crit_chance'], ['crit damage', 'crit_damage'],
+        ['double', 'double_damage'], ['focus damage', 'boss_damage'], ['boss damage', 'boss_damage'],
+        ['material drop', 'material_drop'], ['item drop', 'item_drop'], ['max life', 'max_health_pct'],
+        ['life on kill', 'life_on_kill'], ['life on hit', 'life_on_hit'], ['dodge', 'dodge'],
+        ['defense', 'defense_pct'], ['retaliat', 'retaliation'], ['thorns', 'retaliation'], ['reflect', 'retaliation'],
+        ['gold', 'gold'], ['experience', 'exp'], ['attack damage', 'attack_percent'],
+        ['all skills', 'all_skills'], ['damage conversion', 'damage_conversion'], ['bloodthirst', 'bloodthirst'],
+      ];
+      const counts = {};
+      for (const tree of entry.trees || []) for (const sk of tree.skills || []) {
+        const lineTxt = String(sk.line || '').toLowerCase();
+        for (const [kw, bucket] of KW) if (lineTxt.includes(kw)) counts[bucket] = (counts[bucket] || 0) + 1;
+      }
+      const mods = {};
+      for (const [b, c] of Object.entries(counts)) mods[b] = 1 + Math.min(.6, c * .07);
+      return Object.keys(mods).length ? mods : null;
+    }
+    /* Контекст объективной модели: якорь dashboard + стойка + конфиги */
     function optCtx(dash, goal, cls) {
+      const stances = (sy.combat_stances && sy.combat_stances.stances) || {};
+      const stName = dash.activeCombatStance || (dash.bonusStats || {}).combatStance || null;
+      const stCfg = (stName && stances[stName]) || {};
       return {
         equipped: dash.characterEquippedItems || [],
         goal, cls, cfgAffixes: ge.affixes || [],
@@ -190,6 +217,11 @@
         primaryStats: ge.primary_stats || null,
         setThresholds: (sy.gear_set_bonuses && sy.gear_set_bonuses.tier_thresholds) || null,
         gildedDrops: (fg.itemization && fg.itemization.drop_bonuses) || null,
+        stance: stName,
+        harmonyMax: dash.activeCombatStanceHarmonyMax || stCfg.harmony_max || null,
+        harmonyExp: stCfg.harmony_exponent || 1,
+        stanceBonusPct: stCfg.bonus_pct != null ? stCfg.bonus_pct : 25,
+        classMods: classModsOf(cls),
       };
     }
 
@@ -467,6 +499,25 @@
               : null),
           el('td', { class: 'num' }, r.delta > 0 ? '+' + fmtNum(r.delta) : '—'),
           el('td', {}, verdictChip(r.verdict))))));
+      /* строка стойки и профиля класса: что учитывает расчёт именно сейчас */
+      const stanceName = dash.activeCombatStance || (dash.bonusStats || {}).combatStance;
+      if (stanceName) {
+        const RU_STANCE = { harmony: tx2('Гармония', 'Harmony'), aggressive: tx2('Агрессия', 'Aggressive'), beastmaster: tx2('Повелитель зверей', 'Beastmaster'), bulwark: tx2('Бастион', 'Bulwark') };
+        let stanceTxt = tx2('Стойка: ', 'Stance: ') + (RU_STANCE[stanceName] || stanceName) + ' · ' + IA.clsName(cls);
+        if (stanceName === 'harmony') {
+          const aAvg = dash.attackDamage ? ((+dash.attackDamage.min || 0) + (+dash.attackDamage.max || 0)) / 2 : 0;
+          const pAvg = +((dash.bonusStats || {}).petDamageFinalAvg) || 0;
+          if (aAvg && pAvg) {
+            const stCfgH = (((sy.combat_stances || {}).stances) || {}).harmony || {};
+            const hMax = +dash.activeCombatStanceHarmonyMax || +stCfgH.harmony_max || 50;
+            const hExp = +stCfgH.harmony_exponent || 1;
+            const bonusNow = hMax * Math.pow(2 * Math.min(aAvg, pAvg) / (aAvg + pAvg), hExp);
+            stanceTxt += ' · ' + tx2('атака/питомец ', 'attack/pet ') + Math.round(aAvg / (aAvg + pAvg) * 100) + '/' + Math.round(pAvg / (aAvg + pAvg) * 100)
+              + ' · ' + tx2('бонус Гармонии сейчас +', 'Harmony bonus now +') + fmtNum(Math.round(bonusNow)) + '%';
+          }
+        }
+        c1.append(el('p', { class: 'small muted' }, stanceTxt + tx2('. Автоподбор считает урон по формуле стойки и профилю класса.', '. The optimizer scores damage by the stance formula and the class profile.')));
+      }
       const applyBtn = el('button', {
         class: 'btn primary small', style: 'margin-bottom:10px',
         onclick: () => applyOptimizer(),
