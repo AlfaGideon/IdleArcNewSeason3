@@ -38,10 +38,10 @@ const ROUTE = [
   { click: [25, 42], name: 'pet-card', ru: 'Карточка питомца', en: 'Pet card', wait: 2600 },
   { nav: [50, 94], name: 'guild', ru: 'Гильдия', en: 'Guild', wait: 3000 },
   { nav: [90, 94], name: 'activities', ru: 'Активности (шторка)', en: 'Activities sheet', wait: 3000 },
-  { click: [25, 44], name: 'tower', ru: 'Активности · Башня', en: 'Activities · Tower', wait: 3000 },
+  { click: [25, 46], name: 'tower', ru: 'Активности · Башня', en: 'Activities · Tower', wait: 3000 },
   { key: 'Escape', name: 'back1', ru: 'Назад (Escape)', en: 'Back (Escape)', wait: 1800 },
   { nav: [90, 94], name: 'activities2', ru: 'Активности снова', en: 'Activities again', wait: 2800 },
-  { click: [75, 44], name: 'dungeon', ru: 'Активности · Подземелье', en: 'Activities · Dungeon', wait: 3000 },
+  { click: [75, 46], name: 'dungeon', ru: 'Активности · Подземелье', en: 'Activities · Dungeon', wait: 3000 },
   { key: 'Escape', name: 'back2', ru: 'Назад (Escape)', en: 'Back (Escape)', wait: 1800 },
   { nav: [10, 94], name: 'battle-final', ru: 'Возврат в бой', en: 'Back to battle', wait: 2600 },
 ];

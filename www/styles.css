@@ -851,6 +851,10 @@ button.mat { font: inherit; color: inherit; text-align: left; cursor: pointer; }
 /* Игровые «экраны» активностей внутри всплывающих окон: баннер с артом,
    карточки-награды строками, большие кнопки внизу — как в самой игре. */
 .scr-banner { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--line2); background: #241d2e; }
+/* Зимний фестиваль в шторке активностей — баннер как в игре */
+.act-winter { cursor: pointer; background: linear-gradient(120deg, #182b45, #2c4f78 55%, #5f97c4); min-height: 92px; }
+.act-winter .scr-sub { font-size: 12.5px; color: #d7e7f7; margin-top: 3px; text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+.snow-tag { background: rgba(255, 255, 255, .18); border-color: rgba(255, 255, 255, .45); color: #fff; font-weight: 700; }
 .scr-banner img.scr-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .9; }
 .scr-ol { position: relative; z-index: 1; padding: 12px; min-height: 112px; display: flex; flex-direction: column; justify-content: flex-end; gap: 5px;
   background: linear-gradient(90deg, rgba(10, 8, 16, .9) 25%, rgba(10, 8, 16, .35) 75%); }
