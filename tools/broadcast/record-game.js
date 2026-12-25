@@ -72,6 +72,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 (async () => {
   fs.mkdirSync(SHOTS, { recursive: true });
   fs.mkdirSync(OUT, { recursive: true });
+  // Старые кадры прошлого запуска не должны попадать в новый коммит.
+  for (const f of fs.readdirSync(SHOTS)) {
+    if (f.startsWith('shot-')) { try { fs.unlinkSync(path.join(SHOTS, f)); } catch (e) {} }
+  }
   const videoTmp = path.join(OUT, 'game-video-tmp');
   fs.mkdirSync(videoTmp, { recursive: true });
   const browser = await chromium.launch({ headless: true });
@@ -151,25 +155,22 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await sleep(7000);
 
   /* После обновления игры первым экраном идёт модалка «Список изменений»:
-     прокручиваем список до конца и закрываем её (нижняя кнопка + скрим),
+     список длинный, кнопка «Понятно» внизу активируется у конца —
+     прокручиваем весь список и жмём её (плюс скрим как запасной вариант),
      иначе все клики обхода уйдут в модалку. */
   const tDismiss = elapsed();
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 16; i++) {
     await page.mouse.move(VPW / 2, Math.round(VPH * 0.6)).catch(() => {});
-    await page.mouse.wheel(0, 650).catch(() => {});
-    await sleep(450);
+    await page.mouse.wheel(0, 700).catch(() => {});
+    await sleep(300);
   }
   const dismissShot = await shot('changelog-end');
   steps.push({ t: tDismiss, view: 'changelog', ru: 'Закрываю «Список изменений»', en: 'Closing the changelog', shot: dismissShot });
-  await mark(VPW / 2, Math.round(VPH * 0.94));
-  await page.mouse.click(VPW / 2, Math.round(VPH * 0.94)).catch(() => {});
-  await sleep(1800);
-  await mark(VPW / 2, Math.round(VPH * 0.10));
-  await page.mouse.click(VPW / 2, Math.round(VPH * 0.10)).catch(() => {});
-  await sleep(1800);
-  await mark(VPW / 2, Math.round(VPH * 0.94));
-  await page.mouse.click(VPW / 2, Math.round(VPH * 0.94)).catch(() => {});
-  await sleep(1500);
+  for (const [tapY, waitMs] of [[0.93, 1400], [0.93, 1400], [0.08, 1400], [0.93, 1600]]) {
+    await mark(VPW / 2, Math.round(VPH * tapY));
+    await page.mouse.click(VPW / 2, Math.round(VPH * tapY)).catch(() => {});
+    await sleep(waitMs);
+  }
 
   const posterShot = await shot('boot');
   try { fs.copyFileSync(path.join(SHOTS, posterShot), path.join(OUT, 'game-poster.jpg')); } catch (e) {}
