@@ -493,4 +493,49 @@ ok(E.gildOf({ gild_level: 3 }).label === 'Mythic' && E.gildOf({ gild_level: 2 })
     'v7 префильтр оружия: сильный предмет не срезается семью пустыми высокотирными');
 }
 
+/* --- v8: уникальные статы предметов и кольца без круговорота --- */
+{
+  const belt = { name: 'Scholar Belt', slot: 'belt', implicit_bonus: { type: 'all_attributes', value: 100 } };
+  const bt = E.totalsOf([belt], { baseTotals: {} });
+  ok(bt.attack_percent === 113 && bt.pet_damage === 15,
+    'v8 Scholar Belt: all_attributes 100 → сила/ловкость/интеллект дают +113% атаки и +15% питомца');
+  const diademC = E.contributionsOf({ name: 'Sage Diadem', slot: 'head', implicit_bonus: { type: 'defense', value: 50 }, secondary_implicit_bonus: { type: 'helm_all_skills', value: 1 } }, { cfgByName: {} });
+  ok(diademC.all_skills === 1, 'v8 Sage Diadem: helm_all_skills сводится к all_skills');
+  const cuirassC = E.contributionsOf({ name: 'Harmonic Cuirass', slot: 'chest', implicit_bonus: { type: 'defense', value: 50 }, secondary_implicit_bonus: { type: 'attack_pet_damage', value: 2 } }, { cfgByName: {} });
+  ok(cuirassC.attack_percent === 2 && cuirassC.pet_damage === 2,
+    'v8 Harmonic Cuirass: attack_pet_damage делится в атаку и питомца');
+  const advC = E.contributionsOf({ name: 'Adventurer Ring', slot: 'ring', implicit_bonus: { type: 'strength_dexterity', value: 50 } }, { cfgByName: {} });
+  ok(advC.strength === 50 && advC.dexterity === 50, 'v8 Adventurer: strength_dexterity делится в силу и ловкость');
+}
+{
+  const CLDATA = require('../www/data/classes.json');
+  const diadem = { ...item(500, 'Sage Diadem', 'head', 4, 20, []), implicit_bonus: { type: 'defense', value: 50 }, secondary_implicit_bonus: { type: 'helm_all_skills', value: 1 } };
+  const beast = item(501, 'Beast Helm', 'head', 4, 20, [aff('of Pet Damage', 30, 30)]);
+  const dB = E.bestBuild({
+    equipped: [eqWand, diadem], inventory: [beast],
+    goal: 'pet', cls: 5, cfgAffixes: CFG, dash: convDash,
+    stance: 'harmony', harmonyMax: 300, harmonyExp: 1,
+    clsEntry: CLDATA.classes.druid, skillLimits: CLDATA.limits, skillRanks: {},
+  });
+  ok(dB.rows.find((r) => r.slot === 'head').chosen.id === 500,
+    'v8 Диадема удерживает слот против шлема с +30% питомца: +1 ко всем навыкам дороже');
+}
+{
+  const ringA = item(600, 'RingA', 'ring', 4, 20, [aff('of Pet Damage', 8, 8)]);
+  const ringACopy = item(600, 'RingA copy', 'ring', 4, 20, [aff('of Pet Damage', 100, 100)]);
+  const ringB = item(601, 'RingB', 'ring', 4, 20, [aff('of Pet Damage', 30, 30)]);
+  const rB = E.bestBuild({ equipped: [ringA], inventory: [ringACopy, ringB], goal: 'pet', cls: 5, cfgAffixes: CFG });
+  const ids = rB.rows.filter((r) => r.slot === 'ring' && r.chosen).map((r) => r.chosen.id);
+  ok(ids.length === 2 && ids[0] !== ids[1] && ids.includes(600) && ids.includes(601),
+    'v8 кольца: дубль предмета по id не выбирается дважды (нет круговорота)');
+}
+{
+  const sub1 = { ...item(610, 'RingSub1', 'ring', 4, 20, [aff('of Pet Damage', 8, 8)]), equipped_sub_slot: 1 };
+  const sub2 = { ...item(611, 'RingSub2', 'ring', 4, 20, [aff('of Pet Damage', 9, 9)]), equipped_sub_slot: 2 };
+  const sB = E.bestBuild({ equipped: [sub1, sub2], inventory: [], goal: 'pet', cls: 5, cfgAffixes: CFG });
+  const sRows = sB.rows.filter((r) => r.slot === 'ring');
+  ok(sRows[0].current && sRows[0].current.id === 610 && sRows[1].current && sRows[1].current.id === 611,
+    'v8 строки колец привязаны к equipped_sub_slot, а не к порядку скора');
+}
+
 console.log(`OK: ${n} проверок автоподбора пройдено`);
