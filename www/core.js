@@ -318,6 +318,8 @@ window.IA = (function () {
   const sectionTab = {}; // последняя вкладка каждого раздела
   async function activate(name) {
     if (!views[name]) name = 'advice';
+    /* «Активности» в игре — не страница, а всплывающая шторка поверх текущего экрана */
+    if (name === 'acts' && IA.openActsSheet) { IA.openActsSheet(); return; }
     current = name;
     const sec = SECTIONS.find((s) => s.views.includes(name));
     if (sec) sectionTab[sec.id] = name;
