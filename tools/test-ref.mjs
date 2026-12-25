@@ -61,5 +61,26 @@ const ev = R.eventInfo(sy);
 ok(ev.buffTypes.length === 8 && ev.buffTypes.includes('pet_egg_drop_chance'), '8 типов событийных баффов');
 ok(ev.minPct === 1 && ev.maxPct === 5000, 'диапазон баффа 1–5000% из конфига');
 
+/* C11–C12: arcstone-подъём, башня, рейды, starbreaker, сеты, факел */
+const a0 = R.ascentAt(sy, 0);
+ok(a0.current === null && a0.next.tier === 1 && a0.toNext === a0.next.threshold, 'arcstone 0: следующего тира ждём с порога тира 1');
+const a500 = R.ascentAt(sy, 500);
+ok(a500.current && a500.current.tier === 2 && a500.next.tier === 3, 'arcstone 500: текущий тир 2, следующий 3');
+ok(a0.milestones.length === 15 && a0.milestones[0] === 100, 'вехи arcstone из конфига: 15 шт., первая 100');
+ok(a0.tiers.length === 40, 'arcstone_ascent: 40 тиров');
+ok(R.towerRubiesAt(sy, 0) === 1 && R.towerRubiesAt(sy, 50) === 6 && R.towerRubiesAt(sy, 10000) === 50, 'башня: рубины 1 + этаж/10 с капом 50');
+const tw = R.towerInfo(sy);
+ok(tw.enabled && tw.milestoneEvery === 5 && tw.weaknesses.length === 8, 'башня: веха каждые 5 этажей, 8 слабостей по ротации');
+const rd = R.raidInfo(sy);
+ok(rd.enabled && rd.perDay === 2 && rd.minMembers === 2 && rd.maxMembers === 4, 'рейды: 2/день, пати 2–4');
+ok(rd.tiers.length === 4 && rd.banners.length === 5 && rd.formations === 15, 'рейды: 4 тира, 5 баннеров, 15 формаций');
+const sb = R.starbreakerInfo(sy);
+ok(sb.enabled && sb.parts.length === 3 && sb.charms.length === 8, 'starbreaker: 3 части босса, 8 шармов');
+ok(Math.abs(sb.parts.reduce((s, p) => s + p.lifeShare, 0) - 1) < 1e-9, 'starbreaker: доли жизни частей суммируются в 100%');
+const si = R.setInfo(sy);
+ok(si.thresholds.length === 5 && si.thresholds[0].threshold === 2 && si.requiredSlots.ring === 2, 'сеты: пороги 2–6, нужно 2 кольца');
+const ti = R.torchInfo(sy);
+ok(ti.enabled === true, 'факел: слот включён в конфиге');
+
 console.log(`OK: ${n} проверок справочников Фазы 3 пройдено`);
 process.exit(0);

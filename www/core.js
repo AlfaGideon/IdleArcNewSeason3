@@ -369,12 +369,14 @@ window.IA = (function () {
     5: 'images/icons/achievements/oak-leaf.webp',
   };
   const RES_IMG = { gold: 'images/coin.png', ruby: 'images/ruby.png', egg: 'images/pet_egg.webp', arc: 'images/icons/arcstone.webp' };
+  /* Иконки нижней навигации — как на скриншотах самой игры:
+     Бой — дракон, Персонаж — нагрудник, Гильдия — знамя, Питомцы — лапа, Активности — арка портала. */
   const NAV_ICON = {
     battle: 'images/icons/nav-combat.png',
     hero: 'images/icons/achievements/breastplate.webp',
-    guild: 'images/icons/guildstone.webp',
-    pets: 'images/icons/pet-essence.webp',
-    acts: 'images/icons/achievements/compass.webp',
+    guild: 'images/icons/achievements/banner.webp',
+    pets: 'images/icons/stats/pet.webp',
+    acts: 'images/icons/achievements/dungeon-gate.webp',
     settings: 'images/icons/achievements/book.webp',
   };
   /* значки нижней навигации и кнопки настроек — игровые картинки (были свои SVG) */
