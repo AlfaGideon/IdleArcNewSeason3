@@ -19,6 +19,15 @@
   const APP_MANIFEST = 'recordings/manifest.json';
   const APP_POSTER = 'recordings/poster.jpg';
   const SERVICE_URL = 'https://github.com/AlfaGideon/IdleArcNewSeason3/actions/workflows/record-game.yml';
+  /* Прямой запуск записи из приложения: кнопка шлёт POST dispatches в
+     GitHub API с персональным токеном пользователя (хранится только на
+     этом устройстве, уходит только на api.github.com). */
+  const GH_REPO = 'AlfaGideon/IdleArcNewSeason3';
+  const GH_WORKFLOW = 'record-game.yml';
+  const GH_TOKEN_KEY = 'ia3:ghtoken:v1';
+  const GH_TOKEN_PAGE = 'https://github.com/settings/personal-access-tokens/new';
+  let ghPollTimer = null;
+  let ghPollTimeout = null;
 
   const tx2 = (r, e) => (IA.lang === 'ru' ? r : e);
 
@@ -187,6 +196,95 @@
     return String(raw || '').trim();
   }
 
+  function ghToken() {
+    try {
+      const o = getJSON(GH_TOKEN_KEY, null);
+      return o && o.token ? String(o.token).trim() : '';
+    } catch (e) { return ''; }
+  }
+  function ghMask(tok) { return tok.length > 4 ? '••••' + tok.slice(-4) : '••••'; }
+  function ghApi(path, method, body, tok) {
+    return fetch('https://api.github.com/repos/' + GH_REPO + path, {
+      method,
+      headers: {
+        Authorization: 'Bearer ' + tok,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+        'Content-Type': 'application/json',
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  }
+  function stopGhPoll() {
+    if (ghPollTimer) { clearInterval(ghPollTimer); ghPollTimer = null; }
+    if (ghPollTimeout) { clearTimeout(ghPollTimeout); ghPollTimeout = null; }
+  }
+  function pollRecordRun(tok, statusNode, btn, startedAt) {
+    stopGhPoll();
+    const finish = (txt) => {
+      stopGhPoll();
+      if (btn) btn.disabled = false;
+      setText(statusNode, txt);
+    };
+    const tickFn = async () => {
+      try {
+        const r = await ghApi('/actions/workflows/' + GH_WORKFLOW + '/runs?per_page=5', 'GET', null, tok);
+        if (!r.ok) return;
+        const j = await r.json();
+        const runs = j && j.workflow_runs;
+        if (!runs || !runs.length) return;
+        const run = runs.find((x) => Date.parse(x.created_at || '') >= startedAt - 30000) || runs[0];
+        if (!run) return;
+        if (run.status === 'completed') {
+          finish(run.conclusion === 'success'
+            ? tx2('Готово — новая запись игры загружена в окно выше (если нет — обновите страницу).', 'Done — the new game recording is loaded in the window above (refresh the page if not).')
+            : tx2('Запись завершилась со статусом: ' + run.conclusion + '. Сервис на GitHub покажет детали.', 'Recording finished with status: ' + run.conclusion + '. The GitHub service page has details.'));
+          if (run.conclusion === 'success') loadManifests();
+          return;
+        }
+        setText(statusNode, tx2('Запись запущена и идёт на сервере GitHub (статус: ' + (run.status === 'queued' ? 'в очереди' : 'выполняется') + '). Можно закрыть приложение — запись продолжится.', 'Recording launched and running on GitHub (status: ' + (run.status === 'queued' ? 'queued' : 'running') + '). You can close the app — recording continues.'));
+      } catch (e) { /* опрос статуса — best effort */ }
+    };
+    tickFn();
+    ghPollTimer = setInterval(tickFn, 15000);
+    ghPollTimeout = setTimeout(() => {
+      ghPollTimeout = null;
+      if (ghPollTimer) finish(tx2('Запись запущена на сервере — обновите страницу через минуту, новая запись подхватится сама.', 'Recording runs on the server — refresh the page in a minute and the new recording will load.'));
+    }, 480000);
+  }
+  async function startRecord(btn, statusNode) {
+    const tok = ghToken();
+    if (!tok) {
+      setText(statusNode, tx2('Сначала сохраните GitHub-токен в панели ниже — после этого кнопка будет запускать запись сама, без GitHub-страницы.', 'First save the GitHub token in the panel below — after that the button launches recording itself, no GitHub page needed.'));
+      toast(tx2('Нужен GitHub-токен (один раз, панель ниже)', 'GitHub token needed (once, panel below)'), 4000);
+      return;
+    }
+    if (btn) btn.disabled = true;
+    const startedAt = Date.now();
+    setText(statusNode, tx2('Запускаю запись игры на сервере GitHub…', 'Launching the game recording on GitHub…'));
+    try {
+      const r = await ghApi('/actions/workflows/' + GH_WORKFLOW + '/dispatches', 'POST', { ref: 'main' }, tok);
+      if (r.ok) {
+        logAction(tx2('Запись игры запущена из приложения', 'Game recording launched from the app'));
+        toast(tx2('Запись запущена — идёт на сервере, ~2–3 мин', 'Recording launched — running on the server, ~2–3 min'));
+        setText(statusNode, tx2('Запись запущена — идёт на сервере GitHub…', 'Recording launched — running on GitHub…'));
+        pollRecordRun(tok, statusNode, btn, startedAt);
+      } else {
+        let msg = 'HTTP ' + r.status;
+        try { const j = await r.json(); if (j && j.message) msg = j.message; } catch (e) {}
+        if (btn) btn.disabled = false;
+        const hint = (r.status === 401 || r.status === 403)
+          ? tx2(' Проверьте токен: нужен доступ Actions: Read and write к этому репозиторию.', ' Check the token: it needs Actions: Read and write access to this repo.')
+          : '';
+        setText(statusNode, tx2('Не удалось запустить запись: ', 'Could not launch recording: ') + msg + hint);
+        toast(tx2('Запуск не удался: ', 'Launch failed: ') + msg, 5000);
+      }
+    } catch (e) {
+      if (btn) btn.disabled = false;
+      setText(statusNode, tx2('Ошибка сети при запуске записи: ', 'Network error launching recording: ') + e.message);
+    }
+  }
+
   async function render(root) {
     clear(root);
     const ru = IA.lang === 'ru';
@@ -229,12 +327,55 @@
         setCaptionForTime(0);
       },
     }, '■ ' + tx2('Сначала', 'Restart'));
-    const serviceBtn = el('a', {
-      class: 'btn primary small', href: SERVICE_URL, target: '_blank', rel: 'noopener',
+    /* Кнопка запускает запись САМА через GitHub API (dispatch workflow).
+       Нужен персональный токен GitHub — один раз вводится в панели ниже
+       и хранится только на этом устройстве. */
+    const ghTok = ghToken();
+    const ghStatusEl = el('div', { class: 'small muted' }, ghTok
+      ? tx2('GitHub-токен сохранён на этом устройстве (' + ghMask(ghTok) + ') — кнопка запускает запись сама. Раз в день запись также обновляется автоматически.',
+        'GitHub token saved on this device (' + ghMask(ghTok) + ') — the button launches recording itself. The recording also refreshes daily on its own.')
+      : tx2('Кнопка запускает запись сама через GitHub API. Один раз сохраните персональный токен в панели ниже — дальше запуск в один тап прямо отсюда, без перехода на GitHub.',
+        'The button launches recording itself via the GitHub API. Save a personal token in the panel below once — then launching is one tap right here, no GitHub page needed.'));
+    const launchBtn = el('button', {
+      class: 'btn primary small',
+      onclick: () => startRecord(launchBtn, ghStatusEl),
     }, '⏺ ' + tx2('Запустить запись игры', 'Record the game'));
-    const hintEl = el('p', { class: 'small muted' }, tx2(
-      'Кнопка откроет сервис записи (GitHub Actions): там нажмите «Run workflow» — нужен ваш вход в GitHub. Дальше всё само: агент запишет игру, и запись появится в этом окне. Раз в день запись также обновляется автоматически, без чата.',
-      'The button opens the recording service (GitHub Actions): press “Run workflow” there (GitHub sign-in needed). Afterwards everything is automatic: the agent records the game and the recording appears in this window. The recording also refreshes daily on its own, no chat needed.'));
+    let ghPanelEl;
+    if (!ghTok) {
+      const inpGh = el('input', { type: 'password', placeholder: 'github_pat_…', style: 'width:100%', autocomplete: 'off' });
+      ghPanelEl = el('div', { class: 'gh-panel' },
+        el('label', { class: 'field' }, tx2('GitHub-токен для запуска записи', 'GitHub token for launching recordings'), inpGh),
+        el('div', { class: 'row' },
+          el('button', {
+            class: 'btn small',
+            onclick: () => {
+              const v = String(inpGh.value || '').trim();
+              if (v.length < 20) { toast(tx2('Вставьте полный токен GitHub', 'Paste the full GitHub token'), 4000); return; }
+              try { setJSON(GH_TOKEN_KEY, { token: v, at: Date.now() }); } catch (e) {}
+              logAction(tx2('GitHub-токен сохранён для запуска записи', 'GitHub token saved for launching recordings'));
+              toast(tx2('Токен сохранён — теперь кнопка запускает запись сама', 'Token saved — the button now launches recordings itself'));
+              render(root);
+            },
+          }, tx2('Сохранить GitHub-токен', 'Save GitHub token')),
+          el('a', { class: 'btn small', href: GH_TOKEN_PAGE, target: '_blank', rel: 'noopener' }, '↗ ' + tx2('Создать токен на GitHub', 'Create token on GitHub'))),
+        el('p', { class: 'small muted' }, tx2(
+          'Как создать (1 минута): ссылка «Создать токен» → Fine-grained token → только репозиторий AlfaGideon/IdleArcNewSeason3 → права Actions: Read and write → Generate. Вставьте токен сюда. Он хранится только на этом устройстве и уходит только на api.github.com при запуске записи. Никому не передавайте этот токен.',
+          'How to create (1 minute): the “Create token” link → Fine-grained token → only the AlfaGideon/IdleArcNewSeason3 repo → Actions permission: Read and write → Generate. Paste it here. It stays only on this device and is sent only to api.github.com when launching a recording. Never share this token.')));
+    } else {
+      ghPanelEl = el('div', { class: 'row' },
+        el('span', { class: 'chip good', text: tx2('запуск из приложения включён', 'in-app launch enabled') }),
+        el('button', {
+          class: 'btn small',
+          onclick: () => {
+            try { localStorage.removeItem(GH_TOKEN_KEY); } catch (e) {}
+            try { setJSON(GH_TOKEN_KEY, null); } catch (e) {}
+            logAction(tx2('GitHub-токен удалён с устройства', 'GitHub token removed from device'));
+            toast(tx2('Токен удалён', 'Token removed'));
+            render(root);
+          },
+        }, tx2('Удалить токен', 'Remove token')),
+        el('a', { class: 'btn small', href: SERVICE_URL, target: '_blank', rel: 'noopener' }, tx2('Сервис на GitHub', 'Service on GitHub')));
+    }
     wrap.append(el('div', { class: 'card bc-screen-card' },
       el('div', { class: 'row' },
         el('h4', { style: 'margin:0' }, '📹 ' + tx2('Экран трансляции', 'Broadcast screen')),
@@ -242,9 +383,10 @@
         stateEl),
       screenEl,
       captionEl,
-      el('div', { class: 'row', style: 'margin-top:8px' }, playBtn, pauseBtn, startBtn, serviceBtn),
+      el('div', { class: 'row', style: 'margin-top:8px' }, playBtn, pauseBtn, startBtn, launchBtn),
       statusEl,
-      hintEl,
+      ghStatusEl,
+      ghPanelEl,
       timelineEl));
     if (manifest) {
       applyManifest(manifest);
