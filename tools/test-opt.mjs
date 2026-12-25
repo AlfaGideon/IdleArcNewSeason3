@@ -205,4 +205,60 @@ rp = E.runePlan({
 ok(rp.awaken.length === 1 && rp.awaken[0].rune.id === 20 && rp.awaken[0].nextCoreCost === 1,
   'пробуждение: готовая руна найдена с ценой в ядрах');
 
+/* --- v2: насыщение крита на якоре dashboard (overcap -> крит-урон) --- */
+const oldCritChest = item(50, 'Old Crit', 'chest', 4, 20, [aff('of Crit Chance', 20, 20)]);
+b = E.bestBuild({
+  equipped: [oldCritChest],
+  inventory: [
+    item(51, 'More Chance', 'chest', 4, 20, [aff('of Crit Chance', 30, 30)]),
+    item(52, 'More Damage', 'chest', 4, 20, [aff('of Crit Damage', 40, 40)]),
+  ],
+  goal: 'attack', cls: 1, cfgAffixes: CFG,
+  dash: { criticalStrikeChance: 120, criticalDamage: 100 },
+});
+row = b.rows.find((r) => r.slot === 'chest');
+ok(row.chosen.id === 52, 'v2 крит: при шансе 120% предмет с крит-уроном лучше лишнего шанса (overcap)');
+
+/* --- v2: фактический имплицит оружия решает --- */
+const w950 = { ...item(60, 'Staff 950', 'main_hand', 4, 50, []), implicit_bonus: { type: 'physical_damage', value: 950 } };
+const w400 = { ...item(61, 'Staff 400', 'main_hand', 4, 50, []), implicit_bonus: { type: 'physical_damage', value: 400 } };
+b = E.bestBuild({ equipped: [], inventory: [w400, w950], goal: 'attack', cls: 3, cfgAffixes: CFG });
+row = b.rows.find((r) => r.slot === 'main_hand');
+ok(row.chosen.id === 60, 'v2 оружие: имплицит 950 выбран вместо 400 при равных тире/уровне');
+
+/* --- v2: атрибут кольца через конверсии конфига --- */
+const intRing = { ...item(70, 'Int Ring', 'ring', 4, 20, []), implicit_bonus: { type: 'intelligence', value: 100 } };
+const goldRing = item(71, 'Gold Ring', 'ring', 4, 20, [aff('of Wealth', 20, 20)]);
+b = E.bestBuild({ equipped: [], inventory: [goldRing, intRing], goal: 'attack', cls: 3, cfgAffixes: CFG });
+const ringRows = b.rows.filter((r) => r.slot === 'ring');
+ok(ringRows[0].chosen && ringRows[0].chosen.id === 70, 'v2 атрибуты: +100 интеллекта (урон+дд) лучше +20 золота на кольцо');
+
+/* --- v2: сет-бонус не ломается ради мелкого аффикса --- */
+const setThresholds = [{ threshold: 4, bonuses: { attack_damage_pct: 10 } }];
+const mkSet = (chest) => [
+  item(80, 'M', 'main_hand', 4, 10, []), item(81, 'O', 'off_hand', 4, 10, []),
+  item(82, 'H', 'head', 4, 10, []), chest,
+  item(84, 'F', 'feet', 4, 10, []), item(85, 'G', 'hands', 4, 10, []),
+  item(86, 'B', 'belt', 4, 10, []), item(87, 'A', 'amulet', 4, 10, []),
+  item(88, 'R1', 'ring', 4, 10, []), item(89, 'R2', 'ring', 4, 10, []),
+];
+const setChest4 = item(83, 'Set Chest', 'chest', 4, 10, []);
+const weakChest3 = item(90, 'Weak Chest', 'chest', 3, 10, [{ name: 'of Power', stat: 'attack_damage_percent', value: 5, range_max: 5 }]);
+ok(E.setTierOf(mkSet(setChest4)) === 4, 'v2 сет: полный набор T4 даёт сет-тир 4');
+b = E.bestBuild({
+  equipped: mkSet(setChest4), inventory: [weakChest3],
+  goal: 'attack', cls: 1, cfgAffixes: CFG, setThresholds,
+});
+row = b.rows.find((r) => r.slot === 'chest');
+ok(row.chosen.id === 83 && row.verdict === 'already', 'v2 сет: T3 с мелким аффиксом не ломает сет-тир 4 ради бонуса');
+
+/* --- v2: вклады предмета = аффиксы + имплицит + дроп-бонус --- */
+const beltFx = {
+  ...item(95, 'Belt', 'belt', 3, 10, [aff('of Wealth', 10, 10)]),
+  implicit_bonus: { type: 'life_on_kill', value: 43 },
+  drop_bonus_type: 'prosperous', drop_bonus_value: 22.4,
+};
+const contrib = E.contributionsOf(beltFx, { cfgByName: E.cfgAffixIndex(CFG) });
+ok(contrib.life_on_kill === 43 && contrib.gold === 32.4, 'v2 вклады: имплицит и дроп-бонус суммируются в бакеты');
+
 console.log(`OK: ${n} проверок автоподбора пройдено`);
