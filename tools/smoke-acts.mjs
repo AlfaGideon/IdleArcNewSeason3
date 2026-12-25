@@ -343,7 +343,7 @@ assert.ok(textOf(bRoot).includes('Журнал кликов'), 'трансляц
 assert.ok(findAll(bRoot, (n) => (n.className || '').split(/\s+/).includes('bc-screen')).length === 1, 'трансляция: окно записи экрана есть');
 const bcVid = findAll(bRoot, (n) => n.tag === 'video')[0];
 assert.ok(bcVid && String(bcVid.attrs.src || '').includes('game-tour.webm'), 'трансляция: видео записи игры нейросетью встроено в окно');
-assert.ok(findAll(bRoot, (n) => n.tag === 'a' && textOf(n).includes('Сервис записи игры')).length === 1, 'трансляция: ссылка на сервис записи игры есть');
+assert.ok(findAll(bRoot, (n) => n.tag === 'a' && textOf(n).includes('Запустить запись игры')).length === 1, 'трансляция: кнопка запуска записи игры из приложения есть');
 IA._bcApplyManifest({
   source: 'game',
   durationSec: 20,

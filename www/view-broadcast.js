@@ -230,8 +230,11 @@
       },
     }, '■ ' + tx2('Сначала', 'Restart'));
     const serviceBtn = el('a', {
-      class: 'btn small', href: SERVICE_URL, target: '_blank', rel: 'noopener',
-    }, '⚙ ' + tx2('Сервис записи игры', 'Game recording service'));
+      class: 'btn primary small', href: SERVICE_URL, target: '_blank', rel: 'noopener',
+    }, '⏺ ' + tx2('Запустить запись игры', 'Record the game'));
+    const hintEl = el('p', { class: 'small muted' }, tx2(
+      'Кнопка откроет сервис записи (GitHub Actions): там нажмите «Run workflow» — нужен ваш вход в GitHub. Дальше всё само: агент запишет игру, и запись появится в этом окне. Раз в день запись также обновляется автоматически, без чата.',
+      'The button opens the recording service (GitHub Actions): press “Run workflow” there (GitHub sign-in needed). Afterwards everything is automatic: the agent records the game and the recording appears in this window. The recording also refreshes daily on its own, no chat needed.'));
     wrap.append(el('div', { class: 'card bc-screen-card' },
       el('div', { class: 'row' },
         el('h4', { style: 'margin:0' }, '📹 ' + tx2('Экран трансляции', 'Broadcast screen')),
@@ -241,6 +244,7 @@
       captionEl,
       el('div', { class: 'row', style: 'margin-top:8px' }, playBtn, pauseBtn, startBtn, serviceBtn),
       statusEl,
+      hintEl,
       timelineEl));
     if (manifest) {
       applyManifest(manifest);
