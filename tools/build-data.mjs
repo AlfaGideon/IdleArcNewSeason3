@@ -114,7 +114,21 @@ for (const k of [
   'pet_storage', 'pet_batch_hatch', 'runes', 'rune_words', 'rune_awakening', 'rune_scaling',
   'stat_sheet', 'combat_stances', 'retaliation', 'pack_fights', 'mastery', 'experience',
   'guide', 'dungeon_kinds', 'season_pass', 'tower', 'raids', 'convergence',
+  'achievements', 'achievement_points', 'achievement_medals', 'daily_missions',
+  'events', 'event_theme',
 ]) systems[k] = config[k];
+/* Достижения: оставляем только ru/en тексты и пороги тиров (полный конфиг — 12 локалей). */
+if (systems.achievements && Array.isArray(systems.achievements.definitions)) {
+  systems.achievements = {
+    ...systems.achievements,
+    definitions: systems.achievements.definitions.map((d) => ({
+      slug: d.slug, category: d.category, rarity: d.rarity, metric: d.metric,
+      names: { ru: d.names?.ru, en: d.names?.en },
+      descriptions: { ru: d.descriptions?.ru, en: d.descriptions?.en },
+      tiers: (d.tiers || []).map((t) => ({ threshold: t.threshold, rarity: t.rarity })),
+    })),
+  };
+}
 systems.biomes = config.biomes || [];
 systems.monsters = (config.monsters || []).map((m) => ({
   id: m.id, name: m.name, biome_id: m.biome_id, level: m.level, monster_type: m.monster_type,
