@@ -1,0 +1,88 @@
+name: explore-game
+# Свободная разведка игры агентом: браузер проходит idlearc.com/app по всем
+# разделам и кликабельным элементам, снимает каждый экран и собирает
+# очищенные образцы GET-ответов API. Результат: www/recordings/explore/
+# (shots/ + samples/ + report.json) — по нему агент переносит визуал и
+# элементы в приложение-помощник. Только чтение: не-GET запросы к API
+# игры блокируются в скрипте локально.
+# Запуск: «кнопка» правкой tools/broadcast/RUN-EXPLORE.json в main
+# (push-триггер, как в ui-scan) или workflow_dispatch.
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: "Метка разведки (напр. pass1, guild-deep)"
+        required: false
+        default: "pass1"
+  push:
+    branches: [main]
+    paths:
+      - "tools/broadcast/RUN-EXPLORE.json"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: explore-game
+  cancel-in-progress: false
+
+jobs:
+  explore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Playwright + Chromium
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/explore"
+          cd "$RUNNER_TEMP/explore"
+          npm init -y >/dev/null
+          npm install playwright --silent
+          npx playwright install --with-deps chromium
+
+      - name: Explore the game (agent walks all screens)
+        env:
+          IDLEARC_TOKEN: ${{ secrets.IDLEARC_TOKEN }}
+          EXPLORE_OUT: ${{ github.workspace }}/www/recordings/explore
+        run: |
+          set -euo pipefail
+          cp "$GITHUB_WORKSPACE/tools/broadcast/explore-game.js" "$RUNNER_TEMP/explore/"
+          cd "$RUNNER_TEMP/explore"
+          node explore-game.js 2>&1 | tee "$RUNNER_TEMP/explore-log.txt"
+
+      - name: Upload exploration artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-explore-${{ github.run_id }}
+          path: www/recordings/explore/
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Commit exploration results
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add www/recordings/explore
+          if git diff --cached --quiet; then
+            echo "Ничего нового для коммита"
+          else
+            git commit -m "chore(broadcast): разведка игры агентом (run ${GITHUB_RUN_ID})"
+            git push
+          fi
+
+      # Коммит от GITHUB_TOKEN не триггерит push-workflows — деплой запускаем явно.
+      - name: Trigger pages deploy
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run pages.yml --ref main || echo "dispatch pages не удался — деплой вручную"
