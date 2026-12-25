@@ -395,4 +395,62 @@ ok(E.defenseFactorOf('pet', 5, 'harmony') === .15 && E.defenseFactorOf('attack',
     'v5 маг: стихии в полный фактор 1.0');
 }
 
+/* --- v6: полный учёт факторов и план аффиксов --- */
+ok(E.weightOf('focus_damage', 'attack', 1) === .45 && E.weightOf('area_damage', 'attack', 1) === .45
+  && E.weightOf('extra_kill_chance', 'attack', 1) === .8 && E.weightOf('block_chance', 'retaliation', 1) === 1,
+  'v6 веса: focus/area → boss_damage, extra_kill → double_hit, block → retaliation');
+ok(E.skillScenarios({ clsEntry: DRUID_FX, skillLimits: LIM_FX, dashConv: 0, currentRanks: {} }).convPerAllSkill === 7,
+  'v6 +1 все навыки даёт друиду +7% к конверсии (3+4)');
+{
+  const dormItem = item(410, 'DormantChest', 'chest', 4, 20, [{ name: 'of Pet Damage', value: 100, range_max: 100, dormant: true }]);
+  const scCtxBase = { goal: 'pet', cls: 5, cfgByName: E.cfgAffixIndex(CFG) };
+  ok(E.scoreItem(dormItem, { ...scCtxBase, dormantScale: 1 }).total
+    > E.scoreItem(dormItem, scCtxBase).total,
+    'v6 dormant-аффикс в потенциале (после прокачки) ценится выше текущего ×0.25');
+}
+{
+  /* кандидат с all_skills сдвигает конверсию сценариев: при перегибе Гармонии он проигрывает плоскому */
+  const heavyDash = { ...convDash, attackDamage: { min: 4000, max: 4000 } };
+  const petChest3 = item(420, 'PetChest3', 'chest', 4, 20, [aff('of Pet Damage', 30, 30)]);
+  const allskChest = { ...item(421, 'AllSkillsChest', 'chest', 4, 20, []), implicit_bonus: { type: 'all_skills', value: 2 } };
+  const asInput = {
+    equipped: [eqWand, item(419, 'OldChest2', 'chest', 4, 20, [])],
+    inventory: [allskChest, petChest3],
+    goal: 'pet', cls: 5, cfgAffixes: CFG, dash: heavyDash,
+    stance: 'harmony', harmonyMax: 300, harmonyExp: 1,
+  };
+  let asB = E.bestBuild(asInput);
+  ok(asB.rows.find((r) => r.slot === 'chest').chosen.id === 420,
+    'v6 без сценариев: пет-предмет лучше all_skills-нагрудника');
+  asB = E.bestBuild({ ...asInput, clsEntry: DRUID_FX, skillLimits: LIM_FX, skillRanks: {} });
+  ok(asB.rows.find((r) => r.slot === 'chest').chosen.id === 421,
+    'v6 all_skills кандидата сдвигает конверсию сценариев (+14%) и выигрывает');
+}
+{
+  const fxItem = {
+    ...item(430, 'CraftChest', 'chest', 4, 100, [
+      { name: 'of the Fortress', value: 30, range_max: 30, roll_quality: 1, slot_index: 0 },
+      { name: 'of Pet Damage', value: 20, range_max: 20, roll_quality: 1, slot_index: 2 },
+    ]),
+    affix_slots: 5, affix_slots_filled: 3,
+    drop_bonus_type: 'prosperous', drop_bonus_value: 22.4, drop_bonus_tier: 5,
+  };
+  const plan = E.affixPlan({
+    items: [fxItem], goal: 'pet', cls: 5, stance: 'harmony', cfgAffixes: CFG2,
+    forge: {
+      forge: { fill_costs: { '4': { material: 'legendary-essence', quantity: 1, gold: 225000 } } },
+      itemization: { drop_bonus_retype: { costs: { '5': 600000 }, level_scaling: .25, level_step: 25 }, drop_bonuses: {} },
+    },
+    gildedDrops: null, matsHave: { 'legendary-essence': 1 }, goldHave: 10000000,
+  });
+  const fills = plan.filter((p) => p.kind === 'fill');
+  ok(fills.length === 2 && fills[0].wantBucket === 'crit_chance' && fills[0].affordable === true,
+    'v6 план аффиксов: 2 пустых слота → crit (пет уже есть), эссенция+золото по карману');
+  ok(plan.some((p) => p.kind === 'reroll' && p.bucket === 'defense_pct'),
+    'v6 план аффиксов: слабый для друида defense-аффикс помечен на перековку');
+  const rt = plan.find((p) => p.kind === 'retype');
+  ok(rt && rt.fromType === 'prosperous' && rt.toType === 'companions' && rt.gold === 1200000 && rt.affordable === true,
+    'v6 план аффиксов: золото-дроп ретайпится в питомца за 600k×(1+0.25×4)=1.2M');
+}
+
 console.log(`OK: ${n} проверок автоподбора пройдено`);

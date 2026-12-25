@@ -77,13 +77,13 @@
       if (!main) return .45;
       return .18;
     }
-    const wb = { max_health_pct: 'max_health', weapon_damage: 'attack_percent', jewelry_flat: 'attack_percent' }[b] || b;
+    const wb = { max_health_pct: 'max_health', weapon_damage: 'attack_percent', jewelry_flat: 'attack_percent', focus_damage: 'boss_damage', area_damage: 'boss_damage', tower_damage: 'boss_damage', extra_kill_chance: 'double_hit', block_chance: 'retaliation', elemental_amp: 'damage_conversion' }[b] || b;
     return w[wb] != null ? w[wb] : .18;
   }
   /* Вес бакета для объективной функции набора (v2). */
   function weightOf(bucket, goal, cls) {
     if (bucket === 'strength' || bucket === 'dexterity' || bucket === 'intelligence') return statWeight(bucket, goal, cls);
-    const rep = { max_health_pct: 'max_health', weapon_damage: 'attack_percent', jewelry_flat: 'attack_percent', all_skills: 'all_skills' }[bucket] || bucket;
+    const rep = { max_health_pct: 'max_health', weapon_damage: 'attack_percent', jewelry_flat: 'attack_percent', all_skills: 'all_skills', focus_damage: 'boss_damage', area_damage: 'boss_damage', tower_damage: 'boss_damage', extra_kill_chance: 'double_hit', block_chance: 'retaliation', elemental_amp: 'damage_conversion' }[bucket] || bucket;
     const w = (GOAL_WEIGHTS[goal] || GOAL_WEIGHTS.attack)[rep];
     return w != null ? w : .15;
   }
@@ -172,7 +172,7 @@
     };
     for (const af of item.affixes || []) {
       if (!af || af.value == null) continue;
-      add(statKeyOfAffix(af, byName), (+af.value || 0) * (af.dormant ? .25 : 1));
+      add(statKeyOfAffix(af, byName), (+af.value || 0) * (af.dormant ? (ctx.dormantScale != null ? ctx.dormantScale : .25) : 1));
     }
     const impAdd = (imp) => { if (imp && imp.type && imp.value != null) add(imp.type, +imp.value || 0); };
     impAdd(item.implicit_bonus);
@@ -461,9 +461,16 @@
       scenarios.push({ key: 'mid', weight: .2, conv: (convNow + convMax) / 2, adds: deltaOf(effMid) });
       scenarios.push({ key: 'potential', weight: .35, conv: convMax, adds: dMax });
     }
+    /* прирост от +1 к «все навыки» на максимуме — кандидат с all_skills сдвигает сценарии */
+    const effBonus1 = skillEffectsAt(entry, (sk) => maxRankFor(sk) + (sk.ultimate ? 0 : 1));
+    const addsPerAllSkill = {};
+    for (const [bk, v] of Object.entries(effBonus1.adds)) {
+      const dv = v - (effMax.adds[bk] || 0);
+      if (Math.abs(dv) > 0.001) addsPerAllSkill[bk] = dv;
+    }
     const wsum = scenarios.reduce((a, s) => a + s.weight, 0) || 1;
     for (const s of scenarios) s.weight /= wsum;
-    return { scenarios, convNow, convMax, capConv, addsMax: effMax.adds, addsCur: effCur.adds };
+    return { scenarios, convNow, convMax, capConv, addsMax: effMax.adds, addsCur: effCur.adds, convPerAllSkill: effBonus1.conv - effMax.conv, addsPerAllSkill };
   }
 
   /* ---------------- Объективная функция набора (v2 + стойка и класс) ---------------- */
@@ -492,19 +499,31 @@
       const useEq = Array.isArray(ctx.eqItems);
       let scenU = 0, wsum = 0;
       for (const sc of scenarios) {
-        const scCtx = { ...ctx, scenarioAdds: sc.adds || {} };
-        const tS = totalsOf(list, scCtx);
-        const eqS = useEq ? totalsOf(ctx.eqItems, scCtx) : null;
+        let scCtx = { ...ctx, scenarioAdds: sc.adds || {} };
+        let tS = totalsOf(list, scCtx);
+        let eqS = useEq ? totalsOf(ctx.eqItems, scCtx) : null;
+        /* кандидат с all_skills сдвигает сценарий: конверсия и эффекты навыков растут с его бонусом */
+        const dAll = (+tS.all_skills || 0) - (eqS ? (+eqS.all_skills || 0) : (ctx.eqAllSkills || 0));
+        const capC = ctx.convCap != null ? ctx.convCap : 100;
+        const perConv = ctx.convPerAllSkill || 0;
+        const convNowSet = convNow; /* якорь dashboard — конверсия надетого сета, её all_skills кандидата не двигает */
+        const cSet = Math.max(0, Math.min(capC, (+sc.conv || 0) + dAll * perConv));
+        if (dAll && ctx.addsPerAllSkill) {
+          const adjAdds = { ...(sc.adds || {}) };
+          for (const [bk, v] of Object.entries(ctx.addsPerAllSkill)) adjAdds[bk] = (adjAdds[bk] || 0) + dAll * v;
+          scCtx = { ...ctx, scenarioAdds: adjAdds };
+          tS = totalsOf(list, scCtx);
+          eqS = useEq ? totalsOf(ctx.eqItems, scCtx) : null;
+        }
         const refA = eqS ? (attackIdxOf(eqS, ctx) || 1) : (ctx.refAIdx > 0 ? ctx.refAIdx : 1);
         const refP = eqS ? (petIdxOf(eqS) || 1) : (ctx.refPIdx > 0 ? ctx.refPIdx : 1);
         let A = ctx.dashAttackAvg * (attackIdxOf(tS, ctx) / refA);
         let P = ctx.dashPetAvg * (petIdxOf(tS) / refP);
-        const c = Math.max(0, Math.min(100, +sc.conv || 0));
-        if (convNow < 100) A *= (1 - c / 100) / (1 - convNow / 100);
+        if (convNowSet < 100) A *= (1 - cSet / 100) / (1 - convNowSet / 100);
         const flatNow = Math.max(0, (+tS.weapon_damage || 0) + (+tS.jewelry_flat || 0));
         const flatRef = eqS ? Math.max(0, (+eqS.weapon_damage || 0) + (+eqS.jewelry_flat || 0)) : (ctx.refFlat || flatNow || 1);
         const flatAbs = (ctx.dashFlatAvg > 0 ? ctx.dashFlatAvg : 0) * (flatRef > 0 ? flatNow / flatRef : 1);
-        P += ((c - convNow) / 100) * flatAbs * (ctx.petLeverage || 0);
+        P += ((cSet - convNowSet) / 100) * flatAbs * (ctx.petLeverage || 0);
         if (A < 0) A = 0;
         if (P < 0) P = 0;
         let D;
@@ -607,7 +626,7 @@
       classMods: (input && input.classMods) || null,
       dashAttackAvg: 0, dashPetAvg: 0, refAIdx: 0, refPIdx: 0,
       scenarios: null, convNow: 0, dashFlatAvg: 0, petLeverage: 0, eqItems: null, refFlat: 0,
-      petElement: null, elementalFactor: null,
+      petElement: null, elementalFactor: null, convPerAllSkill: 0, addsPerAllSkill: null, convCap: 100, eqAllSkills: 0,
     };
     const dash = (input && input.dash) || null;
     if (dash) {
@@ -643,7 +662,13 @@
         allSkillsBonus: Math.round(+eqTotals.all_skills || 0),
       });
     }
-    if (skillMeta) { ctx.scenarios = skillMeta.scenarios; ctx.convNow = skillMeta.convNow || 0; }
+    if (skillMeta) {
+      ctx.scenarios = skillMeta.scenarios; ctx.convNow = skillMeta.convNow || 0;
+      ctx.convPerAllSkill = skillMeta.convPerAllSkill || 0;
+      ctx.addsPerAllSkill = skillMeta.addsPerAllSkill || null;
+      ctx.convCap = skillMeta.capConv != null ? skillMeta.capConv : 100;
+    }
+    ctx.eqAllSkills = Math.max(0, +eqTotals.all_skills || 0);
     if (dash) {
       const bd = dash.attackDamageBreakdown || {};
       const bs = dash.bonusStats || {};
@@ -668,7 +693,9 @@
       .concat(equippedItems.map((i) => ({ i, eq: true })))
       .concat((inventory || []).map((i) => ({ i, eq: false })))
       .filter((x) => x.i && x.i.name && x.i.slot && x.i.can_equip !== false);
+    ctx.dormantScale = 1; /* быстрый скор видит потенциал dormant-аффиксов после прокачки */
     const scored = all.map((x) => ({ ...x, sc: scoreItem(x.i, ctx) }));
+    delete ctx.dormantScale; /* объектив набора считает текущую силу (×0.25) */
     const bySlot = {};
     for (const x of scored) (bySlot[x.i.slot] ||= []).push(x);
     const sortDesc = (arr) => arr.slice().sort((a, b) => b.sc.total - a.sc.total || (+b.i.tier || 0) - (+a.i.tier || 0) || (+b.i.level || 0) - (+a.i.level || 0));
@@ -896,12 +923,92 @@
       from: { tier, level, awaken },
     };
   }
+  /* ---------------- План аффиксов (v6): заполнить пустые слоты, перековать слабые, ретайп дроп-бонуса ---------------- */
+  function affixPlan(input) {
+    const items = (input && input.items) || [];
+    const goal = (input && input.goal) || 'attack';
+    const cls = input && input.cls;
+    const stance = (input && input.stance) || null;
+    const cfgAffixes = (input && input.cfgAffixes) || [];
+    const byName = cfgAffixIndex(cfgAffixes);
+    const forgeCfg = (input && input.forge) || {};
+    const fillCosts = (forgeCfg.forge && forgeCfg.forge.fill_costs) || {};
+    const retypeCfg = (forgeCfg.itemization && forgeCfg.itemization.drop_bonus_retype) || {};
+    const gildedDrops = (input && input.gildedDrops) || (forgeCfg.itemization && forgeCfg.itemization.drop_bonuses) || null;
+    const matsHave = (input && input.matsHave) || {};
+    const goldHave = input && input.goldHave != null ? +input.goldHave : null;
+    const ctx = { goal, cls, cfgByName: byName, gildedDrops, stance };
+    const defF = defenseFactorOf(goal, cls, stance);
+    const effW = (bucket) => weightOf(bucket, goal, cls) * (DEFENSE_BUCKETS.has(bucket) ? defF : 1);
+    const retypeTarget = { attack: 'fierce', pet: 'companions', hybrid: 'fierce', retaliation: 'thorned', sustain: 'thorned', economy: 'fierce' }[goal] || 'fierce';
+    const out = [];
+    for (const item of items) {
+      if (!item || !item.slot) continue;
+      const base = {
+        id: item.id != null ? item.id : null, name: item.name || '', slot: item.slot,
+        tier: +item.tier || 0, level: +item.level || 0,
+      };
+      const contrib = contributionsOf(item, ctx);
+      const present = new Set(Object.keys(contrib));
+      const slotsTotal = +item.affix_slots || (item.affixes || []).length;
+      const filled = item.affix_slots_filled != null ? +item.affix_slots_filled : (item.affixes || []).length;
+      const empty = Math.max(0, slotsTotal - filled);
+      if (empty > 0) {
+        const targets = targetAffixes({ slot: item.slot, goal, cls, cfgAffixes, limit: 6 })
+          .filter((t) => !present.has(t.bucket));
+        const want = targets[0] || null;
+        const fc = fillCosts[String(Math.min(5, Math.max(1, +item.tier || 1)))] || null;
+        for (let i = 0; i < empty; i++) {
+          out.push({
+            ...base, kind: 'fill', slotIndex: i + 1,
+            wantName: want ? want.name : '', wantBucket: want ? want.bucket : '',
+            essence: fc ? fc.material : '', essenceQty: fc ? +fc.quantity || 1 : 0,
+            essenceHave: fc ? Math.max(0, +matsHave[fc.material] || 0) : 0,
+            gold: fc ? +fc.gold || 0 : null,
+            affordable: !!(fc && goldHave != null && goldHave >= (+fc.gold || 0) && (+matsHave[fc.material] || 0) >= (+fc.quantity || 1)),
+          });
+        }
+      }
+      for (const af of item.affixes || []) {
+        if (!af || af.dormant) continue;
+        const bucket = bucketOf(statKeyOfAffix(af, byName));
+        if (!bucket || bucket.startsWith('damage_conversion_')) continue;
+        const w = effW(bucket);
+        const q = af.roll_quality != null ? +af.roll_quality : null;
+        if (w <= .2 || (q != null && q < .34 && w < .5)) {
+          out.push({
+            ...base, kind: 'reroll', slotIndex: af.slot_index != null ? +af.slot_index : null,
+            affixName: af.name || '', bucket, weight: Math.round(w * 100) / 100,
+            quality: q != null ? Math.round(q * 100) / 100 : null,
+          });
+        }
+      }
+      if (item.drop_bonus_type) {
+        const dbStat = DROP_STAT[item.drop_bonus_type] || item.drop_bonus_type;
+        const dbBucket = bucketOf(dbStat);
+        const dbW = effW(dbBucket);
+        if (dbW <= .2 && retypeCfg.costs) {
+          const bt = +item.drop_bonus_tier || 0;
+          const baseCost = retypeCfg.costs[String(bt)] != null ? +retypeCfg.costs[String(bt)] : null;
+          const mult = 1 + (+retypeCfg.level_scaling || 0) * Math.floor((+item.level || 0) / (+retypeCfg.level_step || 25));
+          const gold = baseCost != null ? Math.round(baseCost * mult) : null;
+          out.push({
+            ...base, kind: 'retype', fromType: item.drop_bonus_type, toType: retypeTarget,
+            fromBucket: dbBucket, value: +item.drop_bonus_value || 0,
+            gold, affordable: gold != null && goldHave != null && goldHave >= gold,
+          });
+        }
+      }
+    }
+    return out.slice(0, (input && input.limit) || 14);
+  }
+
   function upgradePlan(input) {
     const { equipped, forge, matsHave, goldHave, goal, cls, cfgAffixes, limit, catalogItems, gildedDrops } = input || {};
     const byName = cfgAffixIndex(cfgAffixes);
     const catalogByName = {};
     for (const it of catalogItems || []) if (it && it.name) catalogByName[it.name] = it;
-    const ctx = { goal: goal || 'attack', cls, cfgByName: byName, catalogByName, gildedDrops: gildedDrops || null };
+    const ctx = { goal: goal || 'attack', cls, cfgByName: byName, catalogByName, gildedDrops: gildedDrops || null, dormantScale: 1 };
     const items = (equipped || []).filter((i) => i && i.name && +i.tier > 0)
       .map((i) => ({ item: i, sc: scoreItem(i, ctx) }))
       .sort((a, b) => a.sc.total - b.sc.total);
@@ -1140,7 +1247,7 @@
     scoreItem, bestBuild, catalogBest, targetAffixes,
     contributionsOf, anchorTotals, objectiveOf, totalsOf, attackIdxOf, petIdxOf, setTierOf, setBonusesFor, weightOf,
     skillEffectsAt, skillScenarios, convFromDash, defenseFactorOf, elementalFactorOf,
-    nextUpgrade, upgradePlan,
+    nextUpgrade, upgradePlan, affixPlan,
     runeScore, runePlan,
     GOAL_WEIGHTS,
   };
