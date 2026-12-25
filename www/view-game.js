@@ -516,13 +516,579 @@
     el('span', { class: 'scr-rl' }, label), el('span', { class: 'spacer' }), el('b', {}, String(val ?? '—')));
   const scrBig = (btn) => el('div', { class: 'scr-bigbar' }, btn);
 
-  function dungeonRun(r, left) {
-    const kinds = (r.kinds || []).filter((k) => !k.locked);
-    const sel = el('select', {}, kinds.map((k) => el('option', { value: k.key, text: cap(k.key) })));
-    return scrCard(null, el('label', { class: 'field' }, tx('Подземелье', 'Kind'), sel),
-      el('div', { class: 'scr-seg', style: 'margin-top:8px' }, [['30min', '30' + tx('м', 'm'), false], ['2hr', '2' + tx('ч', 'h'), r.is2hrDungeonLocked], ['8hr', '8' + tx('ч', 'h'), r.is8hrDungeonLocked]].map(([k, l, locked]) =>
-        actBtn(tx('Пойти на ', 'Run ') + l, () => confirmAct(tx('Подземелье', 'Dungeon'), tx('Отправиться в поход на ', 'Start a run for ') + l + '?',
-          '/api/dungeon/go/' + k, sel.value ? { kind: sel.value } : null, reopen('acts')), locked || left > 0))));
+  /* Баннер-карточка как в актуальной игре: текст слева, арт справа. */
+  function scrBannerSide(o) {
+    const art = o.artEmoji ? el('span', { class: 'skull-circ', text: o.artEmoji }) : (o.artNode || scrImg(o.art));
+    return el('div', { class: 'scr-side' + (o.cls ? ' ' + o.cls : '') },
+      el('div', { class: 'scr-side-tx' },
+        o.kicker ? el('div', { class: 'scr-kicker', text: o.kicker }) : null,
+        o.title != null ? el('div', { class: o.big ? 'scr-big' : 'scr-title', text: o.title }) : null,
+        o.sub ? el('div', { class: 'scr-sub', text: o.sub }) : null,
+        o.chips && o.chips.filter(Boolean).length ? el('div', { class: 'scr-chips' }, o.chips.filter(Boolean).map((c) => (typeof c === 'object' ? c : tag(c)))) : null),
+      art ? el('div', { class: 'scr-side-art' }, art) : null);
+  }
+  /* Карточка «Автопресеты» как в игре (Premium-функция, здесь — переход к Premium). */
+  function autopresetCard(accent) {
+    return el('div', { class: 'scr-card ap-card' },
+      el('div', { class: 'ap-row' },
+        el('span', { class: 'ap-ic', text: '⚙' }),
+        el('div', { class: 'ap-tx' },
+          el('b', {}, tx('Автопресеты', 'Auto-presets')),
+          el('div', { class: 'small muted' }, tx('Автоматические пресеты для каждой активности', 'Automatic presets for every activity'))),
+        el('button', { class: 'btn small ap-open' + (accent ? ' teal' : ''), onclick: () => { if (IA.showPremium) IA.showPremium(); } }, '🔒 ' + tx('Открыть', 'Open'))));
+  }
+  const LOOT_IC = {
+    gold: ['images/icons/stats/gold.webp', '🪙'],
+    rubies: ['images/icons/stats/ruby-drops.webp', '◆'],
+    eggs: ['images/icons/stats/pet-egg-drops.webp', '🥚'],
+    shards: ['images/pet_shard.webp', '🔷'],
+    fragments: ['', '🪨'],
+    essences: ['images/icons/pet-essence.webp', '🔮'],
+    materials: ['images/icons/stats/material-drops.webp', '🌿'],
+    craft: ['', '💎'],
+    item: ['', '🎁'],
+    rune: ['images/icons/stats/rune-drops.webp', '🔷'],
+    arcstone: ['images/icons/arcstone.webp', '◆'],
+  };
+  function lootIcon(kind) {
+    const spec = LOOT_IC[kind] || ['', '•'];
+    const img = spec[0] ? scrImg(spec[0]) : null;
+    return img ? el('span', { class: 'loot-ic' }, img) : el('span', { class: 'loot-ic em', text: spec[1] });
+  }
+
+  /* ---------------- Башня: экран как в игре ---------------- */
+  function openTower(r0) {
+    const host = el('div', {});
+    function draw(r) {
+      clear(host);
+      const b = r.boss || {};
+      const tw = IA.ref.towerInfo(IA.data.systems);
+      const ready = r.can_attempt !== false && !(r.seconds_until_retry > 0);
+      const floorNow = b.floor ?? r.current_floor ?? '—';
+      const isMile = typeof floorNow === 'number' && tw.milestoneEvery && floorNow % tw.milestoneEvery === 0;
+      const chips = [
+        b.hp != null ? '♥ ' + num(b.hp) + ' HP' : null,
+        b.weakness ? el('span', { class: 'gtag blue' }, '⚡ ' + tx('Уязвимость: ', 'Weakness: ') + elem(b.weakness)) : null,
+        isMile ? el('span', { class: 'gtag gold' }, '★ ' + tx('Веха', 'Milestone')) : null,
+      ];
+      host.append(scrBannerSide({ art: b.image || 'images/tower/backgrounds/tower-1.webp', kicker: '« ' + tx('Этаж', 'Floor') + ' ' + floorNow, title: b.name || tx('Башня', 'Tower'), chips }));
+      host.append(autopresetCard());
+      const rw = b.rewards || {};
+      const rowsSpec = [
+        ['rubies', tx('Рубины', 'Rubies'), '#f06a8a', 'rubies'],
+        ['gold', tx('Золото', 'Gold'), '#e8b64c', 'gold'],
+        ['materials', tx('Материалы монстров', 'Monster materials'), '', 'materials'],
+        ['item', tx('Предмет', 'Item'), '', 'item'],
+        ['pet_eggs', tx('Яйца питомцев', 'Pet eggs'), '', 'eggs'],
+        ['rune', tx('Руна', 'Rune'), '', 'rune'],
+      ];
+      const rwKids = rowsSpec.filter(([k]) => rw[k] != null).map(([k, lab, col, ic]) => el('div', { class: 'loot-row' },
+        lootIcon(ic), el('span', { class: 'loot-name', text: lab }), el('span', { class: 'spacer' }),
+        el('b', { style: col ? 'color:' + col : '', text: '+' + num(rw[k]) })));
+      if (tw.itemChance != null) rwKids.push(el('div', { class: 'loot-row bd-top' },
+        lootIcon('item'), el('span', { class: 'loot-name', text: tx('Доп. предмет', 'Extra item') }), el('span', { class: 'spacer' }),
+        el('span', { class: 'small', style: 'color:#6db3e8' }, tx('Шанс ', 'Chance ') + Math.round(tw.itemChance * 100) + '%'), el('b', {}, '+1')));
+      host.append(scrCard('🎁 ' + tx('Награды этажа', 'Floor rewards'), ...(rwKids.length ? rwKids : [el('p', { class: 'small muted' }, '—')])));
+      const serverRec = pick(r, ['server_highest_floor', 'server_record_floor', 'top_floor', 'best_server_floor', 'server_best_floor', 'highest_floor_server']);
+      host.append(el('div', { class: 'scr-card rec-row' },
+        el('span', { class: 'small', style: 'color:#7bc96f' }, '📈 ' + tx('Твой рекорд', 'Your best')),
+        el('b', { class: 'rec-num', text: num(r.highest_floor) }),
+        el('span', { class: 'small muted' }, '🏆 ' + tx('Рекорд сервера', 'Server record')),
+        el('b', { class: 'rec-num gold', text: serverRec != null ? num(serverRec) : '—' })));
+      if (r.seconds_until_retry > 0) {
+        const endAt = Date.now() + r.seconds_until_retry * 1000;
+        const reason = String(pick(r, ['retry_reason', 'cooldown_reason']) || '');
+        const sub = /defeat|lose|fail/i.test(reason) ? tx('После поражения', 'After defeat item') : /win|victory|clear/i.test(reason) ? tx('После победы', 'After victory') : null;
+        host.append(el('div', { class: 'bottom-bar' },
+          el('div', { class: 'bb-tx' },
+            el('div', { class: 'small' }, tx('Повтор доступен через ', 'Retry in '), cdInline(endAt)),
+            sub ? el('div', { class: 'small muted', text: sub }) : null),
+          el('button', { class: 'btn violet-btn', onclick: () => confirmAct(tx('Башня', 'Tower'), tx('Пропустить кулдаун башни за ◆' + (tw.skipCost ?? 10) + '?', 'Skip the tower cooldown for ◆' + (tw.skipCost ?? 10) + '?'), '/api/tower/skip-cooldown', null, reopen('acts')) }, tx('Пропустить', 'Skip') + ' ◆ ' + num(tw.skipCost ?? 10))));
+        regActsTimer('tower', endAt, async () => { const r2 = await L.get('/api/tower/status', 0).catch(() => r0); draw(r2); });
+      } else {
+        host.append(scrBig(actBtn(tx('Штурмовать этаж', 'Attempt floor'), () => confirmAct(tx('Башня', 'Tower'), tx('Начать бой на этаже ', 'Fight floor ') + floorNow + '?', '/api/tower/attempt', null, reopen('acts')), !ready)));
+      }
+    }
+    modal(tx('Башня', 'Tower'), host);
+    draw(r0);
+  }
+
+  /* ---------------- Подземелья: экран как в актуальной игре ---------------- */
+  const DG_KINDS = {
+    crypt: { name: ['Склеп', 'Crypt'], icon: '🏛', desc: ['Всего понемногу: золото, рубины и яйца питомцев.', 'A bit of everything: gold, rubies and pet eggs.'], chips: [['gold', 'Золото', 'Gold'], ['rubies', 'Рубины', 'Rubies'], ['eggs', 'Яйца питомцев', 'Pet eggs']] },
+    hoard: { name: ['Золотой клад', 'Golden hoard'], icon: '🪙', desc: ['Только золото, зато намного больше.', 'Gold only — but much more of it.'], chips: [['gold', 'Золото', 'Gold']] },
+    den: { name: ['Логово', 'Den'], icon: '🐾', desc: ['Яйца и осколки питомцев, мало золота.', 'Pet eggs and shards, little gold.'], chips: [['eggs', 'Яйца питомцев', 'Pet eggs'], ['shards', 'Осколки питомцев', 'Pet shards']] },
+    vault: { name: ['Сокровищница', 'Vault'], icon: '💎', desc: ['Прежде всего рубины, мало золота.', 'Rubies first, little gold.'], chips: [['rubies', 'Рубины', 'Rubies']] },
+    mine: { name: ['Шахта', 'Mine'], icon: '⛏', desc: ['Материалы для крафта из твоего лучшего биома.', 'Crafting materials from your best biome.'], chips: [['fragments', 'Фрагменты', 'Fragments'], ['essences', 'Эссенции тира', 'Tier essences'], ['materials', 'Материалы монстров', 'Monster materials'], ['craft', 'Камни крафта', 'Craft stones']] },
+  };
+  const DG_DURS = [['30min', ['30мин', '30min'], ['30м', '30m']], ['2hr', ['2ч', '2h'], ['2ч', '2h']], ['8hr', ['8ч', '8h'], ['8ч', '8h']]];
+  const DG_GOLD_FACTOR = { crypt: 1, hoard: 2, den: 0.25, vault: 0.25, mine: 0 };
+  const DG_GOLD100 = { crypt: [4820, 9650], hoard: [9650, 19300], den: [1210, 2410], vault: [1210, 2410] };
+  const DG_ROWS = {
+    crypt: [['gold', 1, null], ['rubies', 0, [0, 14]], ['eggs', 0, [0, 3]]],
+    hoard: [['gold', 1, null]],
+    den: [['gold', 1, null], ['eggs', 1, [1, 4]], ['shards', 1, [6, 34]]],
+    vault: [['gold', 1, null], ['rubies', 1, [5, 32]]],
+    mine: [['fragments', 1, [7, 13]], ['essences', 0, [0, 5]], ['materials', 1, [11, 12]], ['craft', 0, [0, 1]]],
+  };
+  const DG_CUR_LABEL = { gold: ['Золото', 'Gold'], rubies: ['Рубины', 'Rubies'], eggs: ['Яйца питомцев', 'Pet eggs'], shards: ['Осколки питомцев', 'Pet shards'], fragments: ['Фрагменты', 'Fragments'], essences: ['Эссенции тира', 'Tier essences'], materials: ['Материалы монстров', 'Monster materials'], craft: ['Камни крафта', 'Craft stones'] };
+  const DG_CUR_COLOR = { gold: '#e8b64c', rubies: '#f06a8a', eggs: '#7bc96f', shards: '#7bc96f', fragments: '#6db3e8', essences: '', materials: '#e8b64c', craft: '' };
+  const DG_CUR_KEYS = { gold: ['gold'], rubies: ['rubies', 'ruby'], eggs: ['petEggs', 'eggs', 'pet_eggs'], shards: ['petShards', 'shards', 'pet_shards'], fragments: ['fragments', 'fragment'], essences: ['tierEssences', 'essences', 'tier_essences'], materials: ['monsterMaterials', 'materials', 'monster_materials'], craft: ['craftStones', 'craft_stones', 'craftstones'] };
+  const DG_DUR_KEYS = { '30min': ['30min', '30m', '30'], '2hr': ['2hr', '2h', '2'], '8hr': ['8hr', '8h', '8'] };
+  function dgProbeRange(srcs, cur, dur) {
+    for (const s of srcs) {
+      if (!s || typeof s !== 'object') continue;
+      for (const ck of DG_CUR_KEYS[cur] || [cur]) {
+        const val = s[ck];
+        if (Array.isArray(val) && val.length >= 2 && val[0] != null && val[1] != null) return [val[0], val[1]];
+        if (val && typeof val === 'object') {
+          const mn = pick(val, ['min', 'min_value', 'from', 'low']);
+          const mx = pick(val, ['max', 'max_value', 'to', 'high']);
+          if (mn != null && mx != null) return [mn, mx];
+        }
+        for (const dk of DG_DUR_KEYS[dur] || [dur]) {
+          const capDk = dk.charAt(0).toUpperCase() + dk.slice(1);
+          const capCk = ck.charAt(0).toUpperCase() + ck.slice(1);
+          const mn = pick(s, [ck + 'Min' + capDk, ck + '_min_' + dk, 'min' + capDk + capCk]);
+          const mx = pick(s, [ck + 'Max' + capDk, ck + '_max_' + dk, 'max' + capDk + capCk]);
+          if (mn != null && mx != null) return [mn, mx];
+        }
+      }
+    }
+    return null;
+  }
+  function dgLootRows(r, kindKey, durKey) {
+    const ml = Math.max(1, IA.profile().ml || 1);
+    const durFactor = durKey === '2hr' ? 4 : durKey === '8hr' ? 16 : 1;
+    const kindObj = (r.kinds || []).find((k) => k.key === kindKey) || null;
+    const srcs = [kindObj && kindObj.loot, kindObj && kindObj.possibleLoot, kindObj && kindObj.rewards, kindObj, r];
+    return (DG_ROWS[kindKey] || []).map(([cur, guar, base]) => {
+      let range = dgProbeRange(srcs, cur, durKey);
+      if (!range && cur === 'gold') {
+        const f = DG_GOLD_FACTOR[kindKey] || 0;
+        const mn = pick(r, ['dungeonPossibleGoldMin' + cap(durKey), 'dungeon_possible_gold_min_' + durKey]);
+        const mx = pick(r, ['dungeonPossibleGoldMax' + cap(durKey), 'dungeon_possible_gold_max_' + durKey]);
+        if (mn != null && mx != null && f) range = [Math.round(mn * f), Math.round(mx * f)];
+        else if (DG_GOLD100[kindKey]) range = DG_GOLD100[kindKey].map((v) => Math.round(v * ml / 100 * durFactor));
+      }
+      if (!range && base) range = base.map((v) => Math.round(v * ml / 100 * durFactor));
+      return { cur, guar, range };
+    }).filter((x) => x.range);
+  }
+  function openDungeon(r0) {
+    const host = el('div', {});
+    const cfg = ((IA.data.systems || {}).dungeon_kinds || {}).kinds || [];
+    const ml = Math.max(1, IA.profile().ml || 1);
+    const respKind = (key) => (r0.kinds || []).find((k) => k.key === key);
+    const kindKeys = cfg.length ? cfg.map((k) => k.key) : Object.keys(DG_KINDS);
+    const cfgOf = (key) => cfg.find((k) => k.key === key);
+    const accentOf = (key) => (cfgOf(key) && cfgOf(key).accent) || '#8E6BD9';
+    const isLocked = (key) => {
+      const rk = respKind(key);
+      if (rk && rk.locked != null) return !!rk.locked;
+      const ck2 = cfgOf(key);
+      return ck2 ? ml < ck2.unlock_ml : false;
+    };
+    let selKind = kindKeys.find((k) => !isLocked(k)) || kindKeys[0] || 'crypt';
+    let selDur = '30min';
+    function draw(r) {
+      r0 = r;
+      clear(host);
+      const left = r.isDungeonOnCooldown ? Math.max(0, r.dungeonCooldownExpirationTime - Date.now() / 1000) : 0;
+      const acc = accentOf(selKind);
+      host.append(autopresetCard(true));
+      const car = el('div', { class: 'dg-carousel' });
+      for (const key of kindKeys) {
+        const meta = DG_KINDS[key] || { name: [cap(key), cap(key)], icon: '🏛', desc: ['', ''], chips: [] };
+        const locked = isLocked(key);
+        car.append(el('div', { class: 'dg-kind' + (locked ? ' locked' : ''), style: '--acc:' + accentOf(key), onclick: () => { if (!locked) { selKind = key; draw(r); } } },
+          scrImg('images/dungeon/dungeon-' + key + '.webp') || scrImg('images/dungeon/dungeon-normal.webp'),
+          el('div', { class: 'dg-kind-ol' },
+            el('div', { class: 'dg-kind-name', style: 'color:' + accentOf(key) }, meta.icon + ' ' + tx(meta.name[0], meta.name[1])),
+            el('div', { class: 'dg-kind-desc', text: tx(meta.desc[0], meta.desc[1]) }),
+            locked ? el('div', {}, el('span', { class: 'dg-lock' }, '🔒 ML ' + ((cfgOf(key) || {}).unlock_ml ?? '—')))
+              : el('div', { class: 'dg-chips' }, meta.chips.map(([c, lru, len]) => el('span', { class: 'dg-chip' }, lootIcon(c), tx(lru, len)))))));
+      }
+      host.append(car);
+      host.append(el('div', { class: 'dg-dots' }, kindKeys.map((key) => el('button', { class: 'dg-dot' + (key === selKind ? ' on' : ''), style: key === selKind ? '--acc:' + acc : '', onclick: () => { if (!isLocked(key)) { selKind = key; draw(r); } }, 'aria-label': key }))));
+      try {
+        const idx = kindKeys.indexOf(selKind);
+        const cEl = car.children[idx];
+        if (cEl && typeof cEl.offsetLeft === 'number' && car.scrollTo) car.scrollTo({ left: Math.max(0, cEl.offsetLeft - 24) });
+      } catch (e) { /* позиция карусели не критична */ }
+      const durLocked = (dk) => dk === '2hr' ? !!r.is2hrDungeonLocked : dk === '8hr' ? !!r.is8hrDungeonLocked : false;
+      host.append(el('div', { class: 'dg-segs', style: '--acc:' + acc },
+        DG_DURS.map(([dk, lab]) => el('button', { class: 'dg-seg' + (dk === selDur ? ' on' : ''), disabled: durLocked(dk), onclick: () => { selDur = dk; draw(r); } }, tx(lab[0], lab[1])))));
+      const rows = dgLootRows(r, selKind, selDur);
+      host.append(scrCard('🎒 ' + tx('Что ты найдёшь', 'Possible loot'),
+        ...rows.map((row) => el('div', { class: 'loot-row' },
+          lootIcon(row.cur),
+          el('div', { class: 'loot-tx' },
+            el('div', { class: 'loot-name', text: tx(DG_CUR_LABEL[row.cur][0], DG_CUR_LABEL[row.cur][1]) }),
+            el('div', { class: 'loot-sub' + (row.guar ? '' : ' chance'), style: row.guar && DG_CUR_COLOR[row.cur] ? 'color:' + DG_CUR_COLOR[row.cur] : '', text: row.guar ? tx('Гарантировано', 'Guaranteed') : tx('Шанс', 'Chance') })),
+          el('span', { class: 'loot-val', text: num(row.range[0]) + '–' + num(row.range[1]) }))),
+        el('p', { class: 'small muted', text: tx('Места с одной главной наградой дают не меньше +20% к ней за счёт остальных.', 'Single-focus places give at least +20% to their main reward from the rest.') })));
+      const runs = pick(r, ['recent_runs', 'recentRuns', 'last_runs', 'runs_history', 'history', 'recent']) || [];
+      if (Array.isArray(runs) && runs.length) {
+        host.append(scrCard('↺ ' + tx('Недавние забеги в подземелье', 'Recent dungeon runs'),
+          ...runs.slice(0, 8).map((run) => {
+            const durKey = pick(run, ['duration', 'dur', 'key']);
+            const durTxt = pick(run, ['duration_label', 'durationLabel']) || ({ '30min': tx('30мин', '30min'), '2hr': tx('2ч', '2h'), '8hr': tx('8ч', '8h') }[durKey]) || tx('30мин', '30min');
+            const rk = pick(run, ['kind', 'dungeon_kind', 'type']) || 'crypt';
+            const meta = DG_KINDS[rk];
+            const gold = pick(run, ['gold', 'gold_earned', 'goldEarned']);
+            const rub = pick(run, ['rubies', 'rubies_earned']);
+            const eggs = pick(run, ['pet_eggs', 'petEggs', 'eggs']);
+            const tsRaw = pick(run, ['finished_at', 'completed_at', 'created_at', 'ended_at', 'timestamp', 'time']);
+            const ts = tsRaw != null ? (tsRaw > 1e12 ? tsRaw : tsRaw * 1000) : null;
+            return el('div', { class: 'run-row' },
+              el('span', { class: 'run-kind', style: '--acc:' + accentOf(rk) }, (meta ? meta.icon + ' ' : '') + durTxt),
+              pick(run, ['auto', 'is_auto', 'auto_mode']) ? el('span', { class: 'run-auto', text: '⟳' }) : null,
+              gold != null ? el('span', { class: 'run-rw' }, lootIcon('gold'), num(gold)) : null,
+              rub != null ? el('span', { class: 'run-rw' }, lootIcon('rubies'), num(rub)) : null,
+              eggs != null ? el('span', { class: 'run-rw' }, lootIcon('eggs'), num(eggs)) : null,
+              el('span', { class: 'spacer' }),
+              ts ? relSpan(ts) : null);
+          })));
+      }
+      if (r.auto_dungeon_enabled) {
+        host.append(el('div', { class: 'auto-banner' },
+          el('span', { class: 'ab-ic', text: '⟳' }),
+          el('div', {},
+            el('b', {}, tx('Авторежим активен', 'Auto mode is on')),
+            el('div', { class: 'small', style: 'color:#cfc4f5' }, tx('Отключи авторежим ниже, чтобы сражаться вручную.', 'Turn auto mode off below to fight manually.')))));
+      }
+      const ticketPrice = pick(r, ['ticket_price', 'buy_ticket_cost', 'dungeon_ticket_price']);
+      host.append(scrCard(null,
+        el('div', { class: 'row' },
+          el('span', { class: 'small' }, '🎟 ' + num(r.dungeon_tickets) + ' ' + tx('билетов', 'tickets')),
+          el('span', { class: 'small muted' }, tx('Авто сегодня: ', 'Auto today: ') + (r.daily_auto_dungeon_count ?? '—') + '/' + (r.daily_auto_dungeon_cap ?? '—')),
+          el('span', { class: 'spacer' }),
+          ticketPrice != null ? el('button', { class: 'btn small', onclick: () => confirmAct(tx('Билеты подземелья', 'Dungeon tickets'), tx('Купить билет в подземелье за ◆' + ticketPrice + '?', 'Buy a dungeon ticket for ◆' + ticketPrice + '?'), '/api/dungeon/auto/buy-tickets', null, reopen('acts')) }, tx('Купить', 'Buy') + ' ◆ ' + num(ticketPrice)) : null),
+        el('div', { class: 'row', style: 'margin-top:6px' },
+          el('button', { class: 'btn small' + (r.auto_dungeon_enabled ? ' primary' : ''), onclick: () => confirmAct(tx('Автоподземелье', 'Auto dungeon'), r.auto_dungeon_enabled ? tx('Выключить автоподземелье?', 'Disable auto dungeon?') : tx('Включить автоподземелье?', 'Enable auto dungeon?'), '/api/dungeon/auto/toggle', { enabled: !r.auto_dungeon_enabled }, reopen('acts')) }, r.auto_dungeon_enabled ? tx('Авторежим: вкл — выключить', 'Auto: on — turn off') : tx('Включить авторежим', 'Enable auto mode'))),
+        left > 0 ? el('div', { class: 'row', style: 'margin-top:6px' },
+          el('span', { class: 'small' }, tx('Билет через ', 'Next ticket in ')),
+          cdInline(r.dungeonCooldownExpirationTime * 1000),
+          el('span', { class: 'spacer' }),
+          el('button', { class: 'btn small', onclick: () => confirmAct(tx('Подземелье', 'Dungeon'), tx('Сбросить кулдаун билета?', 'Reset the ticket cooldown?'), '/api/dungeon/reset-cooldown', null, reopen('acts')) }, tx('Сбросить', 'Reset'))) : null));
+      const durLab = DG_DURS.find(([dk]) => dk === selDur)[2];
+      const metaSel = DG_KINDS[selKind] || { name: [selKind, selKind] };
+      host.append(scrBig(actBtn(tx('Пойти на ', 'Run ') + tx(durLab[0], durLab[1]) + ' · ' + tx(metaSel.name[0], metaSel.name[1]),
+        () => confirmAct(tx('Подземелье', 'Dungeon'), tx('Отправиться в поход на ', 'Start a run for ') + tx(durLab[0], durLab[1]) + '?', '/api/dungeon/go/' + selDur, { kind: selKind }, reopen('acts')), left > 0 || durLocked(selDur))));
+      if (left > 0) regActsTimer('dungeon', r.dungeonCooldownExpirationTime * 1000, async () => { const r2 = await L.get('/api/dungeon', 0).catch(() => r0); draw(r2); });
+    }
+    modal(tx('Подземелье', 'Dungeon'), host);
+    draw(r0);
+  }
+
+  /* ---------------- Бой с боссом: экран как в актуальной игре ---------------- */
+  function bossResultScreen(res, r, practice) {
+    const dmg = pick(res, ['total_damage', 'damage', 'dealt', 'total', 'damage_dealt']);
+    if (dmg == null) return null;
+    const bossName = pick(res, ['boss_name', 'bossName']) || (res.boss && pick(res.boss, ['name'])) || pick(r, ['boss_name', 'bossName']) || (r.boss && pick(r.boss, ['name'])) || tx('Адский владыка', 'Infernal overlord');
+    const br = r.brackets || [];
+    const hit = br.filter((x) => dmg >= x.min_damage && (x.max_damage == null || dmg <= x.max_damage)).pop();
+    const done = el('button', { class: 'btn res-done' }, tx('Готово', 'Done'));
+    done.addEventListener('click', () => { const w = done.closest ? done.closest('.gmodal') : null; if (w) w.remove(); });
+    return el('div', { class: 'result-screen' },
+      scrImg('images/bosses/sanctuary-overlord.webp'),
+      el('div', { class: 'res-ol' },
+        el('div', { class: 'res-portrait' }, scrImg('images/bosses/overlord.webp')),
+        el('div', { class: 'res-name', text: bossName }),
+        el('span', { class: 'res-chip' }, practice ? tx('Тренировка: без наград', 'Practice: no rewards') : tx('Бой с боссом', 'Boss fight')),
+        el('div', { class: 'res-dmg', text: num(dmg) }),
+        el('div', { class: 'res-sub', text: tx('Общий урон', 'Total damage') }),
+        hit ? el('div', { class: 'res-badge', text: '🏆 ' + hit.name }) : null,
+        done));
+  }
+  function bossFightPost(title, note, path, r, practice) {
+    const go = el('button', { class: 'btn primary', onclick: async () => {
+      go.disabled = true;
+      try {
+        const res = await L.post(path, null);
+        const scr = bossResultScreen(res || {}, r, practice);
+        if (scr) modal(title, scr); else showResult(title, res);
+        IA.live.dashboard(0).catch(() => {});
+      } catch (e) { modal(title, el('div', { class: 'note bad', text: e.message })); }
+    } }, tx('Подтвердить', 'Confirm'));
+    modal(title, el('p', { text: note }), el('p', { class: 'small muted', text: tx('Действие выполнится на вашем аккаунте.', 'This runs on your real account.') }), go);
+  }
+  function bossBracketRewards(bx) {
+    if (!bx) return {};
+    return pick(bx, ['record_reward', 'record_rewards', 'first_clear_reward', 'rewards', 'reward']) || {};
+  }
+  function bossBracketsModal(r) {
+    const br = r.brackets || [];
+    modal(tx('Пороги наград', 'Reward brackets'),
+      scrCard(null, ...br.map((bx) => {
+        const rw = bossBracketRewards(bx);
+        const parts = [];
+        if (rw.gold != null) parts.push('🪙 ' + num(rw.gold));
+        if (rw.rubies != null) parts.push('◆ ' + num(rw.rubies));
+        return el('div', { class: 'loot-row' },
+          el('span', { class: 'loot-name', text: bx.name || '—' }), el('span', { class: 'spacer' }),
+          el('span', { class: 'small muted' }, tx('от ', 'from ') + num(bx.min_damage)),
+          parts.length ? el('span', { class: 'small', text: parts.join(' · ') }) : null);
+      })));
+  }
+  function bossBracketDetail(bx) {
+    if (!bx) return;
+    const rw = bossBracketRewards(bx);
+    const lines = Object.entries(rw).filter(([, v]) => v != null && typeof v !== 'object')
+      .map(([k, v]) => line(cap(k), typeof v === 'number' ? num(v) : String(v)));
+    modal(bx.name || tx('Порог наград', 'Reward bracket'),
+      scrCard(null, ...(lines.length ? lines : [el('p', { class: 'small muted' }, '—')])),
+      el('p', { class: 'small muted' }, tx('Награда начисляется при достижении порога по лучшему урону.', 'Granted when your best damage reaches this bracket.')));
+  }
+  function openBoss(r0) {
+    const host = el('div', {});
+    function draw(r) {
+      clear(host);
+      const cooling = r.seconds_until_available > 0;
+      const ready = !cooling && r.can_fight !== false;
+      const br = r.brackets || [];
+      const cur = br.find((x) => r.highest_damage >= x.min_damage && (x.max_damage == null || r.highest_damage <= x.max_damage));
+      const nxt = cur ? br[br.indexOf(cur) + 1] : null;
+      const fightDur = pick(r, ['fight_duration', 'fight_seconds', 'fightDuration']) ?? 30;
+      const cdH = pick(r, ['cooldown_hours', 'cooldownHours', 'fight_cooldown_hours']) ?? 3;
+      host.append(scrBannerSide({
+        art: pick(r, ['boss_image', 'image', 'bossImage']) || 'images/bosses/hydra.webp',
+        kicker: '⚔ ' + tx('Лучший урон', 'Best damage'),
+        big: num(r.highest_damage),
+        sub: tx('Боёв', 'Fights') + ' ' + num(r.total_fights) + ' · ' + fightDur + 'с · ' + tx('Каждые ', 'Every ') + cdH + 'ч',
+      }));
+      const autoOn = !!r.auto_boss_enabled;
+      const buyPrice = pick(r, ['buy_ticket_cost', 'ticket_price', 'auto_ticket_cost']) ?? 25;
+      host.append(scrCard(null,
+        el('div', { class: 'row' },
+          el('b', {}, tx('Автобой с боссом', 'Auto boss')),
+          el('span', { class: 'spacer' }),
+          el('button', { class: 'btn small toggle-pill' + (autoOn ? ' on' : ''), onclick: () => confirmAct(tx('Автобой', 'Auto boss'), autoOn ? tx('Выключить автобой?', 'Disable auto boss?') : tx('Включить автобой?', 'Enable auto boss?'), '/api/boss-fight/auto/toggle', { enabled: !autoOn }, reopen('acts')) }, autoOn ? tx('Вкл.', 'On') : tx('Выкл.', 'Off'))),
+        el('div', { class: 'row' },
+          el('span', { class: 'small' }, el('b', { style: 'color:#e8b64c' }, tx('Билетов: ', 'Tickets: ') + num(r.boss_tickets)), ' ' + tx('Использовано сегодня: ', 'Used today: ') + (r.daily_auto_boss_count ?? '—') + '/' + (r.daily_auto_boss_cap ?? '—')),
+          el('span', { class: 'spacer' }),
+          el('button', { class: 'btn small buy-btn', onclick: () => confirmAct(tx('Билеты босса', 'Boss tickets'), tx('Купить билет за ◆' + buyPrice + '?', 'Buy a ticket for ◆' + buyPrice + '?'), '/api/boss-fight/auto/buy-tickets', null, reopen('acts')) }, tx('Купить', 'Buy') + ' ◆ ' + num(buyPrice))),
+        el('div', { class: 'small muted' }, '👑 ' + tx('Премиум: +1 бесплатно в день', 'Premium: +1 free per day')),
+        autoOn ? el('p', { class: 'small', style: 'color:#f0a53c;margin:8px 0 0' }, tx('Авторежим включён. Отключи его, чтобы сражаться вручную.', 'Auto mode is on. Turn it off to fight manually.')) : null));
+      const recRewards = bossBracketRewards(cur);
+      const recParts = [];
+      if (recRewards.gold != null) recParts.push(el('span', { class: 'run-rw' }, lootIcon('gold'), num(recRewards.gold)));
+      if (recRewards.rubies != null) recParts.push(el('span', { class: 'run-rw' }, lootIcon('rubies'), num(recRewards.rubies)));
+      const fightRewardTxt = cur ? pick(cur, ['fight_reward_text', 'per_fight_reward_text', 'fight_reward']) : null;
+      host.append(autopresetCard());
+      host.append(scrCard(null,
+        el('div', { class: 'row' },
+          el('b', {}, '🏆 ' + tx('Пороги наград', 'Reward brackets')),
+          el('span', { class: 'spacer' }),
+          el('button', { class: 'btn small ghost', onclick: () => bossBracketsModal(r) }, tx('Все', 'All') + (br.length ? ' ' + br.length : '') + ' ›')),
+        cur ? el('div', {},
+          el('div', { class: 'row' }, el('span', { style: 'color:#e8b64c;font-weight:800' }, cur.name), el('span', { class: 'spacer' }), el('span', { class: 'small muted' }, nxt ? nxt.name : '')),
+          bar(r.highest_damage - cur.min_damage, (nxt ? nxt.min_damage : cur.max_damage) - cur.min_damage, 'gold'),
+          el('div', { class: 'row' }, el('span', { class: 'small muted' }, tx('Рекорд ', 'Record ') + num(r.highest_damage)), el('span', { class: 'spacer' }), el('span', { class: 'small muted' }, tx('Далее ', 'Next ') + (nxt ? num(nxt.min_damage) : '—')))) : null,
+        el('div', { class: 'loot-row bd-top' },
+          el('span', { class: 'loot-name', text: tx('За рекорд', 'For record') }), el('span', { class: 'spacer' }),
+          ...recParts,
+          (recRewards.gold != null || recRewards.rubies != null) ? el('button', { class: 'btn small ghost', onclick: () => bossBracketDetail(cur) }, '+ ' + tx('Ещё', 'More') + ' ›') : null),
+        el('div', { class: 'loot-row' },
+          el('span', { class: 'loot-name', text: tx('За бой', 'Per fight') }),
+          typeof fightRewardTxt === 'string' && fightRewardTxt
+            ? el('span', { class: 'small', text: fightRewardTxt })
+            : el('span', { class: 'small', style: 'color:#b78bf0' }, '◆ +1 Arcstone · 🔮 +1 ' + tx('очко Восхождения', 'ascent point')))));
+      const autoUntil = pick(r, ['auto_until', 'auto_expires_at', 'auto_boss_until', 'auto_active_until', 'autoEndsAt', 'auto_ends_at']);
+      const autoRemain = pick(r, ['auto_remaining_seconds', 'auto_active_seconds']);
+      const autoEndsAt = autoUntil != null ? (autoUntil > 1e12 ? autoUntil : autoUntil * 1000) : (autoRemain != null ? Date.now() + autoRemain * 1000 : null);
+      const practiceBtn = el('button', { class: 'btn practice-btn', onclick: () => bossFightPost(tx('Бой с боссом', 'Boss fight'), tx('Тренировочный бой — без наград. Начать?', 'Practice fight — no rewards. Start?'), '/api/boss-fight/practice', r, true) },
+        el('b', {}, tx('Тренировка', 'Practice')), el('div', { class: 'small muted' }, tx('Нет наград', 'No rewards')));
+      if (autoOn) {
+        host.append(el('div', { class: 'bottom-bar cols' },
+          practiceBtn,
+          el('div', { class: 'auto-active' },
+            el('span', { class: 'ab-ic', text: '⟳' }),
+            autoEndsAt ? el('span', { class: 'small' }, tx('Авторежим активен ', 'Auto active '), cdInline(autoEndsAt)) : el('span', { class: 'small' }, tx('Авторежим активен', 'Auto active')))));
+        if (autoEndsAt) regActsTimer('boss-auto', autoEndsAt, async () => { const r2 = await L.get('/api/boss-fight/status', 0).catch(() => r0); draw(r2); });
+      } else if (cooling) {
+        const endAt = Date.now() + r.seconds_until_available * 1000;
+        host.append(el('div', { class: 'bottom-bar cols' },
+          practiceBtn,
+          el('div', { class: 'auto-active' }, el('span', { class: 'small' }, tx('Следующий бой через ', 'Next fight in '), cdInline(endAt)))));
+        regActsTimer('boss-cd', endAt, async () => { const r2 = await L.get('/api/boss-fight/status', 0).catch(() => r0); draw(r2); });
+      } else {
+        host.append(el('div', { class: 'bottom-bar cols' }, practiceBtn,
+          el('button', { class: 'btn primary bb-fill', onclick: () => bossFightPost(tx('Бой с боссом', 'Boss fight'), tx('Начать бой с боссом?', 'Start boss fight?'), '/api/boss-fight/start', r, false) }, tx('Начать бой', 'Fight'))));
+      }
+    }
+    modal(tx('Бой с боссом', 'Boss fight'), host);
+    draw(r0);
+  }
+
+  /* ---------------- Босс гильдии: экран как в актуальной игре ---------------- */
+  function guildRatingModal(rows) {
+    modal(tx('Сегодняшний рейтинг', "Today's rating"),
+      scrCard(null, ...(rows.length ? rows.map((row, i) => el('div', { class: 'rate-row' },
+        el('span', { class: 'rate-place', text: '#' + (i + 1) }),
+        el('span', { class: 'rate-name', text: ((row.tag ? '[' + row.tag + '] ' : '') + (row.name || '—')) }),
+        el('span', { class: 'spacer' }),
+        el('b', { class: 'rate-dmg', text: '⚑ ' + num(pick(row, ['damage', 'total_damage', 'today_damage'])) })))
+        : [el('p', { class: 'small muted' }, tx('Данных пока нет.', 'No data yet.'))])));
+  }
+  function guildMembersModal(members, fighters) {
+    modal(tx('Распределение урона', 'Damage spread'),
+      scrCard(null, ...(members.length ? members.map((m) => el('div', { class: 'rate-row' },
+        el('span', { class: 'rate-name', text: m.name || '—' }), el('span', { class: 'spacer' }),
+        el('b', { class: 'rate-dmg', text: num(pick(m, ['damage', 'today_damage', 'total_damage'])) })))
+        : [el('p', { class: 'small muted' }, tx('Бойцов сегодня: ', 'Fighters today: ') + (fighters != null ? num(fighters) : '—') + '. ' + tx('Список появится после боёв дня.', 'The list appears after today fights.'))])));
+  }
+  function guildRewardsModal(gb) {
+    const rw = pick(gb, ['daily_rewards', 'rewards', 'today_rewards']) || {};
+    const lines = Object.entries(rw).filter(([, v]) => v != null && typeof v !== 'object')
+      .map(([k, v]) => line(cap(k), typeof v === 'number' ? num(v) : String(v)));
+    modal(tx('Ежедневные награды', 'Daily rewards'),
+      scrCard(null, ...(lines.length ? lines : [el('p', { class: 'small muted' }, tx('Награды за сегодняшний урон гильдии приходят по почте при ежедневном сбросе. Размер зависит от места гильдии в рейтинге дня.', 'Rewards for today guild damage arrive by mail at the daily reset. Size depends on the guild place in the daily rating.'))])));
+  }
+  function guildPastModal(gb) {
+    const past = pick(gb, ['past_results', 'history', 'past']) || [];
+    modal(tx('Прошлые результаты', 'Past results'),
+      scrCard(null, ...(Array.isArray(past) && past.length ? past.map((p) => el('div', { class: 'rate-row' },
+        el('span', { class: 'rate-name', text: num(pick(p, ['damage', 'total_damage'])) + (pick(p, ['place', 'rank']) != null ? ' · #' + pick(p, ['place', 'rank']) : '') }),
+        el('span', { class: 'spacer' }),
+        el('span', { class: 'small muted' }, String(pick(p, ['date', 'day', 'created_at']) || '—'))))
+        : [el('p', { class: 'small muted' }, tx('Прошлые дни появятся здесь после сбросов.', 'Past days will appear here after resets.'))])));
+  }
+  function openGuildBoss() {
+    const host = el('div', {});
+    const retryCost = ((IA.data.systems || {}).guild_boss_retry || {}).cost ?? 15;
+    async function draw() {
+      let g = {};
+      try { const r = await L.get('/api/guild', 0); g = r.guild || r || {}; } catch (e) { g = {}; }
+      clear(host);
+      const gb = pick(g, ['guild_boss', 'guildBoss', 'boss']) || {};
+      const myDmg = pick(gb, ['my_damage', 'myDamage', 'personal_damage', 'my_today_damage', 'damage_today', 'today_damage']) ?? pick(g, ['my_guild_boss_damage']);
+      const totalToday = pick(gb, ['guild_damage_today', 'total_damage_today', 'today_total_damage', 'guild_today_damage', 'total_today']);
+      const fighters = pick(gb, ['fighters', 'participants', 'members_fought', 'fighters_count']) ?? pick(g, ['member_count', 'members_count']);
+      const myRank = pick(gb, ['my_rank', 'my_place', 'rank', 'place']);
+      const rating = pick(gb, ['rating', 'top_guilds', 'today_rating', 'leaderboard', 'top']) || [];
+      const members = pick(gb, ['members', 'distribution', 'member_damage', 'top_members', 'members_damage']) || [];
+      const attempted = pick(gb, ['attempted_today', 'fought_today', 'done_today', 'attacked_today']);
+      const resetRaw = pick(gb, ['reset_at', 'resets_at', 'next_reset', 'reset_time', 'resetAt']);
+      const resetAt = resetRaw != null ? (resetRaw > 1e12 ? resetRaw : resetRaw * 1000) : nextUtcMidnight();
+      const myTag = g.tag || gb.my_tag;
+      host.append(scrBannerSide({
+        cls: 'violet', kicker: '⚑ ' + tx('Урон гильдии за сегодня', 'Guild damage today'),
+        big: totalToday != null ? num(totalToday) : '—',
+        sub: (myRank != null ? '#' + myRank + ' ' : '') + (myTag ? '[' + myTag + '] ' : '') + (fighters != null ? tx('Бойцов: ', 'Fighters: ') + num(fighters) : ''),
+        artEmoji: '💀',
+      }));
+      host.append(scrCard(null,
+        el('div', { class: 'row' }, el('b', {}, 'ⓘ ' + tx('Как это работает', 'How it works')), el('span', { class: 'spacer' }), el('span', { class: 'small', style: 'color:#7bc96f' }, '✓ ' + tx('Понятно', 'Got it'))),
+        el('p', { class: 'small muted' }, tx('Сражайся раз в день: урон всех участников гильдии складывается. При ежедневном сбросе участники боя получают награды по почте.', 'Fight once a day: damage of all guild members adds up. At the daily reset, participants receive rewards by mail.'))));
+      host.append(autopresetCard());
+      const rateKids = (Array.isArray(rating) ? rating : []).slice(0, 3).map((row, i) => {
+        const mine = myTag && row.tag === myTag;
+        return el('div', { class: 'rate-row' + (mine ? ' me' : '') },
+          el('span', { class: 'rate-place', text: '#' + (i + 1) }),
+          el('span', { class: 'rate-name', text: ((row.tag ? '[' + row.tag + '] ' : '') + (row.name || '—')) }),
+          el('span', { class: 'spacer' }),
+          el('b', { class: 'rate-dmg', text: '⚑ ' + num(pick(row, ['damage', 'total_damage', 'today_damage'])) }));
+      });
+      host.append(scrCard(null,
+        el('div', { class: 'row' }, el('b', {}, '📊 ' + tx('Сегодняшний рейтинг', "Today's rating")), el('span', { class: 'spacer' }),
+          el('button', { class: 'btn small ghost', onclick: () => guildRatingModal(Array.isArray(rating) ? rating : []) }, tx('Все', 'All') + (Array.isArray(rating) && rating.length ? ' ' + rating.length : '') + ' ›')),
+        ...(rateKids.length ? rateKids : [el('p', { class: 'small muted' }, tx('Рейтинг появится после первых боёв дня.', 'The rating appears after the first fights of the day.'))]),
+        el('button', { class: 'link-row', onclick: () => guildMembersModal(Array.isArray(members) ? members : [], fighters) },
+          el('span', {}, '👥 ' + tx('Распределение урона', 'Damage spread')), el('span', { class: 'spacer' }),
+          el('span', { class: 'small muted' }, (fighters != null ? tx('Бойцов: ', 'Fighters: ') + num(fighters) : '') + ' ›'))));
+      host.append(scrCard(null,
+        el('button', { class: 'link-row', onclick: () => guildRewardsModal(gb) },
+          el('span', {}, '🎁 ' + tx('Ежедневные награды', 'Daily rewards')), el('span', { class: 'spacer' }),
+          el('span', { class: 'small muted' }, tx('По почте', 'By mail') + ' ›')),
+        el('button', { class: 'link-row', onclick: () => guildPastModal(gb) },
+          el('span', {}, '🗓 ' + tx('Прошлые результаты', 'Past results')), el('span', { class: 'spacer' }),
+          el('span', { class: 'small muted' }, '3' + tx('д', 'd') + ' ›'))));
+      const isRepeat = attempted === true;
+      host.append(el('div', { class: 'bottom-bar' },
+        el('div', { class: 'bb-tx' },
+          isRepeat ? el('div', { class: 'small muted' }, tx('Повтор доступен раз в день. Наград за него нет, засчитывается только лучшая попытка.', 'Retry is available once a day. No rewards for it; only the best attempt counts.')) : null,
+          el('div', { class: 'small' }, el('b', {}, tx('Твой урон: ', 'Your damage: ') + (myDmg != null ? num(myDmg) : '—'))),
+          el('div', { class: 'small muted' }, tx('Сброс через ', 'Reset in '), cdInline(resetAt))),
+        isRepeat
+          ? el('button', { class: 'btn violet-btn', onclick: () => confirmAct(tx('Босс гильдии', 'Guild boss'), tx('Повторить бой с боссом гильдии за ◆' + retryCost + '?', 'Retry the guild boss fight for ◆' + retryCost + '?'), '/api/guild-boss/retry', null, reopen('acts')) }, tx('Повторить', 'Retry') + ' ◆ ' + num(retryCost))
+          : actBtn(tx('Атаковать босса', 'Attack boss'), () => confirmAct(tx('Босс гильдии', 'Guild boss'), tx('Начать ежедневный бой с боссом гильдии?', 'Start the daily guild boss fight?'), '/api/guild-boss/start', null, reopen('acts')))));
+      regActsTimer('guild-boss', resetAt, () => draw());
+    }
+    modal(tx('Босс гильдии', 'Guild boss'), host);
+    draw();
+  }
+
+  /* ---------------- Рейд Разлома: экран как в актуальной игре ---------------- */
+  function raidLootModal() {
+    const rd = IA.ref.raidInfo(IA.data.systems);
+    modal(tx('Рейд Разлома', 'Rift raid'),
+      scrCard(tx('Тиры урона', 'Damage tiers'),
+        ...rd.tiers.map((t) => scrRow(tx('Тир', 'Tier') + ' ' + t.tier, '×' + t.mult))),
+      scrCard(tx('Баннеры отряда', 'Party banners'),
+        ...rd.banners.map((b) => scrRow(cap(b.key.replace(/_/g, ' ')), Object.entries(b.mults).map(([k, v]) => cap(k) + ' ×' + v).join(' · '))),
+        scrRow(tx('Полная пати', 'Full party'), tx('×', '×') + (rd.fullParty?.mult ?? '—') + ' · +' + (rd.fullParty?.extra_roll ?? '—') + ' ' + tx('ролл', 'roll'))),
+      scrCard(null,
+        scrRow(tx('Заходов в день', 'Runs per day'), num(rd.perDay)),
+        scrRow(tx('Отряд', 'Party'), (rd.minMembers ?? '—') + '–' + (rd.maxMembers ?? '—')),
+        scrRow(tx('Длительность удара', 'Strike duration'), (rd.strikeSec ?? '—') + 'с')),
+      el('div', { class: 'note' }, tx('Поиск отряда, создание пати и сам бой Титана проходят в самой игре.', 'Matchmaking, party creation and the Titan fight itself happen in the game.')));
+  }
+  function raidPowerModal(power) {
+    modal(tx('Твоя мощь', 'Your power'),
+      scrCard(null,
+        el('div', { class: 'scr-big', style: 'color:#b78bf0', text: power != null ? num(power) : '—' }),
+        el('p', { class: 'small muted' }, tx('Мощь берётся из живого статуса рейда или снимка героя. Тир рейда подбирается под отряд и формацию.', 'Power comes from live raid status or the hero snapshot. Raid tier is picked for the party and formation.'))));
+  }
+  function raidHistoryModal() {
+    modal(tx('История рейдов', 'Raid history'),
+      scrCard(null, el('p', { class: 'small muted' }, tx('История забегов и бой Титана — в самой игре, в разделе рейдов.', 'Run history and the Titan fight are in the game, in the raids section.'))));
+  }
+  function openRaid() {
+    const host = el('div', {});
+    const rd = IA.ref.raidInfo(IA.data.systems);
+    let runsLeft = rd.perDay;
+    let power = null;
+    function draw() {
+      clear(host);
+      const dia = runsLeft != null ? '◆ '.repeat(Math.max(0, Math.min(2, runsLeft))) : '';
+      host.append(el('div', { class: 'row raid-top' },
+        el('span', { class: 'scr-chip wide' }, dia + tx('Сегодня осталось ', 'Left today ') + num(runsLeft) + ' ' + tx('рейда', 'raids')),
+        el('span', { class: 'spacer' }),
+        el('button', { class: 'icon-btn raid-ib', onclick: raidHistoryModal, 'aria-label': tx('История', 'History') }, '↺'),
+        el('button', { class: 'icon-btn raid-ib', onclick: raidLootModal, 'aria-label': tx('Награды', 'Loot') }, '📊'),
+        el('button', { class: 'icon-btn raid-ib', onclick: raidLootModal, 'aria-label': tx('Тиры', 'Tiers') }, '⚙'),
+        el('button', { class: 'icon-btn raid-ib', onclick: raidLootModal, 'aria-label': tx('Справка', 'Help') }, '?')));
+      host.append(el('div', { class: 'scr-banner raid-banner' }, scrImg('images/bosses/rift-titan-1.webp'), el('div', { class: 'scr-ol raid-ol' })));
+      host.append(el('div', { class: 'raid-cards' },
+        el('button', { class: 'scr-card raid-card', onclick: () => raidPowerModal(power) },
+          el('span', { class: 'rc-ic', text: '◆' }),
+          el('span', { class: 'rc-tx' }, el('b', { text: power != null ? num(power) : '—' }), el('span', { class: 'small muted' }, tx('Твоя мощь', 'Your power'))),
+          el('span', { class: 'rc-chev', text: '›' })),
+        el('button', { class: 'scr-card raid-card', onclick: raidLootModal },
+          el('span', { class: 'rc-ic' }, scrImg('images/raid/chest-closed.webp')),
+          el('span', { class: 'rc-tx' }, el('b', {}, tx('1–4 награды', '1–4 rewards')), el('span', { class: 'small muted' }, tx('что может выпасть', 'possible loot'))),
+          el('span', { class: 'rc-chev', text: '›' }))));
+      host.append(el('button', { class: 'btn primary raid-find', onclick: raidLootModal },
+        el('b', {}, tx('Найти рейд', 'Find raid')),
+        el('div', { class: 'small raid-find-sub' }, tx('Быстрый рейд · отряд примерно через 5 мин', 'Quick raid · party in about 5 min'))));
+      host.append(el('div', { class: 'raid-btns' },
+        el('button', { class: 'btn', onclick: raidLootModal }, tx('Создать отряд', 'Create party')),
+        el('button', { class: 'btn', onclick: raidLootModal }, tx('Открытые отряды', 'Open parties'))));
+      host.append(el('p', { class: 'small muted' }, tx('Тиры урона: ', 'Damage tiers: ') + (rd.tiers.map((t) => 'T' + t.tier + ' ×' + t.mult).join(' · ') || '—') + ' · ' + tx('удар ', 'strike ') + (rd.strikeSec ?? '—') + 'с'));
+    }
+    modal(tx('Рейд Разлома', 'Rift raid'), host);
+    (async () => {
+      try {
+        const st = await L.get('/api/raids/status', 0);
+        runsLeft = pick(st, ['runs_left', 'remaining_today', 'today_left', 'raids_left', 'left']) ?? runsLeft;
+        power = pick(st, ['power', 'my_power', 'total_power']);
+      } catch (e) { /* статус рейда недоступен — справочные данные */ }
+      const hero = IA.getJSON ? IA.getJSON('ia3:hero', null) : null;
+      if (power == null && hero) power = pick(hero, ['power', 'total_power', 'dps']);
+      draw();
+    })();
   }
   /* карточка активности в стиле игрового листа: плитка-значок, точка состояния, крупный арт */
   /* Значки активностей — только оригинальные картинки игры (assets/game/ → CDN), без эмодзи и SVG */
@@ -545,8 +1111,79 @@
     return el('button', { class: 'act ' + kind + (state ? ' ' + state : ''), onclick, disabled: !onclick },
       el('span', { class: 'act-dot', 'aria-hidden': 'true' }),
       el('b', { text: title }),
-      el('span', { class: 'act-sub' }, el('span', { class: 'k-ic' }, actIc(kind)), el('span', { text: sub })),
+      el('span', { class: 'act-sub' }, el('span', { class: 'k-ic' }, actIc(kind)), (sub && typeof sub === 'object') ? sub : el('span', { text: sub })),
       el('span', { class: 'act-art', 'aria-hidden': 'true' }, actIc(kind)));
+  }
+  /* Живые таймеры активностей: тик раз в секунду обновляет элементы с data-at;
+     завершённые кулдауны перерисовывают экран (реестр actsTimers). */
+  const actsTimers = new Map();
+  function cdChip(label, endAt, cls) {
+    return el('span', { class: 'scr-chip cd' + (cls ? ' ' + cls : ''), dataset: { at: String(Math.round(endAt)) } },
+      el('span', { class: 'cd-l', text: label }), ' ', el('span', { class: 'cd-v', text: fmtCountdown(endAt - Date.now()) }));
+  }
+  function cdInline(endAt, cls) {
+    return el('span', { class: 'cd-t' + (cls ? ' ' + cls : ''), dataset: { at: String(Math.round(endAt)) } },
+      el('span', { class: 'cd-v', text: fmtCountdown(endAt - Date.now()) }));
+  }
+  const pick = (o, names) => {
+    if (!o || typeof o !== 'object') return undefined;
+    for (const n of names) if (o[n] !== undefined && o[n] !== null) return o[n];
+    return undefined;
+  };
+  function relTime(ts) {
+    const s = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+    if (s < 60) return tx('только что', 'just now');
+    const m = Math.floor(s / 60);
+    if (m < 60) return m + ' ' + tx('мин назад', 'min ago');
+    const h = Math.floor(m / 60);
+    if (h < 24) return h + ' ' + tx('ч назад', 'h ago');
+    return Math.floor(h / 24) + ' ' + tx('д назад', 'd ago');
+  }
+  function relSpan(ts) {
+    return el('span', { class: 'rel-time', dataset: { rel: String(Math.round(ts)) } },
+      el('span', { class: 'rel-v', text: relTime(ts) }));
+  }
+  function nextUtcMidnight() {
+    const d = new Date();
+    return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1, 0, 0, 0);
+  }
+  function refreshSheet() {
+    try {
+      if (actsSheetBody && typeof document.contains === 'function' && document.contains(actsSheetBody)) actsRenderImpl(actsSheetBody);
+    } catch (e) { /* шторка закрыта */ }
+  }
+  function regActsTimer(key, endAt, refresh) { actsTimers.set(key, { endAt: Math.round(endAt), refresh }); }
+  function fmtCountdown(ms) {
+    let s = Math.max(0, Math.floor(ms / 1000));
+    const d = Math.floor(s / 86400); s -= d * 86400;
+    const h = Math.floor(s / 3600); s -= h * 3600;
+    const m = Math.floor(s / 60); const sec = s - m * 60;
+    const p2 = (n) => String(n).padStart(2, '0');
+    if (d > 0) return d + 'д ' + h + ':' + p2(m) + ':' + p2(sec);
+    if (h > 0) return h + ':' + p2(m) + ':' + p2(sec);
+    return m + ':' + p2(sec);
+  }
+  function actsTick() {
+    document.querySelectorAll('[data-at],[data-rel]').forEach((n) => {
+      if (n.dataset.rel) {
+        const v = n.querySelector('.rel-v');
+        if (v) v.textContent = relTime(+n.dataset.rel);
+        return;
+      }
+      const at = +n.dataset.at;
+      if (!at || isNaN(at)) return;
+      const v = n.querySelector('.cd-v');
+      if (!v) return;
+      const left = at - Date.now();
+      v.textContent = left > 0 ? fmtCountdown(left) : '0:00';
+      if (n.classList && n.classList.toggle) n.classList.toggle('live', left > 0 && left <= 3600000);
+    });
+    actsTimers.forEach((rec, key) => {
+      if (Date.now() >= rec.endAt) {
+        actsTimers.delete(key);
+        try { rec.refresh(); } catch (e) { /* экран уже закрыт */ }
+      }
+    });
   }
   const actsRenderImpl = async (root) => {
     if (!L.hasToken()) return needAccount(root);
@@ -802,63 +1439,34 @@
       add(solo, '/api/tower/status', (r) => {
         const b = r.boss || {};
         const ready = r.can_attempt !== false && !(r.seconds_until_retry > 0);
-        return actCard(tx('Башня', 'Tower'), r.seconds_until_retry > 0 ? '⏳ ' + dur(r.seconds_until_retry) : tx('Этаж ', 'Floor ') + (b.floor ?? r.current_floor), 'tower', () => {
-          const rw = b.rewards || {};
-          const mileEvery = IA.ref.towerInfo(IA.data.systems).milestoneEvery || 5;
-          const floorNow = b.floor ?? r.current_floor;
-          const rwRows = [['rubies', tx('Рубины', 'Rubies')], ['gold', tx('Золото', 'Gold')], ['materials', tx('Материалы монстров', 'Monster materials')], ['item', tx('Предмет', 'Item')], ['pet_eggs', tx('Яйца питомцев', 'Pet eggs')], ['rune', tx('Руна', 'Rune')]]
-            .filter(([k]) => rw[k] != null).map(([k, l]) => scrRow(l, '+' + num(rw[k])));
-          return modal(tx('Башня', 'Tower'),
-            scrBanner(b.image || 'images/tower/backgrounds/tower-1.webp', b.name || tx('Башня', 'Tower'), [
-              `♥ ${num(b.hp)} HP`,
-              b.weakness ? `⚡ ${tx('Слаб. к', 'Weak to')}: ${elem(b.weakness)}` : null,
-              floorNow % mileEvery === 0 ? '★ ' + tx('Веха', 'Milestone') : null,
-            ], `${tx('Этаж', 'Floor')} ${floorNow}`),
-            scrCard(tx('Как это работает', 'How it works'),
-              el('p', { class: 'small muted' }, tx('Каждый этаж — дуэль с боссом на 30 секунд, а босс бьёт в ответ всё сильнее с высотой. Пройди этаж, чтобы открыть следующий; после поражения — короткая перезарядка перед повторной попыткой. Рекорд: этаж ' + (r.highest_floor ?? '—') + '.',
-                'Each floor is a 30-second duel with the boss, who hits back harder as you climb. Clear a floor to unlock the next; after a defeat there is a short retry cooldown. Best floor: ' + (r.highest_floor ?? '—') + '.'))),
-            scrCard(tx('Награды этажа', 'Floor rewards'), ...(rwRows.length ? rwRows : [scrRow(tx('Награды', 'Rewards'), '—')])),
-            r.seconds_until_retry > 0 ? el('p', { class: 'small' }, tx('Повтор доступен через ', 'Retry in ') + dur(r.seconds_until_retry)) : null,
-            scrBig(actBtn(tx('Штурмовать этаж', 'Attempt floor'), () => confirmAct(tx('Башня', 'Tower'), tx('Начать бой на этаже ', 'Fight floor ') + b.floor + '?',
-              '/api/tower/attempt', null, reopen('acts')), !ready)));
-        }, ready ? 'ready' : 'wait');
+        let sub = tx('Этаж ', 'Floor ') + (b.floor ?? r.current_floor);
+        if (r.seconds_until_retry > 0) {
+          const endAt = Date.now() + r.seconds_until_retry * 1000;
+          sub = cdChip('⏳', endAt);
+          regActsTimer('sheet-tower', endAt, refreshSheet);
+        }
+        return actCard(tx('Башня', 'Tower'), sub, 'tower', () => openTower(r), ready ? 'ready' : 'wait');
       }),
       add(solo, '/api/dungeon', (r) => {
         const left = r.isDungeonOnCooldown ? r.dungeonCooldownExpirationTime - Date.now() / 1000 : 0;
-        const state = left > 0 ? '⏳ ' + dur(left) : tx('Готово', 'Ready');
-        return actCard(tx('Подземелье', 'Dungeon'), state, 'dungeon', () => modal(tx('Подземелье', 'Dungeon'),
-          scrBanner('images/dungeon/dungeon-normal.webp', tx('Подземелье', 'Dungeon'), [
-            state,
-            '🎟 ' + num(r.dungeon_tickets) + ' ' + tx('билетов', 'tickets'),
-          ], tx('Автоподземелье', 'Auto dungeon') + ': ' + (r.auto_dungeon_enabled ? tx('вкл', 'on') : tx('выкл', 'off'))),
-          scrCard(tx('Что ты найдёшь', 'Loot'),
-            scrRow(tx('Сегодня', 'Today'), (r.daily_auto_dungeon_count ?? '—') + '/' + (r.daily_auto_dungeon_cap ?? '—')),
-            [['30min', '30 ' + tx('мин', 'min')], ['2hr', '2 ' + tx('ч', 'h')], ['8hr', '8 ' + tx('ч', 'h')]].map(([k, l]) =>
-              scrRow(tx('Золото', 'Gold') + ' · ' + l, num(r['dungeonPossibleGoldMin' + k]) + '–' + num(r['dungeonPossibleGoldMax' + k])))),
-          dungeonRun(r, left)), left > 0 ? 'wait' : 'ready');
+        let state = tx('Готово', 'Ready');
+        if (left > 0) {
+          const endAt = r.dungeonCooldownExpirationTime * 1000;
+          state = cdChip('⏳', endAt);
+          regActsTimer('sheet-dungeon', endAt, refreshSheet);
+        }
+        return actCard(tx('Подземелье', 'Dungeon'), state, 'dungeon', () => openDungeon(r), left > 0 ? 'wait' : 'ready');
       }),
       add(solo, '/api/boss-fight/status', (r) => {
         const cooling = r.seconds_until_available > 0;
-        const state = cooling ? '⏳ ' + dur(r.seconds_until_available) : tx('Готово', 'Ready');
         const ready = !cooling && r.can_fight !== false;
-        const br = r.brackets || [];
-        const cur = br.find((x) => r.highest_damage >= x.min_damage && r.highest_damage <= x.max_damage);
-        const nxt = cur ? br[br.indexOf(cur) + 1] : null;
-        return actCard(tx('Бой с боссом', 'Boss fight'), state, 'boss', () => modal(tx('Бой с боссом', 'Boss fight'),
-          scrBanner('images/bosses/hydra.webp', num(r.highest_damage), [
-            `${tx('Боёв', 'Fights')}: ${num(r.total_fights)}`,
-            '🎟 ' + num(r.boss_tickets) + ' ' + tx('билетов', 'tickets'),
-          ], '⚔ ' + tx('Лучший урон', 'Best damage')),
-          scrCard(tx('Автобой с боссом', 'Auto boss'),
-            scrRow(tx('Автобой', 'Auto boss'), r.auto_boss_enabled ? tx('вкл', 'on') : tx('выкл', 'off')),
-            scrRow(tx('Сегодня', 'Today'), (r.daily_auto_boss_count ?? '—') + '/' + (r.daily_auto_boss_cap ?? '—')),
-            el('button', { class: 'btn', style: 'margin-top:6px', onclick: () => confirmAct(tx('Автобой', 'Auto boss'), r.auto_boss_enabled ? tx('Выключить автобой?', 'Disable auto boss?') : tx('Включить автобой?', 'Enable auto boss?'),
-              '/api/boss-fight/auto/toggle', { enabled: !r.auto_boss_enabled }, reopen('acts')) }, r.auto_boss_enabled ? tx('Выключить автобой', 'Auto off') : tx('Включить автобой', 'Auto on'))),
-          cur ? scrCard(tx('Пороги наград', 'Reward brackets'), el('h4', { text: cur.name }),
-            bar(r.highest_damage - cur.min_damage, cur.max_damage - cur.min_damage, 'gold'),
-            scrRow(tx('Следующий порог', 'Next bracket'), nxt ? num(nxt.min_damage) : tx('верхняя скобка', 'top bracket'))) : null,
-          scrBig(actBtn(tx('Начать бой', 'Fight'), () => confirmAct(tx('Бой с боссом', 'Boss fight'), tx('Начать бой с боссом?', 'Start boss fight?'),
-            '/api/boss-fight/start', null, reopen('acts')), !ready))), ready ? 'ready' : 'wait');
+        let state = tx('Готово', 'Ready');
+        if (cooling) {
+          const endAt = Date.now() + r.seconds_until_available * 1000;
+          state = cdChip('⏳', endAt);
+          regActsTimer('sheet-boss', endAt, refreshSheet);
+        }
+        return actCard(tx('Бой с боссом', 'Boss fight'), state, 'boss', () => openBoss(r), ready ? 'ready' : 'wait');
       }),
       add(arc, '/api/season-pass', (r) => {
         const p = r.pass || {};
@@ -876,25 +1484,9 @@
             '/api/season-pass/claim-all', null, reopen('acts')))) : null), claim ? 'ready' : null);
       }),
     ];
-    solo.append(actCard(tx('Босс гильдии', 'Guild boss'), tx('Атаковать', 'Attack'), 'guild', () => modal(tx('Босс гильдии', 'Guild boss'),
-      scrBanner('images/icons/achievements/guild-gift.webp', tx('Босс гильдии', 'Guild boss'), [tx('Ежедневный бой', 'Daily fight')], tx('Гильдия', 'Guild')),
-      scrCard(null, el('p', { class: 'small muted' }, tx('Ежедневный бой с боссом гильдии: награда зависит от вашего урона и сегодняшнего босса.', 'Daily guild boss fight: rewards depend on your damage and today\'s boss.'))),
-      scrBig(actBtn(tx('Атаковать босса', 'Attack boss'), () => confirmAct(tx('Босс гильдии', 'Guild boss'),
-        tx('Начать ежедневный бой с боссом гильдии?', 'Start the daily guild boss fight?'), '/api/guild-boss/start'))))));
-    /* ГРУППА — Рейд Разлома (живого API рида нет; подпись как в игре) */
-    group.append(actCard(tx('Рейд Разлома', 'Rift raid'), tx('Кооперативный Титан · 2 раза в день', 'Co-op Titan · 2/day'), 'raid', () => {
-      const rd = IA.ref.raidInfo(IA.data.systems);
-      return modal(tx('Рейд Разлома', 'Rift raid'),
-        scrBanner('images/bosses/rift-titan-1.webp', tx('Рейд Разлома', 'Rift raid'), [
-          tx('Кооперативный Титан', 'Co-op Titan'),
-          `${rd.perDay ?? '—'} ${tx('раза в день', 'runs/day')}`,
-        ], tx('Группа', 'Group')),
-        scrCard(null,
-          scrRow(tx('Пати', 'Party'), `${rd.minMembers ?? '—'}–${rd.maxMembers ?? '—'}`),
-          scrRow(tx('Тиры (множитель урона)', 'Tiers (damage mult)'), rd.tiers.map((t) => `T${t.tier} ×${t.mult}`).join(' · ') || '—'),
-          scrRow(tx('Баннеры', 'Banners'), rd.banners.map((b) => cap(b.key.replace(/_/g, ' '))).join(' · ') || '—')),
-        el('div', { class: 'note', text: tx('Живой статус рейда и вход в бой — в самой игре. Здесь — справка по активности.', 'Live raid status and joining are in the game itself. This is a reference card.') }));
-    }, 'info wide'));
+    solo.append(actCard(tx('Босс гильдии', 'Guild boss'), tx('Атаковать', 'Attack'), 'guild', () => openGuildBoss()));
+    /* ГРУППА — Рейд Разлома: экран как в игре, статус тянется из /api/raids/status */
+    group.append(actCard(tx('Рейд Разлома', 'Rift raid'), tx('Кооперативный Титан · 2 раза в день', 'Co-op Titan · 2/day'), 'raid', () => openRaid(), 'info wide'));
     tasks.append(actCard(tx('Задания', 'Goals'), tx('Ежедневные / Еженедельные', 'Daily / Weekly'), 'quests', () => { closeActsSheet(); IA.activate('progress'); }, 'info'));
     tasks.append(actCard(tx('События', 'Events'), tx('Предстоящие события', 'Upcoming events'), 'events', openEvents, 'info'));
     await Promise.all(jobs);
@@ -904,6 +1496,9 @@
     await build();
   };
   IA.registerView('acts', actsRenderImpl);
+  /* Один глобальный тик для всех таймеров активностей, если есть живые элементы. */
+  const actsTickTimer = setInterval(() => { if (document.querySelector('[data-at],[data-rel]') || actsTimers.size) actsTick(); }, 1000);
+  if (actsTickTimer && actsTickTimer.unref) actsTickTimer.unref();
 
   /* Всплывающая шторка «Активности» — как в игре: поверх текущего экрана,
      закрывается крестиком, кликом по фону или Escape. Повторное открытие

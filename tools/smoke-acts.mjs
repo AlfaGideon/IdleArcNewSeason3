@@ -178,13 +178,17 @@ await click(findBtn(lastModal(), 'Подтвердить'), 'Подтверди�
 assert.ok(posts.some(([p]) => p === '/api/tower/attempt'), 'POST /api/tower/attempt');
 console.log('OK: Башня → штурм этажа');
 
-// Подземелье: 30 мин доступна, 8 ч заблокирована
+// Подземелье: игровой экран с каруселью, сегментами длительности; 8 ч заблокирована
 clearModals();
 await click(card('Подземелье'), 'карточка Подземелья');
 const dm = lastModal();
-const run8 = findBtn(dm, 'Пойти на 8ч');
+assert.ok(textOf(dm).includes('Склеп') && textOf(dm).includes('Что ты найдёшь'), 'экран подземелья: карусель видов и лут');
+const segBtn = (label) => findAll(lastModal(), (n) => n.tag === 'button' && textOf(n).trim() === label)[0];
+await click(segBtn('8ч'), 'сегмент 8ч');
+const run8 = findBtn(lastModal(), 'Пойти на 8ч');
 assert.ok(run8 && run8.attrs.disabled === '', 'поход на 8ч заблокирован (disabled)');
-await click(findBtn(dm, 'Пойти на 30м'), 'Пойти на 30м');
+await click(segBtn('30мин'), 'сегмент 30мин');
+await click(findBtn(lastModal(), 'Пойти на 30м'), 'Пойти на 30м');
 await click(findBtn(lastModal(), 'Подтвердить'), 'Подтвердить поход');
 assert.ok(posts.some(([p]) => p === '/api/dungeon/go/30min'), 'POST /api/dungeon/go/30min');
 console.log('OK: Подземелье → поход 30 мин (8ч заблокировано)');
@@ -193,8 +197,9 @@ console.log('OK: Подземелье → поход 30 мин (8ч заблок
 clearModals();
 await click(card('Бой с боссом'), 'карточка Босса');
 const bm = lastModal();
-assert.ok(textOf(bm).includes('Следующий порог'), 'у босса показан следующий порог скобки');
-await click(findBtn(bm, 'Включить автобой'), 'Включить автобой');
+assert.ok(textOf(bm).includes('Пороги наград'), 'у босса показан блок порогов наград');
+assert.ok(textOf(bm).includes('Тренировка'), 'у босса есть тренировочный бой');
+await click(findBtn(bm, 'Выкл'), 'переключатель автобоя (Выкл)');
 await click(findBtn(lastModal(), 'Подтвердить'), 'Подтвердить автобой');
 assert.ok(posts.some(([p, b]) => p === '/api/boss-fight/auto/toggle' && b && b.enabled === true), 'POST автобой {enabled:true}');
 clearModals();
@@ -202,7 +207,12 @@ await click(card('Бой с боссом'), 'карточка Босса (бой
 await click(findBtn(lastModal(), 'Начать бой'), 'Начать бой');
 await click(findBtn(lastModal(), 'Подтвердить'), 'Подтвердить бой');
 assert.ok(posts.some(([p]) => p === '/api/boss-fight/start'), 'POST /api/boss-fight/start');
-console.log('OK: Босс → бой и автобой');
+clearModals();
+await click(card('Бой с боссом'), 'карточка Босса (тренировка)');
+await click(findBtn(lastModal(), 'Тренировка'), 'Тренировка');
+await click(findBtn(lastModal(), 'Подтвердить'), 'Подтвердить тренировку');
+assert.ok(posts.some(([p]) => p === '/api/boss-fight/practice'), 'POST /api/boss-fight/practice');
+console.log('OK: Босс → бой, автобой и тренировка');
 
 // Arc Pass: забрать награды
 clearModals();

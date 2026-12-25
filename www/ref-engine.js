@@ -120,6 +120,7 @@
       enabled: !!tw.enabled, unlockLevel: tw.unlock_level,
       fightSec: tw.fight_duration, deathCdMin: tw.death_cooldown_minutes,
       skipCost: tw.skip_cooldown_cost,
+      itemChance: r.item_chance,
       milestoneEvery: tw.reward_milestone_interval,
       weaknesses: tw.weakness_rotation || [],
       rubiesAt: (floor) => towerRubiesAt(sy, floor),
