@@ -15,10 +15,26 @@
     const a = getJSON(LOGKEY, []);
     return Array.isArray(a) ? a : [];
   }
+  /* Старые записи журнала (до человеческих подписей) — сырые id разделов. */
+  const LEGACY_LABELS = {
+    now: ['Сейчас', 'Now'], battle: ['Бой', 'Battle'], advice: ['Советы', 'Advice'],
+    equip: ['Снаряжение', 'Gear'], runes: ['Руны', 'Runes'], storage: ['Хранилище', 'Storage'],
+    gems: ['Самоцветы', 'Gems'], materials: ['Материалы', 'Materials'], talents: ['Таланты', 'Talents'],
+    classes: ['Классы', 'Classes'], mastery: ['Мастерство', 'Mastery'], skills: ['Навыки', 'Skills'],
+    starmap: ['Карта звёзд', 'Star map'], forge: ['Кузница', 'Forge'], gear: ['Подбор снаряжения', 'Gear picker'],
+    guild: ['Гильдия', 'Guild'], pets: ['Питомцы', 'Pets'], acts: ['Активности', 'Activities'],
+    progress: ['Прогресс', 'Progress'], account: ['Аккаунт', 'Account'], broadcast: ['Трансляция', 'Broadcast'],
+  };
+  function legacyLabel(text) {
+    const m = LEGACY_LABELS[text];
+    return m ? tx2(m[0], m[1]) : text;
+  }
   function logAction(text) {
     try {
+      const txt = String(text);
       const a = readLog();
-      a.unshift({ at: Date.now(), text: String(text) });
+      if (a[0] && a[0].text === txt) return; // подряд одинаковые клики не дублируем
+      a.unshift({ at: Date.now(), text: txt });
       setJSON(LOGKEY, a.slice(0, MAXLOG));
     } catch (e) { /* журнал — не критично */ }
   }
@@ -145,7 +161,7 @@
       entries.length
         ? el('div', {}, ...entries.map((en) => el('div', { class: 'bc-log-row' },
             el('time', { text: timeFmt(en.at) }),
-            el('span', { text: en.text }))))
+            el('span', { text: legacyLabel(en.text) }))))
         : el('p', { class: 'small muted' }, tx2('Пока пусто — кликайте по разделам и действиям приложения: переходы, синхронизации и подтверждённые игровые действия запишутся здесь с временем.', 'Empty for now — click through the app sections and actions: navigations, syncs and confirmed in-game actions will be recorded here with timestamps.'))));
 
     root.append(wrap);

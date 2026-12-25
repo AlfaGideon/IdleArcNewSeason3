@@ -316,13 +316,30 @@ window.IA = (function () {
     { id: 'acts', views: ['acts', 'progress'] },
   ];
   const sectionTab = {}; // последняя вкладка каждого раздела
+  /* Человеческие названия разделов для журнала кликов («Трансляция»):
+     в журнал пишем не id вида (equip/now), а понятное имя. */
+  const VIEW_LABEL = {
+    now: ['Сейчас', 'Now'], battle: ['Бой', 'Battle'], advice: ['Советы', 'Advice'],
+    equip: ['Снаряжение', 'Gear'], runes: ['Руны', 'Runes'], storage: ['Хранилище', 'Storage'],
+    gems: ['Самоцветы', 'Gems'], materials: ['Материалы', 'Materials'], talents: ['Таланты', 'Talents'],
+    classes: ['Классы', 'Classes'], mastery: ['Мастерство', 'Mastery'], skills: ['Навыки', 'Skills'],
+    starmap: ['Карта звёзд', 'Star map'], forge: ['Кузница', 'Forge'], gear: ['Подбор снаряжения', 'Gear picker'],
+    guild: ['Гильдия', 'Guild'], pets: ['Питомцы', 'Pets'], acts: ['Активности', 'Activities'],
+    progress: ['Прогресс', 'Progress'], account: ['Аккаунт', 'Account'], broadcast: ['Трансляция', 'Broadcast'],
+  };
+  function viewLabel(n) {
+    const m = VIEW_LABEL[n];
+    if (m) return IA.lang === 'ru' ? m[0] : m[1];
+    const tk = t('tab.' + n);
+    return tk !== 'tab.' + n ? tk : n;
+  }
   async function activate(name) {
     if (!views[name]) name = 'advice';
     /* «Активности» в игре — не страница, а всплывающая шторка поверх текущего экрана */
-    if (name === 'acts' && IA.openActsSheet) { if (IA.logAction) IA.logAction('Активности'); IA.openActsSheet(); return; }
+    if (name === 'acts' && IA.openActsSheet) { if (IA.logAction) IA.logAction(viewLabel('acts')); IA.openActsSheet(); return; }
     current = name;
     /* Журнал кликов раздела «Трансляция»: записываем переходы по разделам. */
-    if (IA.logAction && name !== 'broadcast') IA.logAction(name);
+    if (IA.logAction && name !== 'broadcast') IA.logAction(viewLabel(name));
     const sec = SECTIONS.find((s) => s.views.includes(name));
     if (sec) sectionTab[sec.id] = name;
     const sub = document.getElementById('subtabs');
