@@ -787,6 +787,15 @@
     /* строки колец привязываем к реальным под-слотам, если сервер их отдаёт */
     const curRingsBySubSlot = curRings.slice().sort((a, b2) =>
       ((+a.i.equipped_sub_slot || 99) - (+b2.i.equipped_sub_slot || 99)) || sortDesc([a, b2]).indexOf(a) - sortDesc([a, b2]).indexOf(b2));
+    /* надетые кольца по настоящим под-слотам (серверный equipped_sub_slot); если сервер
+       под-слот не отдал — позиция в списке по скору. Индекс списка ≠ номер пальца,
+       когда надето одно кольцо во 2-м пальце */
+    const curRingsBySub = [null, null];
+    curRingsBySubSlot.forEach((x, pos) => {
+      const ss = +((x.i && x.i.equipped_sub_slot) != null ? x.i.equipped_sub_slot : NaN);
+      const si = (ss === 1 || ss === 2) ? ss - 1 : pos;
+      if (si >= 0 && si < 2 && !curRingsBySub[si]) curRingsBySub[si] = x;
+    });
     const setItemsOf = (map, rings) => {
       const arr = [];
       for (const slot of SLOT_ORDER) {
@@ -855,13 +864,32 @@
       }
     }
 
+    /* Раскладываем выбранную пару по под-слотам: кольцо, уже надетое в пальце N,
+       остаётся в строке N (иначе пара, уже оптимальная как множество, но в обратном
+       порядке, вечно показывала «надеть» на обоих кольцах и гоняла свапы по кругу).
+       Новые кольца достраиваются в свободные под-слоты. Набор по объективу не меняется. */
+    {
+      const assigned = [null, null];
+      for (const cr of chosenRings) {
+        if (!cr) continue;
+        const idx = curRingsBySub.findIndex((x) => x && String(x.i.id) === String(cr.i.id));
+        if (idx >= 0 && !assigned[idx]) assigned[idx] = cr;
+      }
+      for (const cr of chosenRings) {
+        if (!cr || assigned.includes(cr)) continue;
+        const free = assigned.findIndex((a) => !a);
+        if (free >= 0) assigned[free] = cr;
+      }
+      chosenRings = assigned;
+    }
+
     const finalObj = objOf(chosen, chosenRings);
     const curObj = objOf(curMap, [curRings[0] || null, curRings[1] || null]);
     const rows = [];
     for (const slot of SLOT_ORDER) {
       if (slot === 'ring') {
         for (let n = 0; n < 2; n++) {
-          const currentX = curRingsBySubSlot[n] || curRings[n] || null;
+          const currentX = curRingsBySub[n] || null;
           const chosenX = chosenRings[n] || null;
           let verdict = 'empty';
           if (chosenX && currentX && String(chosenX.i.id) === String(currentX.i.id)) verdict = 'already';
