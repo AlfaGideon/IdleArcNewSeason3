@@ -62,6 +62,7 @@
     accCard.append(el('p', { class: 'small muted', text: t('ac.link_hint') }));
     const acc = getJSON(AKEY, null);
     const dashBox = el('div', {});
+    let dashKey = null; // объявлено до onSync: вызов ниже иначе ловит TDZ
     if (!acc || !acc.token) {
       const inpEmail = el('input', { type: 'email', placeholder: 'you@mail.com', style: 'width:200px' });
       const inpPass = el('input', { type: 'password', placeholder: '••••••••', style: 'width:170px' });
@@ -111,7 +112,6 @@
       await onSync(true);
     }
 
-    let dashKey = null;
     async function onSync(silent) {
       const acc2 = getJSON(AKEY, null);
       if (!acc2 || !acc2.token) return;
