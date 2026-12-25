@@ -341,9 +341,36 @@ assert.ok(textOf(bRoot).includes('онлайн'), 'трансляция пока
 assert.ok(textOf(bRoot).includes('Журнал кликов'), 'трансляция показывает журнал кликов');
 /* окно записи экрана: настоящая видеозапись от нейросети-агента + манифест шагов */
 assert.ok(findAll(bRoot, (n) => (n.className || '').split(/\s+/).includes('bc-screen')).length === 1, 'трансляция: окно записи экрана есть');
-const bcVid = findAll(bRoot, (n) => n.tag === 'video')[0];
+let bcVid = findAll(bRoot, (n) => n.tag === 'video')[0];
 assert.ok(bcVid && String(bcVid.attrs.src || '').includes('game-tour.webm'), 'трансляция: видео записи игры нейросетью встроено в окно');
-assert.ok(findAll(bRoot, (n) => n.tag === 'a' && textOf(n).includes('Запустить запись игры')).length === 1, 'трансляция: кнопка запуска записи игры из приложения есть');
+assert.ok(findAll(bRoot, (n) => n.tag === 'button' && textOf(n).includes('Запустить запись игры')).length === 1, 'трансляция: кнопка САМА запускает запись игры из приложения (button, не ссылка на GitHub)');
+assert.ok(findAll(bRoot, (n) => n.tag === 'a' && textOf(n).includes('Запустить запись игры')).length === 0, 'трансляция: кнопка запуска НЕ ведёт на страницу GitHub');
+assert.ok(findAll(bRoot, (n) => n.tag === 'input' && n.attrs.type === 'password' && String(n.attrs.placeholder || '').includes('github_pat')).length === 1, 'трансляция: панель GitHub-токена для запуска записи есть');
+/* Кнопка запускает запись САМА: POST dispatches в GitHub API по сохранённому токену */
+store.set('ia3:ghtoken:v1', JSON.stringify({ token: 'github_pat_smoke_token_123456' }));
+const ghCalls = [];
+const realFetch = globalThis.fetch;
+globalThis.fetch = async (url, opts) => {
+  ghCalls.push({ url: String(url), opts });
+  if (String(url).includes('/dispatches')) return { ok: true, status: 204, json: async () => ({}) };
+  if (String(url).includes('/runs')) return { ok: true, status: 200, json: async () => ({ workflow_runs: [{ status: 'completed', conclusion: 'success', created_at: new Date().toISOString() }] }) };
+  return { ok: false, status: 404, json: async () => ({}) };
+};
+bRoot = new Fake('div');
+await views.broadcast(bRoot);
+await tick();
+const launchBtnSmoke = findBtn(bRoot, 'Запустить запись игры');
+assert.ok(launchBtnSmoke, 'трансляция: кнопка запуска записи найдена при сохранённом токене');
+await launchBtnSmoke._on.click({ target: launchBtnSmoke });
+await tick();
+const dispCall = ghCalls.find((c) => c.url.includes('/actions/workflows/record-game.yml/dispatches'));
+assert.ok(dispCall, 'трансляция: кнопка сама послала dispatch в GitHub API, без страницы GitHub');
+assert.strictEqual(dispCall.opts.method, 'POST', 'трансляция: dispatch уходит POST-запросом');
+assert.strictEqual(JSON.parse(dispCall.opts.body).ref, 'main', 'трансляция: dispatch запускает ветку main');
+assert.ok(String(dispCall.opts.headers.Authorization).startsWith('Bearer github_pat_'), 'трансляция: dispatch авторизован сохранённым токеном');
+globalThis.fetch = realFetch;
+store.delete('ia3:ghtoken:v1');
+bcVid = findAll(bRoot, (n) => n.tag === 'video')[0];
 IA._bcApplyManifest({
   source: 'game',
   durationSec: 20,

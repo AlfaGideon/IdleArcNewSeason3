@@ -85,6 +85,9 @@ code { background: var(--tile); padding: 1px 6px; border-radius: 6px; font-size:
   border: 4px solid #cdb9f7; background: #17141c; box-shadow: 0 0 12px rgba(205,185,247,.25); }
 .avatar:focus-visible { outline: 2px solid #cdb9f7; outline-offset: 3px; }
 .bc-log-row { display: flex; gap: 10px; padding: 5px 0; font-size: 12.5px; border-top: 1px solid rgba(255, 255, 255, .05); }
+/* Панель GitHub-токена для прямого запуска записи из приложения */
+.gh-panel { margin-top: 8px; padding: 10px; border: 1px dashed rgba(255, 255, 255, .25); border-radius: 12px; background: rgba(255, 255, 255, .04); }
+.gh-panel p { margin: 8px 0 0; }
 .bc-log-row time { color: var(--muted); flex: none; font-variant-numeric: tabular-nums; }
 /* Окно записи экрана нейросети в «Трансляции» */
 .bc-screen-card { overflow: hidden; }
