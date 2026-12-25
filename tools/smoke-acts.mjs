@@ -212,9 +212,11 @@ await click(findBtn(lastModal(), 'Подтвердить'), 'Подтверди�
 assert.ok(posts.some(([p]) => p === '/api/season-pass/claim-all'), 'POST /api/season-pass/claim-all');
 console.log('OK: Arc Pass → забрать награды');
 
-// Босс гильдии: карточка сразу открывает подтверждение
+// Босс гильдии: сначала игровой экран, потом подтверждение
 clearModals();
 await click(card('Босс гильдии'), 'карточка Босса гильдии');
+assert.ok(textOf(lastModal()).includes('Атаковать босса'), 'экран босса гильдии с кнопкой атаки');
+await click(findBtn(lastModal(), 'Атаковать босса'), 'Атаковать босса');
 assert.ok(textOf(lastModal()).includes('Подтвердить'), 'подтверждение босса гильдии');
 await click(findBtn(lastModal(), 'Подтвердить'), 'Подтвердить босса гильдии');
 assert.ok(posts.some(([p]) => p === '/api/guild-boss/start'), 'POST /api/guild-boss/start');
@@ -264,9 +266,16 @@ assert.ok(sheet, 'шторка активностей открыта повер�
 const sheetText = textOf(sheet);
 assert.ok(sheetText.includes('Хэллоуин'), 'шторка: сезонный баннер сверху');
 await click(findBtn(sheet, 'Магазин'), 'Магазин в шторке');
-assert.ok(premiumOpened === 1, 'Магазин открывает премиум/магазин');
+const shopModal = lastModal();
+assert.ok(textOf(shopModal).includes('34 000'), 'магазин: паки arcstone как в игре');
+assert.ok(textOf(shopModal).includes('Только на телефоне'), 'магазин: покупка только в приложении');
+await click(findBtn(shopModal, 'Бонус Premium'), 'Бонус Premium в магазине');
+assert.ok(premiumOpened === 1, 'кнопка Premium открывает премиум');
+clearModals();
 activated.length = 0;
 await click(findBtn(sheet, 'Восхождение'), 'Восхождение в шторке');
+assert.ok(textOf(lastModal()).includes('Все тиры подъёма'), 'восхождение: экран со всеми тирами');
+await click(findBtn(lastModal(), 'Открыть в «Прогрессе»'), 'Открыть в Прогрессе');
 assert.ok(activated.includes('progress'), 'Восхождение ведёт в «Прогресс»');
 const closeBtn = findAll(sheet, (n) => n.tag === 'button' && textOf(n).trim() === '✕')[0];
 assert.ok(closeBtn && closeBtn._on.click, 'у шторки есть кнопка закрытия');

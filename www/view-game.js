@@ -496,11 +496,31 @@
   });
 
   /* ------------------------------ Активности ------------------------------ */
+  /* Строительные блоки игровых «экранов» активностей (баннер с артом,
+     карточки строками, большие кнопки) — как подэкраны в самой игре. */
+  const scrImg = (path) => {
+    if (!path) return null;
+    const n = 'images/' + String(path).replace(/^\/?assets\//, '').replace(/^\/(static\/)?images\//, '');
+    const set = window.IA_GAME_ASSETS;
+    const src = (set && set.has(n) ? 'assets/game/' + n : '') || (L.img ? L.img(path) : '');
+    return src ? el('img', { class: 'scr-bg', src, alt: '', loading: 'lazy' }) : null;
+  };
+  const scrBanner = (path, title, chips, kicker) => el('div', { class: 'scr-banner' },
+    scrImg(path),
+    el('div', { class: 'scr-ol' },
+      kicker ? el('div', { class: 'scr-kicker', text: kicker }) : null,
+      el('div', { class: 'scr-title', text: title }),
+      chips && chips.filter(Boolean).length ? el('div', { class: 'scr-chips' }, chips.filter(Boolean).map((c) => tag(c))) : null));
+  const scrCard = (title, ...kids) => el('div', { class: 'scr-card' }, title ? el('h4', { text: title }) : null, ...kids);
+  const scrRow = (label, val) => el('div', { class: 'scr-row' },
+    el('span', { class: 'scr-rl' }, label), el('span', { class: 'spacer' }), el('b', {}, String(val ?? '—')));
+  const scrBig = (btn) => el('div', { class: 'scr-bigbar' }, btn);
+
   function dungeonRun(r, left) {
     const kinds = (r.kinds || []).filter((k) => !k.locked);
     const sel = el('select', {}, kinds.map((k) => el('option', { value: k.key, text: cap(k.key) })));
-    return el('div', {}, el('label', { class: 'field' }, tx('Подземелье', 'Kind'), sel),
-      el('div', { class: 'row' }, [['30min', '30' + tx('м', 'm'), false], ['2hr', '2' + tx('ч', 'h'), r.is2hrDungeonLocked], ['8hr', '8' + tx('ч', 'h'), r.is8hrDungeonLocked]].map(([k, l, locked]) =>
+    return scrCard(null, el('label', { class: 'field' }, tx('Подземелье', 'Kind'), sel),
+      el('div', { class: 'scr-seg', style: 'margin-top:8px' }, [['30min', '30' + tx('м', 'm'), false], ['2hr', '2' + tx('ч', 'h'), r.is2hrDungeonLocked], ['8hr', '8' + tx('ч', 'h'), r.is8hrDungeonLocked]].map(([k, l, locked]) =>
         actBtn(tx('Пойти на ', 'Run ') + l, () => confirmAct(tx('Подземелье', 'Dungeon'), tx('Отправиться в поход на ', 'Start a run for ') + l + '?',
           '/api/dungeon/go/' + k, sel.value ? { kind: sel.value } : null, reopen('acts')), locked || left > 0))));
   }
@@ -670,14 +690,103 @@
     const SEASON_NAME = { winter: [tx('Зимний фестиваль', 'Winter festival')], halloween: [tx('Хэллоуин', 'Halloween')], new_year: [tx('Новый год', 'New Year')], summer: [tx('Летний фестиваль', 'Summer festival')] };
     const banner = evInfo.themeKey ? actCard((SEASON_NAME[evInfo.themeKey] || [cap(evInfo.themeKey)])[0],
       tx(`Событийные баффы ${evInfo.minPct}–${evInfo.maxPct}%`, `Event buffs ${evInfo.minPct}–${evInfo.maxPct}%`), 'season', openEvents, 'info wide') : null;
+    /* Магазин как в игре: вкладки Наборы / Arc Pass / Скины / Имена / Утилиты.
+       Покупки в игре доступны только в мобильном приложении — здесь справочник. */
+    const openShop = () => {
+      const hs = IA.getJSON ? IA.getJSON('ia3:hero', null) : null;
+      const host = el('div', {});
+      const SHOP_TABS = [['packs', tx('Наборы', 'Packs')], ['pass', 'Arc Pass'], ['skins', tx('Скины', 'Skins')], ['names', tx('Имена', 'Names')], ['utils', tx('Утилиты', 'Utilities')]];
+      let shopTab = 'packs';
+      const PACKS = [
+        { total: '170', base: '100 + 70', rubies: '+20' },
+        { total: '935', base: '550 + 385', rubies: '+130' },
+        { total: '2 040', base: '1 200 + 840', rubies: '+360' },
+        { total: '5 100', base: '3 000 + 2 100', rubies: '+1 100' },
+        { total: '14 450', base: '8 500 + 5 950', rubies: '+4 000' },
+        { total: '34 000', base: '20 000 + 14 000', rubies: '+10 000', best: true },
+      ];
+      const drawShop = () => {
+        clear(host);
+        host.append(el('div', { class: 'scr-tabs' }, SHOP_TABS.map(([k, l]) =>
+          el('button', { class: 'btn small' + (k === shopTab ? ' primary' : ''), onclick: () => { shopTab = k; drawShop(); } }, l))));
+        if (shopTab === 'packs') {
+          host.append(el('div', { class: 'scr-note' }, 'ⓘ ' + tx('Покупки доступны только в мобильном приложении.', 'Purchases are available in the mobile app only.')));
+          const grid = el('div', { class: 'pack-grid' });
+          for (const pk of PACKS) {
+            grid.append(el('div', { class: 'pack' + (pk.best ? ' best' : '') },
+              pk.best ? el('span', { class: 'best-tag' }, tx('Выгоднее всего', 'Best value')) : null,
+              IA.gicon ? IA.gicon('images/icons/arcstone.webp', 'ico-img') : null,
+              el('div', { class: 'amt', text: pk.total }),
+              el('div', { class: 'base', text: pk.base }),
+              el('div', { class: 'rub', text: '◆ ' + pk.rubies }),
+              el('button', { class: 'btn small pbtn', disabled: true }, tx('Только на телефоне', 'Phone only'))));
+          }
+          host.append(el('h4', { text: 'ARCSTONE' }), grid,
+            el('button', { class: 'btn', style: 'width:100%;margin-top:10px', onclick: () => IA.showPremium && IA.showPremium() }, '👑 ' + tx('Бонус Premium: +20% Arcstone ко всем покупкам!', 'Premium bonus: +20% Arcstone on all purchases!')),
+            el('p', { class: 'small muted' }, tx('Данные наборов — из игры на момент проверки (декабрь 2025); покупка — в мобильном приложении. Всё в Магазине действует на весь аккаунт.', 'Pack data is from the game as checked (December 2025); buying happens in the mobile app. Shop items apply account-wide.')));
+        } else if (shopTab === 'pass') {
+          const sp = IA.data.systems.season_pass || {};
+          const price = sp.premium_price != null ? num(sp.premium_price) : '3K';
+          host.append(el('div', { class: 'pass-card' },
+            el('div', { class: 'scr-title', text: 'Arc Pass · Season 3' }),
+            el('p', { class: 'small', style: 'color:#e8b64c;margin:2px 0' }, tx('Откройте Arc Pass Премиум', 'Unlock Arc Pass Premium')),
+            el('p', { class: 'small muted' }, tx('Одна покупка на весь сезон. Все награды Arc Pass Премиум за уже достигнутые уровни открываются сразу после покупки.', 'One purchase for the whole season. All Premium rewards for already-reached levels unlock right after purchase.')),
+            el('div', { class: 'small' }, '✓ ' + tx('Все награды Arc Pass Премиум всех 30 уровней', 'All Premium rewards for all 30 levels')),
+            el('div', { class: 'small' }, '✓ ' + tx('+2 дополнительных переброса ежедневных заданий в день', '+2 extra daily rerolls per day')),
+            el('div', { class: 'small' }, '✓ ' + tx('20 эксклюзивных обликов снаряжения', '20 exclusive gear skins')),
+            el('div', { class: 'small' }, '✓ ' + tx('Эксклюзивное украшение ника Arc Pass Премиум', 'Exclusive Arc Pass Premium name decoration')),
+            el('button', { class: 'btn primary', disabled: true }, tx('Открыть', 'Unlock') + ' ◆ ' + price),
+            el('button', { class: 'btn', disabled: true }, tx('Подарить', 'Gift') + ' ◆ ' + price),
+            el('p', { class: 'small muted', style: 'text-align:center;margin-top:8px' }, tx('Покупка — в мобильном приложении / магазине игры.', 'Purchase happens in the mobile app / game shop.'))));
+        } else {
+          const notes = {
+            skins: [tx('Скины снаряжения', 'Gear skins'), tx('Каталог наборов скинов (Void, Infernal и другие) продаётся за arcstone в мобильном приложении игры. Справочник сетов снаряжения — в «Прогрессе».', 'Skin set catalog (Void, Infernal and more) is sold for arcstone in the mobile app. Gear set reference is in Progress.')],
+            names: [tx('Имена', 'Names'), tx('Наборы стилей имени и значков сезона продаются за arcstone в мобильном приложении игры.', 'Season name-style and badge bundles are sold for arcstone in the mobile app.')],
+            utils: [tx('Утилиты', 'Utilities'), tx('Расширения хранилищ, сумок и пресетов открываются за arcstone в мобильном приложении игры.', 'Storage, bag and preset expansions unlock for arcstone in the mobile app.')],
+          };
+          const [tt, body] = notes[shopTab];
+          host.append(scrCard(tt, el('p', { class: 'small muted' }, body)));
+        }
+      };
+      drawShop();
+      modal(tx('Магазин', 'Shop'),
+        el('div', { class: 'row' }, el('b', {}, tx('Магазин', 'Shop')), el('span', { class: 'spacer' }), el('span', { class: 'small muted' }, '◆ ' + (hs && hs.arcstone != null ? num(hs.arcstone) : '—'))),
+        host);
+    };
+    /* Восхождение как экран в игре: текущий тир, вехи и все тиры подъёма. */
+    const openAscent = () => {
+      const hs = IA.getJSON ? IA.getJSON('ia3:hero', null) : null;
+      const asc = IA.ref.ascentAt(IA.data.systems, hs && hs.arcstone);
+      const locked = !hs || hs.arcstone == null;
+      const bonusShort = (b) => Object.entries(b || {}).map(([k, v]) => `${k.replace(/_pct$/, '')} +${v}%`).join(' · ');
+      modal(tx('Восхождение', 'Ascent'),
+        scrBanner('images/icons/arcstone-ascent.webp', tx('Восхождение', 'Ascent'), [
+          asc.current ? tx(`Ваш тир ${asc.current.tier}`, `Your tier ${asc.current.tier}`) : tx('Тира пока нет', 'No tier yet'),
+          '◆ ' + num(asc.balance),
+        ], tx('Ежедневный буст за arcstone', 'Daily arcstone boost')),
+        locked ? el('div', { class: 'scr-note' }, tx('Баланс arcstone появится после синхронизации аккаунта. Ниже — все тиры подъёма из конфига.', 'Your arcstone balance appears after account sync. All ascent tiers from config are below.')) : null,
+        asc.current ? scrCard(tx('Сейчас', 'Now'),
+          scrRow(tx('Бонусы тира', 'Tier bonuses'), bonusShort(asc.current.bonuses)),
+          scrRow(tx('До следующего тира', 'To next tier'), asc.next ? '◆ ' + num(asc.toNext) + ' (' + num(asc.next.threshold) + ')' : tx('максимум', 'max tier'))) : null,
+        scrCard(tx('Вехи arcstone', 'Arcstone milestones'),
+          el('div', { class: 'row' }, asc.milestones.map((m) => tag(num(m), asc.balance >= m ? 'good' : 'plain'))),
+          el('p', { class: 'small muted' }, `${tx('Перенос между сезонами', 'Season carryover')}: ${asc.carryoverPct ?? '—'}% · ${tx('сброс', 'reset')} ${asc.resetUtc || '—'} UTC`)),
+        scrCard(tx('Все тиры подъёма', 'All ascent tiers'),
+          asc.tiers.map((t) => el('div', { class: 'scr-row tier-row' + (asc.current && t.tier === asc.current.tier ? ' cur' : ''), style: asc.current && t.tier === asc.current.tier ? '' : (t.threshold > asc.balance ? 'opacity:.6' : '') },
+            el('span', { class: 'scr-rl' }, tx(`Тир ${t.tier}`, `Tier ${t.tier}`)),
+            el('span', { class: 'small muted' }, '◆' + num(t.threshold)),
+            el('span', { class: 'spacer' }),
+            el('span', { class: 'small' }, bonusShort(t.bonuses))))),
+        scrBig(actBtn(tx('Открыть в «Прогрессе»', 'Open in Progress'), () => { closeActsSheet(); IA.activate('progress'); })));
+    };
     /* плитки ряда Arcstone — до живой Arc Pass (порядок как в игре: Магазин / Восхождение / Arc Pass) */
     const heroSnap = IA.getJSON ? IA.getJSON('ia3:hero', null) : null;
     const ascNow = IA.ref.ascentAt(IA.data.systems, heroSnap && heroSnap.arcstone);
     arc.append(
       actCard(tx('Магазин', 'Shop'), heroSnap && heroSnap.arcstone != null ? '◆ ' + num(heroSnap.arcstone) : 'Arcstone', 'shop',
-        () => IA.showPremium && IA.showPremium(), 'info'),
+        () => openShop(), 'info'),
       actCard(tx('Восхождение', 'Ascent'), ascNow.current ? tx(`Тир ${ascNow.current.tier}`, `Tier ${ascNow.current.tier}`) : tx('Бонус за arcstone', 'Arcstone bonus'), 'ascent',
-        () => { closeActsSheet(); IA.activate('progress'); }, 'info'));
+        () => openAscent(), 'info'));
     root.append(banner,
       el('h4', { class: 'sect', text: tx('Соло', 'Solo') }), solo,
       el('h4', { class: 'sect', text: tx('Группа', 'Group') }), group,
@@ -693,27 +802,39 @@
       add(solo, '/api/tower/status', (r) => {
         const b = r.boss || {};
         const ready = r.can_attempt !== false && !(r.seconds_until_retry > 0);
-        return actCard(tx('Башня', 'Tower'), r.seconds_until_retry > 0 ? '⏳ ' + dur(r.seconds_until_retry) : tx('Этаж ', 'Floor ') + (b.floor ?? r.current_floor), 'tower', () => modal(tx('Башня', 'Tower'),
-          el('div', { class: 'mon-art' }, art(b.image, b.name)),
-          line(tx('Этаж', 'Floor'), String(b.floor)), line(tx('Босс', 'Boss'), b.name || '—'), line('HP', num(b.hp)),
-          line(tx('Слаб к', 'Weak to'), elem(b.weakness)), line(tx('Рекорд', 'Best floor'), String(r.highest_floor)),
-          el('h4', { text: tx('Награды этажа', 'Floor rewards') }),
-          line(tx('Золото', 'Gold'), '+' + num(b.rewards && b.rewards.gold)), line(tx('Рубины', 'Rubies'), '+' + num(b.rewards && b.rewards.rubies)),
-          line(tx('Яйца питомцев', 'Pet eggs'), '+' + num(b.rewards && b.rewards.pet_eggs)),
-          r.seconds_until_retry > 0 ? line(tx('Повтор через', 'Retry in'), dur(r.seconds_until_retry)) : null,
-          actBtn(tx('Штурмовать этаж', 'Attempt floor'), () => confirmAct(tx('Башня', 'Tower'), tx('Начать бой на этаже ', 'Fight floor ') + b.floor + '?',
-            '/api/tower/attempt', null, reopen('acts')), !ready)), ready ? 'ready' : 'wait');
+        return actCard(tx('Башня', 'Tower'), r.seconds_until_retry > 0 ? '⏳ ' + dur(r.seconds_until_retry) : tx('Этаж ', 'Floor ') + (b.floor ?? r.current_floor), 'tower', () => {
+          const rw = b.rewards || {};
+          const mileEvery = IA.ref.towerInfo(IA.data.systems).milestoneEvery || 5;
+          const floorNow = b.floor ?? r.current_floor;
+          const rwRows = [['rubies', tx('Рубины', 'Rubies')], ['gold', tx('Золото', 'Gold')], ['materials', tx('Материалы монстров', 'Monster materials')], ['item', tx('Предмет', 'Item')], ['pet_eggs', tx('Яйца питомцев', 'Pet eggs')], ['rune', tx('Руна', 'Rune')]]
+            .filter(([k]) => rw[k] != null).map(([k, l]) => scrRow(l, '+' + num(rw[k])));
+          return modal(tx('Башня', 'Tower'),
+            scrBanner(b.image || 'images/tower/backgrounds/tower-1.webp', b.name || tx('Башня', 'Tower'), [
+              `♥ ${num(b.hp)} HP`,
+              b.weakness ? `⚡ ${tx('Слаб. к', 'Weak to')}: ${elem(b.weakness)}` : null,
+              floorNow % mileEvery === 0 ? '★ ' + tx('Веха', 'Milestone') : null,
+            ], `${tx('Этаж', 'Floor')} ${floorNow}`),
+            scrCard(tx('Как это работает', 'How it works'),
+              el('p', { class: 'small muted' }, tx('Каждый этаж — дуэль с боссом на 30 секунд, а босс бьёт в ответ всё сильнее с высотой. Пройди этаж, чтобы открыть следующий; после поражения — короткая перезарядка перед повторной попыткой. Рекорд: этаж ' + (r.highest_floor ?? '—') + '.',
+                'Each floor is a 30-second duel with the boss, who hits back harder as you climb. Clear a floor to unlock the next; after a defeat there is a short retry cooldown. Best floor: ' + (r.highest_floor ?? '—') + '.'))),
+            scrCard(tx('Награды этажа', 'Floor rewards'), ...(rwRows.length ? rwRows : [scrRow(tx('Награды', 'Rewards'), '—')])),
+            r.seconds_until_retry > 0 ? el('p', { class: 'small' }, tx('Повтор доступен через ', 'Retry in ') + dur(r.seconds_until_retry)) : null,
+            scrBig(actBtn(tx('Штурмовать этаж', 'Attempt floor'), () => confirmAct(tx('Башня', 'Tower'), tx('Начать бой на этаже ', 'Fight floor ') + b.floor + '?',
+              '/api/tower/attempt', null, reopen('acts')), !ready)));
+        }, ready ? 'ready' : 'wait');
       }),
       add(solo, '/api/dungeon', (r) => {
         const left = r.isDungeonOnCooldown ? r.dungeonCooldownExpirationTime - Date.now() / 1000 : 0;
         const state = left > 0 ? '⏳ ' + dur(left) : tx('Готово', 'Ready');
         return actCard(tx('Подземелье', 'Dungeon'), state, 'dungeon', () => modal(tx('Подземелье', 'Dungeon'),
-          line(tx('Состояние', 'State'), state), line(tx('Билеты', 'Tickets'), num(r.dungeon_tickets)),
-          line(tx('Автоподземелье', 'Auto dungeon'), r.auto_dungeon_enabled ? tx('вкл', 'on') : tx('выкл', 'off')),
-          line(tx('Сегодня', 'Today'), (r.daily_auto_dungeon_count ?? '—') + '/' + (r.daily_auto_dungeon_cap ?? '—')),
-          el('h4', { text: tx('Золото за поход', 'Gold per run') }),
-          [['30min', '30 ' + tx('мин', 'min')], ['2hr', '2 ' + tx('ч', 'h')], ['8hr', '8 ' + tx('ч', 'h')]].map(([k, l]) =>
-            line(l, num(r['dungeonPossibleGoldMin' + k]) + '–' + num(r['dungeonPossibleGoldMax' + k]))),
+          scrBanner('images/dungeon/dungeon-normal.webp', tx('Подземелье', 'Dungeon'), [
+            state,
+            '🎟 ' + num(r.dungeon_tickets) + ' ' + tx('билетов', 'tickets'),
+          ], tx('Автоподземелье', 'Auto dungeon') + ': ' + (r.auto_dungeon_enabled ? tx('вкл', 'on') : tx('выкл', 'off'))),
+          scrCard(tx('Что ты найдёшь', 'Loot'),
+            scrRow(tx('Сегодня', 'Today'), (r.daily_auto_dungeon_count ?? '—') + '/' + (r.daily_auto_dungeon_cap ?? '—')),
+            [['30min', '30 ' + tx('мин', 'min')], ['2hr', '2 ' + tx('ч', 'h')], ['8hr', '8 ' + tx('ч', 'h')]].map(([k, l]) =>
+              scrRow(tx('Золото', 'Gold') + ' · ' + l, num(r['dungeonPossibleGoldMin' + k]) + '–' + num(r['dungeonPossibleGoldMax' + k])))),
           dungeonRun(r, left)), left > 0 ? 'wait' : 'ready');
       }),
       add(solo, '/api/boss-fight/status', (r) => {
@@ -724,39 +845,54 @@
         const cur = br.find((x) => r.highest_damage >= x.min_damage && r.highest_damage <= x.max_damage);
         const nxt = cur ? br[br.indexOf(cur) + 1] : null;
         return actCard(tx('Бой с боссом', 'Boss fight'), state, 'boss', () => modal(tx('Бой с боссом', 'Boss fight'),
-          line(tx('Лучший урон', 'Best damage'), num(r.highest_damage)), line(tx('Боёв', 'Fights'), num(r.total_fights)),
-          line(tx('Билеты', 'Tickets'), num(r.boss_tickets)), line(tx('Автобой', 'Auto boss'), r.auto_boss_enabled ? tx('вкл', 'on') : tx('выкл', 'off')),
-          line(tx('Сегодня', 'Today'), (r.daily_auto_boss_count ?? '—') + '/' + (r.daily_auto_boss_cap ?? '—')),
-          cur ? el('div', {}, el('h4', { text: cur.name }), bar(r.highest_damage - cur.min_damage, cur.max_damage - cur.min_damage, 'gold'),
-            line(tx('Следующий порог', 'Next bracket'), nxt ? num(nxt.min_damage) : tx('верхняя скобка', 'top bracket'))) : null,
-          el('div', { class: 'row' },
-            actBtn(tx('Начать бой', 'Fight'), () => confirmAct(tx('Бой с боссом', 'Boss fight'), tx('Начать бой с боссом?', 'Start boss fight?'),
-              '/api/boss-fight/start', null, reopen('acts')), !ready),
-            el('button', { class: 'btn', onclick: () => confirmAct(tx('Автобой', 'Auto boss'), r.auto_boss_enabled ? tx('Выключить автобой?', 'Disable auto boss?') : tx('Включить автобой?', 'Enable auto boss?'),
-              '/api/boss-fight/auto/toggle', { enabled: !r.auto_boss_enabled }, reopen('acts')) }, r.auto_boss_enabled ? tx('Выключить автобой', 'Auto off') : tx('Включить автобой', 'Auto on')))), ready ? 'ready' : 'wait');
+          scrBanner('images/bosses/hydra.webp', num(r.highest_damage), [
+            `${tx('Боёв', 'Fights')}: ${num(r.total_fights)}`,
+            '🎟 ' + num(r.boss_tickets) + ' ' + tx('билетов', 'tickets'),
+          ], '⚔ ' + tx('Лучший урон', 'Best damage')),
+          scrCard(tx('Автобой с боссом', 'Auto boss'),
+            scrRow(tx('Автобой', 'Auto boss'), r.auto_boss_enabled ? tx('вкл', 'on') : tx('выкл', 'off')),
+            scrRow(tx('Сегодня', 'Today'), (r.daily_auto_boss_count ?? '—') + '/' + (r.daily_auto_boss_cap ?? '—')),
+            el('button', { class: 'btn', style: 'margin-top:6px', onclick: () => confirmAct(tx('Автобой', 'Auto boss'), r.auto_boss_enabled ? tx('Выключить автобой?', 'Disable auto boss?') : tx('Включить автобой?', 'Enable auto boss?'),
+              '/api/boss-fight/auto/toggle', { enabled: !r.auto_boss_enabled }, reopen('acts')) }, r.auto_boss_enabled ? tx('Выключить автобой', 'Auto off') : tx('Включить автобой', 'Auto on'))),
+          cur ? scrCard(tx('Пороги наград', 'Reward brackets'), el('h4', { text: cur.name }),
+            bar(r.highest_damage - cur.min_damage, cur.max_damage - cur.min_damage, 'gold'),
+            scrRow(tx('Следующий порог', 'Next bracket'), nxt ? num(nxt.min_damage) : tx('верхняя скобка', 'top bracket'))) : null,
+          scrBig(actBtn(tx('Начать бой', 'Fight'), () => confirmAct(tx('Бой с боссом', 'Boss fight'), tx('Начать бой с боссом?', 'Start boss fight?'),
+            '/api/boss-fight/start', null, reopen('acts')), !ready))), ready ? 'ready' : 'wait');
       }),
       add(arc, '/api/season-pass', (r) => {
         const p = r.pass || {};
         const claim = p.claimable_count > 0;
         return actCard('Arc Pass', tx('Уровень ', 'Level ') + p.level + (p.claimable_count ? ' · ' + tx('наград: ', 'rewards: ') + p.claimable_count : ''), 'pass', () => modal('Arc Pass',
-          line(tx('Уровень', 'Level'), p.level + '/' + p.levels),
-          bar(p.points_into_level, p.points_per_level, 'teal', num(p.points_into_level) + '/' + num(p.points_per_level)),
-          line(tx('Очков всего', 'Total points'), num(p.points)), line('Premium', p.premium ? tx('есть', 'yes') : tx('нет', 'no')),
-          claim ? actBtn(tx('Забрать награды', 'Claim rewards') + ' (' + p.claimable_count + ')', () => confirmAct('Arc Pass', tx('Забрать все доступные награды пропуска?', 'Claim all available pass rewards?'),
-            '/api/season-pass/claim-all', null, reopen('acts'))) : null), claim ? 'ready' : null);
+          scrBanner('images/season_pass/star-chest.webp', 'Arc Pass', [
+            `${tx('Уровень', 'Level')} ${p.level}/${p.levels}`,
+            'Premium: ' + (p.premium ? tx('есть', 'yes') : tx('нет', 'no')),
+          ], tx('Пропуск сезона', 'Season pass')),
+          scrCard(null,
+            bar(p.points_into_level, p.points_per_level, 'teal', num(p.points_into_level) + '/' + num(p.points_per_level)),
+            scrRow(tx('Очков всего', 'Total points'), num(p.points)),
+            scrRow('Premium', p.premium ? tx('есть', 'yes') : tx('нет', 'no'))),
+          claim ? scrBig(actBtn(tx('Забрать награды', 'Claim rewards') + ' (' + p.claimable_count + ')', () => confirmAct('Arc Pass', tx('Забрать все доступные награды пропуска?', 'Claim all available pass rewards?'),
+            '/api/season-pass/claim-all', null, reopen('acts')))) : null), claim ? 'ready' : null);
       }),
     ];
-    solo.append(actCard(tx('Босс гильдии', 'Guild boss'), tx('Атаковать', 'Attack'), 'guild', () => confirmAct(tx('Босс гильдии', 'Guild boss'),
-      tx('Начать ежедневный бой с боссом гильдии?', 'Start the daily guild boss fight?'), '/api/guild-boss/start')));
+    solo.append(actCard(tx('Босс гильдии', 'Guild boss'), tx('Атаковать', 'Attack'), 'guild', () => modal(tx('Босс гильдии', 'Guild boss'),
+      scrBanner('images/icons/achievements/guild-gift.webp', tx('Босс гильдии', 'Guild boss'), [tx('Ежедневный бой', 'Daily fight')], tx('Гильдия', 'Guild')),
+      scrCard(null, el('p', { class: 'small muted' }, tx('Ежедневный бой с боссом гильдии: награда зависит от вашего урона и сегодняшнего босса.', 'Daily guild boss fight: rewards depend on your damage and today\'s boss.'))),
+      scrBig(actBtn(tx('Атаковать босса', 'Attack boss'), () => confirmAct(tx('Босс гильдии', 'Guild boss'),
+        tx('Начать ежедневный бой с боссом гильдии?', 'Start the daily guild boss fight?'), '/api/guild-boss/start'))))));
     /* ГРУППА — Рейд Разлома (живого API рида нет; подпись как в игре) */
     group.append(actCard(tx('Рейд Разлома', 'Rift raid'), tx('Кооперативный Титан · 2 раза в день', 'Co-op Titan · 2/day'), 'raid', () => {
       const rd = IA.ref.raidInfo(IA.data.systems);
       return modal(tx('Рейд Разлома', 'Rift raid'),
-        line(tx('Тип', 'Type'), tx('Кооперативный Титан', 'Co-op Titan')),
-        line(tx('Раз в день', 'Per day'), String(rd.perDay ?? '—')),
-        line(tx('Пати', 'Party'), `${rd.minMembers ?? '—'}–${rd.maxMembers ?? '—'}`),
-        line(tx('Тиры (множитель урона)', 'Tiers (damage mult)'), rd.tiers.map((t) => `T${t.tier} ×${t.mult}`).join(' · ') || '—'),
-        line(tx('Баннеры', 'Banners'), rd.banners.map((b) => cap(b.key.replace(/_/g, ' '))).join(' · ') || '—'),
+        scrBanner('images/bosses/rift-titan-1.webp', tx('Рейд Разлома', 'Rift raid'), [
+          tx('Кооперативный Титан', 'Co-op Titan'),
+          `${rd.perDay ?? '—'} ${tx('раза в день', 'runs/day')}`,
+        ], tx('Группа', 'Group')),
+        scrCard(null,
+          scrRow(tx('Пати', 'Party'), `${rd.minMembers ?? '—'}–${rd.maxMembers ?? '—'}`),
+          scrRow(tx('Тиры (множитель урона)', 'Tiers (damage mult)'), rd.tiers.map((t) => `T${t.tier} ×${t.mult}`).join(' · ') || '—'),
+          scrRow(tx('Баннеры', 'Banners'), rd.banners.map((b) => cap(b.key.replace(/_/g, ' '))).join(' · ') || '—')),
         el('div', { class: 'note', text: tx('Живой статус рейда и вход в бой — в самой игре. Здесь — справка по активности.', 'Live raid status and joining are in the game itself. This is a reference card.') }));
     }, 'info wide'));
     tasks.append(actCard(tx('Задания', 'Goals'), tx('Ежедневные / Еженедельные', 'Daily / Weekly'), 'quests', () => { closeActsSheet(); IA.activate('progress'); }, 'info'));

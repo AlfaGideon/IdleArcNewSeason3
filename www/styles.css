@@ -833,6 +833,38 @@ button.mat { font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .acts-sheet-grab { flex: 1 0 100%; display: flex; justify-content: center; padding: 2px 0 4px; }
 .acts-sheet-grab::before { content: ''; width: 44px; height: 4px; border-radius: 99px; background: #4a4658; }
 .acts-sheet .act { min-height: 64px; }
+/* Игровые «экраны» активностей внутри всплывающих окон: баннер с артом,
+   карточки-награды строками, большие кнопки внизу — как в самой игре. */
+.scr-banner { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--line2); background: #241d2e; }
+.scr-banner img.scr-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .9; }
+.scr-ol { position: relative; z-index: 1; padding: 12px; min-height: 112px; display: flex; flex-direction: column; justify-content: flex-end; gap: 5px;
+  background: linear-gradient(90deg, rgba(10, 8, 16, .9) 25%, rgba(10, 8, 16, .35) 75%); }
+.scr-title { font-size: 19px; font-weight: 800; color: #fff; line-height: 1.2; }
+.scr-kicker { color: #e8b64c; font-size: 12px; font-weight: 800; letter-spacing: .4px; }
+.scr-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.scr-card { border: 1px solid var(--line); border-radius: 12px; background: #211d2a; padding: 10px 12px; }
+.scr-card h4 { margin: 0 0 6px; font-size: 14px; }
+.scr-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; }
+.scr-row + .scr-row { border-top: 1px solid rgba(255, 255, 255, .06); }
+.scr-row .scr-rl { color: var(--muted); font-size: 13px; }
+.scr-row b { font-size: 13.5px; }
+.scr-bigbar { margin-top: 2px; }
+.scr-bigbar .btn { width: 100%; padding: 12px; font-size: 15px; }
+.scr-seg { display: flex; gap: 8px; }
+.scr-seg .btn { flex: 1; padding: 10px 4px; }
+.scr-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.scr-note { border: 1px solid #2b4a73; background: rgba(43, 74, 115, .18); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; color: #bcd4f2; }
+.pack-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pack { position: relative; border: 1px solid var(--line2); border-radius: 12px; background: #211d2a; padding: 12px 6px 10px; text-align: center; }
+.pack.best { border-color: #c8a24a; box-shadow: inset 0 0 0 1px rgba(200, 162, 74, .35); }
+.pack .amt { font-size: 18px; font-weight: 800; color: #fff; }
+.pack .base { font-size: 11.5px; color: #e8b64c; }
+.pack .rub { font-size: 11.5px; color: #b78bf0; }
+.pack .pbtn { width: 100%; margin-top: 8px; }
+.pack .best-tag { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); background: #8a2f2f; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+.tier-row.cur { background: rgba(124, 92, 255, .13); border-radius: 8px; padding-left: 8px; padding-right: 8px; }
+.pass-card { border: 1px solid #6e4a22; background: linear-gradient(160deg, rgba(110, 62, 20, .55), rgba(38, 28, 24, .9)); border-radius: 16px; padding: 14px; }
+.pass-card .btn { width: 100%; margin-top: 8px; }
 .act.wait { opacity: .96; }
 .act.wait b { color: #cfcbe0; }
 
