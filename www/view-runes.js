@@ -606,7 +606,11 @@
     }
     if (!D) return;
     const root = el('div', { class: 'runes-page' });
-    add(root, presetsRow(), gridView(), wordsView(), bagView(), bonusesView());
+    const optStrip = el('button', {
+      class: 'btn primary opt-open', style: 'width:100%',
+      onclick: () => IA.activate('gear'),
+    }, '🧭 ' + tx('Автоподбор рун: расстановка, замена, прокачка', 'Rune optimizer: placement, swaps, upgrades'));
+    add(root, optStrip, presetsRow(), gridView(), wordsView(), bagView(), bonusesView());
     page.replaceChildren(root);
   }
 

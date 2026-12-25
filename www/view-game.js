@@ -218,7 +218,12 @@
       row(tile(by('hands'), 'm', slotName('hands')), tile(by('feet'), 'm', slotName('feet'))));
   }
   liveView('equip', ['/api/dashboard'], (root, d) => {
-    root.append(doll(d.characterEquippedItems || []),
+    root.append(
+      el('button', {
+        class: 'btn primary opt-open', style: 'width:100%',
+        onclick: () => IA.activate('gear'),
+      }, '🧭 ' + tx('Автоподбор вещей и рун: что надеть, куда качать', 'Optimizer: what to wear and what to upgrade')),
+      doll(d.characterEquippedItems || []),
       card(line('Gear score', num(d.gear_score)), line(tx('Класс', 'Class'), d.characterClassName || '—')));
   });
 

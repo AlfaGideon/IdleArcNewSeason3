@@ -436,6 +436,15 @@ assert.ok(glText.includes('Что надеть из ваших предмето�
 assert.ok(glText.includes('Куда вкладывать пыль'), 'автоподбор онлайн: план прокачки рун пылью');
 assert.ok(glText.includes('Поставить в пустые клетки'), 'автоподбор онлайн: постановка рун в пустые клетки');
 console.log('OK: автоподбор снаряжения (онлайн по аккаунту)');
+/* явная кнопка автоподбора на экране «Снаряжение» (иначе не найти) */
+MOCK['/api/dashboard'] = {};
+tokenOn = true;
+let eqRoot = new Fake('div');
+await views.equip(eqRoot);
+await tick();
+assert.ok(textOf(eqRoot).includes('Автоподбор вещей и рун'), 'снаряжение: явная кнопка автоподбора есть на экране экипировки');
+assert.ok(findAll(eqRoot, (n) => n.tag === 'button' && textOf(n).includes('Автоподбор')).length === 1, 'снаряжение: кнопка автоподбора — настоящая кнопка');
+console.log('OK: кнопка автоподбора на экране снаряжения');
 tokenOn = false;
 
 console.log('SMOKE ACTS OK');
