@@ -10,8 +10,15 @@
   const AKEY = 'ia3:account:v1';
   const LOGKEY = 'ia3:actionlog:v1';
   const MAXLOG = 100;
-  const VIDEO_URL = 'recordings/tour-main.webm';
-  const MANIFEST_URL = 'recordings/manifest.json';
+  /* Записи агента: сначала ИГРА (record-game сервис), если её ещё нет —
+     запись приложения-помощника (record-tour) как запасной вариант. */
+  const GAME_VIDEO = 'recordings/game-tour.webm';
+  const GAME_MANIFEST = 'recordings/game-manifest.json';
+  const GAME_POSTER = 'recordings/game-poster.jpg';
+  const APP_VIDEO = 'recordings/tour-main.webm';
+  const APP_MANIFEST = 'recordings/manifest.json';
+  const APP_POSTER = 'recordings/poster.jpg';
+  const SERVICE_URL = 'https://github.com/AlfaGideon/IdleArcNewSeason3/actions/workflows/record-game.yml';
 
   const tx2 = (r, e) => (IA.lang === 'ru' ? r : e);
 
@@ -128,24 +135,46 @@
     manifest = m;
     activeIdx = -1;
     if (stateEl) {
-      setText(stateEl, tx2('запись · ', 'recording · ') + m.steps.length + tx2(' шагов', ' steps')
+      const src = m.source === 'game' ? tx2('игра · ', 'game · ') : tx2('приложение · ', 'app · ');
+      setText(stateEl, src + m.steps.length + tx2(' шагов', ' steps')
         + (m.durationSec ? ' · ' + Math.round(m.durationSec) + tx2(' с', ' s') : ''));
     }
     paintTimeline();
     setCaptionForTime(videoEl ? (videoEl.currentTime || 0) : 0);
     if (statusEl) {
-      setStatus(tx2('Запись готова: ' + m.steps.length + ' шагов · ' + Math.round(m.durationSec || 0) + ' с. Ниже — кадры: клик перематывает запись.',
-        'Recording ready: ' + m.steps.length + ' steps · ' + Math.round(m.durationSec || 0) + ' s. Frames below seek the recording.'));
+      setStatus((m.source === 'game'
+        ? tx2('Запись игры готова: ', 'Game recording ready: ')
+        : tx2('Запись приложения готова: ', 'App recording ready: '))
+        + m.steps.length + tx2(' шагов · ', ' steps · ') + Math.round(m.durationSec || 0) + tx2(' с. Ниже — кадры шагов: клик перематывает запись.',
+          ' s. Step frames below seek the recording.')
+        + (m.source === 'game' ? tx2(' Кадры шагов также лежат в recordings/shots репозитория — для перепроверки элементов.', ' Step frames are also in recordings/shots in the repo — for element checks.') : ''));
     }
   }
 
-  function loadManifest() {
+  function loadManifests() {
     try {
       if (typeof fetch !== 'function') return;
-      fetch(MANIFEST_URL)
-        .then((r) => (r && r.ok ? r.json() : null))
-        .then((m) => { if (m) applyManifest(m); })
-        .catch(() => { /* офлайн/нет файла — окно покажет видео или текст ошибки */ });
+      const tryFetch = (url) => fetch(url).then((r) => (r && r.ok ? r.json() : null)).catch(() => null);
+      const apply = (m, video, poster) => {
+        if (!m) return false;
+        try {
+          const cur = videoEl && typeof videoEl.getAttribute === 'function' ? videoEl.getAttribute('src') : null;
+          if (videoEl && cur !== video) {
+            videoEl.setAttribute('src', video);
+            if (poster) videoEl.setAttribute('poster', poster);
+            if (typeof videoEl.load === 'function') videoEl.load();
+          }
+        } catch (e) { /* атрибут не обязателен */ }
+        applyManifest(m);
+        return true;
+      };
+      Promise.resolve()
+        .then(() => tryFetch(GAME_MANIFEST))
+        .then((m) => {
+          if (apply(m, GAME_VIDEO, GAME_POSTER)) return null;
+          return tryFetch(APP_MANIFEST).then((m2) => apply(m2, APP_VIDEO, APP_POSTER));
+        })
+        .catch(() => { /* офлайн/нет файлов — окно покажет видео или текст ошибки */ });
     } catch (e) { /* манифест не обязателен */ }
   }
 
@@ -169,8 +198,8 @@
     /* окно записи экрана: нейросеть-агент сам записал этот экран */
     captionEl = el('div', { class: 'bc-caption-line', text: tx2('Запись экрана загружается…', 'Loading the screen recording…') });
     videoEl = el('video', {
-      class: 'bc-video', src: VIDEO_URL, controls: 'controls', playsinline: '', preload: 'metadata',
-      poster: 'recordings/poster.jpg',
+      class: 'bc-video', src: GAME_VIDEO, controls: 'controls', playsinline: '', preload: 'metadata',
+      poster: GAME_POSTER,
     });
     try {
       videoEl.addEventListener('loadedmetadata', () => setCaptionForTime(0));
@@ -200,6 +229,9 @@
         setCaptionForTime(0);
       },
     }, '■ ' + tx2('Сначала', 'Restart'));
+    const serviceBtn = el('a', {
+      class: 'btn small', href: SERVICE_URL, target: '_blank', rel: 'noopener',
+    }, '⚙ ' + tx2('Сервис записи игры', 'Game recording service'));
     wrap.append(el('div', { class: 'card bc-screen-card' },
       el('div', { class: 'row' },
         el('h4', { style: 'margin:0' }, '📹 ' + tx2('Экран трансляции', 'Broadcast screen')),
@@ -207,14 +239,15 @@
         stateEl),
       screenEl,
       captionEl,
-      el('div', { class: 'row', style: 'margin-top:8px' }, playBtn, pauseBtn, startBtn),
+      el('div', { class: 'row', style: 'margin-top:8px' }, playBtn, pauseBtn, startBtn, serviceBtn),
       statusEl,
       timelineEl));
     if (manifest) {
       applyManifest(manifest);
     } else {
-      setStatus(tx2('Загружаю запись экрана от нейросети-агента…', 'Loading the screen recording from the neural agent…'));
-      loadManifest();
+      setStatus(tx2('Загружаю запись игры от нейросети-агента (сервис записи — GitHub Actions)…',
+        'Loading the game recording from the neural agent (recording service — GitHub Actions)…'));
+      loadManifests();
     }
 
     /* статус сеанса */
@@ -226,8 +259,8 @@
         on ? el('span', { class: 'chip violet', text: acc.email || 'token' }) : null,
         hero.name ? el('span', { class: 'small muted', text: hero.name + (hero.level != null ? ' · lvl ' + hero.level : '') + (ml != null ? ' · ML ' + ml : '') }) : null),
       el('p', { class: 'small muted' }, tx2(
-        'Живой раздел: в окне выше — настоящие записи экрана, которые делаю я, нейросеть-агент из этого чата: сам хожу по приложению, кликаю по разделам и записываю экран. Нужна запись другого места? Напишите в чате, что пройти и записать, — я схожу, запишу и вставлю сюда. Здесь же приложение держит онлайн-сеанс с IdleArc.com по вашему токену, а журнал ниже записывает каждый переход и каждое подтверждённое действие с временем.',
-        'Live section: the window above shows real screen recordings made by me, the neural agent from this chat: I walk through the app myself, click through sections and record the screen. Need a recording of somewhere else? Write in the chat what to walk through and record — I will go, record it and put it here. The app also keeps its online session with IdleArc.com here using your token, and the log below records every navigation and confirmed action with a timestamp.'))));
+        'Живой раздел: в окне выше — записи экрана, которые делает нейросеть-агент из этого чата внутри самой игры на idlearc.com. Сервис записи (GitHub Actions) открывает игру, кликает по её экранам, записывает видео и кадры шагов — их можно перепроверять по файлам recordings/shots. Нужно пройти или проверить место в игре? Напишите в чате — я запущу сервис, и запись появится здесь. Здесь же приложение держит онлайн-сеанс с IdleArc.com по вашему токену, а журнал ниже записывает каждый переход и каждое подтверждённое действие с временем.',
+        'Live section: the window above shows screen recordings made by the neural agent from this chat inside the game itself at idlearc.com. The recording service (GitHub Actions) opens the game, clicks through its screens and records video plus step frames — files in recordings/shots let you re-check elements. Need to walk through or verify a place in the game? Write in the chat — I will run the service and the recording will appear here. The app also keeps its online session with IdleArc.com here using your token, and the log below records every navigation and confirmed action with a timestamp.'))));
 
     /* авторизация внутри раздела */
     if (!on) {
