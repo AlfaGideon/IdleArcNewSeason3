@@ -358,9 +358,9 @@ const CFG2 = [...CFG,
   { name: 'of the Fortress', stat: 'defense_percent', type: 'suffix', base_max: 30, applicable_to: ['amulet', 'ring', 'belt'] },
   { name: 'of Power', stat: 'attack_damage_percent', type: 'prefix', base_max: 25, applicable_to: ['all'] },
 ];
-ok(E.defenseFactorOf('pet', 5, 'harmony') === .15 && E.defenseFactorOf('attack', 1, null) === .6
-  && E.defenseFactorOf('attack', 5, 'bulwark') === 1 && E.defenseFactorOf('sustain', 5, null) === 1,
-  'v5 факторы брони: друид-урон 0.15, воин 0.6, Бастион/sustain 1.0');
+ok(E.defenseFactorOf('pet', 5, 'harmony') === 0 && E.defenseFactorOf('attack', 1, null) === .6
+  && E.defenseFactorOf('attack', 5, 'bulwark') === 0 && E.defenseFactorOf('sustain', 5, null) === 1,
+  'v10 факторы брони: друид — 0 во всех уроновых целях и стойках, воин 0.6, sustain 1.0');
 {
   const defAmu = item(210, 'DefAmulet', 'amulet', 5, 50, [aff('of the Fortress', 30, 30), aff('of Warding', 10, 10)]);
   const dmgAmu = item(211, 'PetAmulet', 'amulet', 5, 50, [aff('of Pet Damage', 8, 8)]);
@@ -372,7 +372,7 @@ ok(E.defenseFactorOf('pet', 5, 'harmony') === .15 && E.defenseFactorOf('attack',
   });
   const amuRow = amuB.rows.find((r) => r.slot === 'amulet');
   ok(amuRow.chosen.id === 211, 'v5 друид: уроновый амулет выигрывает у бронированного с тем же тиром');
-  ok(amuB.defenseFactor === .15, 'v5 meta: фактор брони друида 0.15');
+  ok(amuB.defenseFactor === 0, 'v10 meta: фактор брони друида 0');
 }
 {
   const eqOldWep = item(300, 'OldWand', 'main_hand', 4, 20, []);
@@ -552,6 +552,43 @@ ok(E.gildOf({ gild_level: 3 }).label === 'Mythic' && E.gildOf({ gild_level: 2 })
   });
   ok(b9.rows.find((r) => r.slot === 'head').chosen.id === 500,
     'v9 Diadem удерживает слот: потеря +1 ко всем навыкам бьёт по эталону в полную силу');
+}
+
+/* --- v10: броня друида = 0; урон амулета (атака/питомец/возмездие) переключается бесплатно --- */
+{
+  const CFG3 = [...CFG2, { name: 'of Thorns', stat: 'thorns_damage', type: 'suffix', base_max: 40, applicable_to: ['amulet', 'ring', 'belt'] }];
+  const byName3 = E.cfgAffixIndex(CFG3);
+  const impDex = { type: 'dexterity', value: 40 };
+  const armored10 = { ...item(600, 'ArmoredAmulet', 'amulet', 5, 50, [aff('of the Fortress', 30, 30), aff('of Warding', 10, 10)]), implicit_bonus: impDex, drop_bonus_type: 'armored', drop_bonus_value: 40, drop_bonus_tier: 4 };
+  const pet10 = { ...item(601, 'PetAmulet', 'amulet', 5, 50, [aff('of Pet Damage', 12, 12)]), implicit_bonus: impDex, drop_bonus_type: 'companions', drop_bonus_value: 25, drop_bonus_tier: 4 };
+  const atk10 = { ...item(602, 'AtkAmulet', 'amulet', 5, 50, [aff('of Power', 25, 25)]), implicit_bonus: impDex, drop_bonus_type: 'fierce', drop_bonus_value: 20, drop_bonus_tier: 4 };
+  const ret10 = { ...item(603, 'RetAmulet', 'amulet', 5, 50, [aff('of Thorns', 30, 30)]), implicit_bonus: impDex, drop_bonus_type: 'thorned', drop_bonus_value: 18, drop_bonus_tier: 4 };
+  const ctxPet10 = { goal: 'pet', cls: 5, cfgByName: byName3, stance: 'harmony' };
+  /* пулинг амулета: сумма трёх уронов уходит в лучший бакет под цель */
+  const cAtk = E.contributionsOf(atk10, ctxPet10);
+  ok(cAtk.attack_percent == null && cAtk.pet_damage === 45, 'v10 амулет fierce+Power: под цель pet атака пулится в питомца (25+20)');
+  const cRet = E.contributionsOf(ret10, ctxPet10);
+  ok(cRet.retaliation == null && cRet.pet_damage === 48, 'v10 амулет thorned+Thorns: под цель pet возмездие пулится в питомца (30+18)');
+  const cRetB = E.contributionsOf(ret10, { goal: 'pet', cls: 5, cfgByName: byName3, stance: 'bulwark' });
+  ok(cRetB.retaliation === 48 && cRetB.pet_damage == null, 'v10 стойка Бастион: урон амулета пулится в возмездие');
+  const ringAtk = { ...item(604, 'AtkRing', 'ring', 5, 50, [aff('of Power', 25, 25)]) };
+  ok(E.contributionsOf(ringAtk, ctxPet10).attack_percent === 25, 'v10 пулинг только амулета: у кольца атака остаётся атакой');
+  /* броня друида в скоре — ноль */
+  const scArm = E.scoreItem(armored10, ctxPet10);
+  ok((scArm.byBucket.defense_pct || 0) === 0 && (scArm.byBucket.defense_flat || 0) === 0, 'v10 скор: бронированный амулет у друида не получает очков за броню');
+  const scWar = E.scoreItem(armored10, { goal: 'retaliation', cls: 1, cfgByName: byName3, stance: 'bulwark' });
+  ok((scWar.byBucket.defense_pct || 0) > 0, 'v10 скор: воин в Бастионе очки за броню получает');
+  /* выбор набора: равные амулеты — уроновые бьют бронированный, возмездие тоже */
+  const base10 = {
+    equipped: [eqWand, item(609, 'OldAmulet', 'amulet', 5, 50, [])], goal: 'pet', cls: 5,
+    cfgAffixes: CFG3, stance: 'harmony', harmonyMax: 300, harmonyExp: 1, dash: convDash,
+  };
+  const bPet10 = E.bestBuild({ ...base10, inventory: [armored10, pet10] });
+  ok(bPet10.rows.find((r) => r.slot === 'amulet').chosen.id === 601, 'v10 друид: питомец-амулет выигрывает у бронированного');
+  const bRet10 = E.bestBuild({ ...base10, inventory: [armored10, ret10] });
+  ok(bRet10.rows.find((r) => r.slot === 'amulet').chosen.id === 603, 'v10 друид: амулет возмездия (переключаемый) выигрывает у бронированного');
+  const bAtk10 = E.bestBuild({ ...base10, inventory: [armored10, atk10] });
+  ok(bAtk10.rows.find((r) => r.slot === 'amulet').chosen.id === 602, 'v10 друид: амулет атаки (переключаемый) выигрывает у бронированного');
 }
 
 console.log(`OK: ${n} проверок автоподбора пройдено`);

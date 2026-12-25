@@ -97,10 +97,14 @@
      Фактор по цели и классу (друид живёт за счёт лайфстила питомца и Twin Heart — броня ему не нужна;
      воин-танк и цели sustain/retaliation/Бастион — броня в полный рост). */
   function defenseFactorOf(goal, cls, stance) {
+    if (goal === 'sustain') return 1;
+    /* друид: броня не нужна ни в какой стойке и цели (играется уроном питомца/атаки) —
+       бронированные вещи для него ценятся в ноль, кроме чистой выживаемости */
+    if (cls === 5) return 0;
     if (stance === 'bulwark') return 1;
-    if (goal === 'sustain' || goal === 'retaliation') return 1;
+    if (goal === 'retaliation') return 1;
     if (goal === 'hybrid') return .55;
-    const byCls = { 1: .6, 2: .35, 3: .3, 4: .35, 5: .15 };
+    const byCls = { 1: .6, 2: .35, 3: .3, 4: .35 };
     return byCls[cls] != null ? byCls[cls] : .4;
   }
   const DEFENSE_BUCKETS = new Set(['defense_flat', 'defense_pct', 'damage_reduction', 'max_health', 'max_health_pct', 'dodge']);
@@ -196,6 +200,26 @@
     if (item.drop_bonus_type && item.drop_bonus_value != null) {
       const gd = ctx && ctx.gildedDrops && ctx.gildedDrops[item.drop_bonus_type];
       add((gd && gd.stat) || DROP_STAT[item.drop_bonus_type] || item.drop_bonus_type, +item.drop_bonus_value || 0);
+    }
+    /* Амулет (v10): урон атаки / питомца / возмездия на амулете переключается между
+       собой в любой момент бесплатно — движок ценит сумму трёх в лучшем бакете под
+       текущую цель/стойку, а не по жёстко написанному типу бонуса. */
+    if ((item.slot === 'amulet' || item.type === 'amulet') && ctx && (ctx.goal || ctx.stance || ctx.cls != null)) {
+      const pool = (+out.attack_percent || 0) + (+out.pet_damage || 0) + (+out.retaliation || 0);
+      if (pool > 0) {
+        const goalA = ctx.goal || 'attack';
+        let pref = 'attack_percent';
+        if (ctx.stance === 'bulwark' || goalA === 'retaliation') pref = 'retaliation';
+        else {
+          let bestW = -1;
+          for (const bk of ['attack_percent', 'pet_damage', 'retaliation']) {
+            const wA = weightOf(bk, goalA, ctx.cls);
+            if (wA > bestW) { bestW = wA; pref = bk; }
+          }
+        }
+        delete out.attack_percent; delete out.pet_damage; delete out.retaliation;
+        out[pref] = pool;
+      }
     }
     /* Запасной путь: нет фактических имплицитов — прокси из каталога по имени */
     if (!item.implicit_bonus && !item.secondary_implicit_bonus && !(item.inherent_implicits || []).length && ctx && ctx.catalogByName) {
