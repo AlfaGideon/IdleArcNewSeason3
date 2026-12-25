@@ -1,0 +1,82 @@
+name: record-game
+# Сервис записи экрана игры нейросетью-агентом для раздела «Трансляция»:
+# headless Chromium открывает idlearc.com/app, агент кликает по экранам
+# игры, записывает видео и кадры шагов; результат коммитится в
+# www/recordings/ (game-tour.webm + game-manifest.json + shots/) и
+# подхватывается деплоем в приложение.
+# Запуск: вручную (workflow_dispatch) — нейросеть-агент из чата запускает
+# сервис по запросу пользователя («запиши в игре …»), либо по ссылке
+# со страницы запуска в репозитории. Только чтение: record-game.js
+# блокирует все не-GET запросы к API игры локально.
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: "Метка записи (напр. tour, battle-check)"
+        required: false
+        default: "tour"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: record-game
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Playwright + Chromium
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/recgame"
+          cd "$RUNNER_TEMP/recgame"
+          npm init -y >/dev/null
+          npm install playwright --silent
+          npx playwright install --with-deps chromium ffmpeg
+
+      - name: Record the game (agent clicks through)
+        env:
+          IDLEARC_TOKEN: ${{ secrets.IDLEARC_TOKEN }}
+          REC_OUT: ${{ github.workspace }}/www/recordings
+          REC_LABEL: ${{ inputs.label }}
+        run: |
+          set -euo pipefail
+          cp "$GITHUB_WORKSPACE/tools/broadcast/record-game.js" "$RUNNER_TEMP/recgame/"
+          cd "$RUNNER_TEMP/recgame"
+          node record-game.js 2>&1 | tee "$RUNNER_TEMP/record-log.txt"
+
+      - name: Upload recording artifacts (video + step shots)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-recording-${{ github.run_id }}
+          path: |
+            www/recordings/game-tour.webm
+            www/recordings/game-manifest.json
+            www/recordings/game-poster.jpg
+            www/recordings/shots/
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Commit recording into the app
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add www/recordings/game-tour.webm www/recordings/game-manifest.json www/recordings/game-poster.jpg www/recordings/shots
+          if git diff --cached --quiet; then
+            echo "Ничего нового для коммита (запись не создалась?)"
+          else
+            git commit -m "chore(broadcast): запись игры агентом (${{ inputs.label }}, run ${GITHUB_RUN_ID})"
+            git push
+          fi
