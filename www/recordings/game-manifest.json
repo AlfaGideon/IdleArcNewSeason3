@@ -1,0 +1,90 @@
+{
+  "file": "game-tour.webm",
+  "source": "game",
+  "target": "https://idlearc.com/app/",
+  "label": "tour",
+  "runId": "51731092433",
+  "recordedAt": "2026-12-25T05:22:51.537Z",
+  "durationSec": 67.3,
+  "authInjected": true,
+  "blockedWrites": 3,
+  "steps": [
+    {
+      "t": 25.9,
+      "view": "boot",
+      "ru": "Игра загрузилась",
+      "en": "Game loaded",
+      "shot": "shot-01-boot.jpg"
+    },
+    {
+      "t": 25.9,
+      "view": "battle",
+      "ru": "Вкладка «Бой»",
+      "en": "Battle tab",
+      "shot": "shot-02-battle.jpg"
+    },
+    {
+      "t": 30,
+      "view": "target",
+      "ru": "Тап по монстру в бою",
+      "en": "Tap the monster in battle",
+      "shot": "shot-03-target.jpg"
+    },
+    {
+      "t": 33.4,
+      "view": "person",
+      "ru": "Персонаж",
+      "en": "Character",
+      "shot": "shot-04-person.jpg"
+    },
+    {
+      "t": 37.9,
+      "view": "person-scroll",
+      "ru": "Листаю экран персонажа",
+      "en": "Scrolling the character screen",
+      "shot": "shot-05-person-scroll.jpg"
+    },
+    {
+      "t": 41,
+      "view": "guild",
+      "ru": "Гильдия",
+      "en": "Guild",
+      "shot": "shot-06-guild.jpg"
+    },
+    {
+      "t": 45.3,
+      "view": "pets",
+      "ru": "Питомцы",
+      "en": "Pets",
+      "shot": "shot-07-pets.jpg"
+    },
+    {
+      "t": 49.5,
+      "view": "activities",
+      "ru": "Активности",
+      "en": "Activities",
+      "shot": "shot-08-activities.jpg"
+    },
+    {
+      "t": 54,
+      "view": "top",
+      "ru": "Верх экрана",
+      "en": "Top of the screen",
+      "shot": "shot-09-top.jpg"
+    },
+    {
+      "t": 58.3,
+      "view": "person2",
+      "ru": "Персонаж снова",
+      "en": "Character again",
+      "shot": "shot-10-person2.jpg"
+    },
+    {
+      "t": 62.1,
+      "view": "battle2",
+      "ru": "Возврат в бой",
+      "en": "Back to battle",
+      "shot": "shot-11-battle2.jpg"
+    }
+  ]
+}
