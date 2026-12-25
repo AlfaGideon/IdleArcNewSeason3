@@ -74,6 +74,7 @@
 /combat/tick/reset-session-stats
 /combat/tick/select-monsters
 /combat/tick/status
+/combat/tick/stop
 /combat/tick/target
 /complete-for-arcstone
 /config/game

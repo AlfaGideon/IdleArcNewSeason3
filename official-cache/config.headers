@@ -1,10 +1,10 @@
 HTTP/2 200 
-date: Thu, 24 Dec 2026 11:28:36 GMT
+date: Fri, 25 Dec 2026 11:31:26 GMT
 content-type: application/json
 server: cloudflare
 cache-control: no-cache, private
-x-latest-build-android: 202
-x-latest-build-ios: 202
+x-latest-build-android: 203
+x-latest-build-ios: 203
 x-season-version: 3
 x-ratelimit-limit: 5
 x-ratelimit-remaining: 4
@@ -17,5 +17,5 @@ strict-transport-security: max-age=31536000; includeSubDomains
 referrer-policy: strict-origin-when-cross-origin
 permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
 cf-cache-status: DYNAMIC
-cf-ray: a6ef4370dd881039-IAD
+cf-ray: a6f784f42f2cae26-MSP
 

@@ -32,22 +32,8 @@
 /forge/upgrade-level/
 /forge/upgrade-max/
 /forge/upgrade-tier/
-Intl.locale
-_clientToken
-_completer
-_count
-_count=
-_listeners
-_listeners=
-_notificationCallStackDepth
-_notificationCallStackDepth=
-_reentrantlyRemovedListeners
-_reentrantlyRemovedListeners=
-_removeAt
-_widget
 admin/starbreaker/
 admin/starbreaker/inspect
-call
 character
 character-slots/purchase
 character.gear
@@ -106,8 +92,12 @@ gems/sockets/unlock
 gems/sockets/upgrade
 gems/sockets/upgrade-all
 gems/unsocket
+gold
 guild-invitations/
 guilds/
+item_drop
+material_drop
+monster_progress
 pet-growth/
 pet-growth/drafts/
 pet-growth/focus
@@ -129,6 +119,8 @@ realm/reset-seasonal
 realm/status
 realm/switch
 realm/transition
+rune_drop
+rune_dust
 season
 season tier
 season-packs/
@@ -151,6 +143,7 @@ season3_eclipse
 season3_horizon
 season3_starlit
 season3_twin_stars
+seasonPace
 seasonPackEclipse
 seasonPackHorizon
 seasonPassCacheInfoFill
@@ -163,6 +156,7 @@ season_control
 season_day
 season_ends_at
 season_id
+season_pace
 season_pack
 season_packs
 season_pass
@@ -194,3 +188,4 @@ trinkets
 trinkets/
 trinkets/pick/
 trinkets/seen
+xp

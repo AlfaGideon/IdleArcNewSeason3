@@ -1,1 +1,1 @@
-f=A.by($.bP()+"/character/"+a+"/equipped-items",0,null)
+f=A.bz($.bS()+"/character/"+a+"/equipped-items",0,null)

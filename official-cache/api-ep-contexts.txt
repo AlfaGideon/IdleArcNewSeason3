@@ -1,19 +1,19 @@
-n=$.aH=new A.bK(n==null?new A.bJ(A.a([],t.Z)):n)}m=A.by($.bP()+"/profile",0,null)
+n=$.aH=new A.bL(n==null?new A.bJ(A.a([],t.Z)):n)}m=A.bz($.bS()+"/profile",0,null)
 ---
-p=$.aH=new A.bK(p==null?new A.bJ(A.a([],t.Z)):p)}o=A.by($.bP()+"/characters/skills/apply",0,null)
+p=$.aH=new A.bL(p==null?new A.bJ(A.a([],t.Z)):p)}o=A.bz($.bS()+"/characters/skills/apply",0,null)
 ---
-f=A.by($.bP()+"/character/"+a+"/equipped-items",0,null)
+f=A.bz($.bS()+"/character/"+a+"/equipped-items",0,null)
 ---
-return A.i(i.bb("POST",A.by($.bP()+"/character/combat-stance",0,null),A.Q(["Authorization","Bearer "+A.E(f),"Accept","application/json","Content-Type","application/json"],h,h),B.O.bR(A.Q(["stance",a],h,h),null),null),$async$ay5)
+return A.i(i.bc("POST",A.bz($.bS()+"/character/combat-stance",0,null),A.Q(["Authorization","Bearer "+A.E(f),"Accept","application/json","Content-Type","application/json"],h,h),B.O.bS(A.Q(["stance",a],h,h),null),null),$async$azs)
 ---
-return A.i(b.bb("POST",A.by($.bP()+"/characters/skills/level-up",0,null),A.Q(["Authorization","Bearer "+A.E(i),"Accept","application/json","Content-Type","application/json"],a0,a0),B.O.mq(A.Q(["skill_id",a6],a0,t.S)),null),$async$d58)
+return A.i(b.bc("POST",A.bz($.bS()+"/characters/skills/level-up",0,null),A.Q(["Authorization","Bearer "+A.E(i),"Accept","application/json","Content-Type","application/json"],a0,a0),B.O.n3(A.Q(["skill_id",a6],a0,t.S)),null),$async$d8z)
 ---
-return q.bb("POST",A.by($.bP()+"/characters/set-class",0,null),A.Q(["Authorization","Bearer "+A.E(this.a),"Accept",r,"Content-Type",r],s,s),B.O.mq(A.Q(["class_id",this.b],s,t.S)),null)},
+return q.bc("POST",A.bz($.bS()+"/characters/set-class",0,null),A.Q(["Authorization","Bearer "+A.E(this.a),"Accept",r,"Content-Type",r],s,s),B.O.n3(A.Q(["class_id",this.b],s,t.S)),null)},
 ---
-return A.i(a3.bb("POST",A.by($.bP()+"/characters/set-class",0,null),A.Q(["Authorization","Bearer "+A.E(m),"Accept","application/json","Content-Type","application/json"],d,d),B.O.mq(A.j2_(a5,a7,a6)),null),$async$cTJ)
+return A.i(a3.bc("POST",A.bz($.bS()+"/characters/set-class",0,null),A.Q(["Authorization","Bearer "+A.E(m),"Accept","application/json","Content-Type","application/json"],d,d),B.O.n3(A.jbG(a5,a7,a6)),null),$async$cX2)
 ---
-return A.i(j.bb("POST",A.by($.bP()+"/characters/preview-class-change",0,null),A.Q(["Authorization","Bearer "+A.E(n),"Accept","application/json","Content-Type","application/json"],i,i),B.O.mq(A.j2_(a,b,c)),null).kz(0,B.ld),$async$dfD)
+return A.i(j.bc("POST",A.bz($.bS()+"/characters/preview-class-change",0,null),A.Q(["Authorization","Bearer "+A.E(n),"Accept","application/json","Content-Type","application/json"],i,i),B.O.n3(A.jbG(a,b,c)),null).ll(0,B.lm),$async$djy)
 ---
-return A.i(a.bb("POST",A.by($.bP()+"/characters/undo-class-change",0,null),A.Q(["Authorization","Bearer "+A.E(l),"Accept","application/json","Content-Type","application/json"],f,f),null,null),$async$cTr)
+return A.i(a.bc("POST",A.bz($.bS()+"/characters/undo-class-change",0,null),A.Q(["Authorization","Bearer "+A.E(l),"Accept","application/json","Content-Type","application/json"],f,f),null,null),$async$cWL)
 ---
-return A.i(n.jW("runes/grid/"+a+"/switch",A.L(t.N,t.z)),$async$dpr)
+return A.i(n.ku("runes/grid/"+a+"/switch",A.K(t.N,t.z)),$async$dtF)
