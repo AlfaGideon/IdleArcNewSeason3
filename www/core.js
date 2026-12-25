@@ -319,8 +319,10 @@ window.IA = (function () {
   async function activate(name) {
     if (!views[name]) name = 'advice';
     /* «Активности» в игре — не страница, а всплывающая шторка поверх текущего экрана */
-    if (name === 'acts' && IA.openActsSheet) { IA.openActsSheet(); return; }
+    if (name === 'acts' && IA.openActsSheet) { if (IA.logAction) IA.logAction('Активности'); IA.openActsSheet(); return; }
     current = name;
+    /* Журнал кликов раздела «Трансляция»: записываем переходы по разделам. */
+    if (IA.logAction && name !== 'broadcast') IA.logAction(name);
     const sec = SECTIONS.find((s) => s.views.includes(name));
     if (sec) sectionTab[sec.id] = name;
     const sub = document.getElementById('subtabs');
@@ -488,15 +490,16 @@ window.IA = (function () {
     document.getElementById('btn-season').addEventListener('click', () => IA.showSeasonSwitch && IA.showSeasonSwitch());
     document.getElementById('btn-settings').addEventListener('click', () => activate('account'));
     document.getElementById('btn-stats').addEventListener('click', () => IA.showStats());
-    /* Кружок уровня слева сверху — оборотная сторона аватара: панель авторизации
-       (ввод токена/логин), как экран аккаунта, но в один тап из любого раздела. */
+    /* Кружок уровня слева сверху открывает раздел «Трансляция»: живой онлайн-
+       сеанс с IdleArc.com (подключение/токен внутри раздела, быстрые действия
+       и журнал кликов). */
     const avaEl = document.querySelector('.avatar');
     if (avaEl) {
-      const openAuth = () => { if (IA.openAuthPanel) IA.openAuthPanel(); else activate('account'); };
+      const openAuth = () => activate('broadcast');
       avaEl.addEventListener('click', openAuth);
       avaEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAuth(); } });
-      avaEl.title = t('ac.account');
-      avaEl.setAttribute('aria-label', t('ac.account'));
+      avaEl.title = IA.lang === 'ru' ? 'Трансляция' : 'Broadcast';
+      avaEl.setAttribute('aria-label', IA.lang === 'ru' ? 'Трансляция (онлайн-сеанс с игрой)' : 'Broadcast (live game session)');
     }
     for (const id of ['subtabs', 'subtabs2']) document.getElementById(id).addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-view]');

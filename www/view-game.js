@@ -111,6 +111,7 @@
       go.disabled = true;
       try {
         const res = await L.post(path, body);
+        if (IA.logAction) IA.logAction(title + ' · ' + path);
         showResult(title, res);
         if (after) after();
       } catch (e) {
@@ -807,6 +808,7 @@
       go.disabled = true;
       try {
         const res = await L.post(path, null);
+        if (IA.logAction) IA.logAction(title + ' · ' + path);
         const scr = bossResultScreen(res || {}, r, practice);
         if (scr) modal(title, scr); else showResult(title, res);
         IA.live.dashboard(0).catch(() => {});
