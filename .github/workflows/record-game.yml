@@ -24,6 +24,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: record-game
@@ -91,3 +92,10 @@ jobs:
             git commit -m "chore(broadcast): запись игры агентом (${LABEL}, run ${GITHUB_RUN_ID})"
             git push
           fi
+
+      # Коммит от GITHUB_TOKEN не триггерит push-workflows — деплой запускаем явно.
+      - name: Trigger pages deploy
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run pages.yml --ref main || echo "dispatch pages не удался — деплой вручную"
