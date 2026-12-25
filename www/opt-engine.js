@@ -28,6 +28,11 @@
   function bucketOf(stat) {
     const s = String(stat || '');
     if (!s) return '';
+    /* уникальные статы именных предметов (Sage Diadem, посохи, сапоги) */
+    if (s === 'helm_all_skills' || s === 'all_skills') return 'all_skills';
+    if (s === 'staff_intelligence') return 'intelligence';
+    if (s === 'boots_block_chance') return 'block_chance';
+    if (s === 'pet_mastery_level') return 'pet_damage';
     if (s.includes('life_on_hit')) return 'life_on_hit';
     if (s.includes('life_on_kill')) return 'life_on_kill';
     if (s.includes('pet_damage')) return 'pet_damage';
@@ -159,12 +164,22 @@
     scholarly: 'exp_gain', scavengers: 'item_drop_chance', thorned: 'thorns_damage',
     lucky: 'lucky_tier_chance', elemental_surge: 'elemental_amp', frenzy: 'extra_kill_chance',
   };
+  /* Статы-сплиты уникальных предметов: значение применяется к каждому целевому бакету */
+  const MULTI_STAT = {
+    all_attributes: ['strength', 'dexterity', 'intelligence'],
+    strength_dexterity: ['strength', 'dexterity'],
+    attack_pet_damage: ['attack_percent', 'pet_damage'],
+    gold_exp_gain: ['gold', 'exp'],
+  };
   function contributionsOf(item, ctx) {
     const byName = (ctx && ctx.cfgByName) || {};
     const out = {};
     const add = (stat, val) => {
+      if (!stat || !isFinite(val)) return;
+      const multi = MULTI_STAT[stat];
+      if (multi) { for (const mb of multi) out[mb] = (out[mb] || 0) + val; return; }
       const b = bucketOf(stat);
-      if (!b || !isFinite(val)) return;
+      if (!b) return;
       out[b] = (out[b] || 0) + val;
       /* рядом с обобщённым damage_conversion держим подбакет по элементу — объектив различает
          конверсию в элемент питомца и чужую стихию */
@@ -717,6 +732,19 @@
       .concat(equippedItems.map((i) => ({ i, eq: true })))
       .concat((inventory || []).map((i) => ({ i, eq: false })))
       .filter((x) => x.i && x.i.name && x.i.slot && x.i.can_equip !== false);
+    /* один предмет с одним id не должен встречаться дважды (надетая копия из dashboard +
+       та же копия из инвентаря) — иначе пара колец «выбирает» один предмет дважды, и кольца крутятся */
+    {
+      const seenIds = new Set();
+      for (const x of all) {
+        const id = x.i.id;
+        if (id == null) continue;
+        const k = String(id);
+        if (seenIds.has(k)) x.i = null; /* позже встреченная копия — дубль (надетая копия идёт первой) */
+        else seenIds.add(k);
+      }
+      for (let i = all.length - 1; i >= 0; i--) if (!all[i].i) all.splice(i, 1);
+    }
     ctx.dormantScale = 1; /* быстрый скор видит потенциал dormant-аффиксов после прокачки */
     const scored = all.map((x) => ({ ...x, sc: scoreItem(x.i, ctx) }));
     delete ctx.dormantScale; /* объектив набора считает текущую силу (×0.25) */
@@ -732,6 +760,9 @@
       curMap[slot] = sortDesc(currentBySlot[slot] || [])[0] || null;
     }
     const curRings = sortDesc(currentBySlot.ring || []);
+    /* строки колец привязываем к реальным под-слотам, если сервер их отдаёт */
+    const curRingsBySubSlot = curRings.slice().sort((a, b2) =>
+      ((+a.i.equipped_sub_slot || 99) - (+b2.i.equipped_sub_slot || 99)) || sortDesc([a, b2]).indexOf(a) - sortDesc([a, b2]).indexOf(b2));
     const setItemsOf = (map, rings) => {
       const arr = [];
       for (const slot of SLOT_ORDER) {
@@ -755,6 +786,7 @@
           let bestPair = [chosenRings[0], chosenRings[1]];
           let bestKey = null;
           const consider = (a, b) => {
+            if (a && b && a.i.id != null && String(a.i.id) === String(b.i.id)) return;
             const key = [objOf(chosen, [a, b]), quickOf(a) + quickOf(b)];
             if (betterKey(key, bestKey)) { bestKey = key; bestPair = [a, b]; }
           };
@@ -805,7 +837,7 @@
     for (const slot of SLOT_ORDER) {
       if (slot === 'ring') {
         for (let n = 0; n < 2; n++) {
-          const currentX = curRings[n] || null;
+          const currentX = curRingsBySubSlot[n] || curRings[n] || null;
           const chosenX = chosenRings[n] || null;
           let verdict = 'empty';
           if (chosenX && currentX && String(chosenX.i.id) === String(currentX.i.id)) verdict = 'already';
