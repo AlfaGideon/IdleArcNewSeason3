@@ -261,4 +261,52 @@ const beltFx = {
 const contrib = E.contributionsOf(beltFx, { cfgByName: E.cfgAffixIndex(CFG) });
 ok(contrib.life_on_kill === 43 && contrib.gold === 32.4, 'v2 вклады: имплицит и дроп-бонус суммируются в бакеты');
 
+/* --- v3: стойка Гармонии качает отстающую сторону --- */
+const harmDash = {
+  criticalStrikeChance: 0, criticalDamage: 0,
+  attackDamage: { min: 1000, max: 1000 },
+  attackDamageBreakdown: { weapon: { max: 500 } },
+  bonusStats: { petDamagePercent: 0, petDamageFinalAvg: 3000, combatStance: 'harmony' },
+  activeCombatStance: 'harmony', activeCombatStanceHarmonyMax: 300,
+};
+const harmWeapon = { ...item(100, 'Wand', 'main_hand', 4, 20, []), implicit_bonus: { type: 'magic_damage', value: 500 } };
+const atkChest = item(102, 'AtkChest', 'chest', 4, 20, [{ name: 'of Power', stat: 'attack_damage_percent', value: 100, range_max: 100 }]);
+const petChestH = item(103, 'PetChest', 'chest', 4, 20, [aff('of Pet Damage', 100, 100)]);
+b = E.bestBuild({
+  equipped: [harmWeapon, item(101, 'OldChest', 'chest', 4, 20, [])],
+  inventory: [petChestH, atkChest],
+  goal: 'pet', cls: 5, cfgAffixes: CFG, dash: harmDash,
+  stance: 'harmony', harmonyMax: 300, harmonyExp: 1,
+});
+row = b.rows.find((r) => r.slot === 'chest');
+ok(row.chosen.id === 102, 'v3 гармония: атака вдвое слабее питомца — выбран предмет атаки, хотя цель pet');
+
+/* --- v3: Бастион отключает уклонение --- */
+b = E.bestBuild({
+  equipped: [],
+  inventory: [
+    item(120, 'DodgeChest', 'chest', 4, 20, [{ name: 'of Evasion', stat: 'dodge_chance', value: 30, range_max: 30 }]),
+    item(121, 'DefChest', 'chest', 4, 20, [{ name: 'of the Fortress', stat: 'defense_percent', value: 30, range_max: 30 }]),
+  ],
+  goal: 'sustain', cls: 1, cfgAffixes: CFG, stance: 'bulwark',
+  dash: { ...harmDash, activeCombatStance: 'bulwark' },
+});
+row = b.rows.find((r) => r.slot === 'chest');
+ok(row.chosen.id === 121, 'v3 бастион: уклонение отключено стойкой — выбран предмет защиты');
+
+/* --- v3: профиль класса переворачивает выбор --- */
+b = E.bestBuild({
+  equipped: [critChest], inventory: [petChest],
+  goal: 'attack', cls: 5, cfgAffixes: CFG, classMods: { pet_damage: 2.2 },
+});
+row = b.rows.find((r) => r.slot === 'chest');
+ok(row.chosen.id === 2, 'v3 класс: модификатор питомца друида перевешивает крит-набор при цели attack');
+
+/* --- v3: уровень дропа больше не топит свежий старший тир --- */
+const t6fresh = item(110, 'T6 Ring', 'ring', 6, 21, []);
+const t4old = item(111, 'T4 Ring', 'ring', 4, 101, []);
+const scCtx = { goal: 'attack', cls: 1, cfgByName: E.cfgAffixIndex(CFG) };
+ok(E.scoreItem(t6fresh, scCtx).total > E.scoreItem(t4old, scCtx).total,
+  'v3 тир: T6 ур.21 не проигрывает голому T4 ур.101 только из-за уровня дропа');
+
 console.log(`OK: ${n} проверок автоподбора пройдено`);
