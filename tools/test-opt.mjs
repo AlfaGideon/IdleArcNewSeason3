@@ -453,4 +453,44 @@ ok(E.skillScenarios({ clsEntry: DRUID_FX, skillLimits: LIM_FX, dashConv: 0, curr
     'v6 план аффиксов: золото-дроп ретайпится в питомца за 600k×(1+0.25×4)=1.2M');
 }
 
+/* --- v7: позолота учитывается и видна; сильный предмет не срезается префильтром --- */
+ok(E.gildOf({ gild_level: 3 }).label === 'Mythic' && E.gildOf({ gild_level: 2 }).label === 'Radiant'
+  && E.gildOf({ gild_level: 1 }).label === 'Gilded' && E.gildOf({}) === null,
+  'v7 метки позолоты: 1 Gilded / 2 Radiant / 3 Mythic');
+{
+  const scCtxG = { goal: 'attack', cls: 1, cfgByName: E.cfgAffixIndex(CFG) };
+  const plainDrop = { ...item(440, 'DropChest', 'chest', 4, 20, []), drop_bonus_type: 'fierce', drop_bonus_value: 40, drop_bonus_tier: 9 };
+  const gildDrop = { ...plainDrop, gild_level: 3 };
+  ok(E.scoreItem(gildDrop, scCtxG).total > E.scoreItem(plainDrop, scCtxG).total,
+    'v7 быстрый скор видит мифическую позолоту (раньше — нет)');
+}
+{
+  const plainChest = item(441, 'PlainChest2', 'chest', 4, 20, [aff('of Pet Damage', 8, 8)]);
+  const gildChest = { ...item(442, 'MythicChest', 'chest', 4, 20, [aff('of Pet Damage', 8, 8)]), drop_bonus_type: 'fierce', drop_bonus_value: 40, drop_bonus_tier: 9, gild_level: 3 };
+  const gB = E.bestBuild({
+    equipped: [eqWand, item(443, 'OldChest3', 'chest', 4, 20, [])],
+    inventory: [plainChest, gildChest],
+    goal: 'pet', cls: 5, cfgAffixes: CFG, dash: convDash,
+    stance: 'harmony', harmonyMax: 300, harmonyExp: 1,
+  });
+  const gRow = gB.rows.find((r) => r.slot === 'chest');
+  ok(gRow.chosen.id === 442 && gRow.chosen.gild && gRow.chosen.gild.label === 'Mythic'
+    && gRow.chosen.dropBonusType === 'fierce',
+    'v7 объектив выбирает мифический предмет с бонусом атаки и прокидывает метку в строку');
+}
+{
+  /* 7 пустых высокотирных оружий не должны вытеснять сильное низкотирное из префильтра */
+  const empties = Array.from({ length: 7 }, (_, i) => item(450 + i, 'Empty' + i, 'main_hand', 6, 50, []));
+  const strong = { ...item(460, 'StrongStick', 'main_hand', 3, 30, []), implicit_bonus: { type: 'physical_damage', value: 2000 } };
+  const truceDash = { ...convDash };
+  const pB = E.bestBuild({
+    equipped: [item(461, 'OldStick', 'main_hand', 3, 30, [])],
+    inventory: [...empties, strong],
+    goal: 'attack', cls: 1, cfgAffixes: CFG, dash: truceDash,
+    stance: 'aggressive', harmonyMax: 300, harmonyExp: 1,
+  });
+  ok(pB.rows.find((r) => r.slot === 'main_hand').chosen.id === 460,
+    'v7 префильтр оружия: сильный предмет не срезается семью пустыми высокотирными');
+}
+
 console.log(`OK: ${n} проверок автоподбора пройдено`);
