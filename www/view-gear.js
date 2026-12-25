@@ -118,6 +118,8 @@
       if (ref.tierLevel) bits.push('+' + ref.tierLevel);
       if (ref.level) bits.push(tx2('ур. ', 'lv. ') + ref.level);
       if (ref.awaken) bits.push('Awaken ' + ref.awaken);
+      if (ref.gild) bits.push(ref.gild.label);
+      if (ref.dropBonusType) bits.push((ref.dropBonusValue != null ? '+' + fmtNum(ref.dropBonusValue) + '% ' : '') + ref.dropBonusType);
       bits.push(tx2('аффиксы ', 'affixes ') + ref.affixesFilled + (ref.affixSlots != null ? '/' + ref.affixSlots : ''));
       return bits.join(' · ');
     };

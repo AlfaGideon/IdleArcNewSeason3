@@ -194,6 +194,12 @@
   const BUCKET_SCALE = { weapon_damage: .01, defense_flat: .004, max_health: .01, jewelry_flat: .05 };
 
   /* ---------------- Оценка предмета (быстрый скор: порядок, альтернативы, прокачка) ---------------- */
+  /* Позолота дропа: Gilded (1) / Radiant (2) / Mythic (3). Само значение бонуса уже финальное
+     в API, но метка повышает видимость в скоринге и должна показываться в UI. */
+  function gildOf(item) {
+    const lvl = Math.max(0, Math.min(3, Math.round(+((item && item.gild_level) || 0))));
+    return lvl ? { level: lvl, label: ['Gilded', 'Radiant', 'Mythic'][lvl - 1] } : null;
+  }
   function scoreItem(item, ctx) {
     const goal = (ctx && ctx.goal) || 'attack';
     const cls = ctx && ctx.cls;
@@ -217,6 +223,11 @@
       affixPoints += pts;
       byBucket[b] = pts;
     }
+    const gild = gildOf(item);
+    if (gild && item.drop_bonus_type) {
+      const dbBucket = bucketOf(DROP_STAT[item.drop_bonus_type] || item.drop_bonus_type);
+      affixPoints += gild.level * 5 * weightOf(dbBucket, goal, cls);
+    }
     return {
       total: Math.round((base + affixPoints) * 10) / 10,
       base, affixPoints: Math.round(affixPoints * 10) / 10, byBucket,
@@ -230,6 +241,10 @@
       awaken: +item.awaken_level || +item.awaken || 0,
       tierLevel: +item.tier_level || 0,
       twoHanded: !!item.two_handed, locked: !!item.locked,
+      gild: gildOf(item),
+      dropBonusType: item.drop_bonus_type || null,
+      dropBonusValue: item.drop_bonus_value != null ? +item.drop_bonus_value : null,
+      dropBonusTier: item.drop_bonus_tier != null ? +item.drop_bonus_tier : null,
       affixesFilled: item.affix_slots_filled != null ? +item.affix_slots_filled : (item.affixes || []).length,
       affixSlots: item.affix_slots != null ? +item.affix_slots : null,
       total: scored ? scored.total : 0,
@@ -495,7 +510,7 @@
       const scenarios = (ctx.scenarios && ctx.scenarios.length) ? ctx.scenarios : [{ weight: 1, conv: ctx.convNow || 0, adds: {} }];
       const convNow = ctx.convNow != null ? +ctx.convNow : 0;
       const bonusPct = ctx.stanceBonusPct != null ? ctx.stanceBonusPct : 25;
-      const goalW = goal === 'economy' ? .35 : goal === 'sustain' ? .45 : goal === 'retaliation' ? .35 : 1;
+      const goalW = goal === 'economy' ? .5 : goal === 'sustain' ? .45 : goal === 'retaliation' ? .35 : 1; /* экономика: скорость убийства — прямой множитель фарма */
       const useEq = Array.isArray(ctx.eqItems);
       let scenU = 0, wsum = 0;
       for (const sc of scenarios) {
@@ -604,6 +619,15 @@
     for (const i of list) u += .35 * (+i.tier || 0) + .15 * (+i.tier_level || 0);
     if (ctx && ctx.setThresholds && ctx.setThresholds.length) u *= 1 + .02 * setTierOf(list);
     return u;
+  }
+
+  function weaponDamageOf(item) {
+    let v = 0;
+    const addImp = (imp) => { if (imp && imp.type && (imp.type.includes('damage') || imp.type === 'physical_damage' || imp.type === 'magic_damage') && imp.value != null) v += +imp.value || 0; };
+    addImp(item && item.implicit_bonus);
+    addImp(item && item.secondary_implicit_bonus);
+    for (const imp of (item && item.inherent_implicits) || []) addImp(imp);
+    return v;
   }
 
   /* ---------------- Лучший набор из своих предметов (объективная модель v2) ---------------- */
@@ -727,7 +751,7 @@
     for (let pass = 0; pass < 2; pass++) {
       for (const slot of SLOT_ORDER) {
         if (slot === 'ring') {
-          const top = sortDesc(bySlot.ring || []).slice(0, 8);
+          const top = sortDesc(bySlot.ring || []).slice(0, 12);
           let bestPair = [chosenRings[0], chosenRings[1]];
           let bestKey = null;
           const consider = (a, b) => {
@@ -741,8 +765,15 @@
           continue;
         }
         if (slot === 'main_hand') {
-          const topMains = sortDesc(bySlot.main_hand || []).slice(0, 6);
-          const topOffs = sortDesc(bySlot.off_hand || []).slice(0, 6);
+          const weapPool = (arr) => {
+            const byScore = sortDesc(arr).slice(0, 10);
+            const seen = new Set(byScore.map((x) => String(x.i.id)));
+            const byImplicit = arr.slice().sort((a, b2) => weaponDamageOf(b2.i) - weaponDamageOf(a.i)).slice(0, 3);
+            for (const x of byImplicit) if (!seen.has(String(x.i.id))) { byScore.push(x); seen.add(String(x.i.id)); }
+            return byScore;
+          };
+          const topMains = weapPool(bySlot.main_hand || []);
+          const topOffs = weapPool(bySlot.off_hand || []);
           let best = null, bestKey = null;
           const consider = (m, o) => {
             const trial = { ...chosen, main_hand: m, off_hand: o };
@@ -1246,7 +1277,7 @@
     bucketOf, statWeight, statKeyOfAffix, cfgAffixIndex,
     scoreItem, bestBuild, catalogBest, targetAffixes,
     contributionsOf, anchorTotals, objectiveOf, totalsOf, attackIdxOf, petIdxOf, setTierOf, setBonusesFor, weightOf,
-    skillEffectsAt, skillScenarios, convFromDash, defenseFactorOf, elementalFactorOf,
+    skillEffectsAt, skillScenarios, convFromDash, defenseFactorOf, elementalFactorOf, gildOf,
     nextUpgrade, upgradePlan, affixPlan,
     runeScore, runePlan,
     GOAL_WEIGHTS,
