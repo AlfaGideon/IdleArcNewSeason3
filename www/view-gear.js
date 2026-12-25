@@ -247,6 +247,20 @@
       const stances = (sy.combat_stances && sy.combat_stances.stances) || {};
       const stName = dash.activeCombatStance || (dash.bonusStats || {}).combatStance || null;
       const stCfg = (stName && stances[stName]) || {};
+      let petElement = null;
+      try {
+        const species = (sy.pet_growth && sy.pet_growth.species) || [];
+        const at = String(dash.activePetType || '');
+        const bySlug = species.find((x) => x.slug === at);
+        if (bySlug) petElement = bySlug.element;
+        else if (species.some((x) => x.element === at)) petElement = at;
+        else {
+          const ap = (dash.characterPets || []).find((p) => p.is_equipped) || (dash.characterPets || [])[0];
+          const nm = ap && (ap.type || ap.slug || ap.name);
+          const sp2 = species.find((x) => x.slug === nm || x.name === nm);
+          if (sp2) petElement = sp2.element;
+        }
+      } catch (e) { /* элемент питомца необязателен */ }
       const clsKeys = ['warrior', 'archer', 'mage', 'rogue', 'druid'];
       const clsEntry = IA.data.classes && IA.data.classes.classes && IA.data.classes.classes[clsKeys[cls - 1] || ''];
       const skInfo = dashSkillInfo(dash);
@@ -267,6 +281,7 @@
         skillLimits: (IA.data.classes && IA.data.classes.limits) || null,
         skillRanks: skInfo ? skInfo.ranks : null,
         skillPointsNow: skInfo ? skInfo.points : null,
+        petElement,
       };
     }
 
@@ -560,6 +575,12 @@
             stanceTxt += ' · ' + tx2('атака/питомец ', 'attack/pet ') + Math.round(aAvg / (aAvg + pAvg) * 100) + '/' + Math.round(pAvg / (aAvg + pAvg) * 100)
               + ' · ' + tx2('бонус Гармонии сейчас +', 'Harmony bonus now +') + fmtNum(Math.round(bonusNow)) + '%';
           }
+        }
+        if (build.defenseFactor != null && build.defenseFactor < 0.4) {
+          stanceTxt += ' · ' + tx2('броня для этой цели почти не ценится — приоритет урону', 'armor barely counts for this goal — damage first');
+        }
+        if (build.petElement && build.elementalFactor != null && build.elementalFactor < 0.5) {
+          stanceTxt += ' · ' + tx2('стихии — только под элемент питомца (' + build.petElement + ')', 'elements only count toward the pet element (' + build.petElement + ')');
         }
         if (build.skillMeta && build.skillMeta.convMax > 0) {
           stanceTxt += ' · ' + tx2('конверсия атака→питомец сейчас ', 'attack→pet conversion now ') + fmtNum(build.skillMeta.convNow)

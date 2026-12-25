@@ -353,4 +353,46 @@ row = b.rows.find((r) => r.slot === 'chest');
 ok(row.chosen.id === 202, 'v4 с потенциалом конверсии 50%: плоская атака кормит питомца и выигрывает');
 ok(b.skillMeta && b.skillMeta.convNow === 0 && b.skillMeta.convMax === 50, 'v4 skillMeta: сейчас 0% → потенциал 50%');
 
+/* --- v5: броня почти не ценится в уроновых целях; стихии — только под элемент питомца --- */
+const CFG2 = [...CFG,
+  { name: 'of the Fortress', stat: 'defense_percent', type: 'suffix', base_max: 30, applicable_to: ['amulet', 'ring', 'belt'] },
+  { name: 'of Power', stat: 'attack_damage_percent', type: 'prefix', base_max: 25, applicable_to: ['all'] },
+];
+ok(E.defenseFactorOf('pet', 5, 'harmony') === .15 && E.defenseFactorOf('attack', 1, null) === .6
+  && E.defenseFactorOf('attack', 5, 'bulwark') === 1 && E.defenseFactorOf('sustain', 5, null) === 1,
+  'v5 факторы брони: друид-урон 0.15, воин 0.6, Бастион/sustain 1.0');
+{
+  const defAmu = item(210, 'DefAmulet', 'amulet', 5, 50, [aff('of the Fortress', 30, 30), aff('of Warding', 10, 10)]);
+  const dmgAmu = item(211, 'PetAmulet', 'amulet', 5, 50, [aff('of Pet Damage', 8, 8)]);
+  const amuB = E.bestBuild({
+    equipped: [eqWand, item(209, 'OldAmulet', 'amulet', 5, 50, [])],
+    inventory: [defAmu, dmgAmu],
+    goal: 'pet', cls: 5, cfgAffixes: CFG2, dash: convDash,
+    stance: 'harmony', harmonyMax: 300, harmonyExp: 1,
+  });
+  const amuRow = amuB.rows.find((r) => r.slot === 'amulet');
+  ok(amuRow.chosen.id === 211, 'v5 друид: уроновый амулет выигрывает у бронированного с тем же тиром');
+  ok(amuB.defenseFactor === .15, 'v5 meta: фактор брони друида 0.15');
+}
+{
+  const eqOldWep = item(300, 'OldWand', 'main_hand', 4, 20, []);
+  const elWep = item(301, 'EarthenWand', 'main_hand', 4, 20, [aff('Earthen', 60, 60)]);
+  const powWep = item(302, 'PowerWand', 'main_hand', 4, 20, [aff('of Power', 25, 25)]);
+  const elBase = {
+    equipped: [eqOldWep], inventory: [elWep, powWep],
+    goal: 'attack', cfgAffixes: CFG2, stance: 'harmony', harmonyMax: 300, harmonyExp: 1,
+  };
+  let elB = E.bestBuild({ ...elBase, cls: 5, dash: { ...convDash, elementalConversions: [] }, petElement: 'nature' });
+  ok(elB.rows.find((r) => r.slot === 'main_hand').chosen.id === 302,
+    'v5 друид не играет стихиями: прямой % атаки лучше чужой конверсии в землю');
+  ok(Math.abs(elB.elementalFactor - .21) < 1e-9, 'v5 фактор стихий друида без конверсий: 0.6×0.35=0.21');
+  elB = E.bestBuild({ ...elBase, cls: 5, dash: { ...convDash, elementalConversions: [{ element: 'earth' }] }, petElement: 'earth' });
+  ok(elB.rows.find((r) => r.slot === 'main_hand').chosen.id === 301,
+    'v5 стихия в элемент питомца и персонаж ею играет: конверсия выигрывает');
+  const mageDash = { ...convDash }; delete mageDash.elementalConversions;
+  elB = E.bestBuild({ ...elBase, cls: 3, dash: mageDash, petElement: 'earth' });
+  ok(elB.rows.find((r) => r.slot === 'main_hand').chosen.id === 301 && elB.elementalFactor === 1,
+    'v5 маг: стихии в полный фактор 1.0');
+}
+
 console.log(`OK: ${n} проверок автоподбора пройдено`);
