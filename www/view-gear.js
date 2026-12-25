@@ -3,6 +3,12 @@
   'use strict';
   const { el, clear, t, fmtNum } = IA;
 
+  /* Человекочитаемый формат плоских значений вместо сырого JSON в UI. */
+  const fmtVal = (v) => Array.isArray(v)
+    ? v.slice(0, 6).map(fmtVal).join(', ')
+    : (v && typeof v === 'object' ? Object.entries(v).slice(0, 6).map(([k, x]) => `${k}: ${fmtVal(x)}`).join(' · ') : String(v ?? '—'));
+  const fmtParams = (o) => (o && typeof o === 'object') ? Object.entries(o).slice(0, 8).map(([k, x]) => `${k}: ${fmtVal(x)}`).join(' · ') : '';
+
   /* ================= общий советник (его зовёт «Советы») ================= */
   const JEWEL_VARIANT = { 1: 'warrior', 2: 'ranger', 3: 'scholar', 4: 'adventurer', 5: 'adventurer' };
   const GOAL_AFFIX = {
@@ -162,10 +168,11 @@
       card.append(el('h4', { text: t('ge.drop') }));
       const drops = el('div', { class: 'row' });
       for (const [key, db] of Object.entries(ge.gilded_drops || {})) {
-        if (!wantCats.includes(db.category)) continue;
-        drops.append(el('span', { class: 'chip gold', title: db.name + ' · ' + IA.statName(db.stat) + ' · ' + JSON.stringify(db.values) }, db.name + ' · ' + IA.statName(db.stat)));
+        if (!db || typeof db !== 'object' || !db.stat || !wantCats.includes(db.category)) continue;
+        const title = [db.name, IA.statName(db.stat), db.values ? fmtParams(db.values) : ''].filter(Boolean).join(' · ');
+        drops.append(el('span', { class: 'chip gold', title }, db.name + ' · ' + IA.statName(db.stat)));
       }
-      card.append(drops);
+      if (drops.children.length) card.append(drops);
       card.append(el('p', { class: 'small muted' }, `Gilded ${ge.gilded_drops?.chance ?? 3}% · Lucky ×${ge.gilded_drops?.lucky_scale ?? 50} · ${ge.gilded_drops?.labels ? Object.values(ge.gilded_drops.labels).join('/') : ''}`));
       body.append(card);
     }
@@ -262,7 +269,7 @@
           return el('tr', { style: hot ? 'background:rgba(124,92,255,.08)' : '' },
             el('td', {}, el('b', { text: pw.name }), hot ? el('span', { class: 'chip good', text: '✓ pick' }) : null),
             el('td', { class: 'small', text: pw.effect || pw.stat || pw.key }),
-            el('td', { class: 'small muted', text: (pw.params ? JSON.stringify(pw.params) : (pw.share_pct ? 'share ' + pw.share_pct + '%' : '')) }));
+            el('td', { class: 'small muted', text: (pw.params ? fmtParams(pw.params) : (pw.share_pct ? 'share ' + pw.share_pct + '%' : '')) }));
         })));
       card.append(tbl);
       const picks = tr.picks || {};
@@ -270,7 +277,16 @@
         el('span', { class: 'chip gold', text: 'First: ' + (picks.first_choice || []).join(', ') }),
         ' ', el('span', { class: 'chip violet', text: 'Signature@T' + (picks.signature_at_tier_index ?? 7) + ': ' + (picks.signature_choice || []).join(', ') })));
       const lines = tr.lines || {};
-      card.append(el('p', { class: 'small muted' }, `Lines: ${JSON.stringify(lines.counts || lines)} · Gilded ${JSON.stringify(lines.gilded_chance_steps || '')} · Radiant ${JSON.stringify(lines.radiant_chance_steps || '')}`));
+      const kindsLine = (lines.kinds || []).map((k) => `${IA.titleCase(k.key)} +${k.base}`).join(' · ');
+      const cnt = lines.count || {};
+      const cntPart = (nm, c) => {
+        if (!c) return '';
+        const n = typeof c === 'object' ? c.lines : c;
+        const ch = c && typeof c === 'object' && c.chance != null ? ` · ${Math.round(c.chance * 100)}%` : '';
+        return `${nm}: ${n ?? '—'}${ch}`;
+      };
+      const linesText = [kindsLine, cntPart(IA.lang === 'ru' ? 'Обычные' : 'Plain', cnt.plain), cntPart('Gilded', cnt.gilded), cntPart('Radiant', cnt.radiant)].filter(Boolean).join(' · ');
+      if (linesText) card.append(el('p', { class: 'small muted' }, linesText));
       body.append(card);
     }
 
@@ -278,22 +294,45 @@
     function drawPets() {
       const pr = IA.profile();
       const card = el('div', { class: 'card' }, el('h3', {}, 'Питомцы / Pets'));
-      const odds = sy.pet_rarity_odds || {};
-      card.append(el('h4', { text: 'Шансы вылупления / Hatch odds' }));
-      const oddLine = Object.entries(odds.weights || odds).filter(([, v]) => typeof v === 'number').map(([k, v]) => `${IA.titleCase(k)} ${v}%`).join(' · ');
-      card.append(el('p', { class: 'small', text: oddLine || JSON.stringify(odds).slice(0, 200) }));
-      if (odds.pity) card.append(el('p', { class: 'small muted', text: 'Pity: ' + JSON.stringify(odds.pity) }));
+      card.append(el('h4', { text: IA.lang === 'ru' ? 'Шансы вылупления' : 'Hatch odds' }));
+      const ht = IA.petCalc ? IA.petCalc.hatchTables(sy) : [];
+      if (!ht.length) card.append(el('p', { class: 'small muted' }, '—'));
+      for (const t of ht) {
+        const line = [...t.rows]
+          .sort((a, b) => IA.petCalc.RARITIES.indexOf(a.rarity) - IA.petCalc.RARITIES.indexOf(b.rarity))
+          .map((r) => `${IA.titleCase(r.rarity)} ${r.pct}%`).join(' · ');
+        card.append(el('p', { class: 'small' },
+          el('b', { text: (t.id === 'eggs' ? (IA.lang === 'ru' ? 'Яйца: ' : 'Eggs: ') : 'Evolutions: ') }), line));
+        const pity = [
+          t.pity.epic ? `Epic ${t.pity.epic}` : null,
+          t.pity.legendary ? `Legendary ${t.pity.legendary}` : null,
+          t.unlockAfterEggs.epic ? `${IA.lang === 'ru' ? 'Epic с яйца' : 'Epic from egg'} №${t.unlockAfterEggs.epic}` : null,
+          t.unlockAfterEggs.legendary ? `Legendary №${t.unlockAfterEggs.legendary}` : null,
+        ].filter(Boolean).join(' · ');
+        if (pity) card.append(el('p', { class: 'small muted' }, (IA.lang === 'ru' ? 'Пити/разблокировка: ' : 'Pity/unlock: ') + pity));
+      }
 
       const team = sy.pet_team_affixes || {};
       card.append(el('h4', { text: 'Командные аффиксы / Team affixes (4 места)' }));
       const aff = el('div', { class: 'row' });
       const GOAL_PET = { attack: ['damage_conversion', 'exp_gain'], pet: ['damage_conversion', 'all_skills'], retaliation: ['damage_conversion'], economy: ['gold_gain', 'item_quantity', 'material_quantity', 'ruby_drops'], sustain: ['damage_conversion'], hybrid: ['damage_conversion', 'gold_gain'] }[pr.goal || 'attack'] || [];
+      const affTitle = (a) => [
+        a.display_name || a.name,
+        a.base_value != null ? `${IA.lang === 'ru' ? 'база' : 'base'} ${a.base_value}${a.value_type === 'percent' ? '%' : ''}` : null,
+        a.scaling_per_level ? `+${a.scaling_per_level}/${IA.lang === 'ru' ? 'ур.' : 'lv'}` : null,
+        a.max_level ? `${IA.lang === 'ru' ? 'макс. ур.' : 'max lv'} ${a.max_level}` : null,
+      ].filter(Boolean).join(' · ');
       for (const a of sy.pet_affixes || []) {
-        const hot = GOAL_PET.some((g) => String(a.key || a.stat).includes(g));
-        aff.append(el('span', { class: 'chip ' + (hot ? 'good' : 'plain'), title: JSON.stringify(a), text: (a.name || IA.titleCase(a.key || a.stat || '?')) + (a.max_level ? ' ≤' + a.max_level : '') }));
+        const hot = GOAL_PET.some((g) => String(a.key || a.stat || a.name).includes(g));
+        aff.append(el('span', { class: 'chip ' + (hot ? 'good' : 'plain'), title: affTitle(a), text: (a.name || IA.titleCase(a.key || a.stat || '?')) + (a.max_level ? ' ≤' + a.max_level : '') }));
       }
       card.append(aff);
-      if (Object.keys(team).length) card.append(el('p', { class: 'small muted', text: 'Release/pick: ' + JSON.stringify(team).slice(0, 260) }));
+      if (Object.keys(team).length) {
+        const rel = Object.entries(team.release_shards || {}).map(([r, v]) => `${IA.titleCase(r)} ${v}`).join(' · ');
+        const pick = team.pick_prices || {};
+        card.append(el('p', { class: 'small muted' },
+          `${IA.lang === 'ru' ? 'Релиз (осколки):' : 'Release (shards):'} ${rel || '—'} · ${IA.lang === 'ru' ? 'Пик аффикса:' : 'Affix pick:'} ${pick.default ?? '—'}◆${pick.all_skills ? ` · all_skills ${pick.all_skills}◆` : ''}${pick.extra_kill_chance ? ` · extra_kill ${pick.extra_kill_chance}◆` : ''}`));
+      }
 
       const growth = sy.pet_growth || {};
       card.append(el('h4', { text: 'Рост / Growth (S3)' }));
@@ -304,7 +343,8 @@
         const bs = growth.boost_sizes;
         card.append(el('p', { class: 'small muted' }, 'Boosts: ' + (bs.order || []).map((k) => `${bs[k]?.label || k}(${bs[k]?.weight ?? ''}%)`).join(' · ')));
       }
-      if (growth.hatch) card.append(el('p', { class: 'small muted', text: 'Hatch: ' + JSON.stringify(growth.hatch).slice(0, 240) }));
+      if (growth.hatch?.pity) card.append(el('p', { class: 'small muted' },
+        `${IA.lang === 'ru' ? 'Пити вылупления в Evolutions:' : 'Evolutions hatch pity:'} Epic ${growth.hatch.pity.epic ?? '—'} · Legendary ${growth.hatch.pity.legendary ?? '—'}`));
       body.append(card);
     }
   }
