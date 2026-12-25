@@ -3,91 +3,91 @@
   "source": "game",
   "target": "https://idlearc.com/app/",
   "label": "tour",
-  "runId": "51731459562",
-  "recordedAt": "2026-12-25T05:25:28.581Z",
-  "durationSec": 76.3,
+  "runId": "51731832309",
+  "recordedAt": "2026-12-25T05:28:28.613Z",
+  "durationSec": 84.1,
   "authInjected": true,
   "blockedWrites": 3,
   "steps": [
     {
-      "t": 24,
+      "t": 24.4,
       "view": "changelog",
       "ru": "Закрываю «Список изменений»",
       "en": "Closing the changelog",
       "shot": "shot-01-changelog-end.jpg"
     },
     {
-      "t": 34.4,
+      "t": 39,
       "view": "boot",
       "ru": "Игра загрузилась",
       "en": "Game loaded",
       "shot": "shot-02-boot.jpg"
     },
     {
-      "t": 34.4,
+      "t": 39,
       "view": "battle",
       "ru": "Вкладка «Бой»",
       "en": "Battle tab",
       "shot": "shot-03-battle.jpg"
     },
     {
-      "t": 38.4,
+      "t": 43.8,
       "view": "target",
       "ru": "Тап по монстру в бою",
       "en": "Tap the monster in battle",
       "shot": "shot-04-target.jpg"
     },
     {
-      "t": 41.9,
+      "t": 47.9,
       "view": "person",
       "ru": "Персонаж",
       "en": "Character",
       "shot": "shot-05-person.jpg"
     },
     {
-      "t": 46.6,
+      "t": 52.9,
       "view": "person-scroll",
       "ru": "Листаю экран персонажа",
       "en": "Scrolling the character screen",
       "shot": "shot-06-person-scroll.jpg"
     },
     {
-      "t": 49.5,
+      "t": 55.8,
       "view": "guild",
       "ru": "Гильдия",
       "en": "Guild",
       "shot": "shot-07-guild.jpg"
     },
     {
-      "t": 54.1,
+      "t": 60.2,
       "view": "pets",
       "ru": "Питомцы",
       "en": "Pets",
       "shot": "shot-08-pets.jpg"
     },
     {
-      "t": 58.4,
+      "t": 64.7,
       "view": "activities",
       "ru": "Активности",
       "en": "Activities",
       "shot": "shot-09-activities.jpg"
     },
     {
-      "t": 62.8,
+      "t": 69.3,
       "view": "top",
       "ru": "Верх экрана",
       "en": "Top of the screen",
       "shot": "shot-10-top.jpg"
     },
     {
-      "t": 67.3,
+      "t": 73.9,
       "view": "person2",
       "ru": "Персонаж снова",
       "en": "Character again",
       "shot": "shot-11-person2.jpg"
     },
     {
-      "t": 71.2,
+      "t": 78.3,
       "view": "battle2",
       "ru": "Возврат в бой",
       "en": "Back to battle",
