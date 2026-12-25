@@ -519,7 +519,7 @@
   };
   const actIc = (kind) => IA.gicon(ACT_IC[kind] || [], 'gicon');
   function actCard(title, sub, kind, onclick, state) {
-    return el('button', { class: 'act ' + kind + (state ? ' ' + state : ''), onclick },
+    return el('button', { class: 'act ' + kind + (state ? ' ' + state : ''), onclick, disabled: !onclick },
       el('span', { class: 'act-dot', 'aria-hidden': 'true' }),
       el('b', { text: title }),
       el('span', { class: 'act-sub' }, el('span', { class: 'k-ic' }, actIc(kind)), el('span', { text: sub })),
@@ -695,12 +695,13 @@
         const ready = !cooling && r.can_fight !== false;
         const br = r.brackets || [];
         const cur = br.find((x) => r.highest_damage >= x.min_damage && r.highest_damage <= x.max_damage);
+        const nxt = cur ? br[br.indexOf(cur) + 1] : null;
         return actCard(tx('Бой с боссом', 'Boss fight'), state, 'boss', () => modal(tx('Бой с боссом', 'Boss fight'),
           line(tx('Лучший урон', 'Best damage'), num(r.highest_damage)), line(tx('Боёв', 'Fights'), num(r.total_fights)),
           line(tx('Билеты', 'Tickets'), num(r.boss_tickets)), line(tx('Автобой', 'Auto boss'), r.auto_boss_enabled ? tx('вкл', 'on') : tx('выкл', 'off')),
-          line(tx('Сегодня', 'Today'), r.daily_auto_boss_count + '/' + r.daily_auto_boss_cap),
+          line(tx('Сегодня', 'Today'), (r.daily_auto_boss_count ?? '—') + '/' + (r.daily_auto_boss_cap ?? '—')),
           cur ? el('div', {}, el('h4', { text: cur.name }), bar(r.highest_damage - cur.min_damage, cur.max_damage - cur.min_damage, 'gold'),
-            line(tx('Следующий порог', 'Next bracket'), num(cur.max_damage))) : null,
+            line(tx('Следующий порог', 'Next bracket'), nxt ? num(nxt.min_damage) : tx('верхняя скобка', 'top bracket'))) : null,
           el('div', { class: 'row' },
             actBtn(tx('Начать бой', 'Fight'), () => confirmAct(tx('Бой с боссом', 'Boss fight'), tx('Начать бой с боссом?', 'Start boss fight?'),
               '/api/boss-fight/start', null, reopen('acts')), !ready),
@@ -713,20 +714,36 @@
         return actCard('Arc Pass', tx('Уровень ', 'Level ') + p.level + (p.claimable_count ? ' · ' + tx('наград: ', 'rewards: ') + p.claimable_count : ''), 'pass', () => modal('Arc Pass',
           line(tx('Уровень', 'Level'), p.level + '/' + p.levels),
           bar(p.points_into_level, p.points_per_level, 'teal', num(p.points_into_level) + '/' + num(p.points_per_level)),
-          line(tx('Очков всего', 'Total points'), num(p.points)), line('Premium', p.premium ? tx('есть', 'yes') : tx('нет', 'no'))), claim ? 'ready' : null);
+          line(tx('Очков всего', 'Total points'), num(p.points)), line('Premium', p.premium ? tx('есть', 'yes') : tx('нет', 'no')),
+          claim ? actBtn(tx('Забрать награды', 'Claim rewards') + ' (' + p.claimable_count + ')', () => confirmAct('Arc Pass', tx('Забрать все доступные награды пропуска?', 'Claim all available pass rewards?'),
+            '/api/season-pass/claim-all', null, reopen('acts'))) : null), claim ? 'ready' : null);
       }),
     ];
-    solo.append(actCard(tx('Босс гильдии', 'Guild boss'), tx('Атаковать', 'Attack'), 'guild', () => confirmAct(tx('Босс гильдии', 'Guild boss'),
+    group.append(actCard(tx('Босс гильдии', 'Guild boss'), tx('Атаковать', 'Attack'), 'guild', () => confirmAct(tx('Босс гильдии', 'Guild boss'),
       tx('Начать ежедневный бой с боссом гильдии?', 'Start the daily guild boss fight?'), '/api/guild-boss/start')));
     /* ГРУППА — Рейд Разлома (живого API рида нет; подпись как в игре) */
-    group.append(actCard(tx('Рейд Разлома', 'Rift raid'), tx('Кооперативный Титан ·2 рида в день', 'Co-op Titan ·2 raids per day'), 'raid', () => modal(tx('Рейд Разлома', 'Rift raid'),
-      line(tx('Тип', 'Type'), tx('Кооперативный Титан', 'Co-op Titan')),
-      line(tx('Раз в день', 'Per day'), '2'),
-      el('div', { class: 'note', text: tx('Живой статус рида и вход в бой — в самой игре. Здесь — справка по активности.', 'Live raid status and joining are in the game itself. This is a reference card.') })), 'info wide'));
+    group.append(actCard(tx('Рейд Разлома', 'Rift raid'), tx('Кооперативный Титан · 2 раза в день', 'Co-op Titan · 2/day'), 'raid', () => {
+      const rd = IA.ref.raidInfo(IA.data.systems);
+      return modal(tx('Рейд Разлома', 'Rift raid'),
+        line(tx('Тип', 'Type'), tx('Кооперативный Титан', 'Co-op Titan')),
+        line(tx('Раз в день', 'Per day'), String(rd.perDay ?? '—')),
+        line(tx('Пати', 'Party'), `${rd.minMembers ?? '—'}–${rd.maxMembers ?? '—'}`),
+        line(tx('Тиры (множитель урона)', 'Tiers (damage mult)'), rd.tiers.map((t) => `T${t.tier} ×${t.mult}`).join(' · ') || '—'),
+        line(tx('Баннеры', 'Banners'), rd.banners.map((b) => cap(b.key.replace(/_/g, ' '))).join(' · ') || '—'),
+        el('div', { class: 'note', text: tx('Живой статус рейда и вход в бой — в самой игре. Здесь — справка по активности.', 'Live raid status and joining are in the game itself. This is a reference card.') }));
+    }, 'info wide'));
     tasks.append(actCard(tx('Задания', 'Goals'), tx('Открытия по ML и чек-лист', 'ML unlocks & checklist'), 'quests', () => IA.activate('progress'), 'info'));
-    tasks.append(actCard(tx('События', 'Events'), tx('Предстоящие события', 'Upcoming events'), 'events', () => modal(tx('События', 'Events'),
-      line(tx('Календарь', 'Calendar'), tx('в игре', 'in game')),
-      el('div', { class: 'note', text: tx('Анонсы событий публикуются в игре и в официальных анонсах Season 3.', 'Event announcements are published in the game and in official Season 3 announcements.') })), 'info'));
+    tasks.append(actCard(tx('События', 'Events'), tx('Предстоящие события', 'Upcoming events'), 'events', () => {
+      const ev = IA.ref.eventInfo(IA.data.systems);
+      const evRow = el('div', { class: 'row' });
+      ev.buffTypes.forEach((b) => evRow.append(tag(cap(b.replace(/_/g, ' ')))));
+      return modal(tx('События', 'Events'),
+        line(tx('Календарь', 'Calendar'), tx('в игре', 'in game')),
+        line(tx('Текущая тема', 'Current theme'), ev.themeKey || '—'),
+        el('p', { class: 'small muted' }, tx(`Размеры событийных баффов: ${ev.minPct}–${ev.maxPct}%.`, `Event buff sizes: ${ev.minPct}–${ev.maxPct}%.`)),
+        evRow,
+        el('div', { class: 'note', text: tx('Анонсы событий публикуются в игре и в официальных анонсах Season 3.', 'Event announcements are published in the game and in official Season 3 announcements.') }));
+    }, 'info'));
     await Promise.all(jobs);
     root.append(refCards());
     lastKey = L.key(PATHS.map((p) => raw[p] || null));
