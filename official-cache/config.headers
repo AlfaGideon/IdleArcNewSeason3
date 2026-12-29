@@ -1,21 +1,21 @@
 HTTP/2 200 
-date: Mon, 28 Dec 2026 13:05:32 GMT
+date: Tue, 29 Dec 2026 12:32:00 GMT
 content-type: application/json
 server: cloudflare
 cache-control: no-cache, private
-x-latest-build-android: 203
-x-latest-build-ios: 203
+x-latest-build-android: 205
+x-latest-build-ios: 205
 x-season-version: 3
 x-ratelimit-limit: 5
 x-ratelimit-remaining: 4
 vary: Accept-Encoding
 access-control-allow-origin: *
-access-control-expose-headers: X-Class-Change-Undo-Voided, X-Combat-Snapshot-Fresh
+access-control-expose-headers: X-Class-Change-Undo-Voided, X-Combat-Snapshot-Fresh, X-Season-Version, Date, Retry-After
 x-frame-options: SAMEORIGIN
 x-content-type-options: nosniff
 strict-transport-security: max-age=31536000; includeSubDomains
 referrer-policy: strict-origin-when-cross-origin
 permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
 cf-cache-status: DYNAMIC
-cf-ray: a710c6ef5cb41319-PDX
+cf-ray: a718d32e6de4565c-LAX
 

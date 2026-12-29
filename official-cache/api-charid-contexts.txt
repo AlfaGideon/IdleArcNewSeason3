@@ -1,1 +1,1 @@
-f=A.bz($.bS()+"/character/"+a+"/equipped-items",0,null)
+g=A.ew($.hb()+"/character/"+a+"/equipped-items",0,null)
