@@ -1,7 +1,7 @@
-iKo(a){var s=a.b,r=s.gh8(s),q=B.r.cp(r,"/api/"),p=q<0?r:B.r.d2(r,q+5)
+iKY(a){var s=a.b,r=s.gha(s),q=B.r.co(r,"/api/"),p=q<0?r:B.r.d2(r,q+5)
 ---
-iIq(a,b,c,d,e,f){return new A.bHw(f,c,e,b,a,d,null)},
+iIq(a,b,c,d,e,f,g,h){return new A.bGZ(g,b,e,c,a,d,f,h,null)},
 ---
-b3=A.iIq(b1,b1,a6,b3,a2.ax>=1?b0.ge5M():b1,a1)}a0.push(new A.aKc(p,o,b0.ddR$,s,new A.bvR(j,d,i,a4!=null,a5,b1),b3,q,a3,b1))}else{s=b3.gcwU()
+s.push(A.iIq(q.ch,p,n,q.ax,o,q.ay,r,!1))}r=m.d
 ---
-,A.a([new A.hH("pets.mastery",s,new A.x(B.cu,new A.bHy(j,d,i,o,a1!=null,!q,a3===!0,a4,b0.gdLb(),b0.gejA(),b0.ge4c(),b1),b1),!1,!0),new A.hH("pets.hatch_controls",b3,new A.x(B.cu,A.iIq(a9,a8,a6,new A.dMy(b4),a7,a5),b1),!1,!0)],t.aN),0,B.h,77,b1))}a0.push(new A.T(b1,0,b1,$.idf()))
+if(J.h(p,"special_bonus_type")!=null)q.push(A.iIq(!1,!1,s,s,s,s,this.d,!0))

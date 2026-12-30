@@ -1,29 +1,29 @@
 swap",v2="pet_evolve",v3="pet_affix_auto_reroll",v4="pet_raeik",v5="realms",v6="daily_missions",v7="character_slots",v8="stones_to_rare",v9="monster_material_exchange",w0="test_tower",w1="definitions",w2="achievement_medals",w3="sound_effects",w4="image_decode_hints",w5="st
 ---
-a4.ga_X(),"error.not_enough_arcstone",a4.grb(),"error.inventory_already_max_level",a4.gbd6(),"error.character_slots_disabled",a4.gb8w(),"error.character_slot_cap_reached",a4.gb8u(),"error.character_slot_no_permanent",a4.gb8v(),"error.no_free_slot",a4.gbdx(),"error.swap_char
+a4.ga03(),"error.not_enough_arcstone",a4.gr6(),"error.inventory_already_max_level",a4.gbdd(),"error.character_slots_disabled",a4.gb8D(),"error.character_slot_cap_reached",a4.gb8B(),"error.character_slot_no_permanent",a4.gb8C(),"error.no_free_slot",a4.gbdE(),"error.swap_char
 ---
-ound",a4.gbhB(),"error.swap_already_active",a4.gbhA(),"error.swap_cooldown_active",a4.gbhC(),"error.parked_character_not_found",a4.gbdV(),"error.parked_delete_active",a4.gbdW(),"error.seasonal_reset_cooldown",a4.gbgJ(),"error.raid_disabled",a4.gbfe(),"error.raid_lim
+ound",a4.gbhI(),"error.swap_already_active",a4.gbhH(),"error.swap_cooldown_active",a4.gbhJ(),"error.parked_character_not_found",a4.gbe1(),"error.parked_delete_active",a4.gbe2(),"error.seasonal_reset_cooldown",a4.gbgQ(),"error.raid_disabled",a4.gbfl(),"error.raid_lim
 ---
-,unlocked,unsaved(m,a5<JW>,B,a4<m,m>?,B,B,a5<@>?,m,a5<a4<j,@>>,m,j),e?)","aq2(al?)","j?(aL<m,m>)","+activeSlot,classMismatch,isSwitching,unlocked(m,B,B,m)(G,b7)","x(G,+activeSlot,classMismatch,isSwitching,unlocked(m,B,B,m),e?)","a5R(G)","anU(G)","T(a4<j,@>)","ao<m>()","
+s,unlocked,unsaved(m,a5<K0>,B,a4<m,m>?,B,B,a5<@>?,m,a5<a4<j,@>>,m,j),e?)","ao<m>()","j?(aL<m,m>)","+activeSlot,classMismatch,isSwitching,unlocked(m,B,B,m)(G,b7)","x(G,+activeSlot,classMismatch,isSwitching,unlocked(m,B,B,m),e?)","a5Y(G)","ao1(G)","T(a4<j,@>)","~(Ug)","~(
 ---
-ng,premium(m,B,m?,m,B,B)(b7)","aix?(es)","+progress,toNext(m,m?)(b7)","+available,spent(m,m)(b7)","+activeSlot,isSwitching,usable(m,B,B)(b7)","arH(G)","+activeSlot,equipped,isSwitching,roster,slots,teamAffixes(m,a5<a4<j,@>>,B,a5<a4<j,@>>?,a5<a4<j,@>>,HY?)(b7)","a2(a2,a2
+ng,premium(m,B,m?,m,B,B)(b7)","aiF?(es)","+progress,toNext(m,m?)(b7)","+available,spent(m,m)(b7)","+activeSlot,isSwitching,usable(m,B,B)(b7)","arP(G)","+activeSlot,equipped,isSwitching,roster,slots,teamAffixes(m,a5<a4<j,@>>,B,a5<a4<j,@>>?,a5<a4<j,@>>,I2?)(b7)","a2(a2,a2
 ---
->)","~(I_{welcome:B})","e(G,aZ,e?)","z2(G,aZ,e?)","B(a5n)","cv(G,z9,e?)","0^(cW<hn>,0^(y4))<al?>","+activeSlot,autoSpend,characterId,classId,level,stance,treePoints(m,B,m,m,m,j?,m)(G,b7)","ag(p,N)","B(mC)","a7f(G)","e(G,+(ai,N))","a7S(G)","kx(G,cW<hn>,e?)","L3(G,ai)","B
+>)","~(I4{welcome:B})","e(G,aZ,e?)","z7(G,aZ,e?)","B(a5u)","cv(G,ze,e?)","0^(cW<hn>,0^(y8))<al?>","+activeSlot,autoSpend,characterId,classId,level,stance,treePoints(m,B,m,m,m,j?,m)(G,b7)","ag(p,N)","B(mD)","a7m(G)","e(G,+(ai,N))","a7Z(G)","ky(G,cW<hn>,e?)","L8(G,ai)","B
 ---
-(G)","e(j,D{floor!N,lines!m})","a5<vw>()","a9a(G)","atJ(G)","~(~()?)","a9t(G)","+(B,m,m)(b7)","e(G,+activeSlot,autoSpend,characterId,classId,level,stance,treePoints(m,B,m,m,m,j?,m),e?)","B(N?,N)","e(G,mn?)","a6h(G)","aZ?(iH?)","Uy(iH?)","a6k(G)","B?(iH)","a6l(G)","a6m(G
+(G)","e(j,D{floor!N,lines!m})","a5<vy>()","a9h(G)","atR(G)","~(~()?)","a9A(G)","+(B,m,m)(b7)","e(G,+activeSlot,autoSpend,characterId,classId,level,stance,treePoints(m,B,m,m,m,j?,m),e?)","~(m,aqC)","e(G,mo?)","a6o(G)","aZ?(iJ?)","UE(iJ?)","a6r(G)","B?(iJ)","a6s(G)","a6t(
 ---
-c.b(d.c),"3;active,startedAt,stats":(a,b,c)=>d=>d instanceof A.b4Q&&a.b(d.a)&&b.b(d.b)&&c.b(d.c),"3;activeSlot,isSwitching,usable":(a,b,c)=>d=>d instanceof A.b4P&&a.b(d.a)&&b.b(d.b)&&c.b(d.c),"3;affix,index,tier":(a,b,c)=>d=>d instanceof A.asM&&a.b(d.a)&&b.b(d.b)&&c.b(d
+c.b(d.c),"3;active,startedAt,stats":(a,b,c)=>d=>d instanceof A.b4Y&&a.b(d.a)&&b.b(d.b)&&c.b(d.c),"3;activeSlot,isSwitching,usable":(a,b,c)=>d=>d instanceof A.b4X&&a.b(d.a)&&b.b(d.b)&&c.b(d.c),"3;affix,index,tier":(a,b,c)=>d=>d instanceof A.asU&&a.b(d.a)&&b.b(d.b)&&c.b(d
 ---
-b instanceof A.fA&&A.dX(a,b.a),"4;actions,beside,text,tile":a=>b=>b instanceof A.NQ&&A.dX(a,b.a),"4;activeSlot,classMismatch,isSwitching,unlocked":a=>b=>b instanceof A.b5P&&A.dX(a,b.a),"4;anchor,arc,lifeMs,progress":a=>b=>b instanceof A.asZ&&A.dX(a,b.a),"4;arcstone,auto
+b instanceof A.fA&&A.dX(a,b.a),"4;actions,beside,text,tile":a=>b=>b instanceof A.NU&&A.dX(a,b.a),"4;activeSlot,classMismatch,isSwitching,unlocked":a=>b=>b instanceof A.b5X&&A.dX(a,b.a),"4;anchor,arc,lifeMs,progress":a=>b=>b instanceof A.at6&&A.dX(a,b.a),"4;arcstone,auto
 ---
-f A.oj&&A.dX(a,b.a),"6;a11y,amounts,change,key,name,price":a=>b=>b instanceof A.at7&&A.dX(a,b.a),"6;activeSlot,equipped,isSwitching,roster,slots,teamAffixes":a=>b=>b instanceof A.b6o&&A.dX(a,b.a),"6;allowsDirectMessages,announcementsMode,hideChatIcon,hideDmBadge,hideGlo
+f A.ol&&A.dX(a,b.a),"6;a11y,amounts,change,key,name,price":a=>b=>b instanceof A.atf&&A.dX(a,b.a),"6;activeSlot,equipped,isSwitching,roster,slots,teamAffixes":a=>b=>b instanceof A.b6w&&A.dX(a,b.a),"6;allowsDirectMessages,announcementsMode,hideChatIcon,hideDmBadge,hideGlo
 ---
-cess,swap,title":a=>b=>b instanceof A.at9&&A.dX(a,b.a),"7;":a=>b=>b instanceof A.IX&&A.dX(a,b.a),"7;activeSlot,autoSpend,characterId,classId,level,stance,treePoints":a=>b=>b instanceof A.b6w&&A.dX(a,b.a),"7;allocations,arcstoneAmount,arcstoneEnabled,bonuses,draftRevisio
+cess,swap,title":a=>b=>b instanceof A.ath&&A.dX(a,b.a),"7;":a=>b=>b instanceof A.J1&&A.dX(a,b.a),"7;activeSlot,autoSpend,characterId,classId,level,stance,treePoints":a=>b=>b instanceof A.b6E&&A.dX(a,b.a),"7;allocations,arcstoneAmount,arcstoneEnabled,bonuses,draftRevisio
 ---
-("+mismatch,slot,switching(B,m,B)"),oG:s("+after,before,stat(N,N,j)"),Ge:s("+(N,m,a4<j,@>)"),V2:s("+activeSlot,isSwitching,usable(m,B,B)"),rx:s("+(m,m,m)"),q7:s("+arcstoneAmount,isPremium,premiumStatus(m,B,Sg?)"),y3:s("+arcstone,gold,rubies(m,N,m)"),vP:s("+cap,known,lev
+("+mismatch,slot,switching(B,m,B)"),oG:s("+after,before,stat(N,N,j)"),Ge:s("+(N,m,a4<j,@>)"),V2:s("+activeSlot,isSwitching,usable(m,B,B)"),rx:s("+(m,m,m)"),q7:s("+arcstoneAmount,isPremium,premiumStatus(m,B,Sm?)"),y3:s("+arcstone,gold,rubies(m,N,m)"),vP:s("+cap,known,lev
 ---
 +bag,bowl,bowlSharedBy,guild(B,B,j?,B)"),bU:s("+classDot,placed,shards,treePoints(B,m,m,m)"),vb:s("+activeSlot,classMismatch,isSwitching,unlocked(m,B,B,m)"),sp:s("+(m,m,m,B)"),Ja:s("+arcstone,autoPresetsUnlocked,gearPresetSlots,treePresetSlots(m,B,m,m)"),iP:s("+level,ne
 ---
-es,announcementsMode,hideChatIcon,hideDmBadge,hideGlobalBadge,hideGuildBadge(B,C6,B,B,B,B)"),TN:s("+activeSlot,equipped,isSwitching,roster,slots,teamAffixes(m,a5<a4<j,@>>,B,a5<a4<j,@>>?,a5<a4<j,@>>,HY?)"),zz:s("+arcstone,expiration,locked2hr,locked8hr,onCooldown,resetUs
+es,announcementsMode,hideChatIcon,hideDmBadge,hideGlobalBadge,hideGuildBadge(B,Cd,B,B,B,B)"),TN:s("+activeSlot,equipped,isSwitching,roster,slots,teamAffixes(m,a5<a4<j,@>>,B,a5<a4<j,@>>?,a5<a4<j,@>>,I2?)"),zz:s("+arcstone,expiration,locked2hr,locked8hr,onCooldown,resetUs
 ---
 butionsPublic,rank,rankLifetime,total,totalLifetime,value,valueLifetime(B,m?,m?,m,m,m?,m?)"),Iw:s("+activeSlot,autoSpend,characterId,classId,level,stance,treePoints(m,B,m,m,m,j?,m)"),Ib:s("+eggs,epicPity,evolutions,favourites,legendaryPity,pending,premium(m,m?,B,a4<m,m>

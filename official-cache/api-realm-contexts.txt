@@ -1,5 +1,5 @@
-return A.i(A.cG("realm/permanent/activate",A.a6(["character_id",b],p,t.S)),$async$dWg)
+return A.i(A.cG("realm/permanent/activate",A.a6(["character_id",b],p,t.S)),$async$dWA)
 ---
-return A.i(A.cG("realm/permanent/delete-parked",A.a6(["character_id",b],o,t.S)),$async$dWh)
+return A.i(A.cG("realm/permanent/delete-parked",A.a6(["character_id",b],o,t.S)),$async$dWB)
 ---
-ter_slots_disabled",a4.gb8w(),"error.character_slot_cap_reached",a4.gb8u(),"error.character_slot_no_permanent",a4.gb8v(),"error.no_free_slot",a4.gbdx(),"error.swap_character_not_found",a4.gbhB(),"error.swap_already_active",a4.gbhA(),"error.swap_cooldown_active",a4.gbhC(),"error.parked_character_not_found",a4.gbdV(),"error.parked_delete_active",a4.gbdW(),"error.seasonal_reset_cooldown",a4.gbgJ(),"error.raid_disabled",a4.gbfe(),"error.raid_limit_reached",a4.gbfk(),"error.raid_target_limit_reached",a4.gbfz(),"error.raid_target_no_hero",a4.gbfA(),"error.raid
+ter_slots_disabled",a4.gb8D(),"error.character_slot_cap_reached",a4.gb8B(),"error.character_slot_no_permanent",a4.gb8C(),"error.no_free_slot",a4.gbdE(),"error.swap_character_not_found",a4.gbhI(),"error.swap_already_active",a4.gbhH(),"error.swap_cooldown_active",a4.gbhJ(),"error.parked_character_not_found",a4.gbe1(),"error.parked_delete_active",a4.gbe2(),"error.seasonal_reset_cooldown",a4.gbgQ(),"error.raid_disabled",a4.gbfl(),"error.raid_limit_reached",a4.gbfr(),"error.raid_target_limit_reached",a4.gbfG(),"error.raid_target_no_hero",a4.gbfH(),"error.raid

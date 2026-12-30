@@ -1,7 +1,17 @@
+Column may not be negative, was 
+End 
+Line 
+Line may not be negative, was 
+Offset 
+Offset may not be negative, was 
+PathMetric iterator is empty.
+Start may not be negative, was 
 \xd7
 admin/starbreaker/
 admin/starbreaker/inspect
+buffer too small: need 16: length=
 bulk-retype-drop-bonus
+bulk_reforge_rarities.
 change-affix/
 character
 character-slots/purchase
@@ -61,16 +71,27 @@ forge/upgrade-max/
 forge/upgrade-tier/
 gear/preset/
 gear/preset/candidates?track=
+guide_fresh_
+guide_locks_
+guide_opened_
+guide_owned_
+guide_seen_
+guide_unsent_
 guild-invitations/
 guilds
 guilds/
+halloween_king_victory_seen_
 lock-affix/
 options/
 pet-growth/
 pet-growth/drafts/
 pet-growth/focus
 pet-growth/trade
+position must be greater than or equal to 0.
+position must be less than or equal to the string length.
+position plus length must not go beyond the end of the string.
 possible-affixes/
+raid_quick_intro_seen_user_ids
 raids
 raids/
 raids/board
@@ -150,6 +171,7 @@ seasonal_reset_available_at
 seasons
 seasons_played
 select-affix/
+session_stats_hidden
 starbreaker
 starbreaker/auto/exchange
 starbreaker/auto/setting
@@ -160,9 +182,15 @@ starbreaker/retry
 starbreaker/shop/buy
 starbreaker/strike
 starbreaker/strike-all
+starbreaker_results_seen
+time_boosts_v2_target_
+torch_intro_seen_character_ids
 transmute-drop-bonus
 trinkets
 trinkets/
 trinkets/pick/
 trinkets/seen
+tutorial_completed_user_ids
+tutorial_seen_screens
 unlock-affix/
+winter_shop_seen_shelves

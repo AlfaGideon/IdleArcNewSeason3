@@ -1,5 +1,5 @@
 g=A.ew($.hb()+"/character/"+a+"/equipped-items",0,null)
 ---
-return q.j7("POST",A.ew($.hb()+"/characters/set-class",0,null),A.a6(["Authorization","Bearer "+A.J(this.a),"Accept",r,"Content-Type",r],s,s),B.aa.a4W(A.a6(["class_id",this.b],s,t.S)),null)},
+return q.j6("POST",A.ew($.hb()+"/characters/set-class",0,null),A.a6(["Authorization","Bearer "+A.J(this.a),"Accept",r,"Content-Type",r],s,s),B.aa.a52(A.a6(["class_id",this.b],s,t.S)),null)},
 ---
-return A.i(n.oX("runes/grid/"+a+"/switch",A.K(t.N,t.z)),$async$diN)
+return A.i(n.oS("runes/grid/"+a+"/switch",A.K(t.N,t.z)),$async$dj6)
