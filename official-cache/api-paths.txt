@@ -62,6 +62,7 @@
 /feature
 /featured-achievements
 /feed
+/finish
 /firebase-
 /formation
 /friend-view/
@@ -104,6 +105,7 @@
 /pets/reforge
 /pets/reforge/bulk
 /pets/reforge/eligible/
+/pieces/
 /privacy
 /promote
 /purchase
@@ -126,6 +128,8 @@
 /result
 /resume
 /retreat
+/runs
+/runs/
 /sacrifice
 /save
 /seal-picks
